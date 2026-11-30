@@ -1,6 +1,7 @@
 // ── Christmas (screens "christmas" and "christmas-night", body.christmas) ─────────────────────
 // From November 23 to January 3 the usual looks are replaced by Christmas (css/christmas.css):
-// the day screen from 6:00 to 18:00, the night screen from 18:00 to 6:00. Typing "yeti" brings
+// the day screen from 6:00 to 17:15, the night screen from 17:15 to 6:00 (it is dark early in
+// winter). Typing "yeti" brings
 // them at any time of the year. Both screens have:
 //   - a garland across the top (lit at night): xgarland.js,
 //   - a winter scene behind the page: big discreet mountains, a decorated tree on the right with
