@@ -23,6 +23,7 @@ const XMAS_TRACKS = [
   { file: "christmas/carol-of-the-bells.mp3", icon: "🕯️", short: "Libera", name: "Carol of the Bells", color: "#3a3f8f", disc: "#c9b8ff" },
   { file: "christmas/shchedryk.mp3", icon: "🐦", short: "Щедрик", name: "Shchedryk", color: "#0f5f7a", disc: "#ffe066" },
   { file: "christmas/merry-logmas.mp3", icon: "🔥", short: "Logmas", name: "Merry Logmas", color: "#7a3b12", disc: "#ff9a3c" },
+  { id: "IRJEPZDkbRQ", icon: "🧙", short: "Potter", name: "Harry Potter Christmas Playlist", color: "#5c1a1b", disc: "#e8b04a" },
   { id: XMAS_YT, icon: "🎄", short: "Lofi", name: "Lofi Girl - Christmas 2025", color: "#17643a", disc: "#5fdc8a" },
 ];
 const XMAS_FAN = 5;  // sleeves in sight at once; the others are behind, the fan scrolls to them
