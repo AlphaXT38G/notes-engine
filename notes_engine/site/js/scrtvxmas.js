@@ -3,7 +3,7 @@
 // (a red bauble, a star). Its medallion is a glass bauble set on the turntable's corner; the turntable
 // is whisked away into a whirl of snowflakes and the television comes out of it with a golden
 // shimmer; its tube comes on as an old one, a white line then a flash; its keys are baubles hanging
-// from a fir garland; its plate a gift tag. Of the records only the Lofi mix has a video.
+// from a fir garland; its plate a gift tag. Of the records the Harry Potter playlist and the Lofi mix have a video.
 // The fields: svScreen, scrvideo.js.
 svScreen({
   look: "xtv",
