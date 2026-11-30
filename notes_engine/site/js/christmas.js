@@ -37,7 +37,8 @@ SCREENS["christmas-night"] = { className: "christmas", subtitle: xmasSubtitle, t
 // win. A forced ?screen=... is left alone (?screen=christmas and ?screen=christmas-night force these
 // screens), unless the yeti code was typed (xmasEgg).
 const isXmasDate = (d = new Date()) => (d.getMonth() === 10 && d.getDate() >= 23) || d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 3);  // Nov 23 - Dec 31, and Jan 1 - 3
-const isXmasDaytime = () => { const t = clockSeconds(); return t >= 6 * 3600 && t < 18 * 3600; };
+const XMAS_NIGHT_AT = 17 * 3600 + 15 * 60;  // 17:15, when the Christmas night begins
+const isXmasDaytime = () => { const t = clockSeconds(); return t >= 6 * 3600 && t < XMAS_NIGHT_AT; };
 // Easter egg: typing y e t i (outside the search field, or in it then Enter: onCode, ui.js) brings
 // Christmas at any time of the year, day or night by the clock as usual, for the rest of the visit,
 // over every screen (typed during a show, it ends it first: leaveShows, epic.js). Outside the
