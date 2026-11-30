@@ -1,6 +1,7 @@
 // ── Christmas (screens "christmas" and "christmas-night", body.christmas) ─────────────────────
 // From November 23 to January 3 the usual looks are replaced by Christmas (css/christmas.css):
-// the day screen from 6:00 to 18:00, the night screen from 18:00 to 6:00. Typing "yeti" brings
+// the day screen from 6:00 to 17:15, the night screen from 17:15 to 6:00 (it is dark early in
+// winter). Typing "yeti" brings
 // them at any time of the year. Both screens have:
 //   - a garland across the top (lit at night): xgarland.js,
 //   - a winter scene behind the page: big discreet mountains, a decorated tree on the right with
@@ -37,7 +38,8 @@ SCREENS["christmas-night"] = { className: "christmas", subtitle: xmasSubtitle, t
 // win. A forced ?screen=... is left alone (?screen=christmas and ?screen=christmas-night force these
 // screens), unless the yeti code was typed (xmasEgg).
 const isXmasDate = (d = new Date()) => (d.getMonth() === 10 && d.getDate() >= 23) || d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 3);  // Nov 23 - Dec 31, and Jan 1 - 3
-const isXmasDaytime = () => { const t = clockSeconds(); return t >= 6 * 3600 && t < 18 * 3600; };
+const XMAS_NIGHT_AT = 17 * 3600 + 15 * 60;  // 17:15, when the Christmas night begins
+const isXmasDaytime = () => { const t = clockSeconds(); return t >= 6 * 3600 && t < XMAS_NIGHT_AT; };
 // Easter egg: typing y e t i (outside the search field, or in it then Enter: onCode, ui.js) brings
 // Christmas at any time of the year, day or night by the clock as usual, for the rest of the visit,
 // over every screen (typed during a show, it ends it first: leaveShows, epic.js). Outside the

@@ -3,9 +3,10 @@
 // It plays on a Christmas turntable in the bottom left corner (red lacquer and gold, snow
 // on the lid, holly, a candy-cane tonearm). XMAS_TRACKS, its records, play one after the other,
 // back to the first after the last, as the jazz bar's (jazz.js): Christmas songs (files of
-// notes-musics' christmas/) and Lofi Girl's Christmas 2025 mix from YouTube (XMAS_YT, through
-// musicTrack, youtube.js). Each record has a label colour of its own (disc) and a cover in its
-// track's colour (color). The other records wait in their sleeves behind the turntable, fanned out
+// notes-musics' christmas/), then two YouTube videos through musicTrack (youtube.js): a Harry
+// Potter Christmas playlist and Lofi Girl's Christmas 2025 mix (XMAS_YT, kept last: the old
+// "radio" record). Each record has a label colour of its own (disc) and a cover in its track's
+// colour (color). The other records wait in their sleeves behind the turntable, fanned out
 // like the jazz bar's, the next one in front: a click on a sleeve puts its record on. They are too
 // many for one fan, so the fan shows XMAS_FAN of them and scrolls through the others like a crate
 // of records: the candy-cane key at its end (or the mouse wheel, or a swipe, over the fan) brings
@@ -23,6 +24,7 @@ const XMAS_TRACKS = [
   { file: "christmas/carol-of-the-bells.mp3", icon: "🕯️", short: "Libera", name: "Carol of the Bells", color: "#3a3f8f", disc: "#c9b8ff" },
   { file: "christmas/shchedryk.mp3", icon: "🐦", short: "Щедрик", name: "Shchedryk", color: "#0f5f7a", disc: "#ffe066" },
   { file: "christmas/merry-logmas.mp3", icon: "🔥", short: "Logmas", name: "Merry Logmas", color: "#7a3b12", disc: "#ff9a3c" },
+  { id: "IRJEPZDkbRQ", icon: "🧙", short: "Potter", name: "Harry Potter Christmas Playlist", color: "#5c1a1b", disc: "#e8b04a" },
   { id: XMAS_YT, icon: "🎄", short: "Lofi", name: "Lofi Girl - Christmas 2025", color: "#17643a", disc: "#5fdc8a" },
 ];
 const XMAS_FAN = 5;  // sleeves in sight at once; the others are behind, the fan scrolls to them
