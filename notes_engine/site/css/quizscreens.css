@@ -13,6 +13,9 @@ body.christmas .qz-hero-deco::after{content:"❄  ✦  ❄";position:absolute;ri
   transform:translateY(-50%);animation:qzs-drift 6s ease-in-out infinite alternate}
 body.christmas .qz-go{border:4px solid transparent;
   background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(45deg,#d0283c 0 7px,#fff 7px 14px) border-box}
+/* Verdicts on Christmas: the screen's --new is white on red, so right answers would look like wrong
+   ones. Right in green, wrong in red, a right option the reader missed in orange (day and night) */
+body.christmas .qz{--qz-good:#15803d;--qz-good-bg:rgba(21,128,61,.14);--qz-bad:#c8102e;--qz-bad-bg:rgba(200,16,46,.12);--qz-miss:#d97706;--qz-miss-bg:rgba(217,119,6,.14)}
 body.christmas .qz-progress-fill{background:repeating-linear-gradient(45deg,#d0283c 0 8px,#fff 8px 16px)}
 
 /* Halloween: a purple night, a glowing pumpkin-orange Start, a web in the corner, a bat */
