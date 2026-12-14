@@ -46,7 +46,8 @@ notes_engine/shared/  course.sty and cheatsheet.sty, the LaTeX styles of every c
 example/              the smallest notes repository (subjects.json, site.json, one course): the tests build it
 tests/                smoke tests (python -m unittest discover -s tests): settings, and a real build of example/
 .github/workflows/    pages.yml (REUSABLE workflow that notes repositories call to publish); no CI: run the tests locally
-tools/                serve.py (a local server that can seek in the music), and scripts that remake the images: bartender/ (open it through a local server),
+tools/                serve.py (a local server that can seek in the music), check_live.py (run by pages.yml after
+                      a deployment: GitHub Pages sometimes serves empty files, it then deploys again), and scripts that remake the images: bartender/ (open it through a local server),
                       werewolf/cut.py and gargoyle/cut.py (Pillow), sakura/cut.py (Pillow, about a
                       minute: the sakura screen's painted layers of sakura/src/, painted by an image
                       generator on a light grey, cut into notes_engine/site/img/sakura/*.webp with

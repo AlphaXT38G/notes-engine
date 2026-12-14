@@ -85,6 +85,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read  # the engine, for its check of the published files
       pages: write
       id-token: write
     environment:
@@ -93,3 +94,23 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # A deployment marked successful can still serve empty files, when one of GitHub's copies of
+      # the site is broken (tools/check_live.py): check what is served, and if needed deploy again.
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine-repo || format('{0}/notes-engine', github.repository_owner) }}
+          ref: ${{ inputs.engine-ref }}
+          path: .notes-engine
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+      - name: Check the published files
+        id: check
+        continue-on-error: true
+        run: python3 .notes-engine/tools/check_live.py "${{ steps.deployment.outputs.page_url }}" artifact.tar --wait 300 --tries 3
+      - name: Deploy again
+        if: steps.check.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: Check again
+        if: steps.check.outcome == 'failure'
+        run: python3 .notes-engine/tools/check_live.py "${{ steps.deployment.outputs.page_url }}" artifact.tar --wait 300 --tries 3
