@@ -43,6 +43,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # poppler-utils: the first-page previews and the text the search looks into
+      LATEX_PACKAGES: >-
+        latexmk lmodern texlive-latex-recommended texlive-latex-extra
+        texlive-fonts-recommended texlive-fonts-extra
+        texlive-science texlive-lang-french poppler-utils
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,20 +69,59 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # poppler-utils: the first-page previews and the text the search looks into
+      # LaTeX is downloaded once, then kept: Ubuntu's servers take from 2 to 20 minutes to give it.
+      # The key names the system and the packages, so changing either installs it again.
+      - name: Name the LaTeX to use
+        id: latex
+        run: |
+          echo "key=latex-v1-$ImageOS-$(echo "$LATEX_PACKAGES" | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: latex-cache
+        with:
+          path: ~/latex.tar.zst
+          key: ${{ steps.latex.outputs.key }}
+      # After a download, every file it added to the system (changed since the marker) goes in one
+      # archive; the next runs only unpack it, without replacing the files the machine already has.
       - name: Install LaTeX
         run: |
+          if [ -f ~/latex.tar.zst ] && sudo tar -C / --skip-old-files -I zstd -xf ~/latex.tar.zst \
+              && sudo ldconfig && latexmk --version && pdflatex --version && pdftoppm -v; then
+            exit 0
+          fi
+          touch ~/marker && sleep 1
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            latexmk lmodern texlive-latex-recommended texlive-latex-extra \
-            texlive-fonts-recommended texlive-fonts-extra \
-            texlive-science texlive-lang-french poppler-utils
+          sudo apt-get install -y --no-install-recommends $LATEX_PACKAGES
+          sudo find /usr /etc /var/lib -cnewer ~/marker ! -type d ! -path '/var/lib/dpkg/*' ! -path '/var/lib/apt/*' \
+              ! -path '/usr/share/doc/*' ! -path '/usr/share/man/*' -print0 \
+            | sudo tar --null -T - -I 'zstd -T0' -cf ~/latex.tar.zst
+          ls -lh ~/latex.tar.zst
+      - uses: actions/cache/save@v4
+        if: steps.latex-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: ~/latex.tar.zst
+          key: ${{ steps.latex.outputs.key }}
       - run: pip install ./.notes-engine
       - run: if [ -f .quiz-engine/pyproject.toml ]; then pip install ./.quiz-engine; fi
+      # What LaTeX made in the last run: only the documents that changed since are compiled.
+      # The daily build does not take it, so it compiles every document again.
+      - uses: actions/cache/restore@v4
+        if: github.event_name != 'schedule'
+        with:
+          path: .latex-cache
+          key: documents-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: documents-
       # Publish whatever compiled; failed documents are reported but do not block the deploy.
       - name: Build PDFs and index
-        run: notes-engine
+        run: notes-engine --jobs "$(nproc)" --cache .latex-cache
         continue-on-error: true
+      # Also when a newer push cancels this run: it starts from the documents already compiled
+      - uses: actions/cache/save@v4
+        if: always()
+        continue-on-error: true
+        with:
+          path: .latex-cache
+          key: documents-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
