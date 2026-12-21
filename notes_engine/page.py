@@ -9,6 +9,7 @@ import json
 import re
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 from . import config
@@ -188,8 +189,9 @@ def build_index():
         if not pdfs:
             continue
         when = {p: updated(s["id"], p, root) for p in pdfs}  # one git call per PDF, done once
-        shots = {p: preview(p) for p in pdfs}               # first-page previews (None if unavailable)
-        texts = {p: pages(p) for p in pdfs}                 # text of each page (None if unavailable)
+        with ThreadPoolExecutor(4) as pool:  # poppler does the work, in processes of its own
+            shots = dict(zip(pdfs, pool.map(preview, pdfs)))  # first-page previews (None if unavailable)
+            texts = dict(zip(pdfs, pool.map(pages, pdfs)))    # text of each page (None if unavailable)
         search.update((f"{s['id']}/{p.relative_to(root).as_posix()}", t) for p, t in texts.items())
         # Course notes stay visible on the card, everything else goes in the collapsible sections
         course = root / "course.pdf"
