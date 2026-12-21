@@ -26,7 +26,8 @@ python -m notes_engine --root path/to/notes  # without installing
 notes_engine/         the Python behind the CLI
   cli.py                the command line (arguments, summary)
   config.py             the notes repository (subjects.json, site.json) and the engine's paths
-  latex.py              compiling a subject's LaTeX into dist/<subject>/
+  latex.py              compiling the subjects' LaTeX into dist/<subject>/, several documents at a time (--jobs)
+  build_cache.py        what LaTeX made, kept between two builds (--cache): only what changed is compiled
   previews.py           first-page thumbnails of the PDFs (poppler)
   search.py             the text of the PDFs, page by page, for the search: dist/search.json (poppler)
   page.py               dist/index.html: cards from dist/, assembled with site/
@@ -70,6 +71,11 @@ In the rest of this guide, `site/` and `shared/` are `notes_engine/site/` and `n
 
 ### How the engine and a notes repository fit
 
+- **The build on GitHub** (`pages.yml`) keeps two things between runs, in GitHub's cache: LaTeX
+  itself (one archive of the files its packages install; change `LATEX_PACKAGES` and it is
+  installed again) and what LaTeX made for each document (`--cache .latex-cache`), so a push
+  compiles only the documents whose sources changed. The daily build ignores the second one and
+  compiles everything. Locally, neither option is on.
 - **LaTeX styles**: `latexmk` runs with `TEXINPUTS` set to `notes_engine/shared/` and to `dist/.tex/`, so
   `\usepackage{course}` / `\usepackage{cheatsheet}` work in any subject without a path. The
   footer's repository link comes from `site.json` -> `repo`: the build writes
