@@ -106,6 +106,49 @@ class BuildTest(unittest.TestCase):
                 self.assertTrue((root / "dist" / "quiz" / f).is_file(), f)
 
 
+@unittest.skipUnless(shutil.which("latexmk"), "latexmk is not installed")
+class CacheTest(unittest.TestCase):
+    """--cache: from a bare checkout, only the documents whose sources changed are compiled again."""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.root, self.cache = Path(d.name) / "notes", Path(d.name) / "cache"
+
+    def checkout(self, **changes):
+        """The notes as GitHub clones them: sources only, all of them just written."""
+        from notes_engine.latex import build_subjects
+        shutil.rmtree(self.root, ignore_errors=True)
+        files = {"a": "one", "b": "two", **changes}
+        (self.root / "s").mkdir(parents=True)
+        (self.root / "subjects.json").write_text(json.dumps([{"id": "s", "name": "S", "exam": ""}]))
+        for name, text in files.items():
+            (self.root / "s" / f"{name}.tex").write_text("\\documentclass{article}\\begin{document}\\input{part-" + name + "}\\end{document}")
+            (self.root / "s" / f"part-{name}.tex").write_text(text)
+        config.load(self.root)
+        results = build_subjects(["s"], jobs=2, cache=self.cache)
+        # a PDF taken from the cache keeps its date
+        dates = {n: (self.root / "s" / f"{n}.pdf").stat().st_mtime_ns for n in files if results[f"s/{n}.tex"] == "ok"}
+        return results, dates
+
+    def test_only_what_changed_is_compiled(self):
+        results, first = self.checkout()
+        self.assertEqual(results, {"s/a.tex": "ok", "s/b.tex": "ok"})
+        _, second = self.checkout()
+        self.assertEqual(second, first)
+        _, third = self.checkout(b="changed")  # the \\input file changed, not b.tex
+        self.assertEqual(third["a"], first["a"])
+        self.assertNotEqual(third["b"], first["b"])
+
+    def test_a_document_that_failed_is_not_kept(self):
+        self.checkout()
+        results, _ = self.checkout(b="\\undefinedcommand")
+        self.assertEqual(results, {"s/a.tex": "ok", "s/b.tex": "error"})
+        self.assertFalse((self.cache / "s" / "b.tex").exists())
+        results, _ = self.checkout()
+        self.assertEqual(results["s/b.tex"], "ok")
+
+
 class QuizTest(unittest.TestCase):
     """The quizzes (notes_engine/quiz.py), built by quiz-engine: next to the engine or installed."""
 

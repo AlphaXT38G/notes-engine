@@ -6,6 +6,7 @@ YELLOW = "\033[33m"
 RESET  = "\033[0m"
 BOLD   = "\033[1m"
 
-def ok(msg):  print(f"  {GREEN}✔{RESET}  {msg}")
+def ok_line(msg): return f"  {GREEN}✔{RESET}  {msg}"
+def ok(msg):  print(ok_line(msg))
 def err(msg): print(f"  {RED}✘{RESET}  {msg}")
 def info(msg):print(f"  {YELLOW}→{RESET}  {msg}")

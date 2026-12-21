@@ -1,13 +1,14 @@
-"""Compile the LaTeX of a subject and copy its PDFs to dist/<subject>/."""
+"""Compile the LaTeX of the subjects and copy their PDFs to dist/<subject>/."""
 
 import os
 import re
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import config
-from .log import BOLD, RESET, err, info, ok
+from . import build_cache, config
+from .log import BOLD, RESET, err, ok, ok_line
 
 # ── Weekly notes written as chapters ─────────────────────────────────────────
 # A week is a chapter \input by course.tex: week/01.tex for compsec (one part per week), or
@@ -81,16 +82,16 @@ def tex_env():
     dirs = [config.SHARED, site_dir]
     return {**os.environ, "TEXINPUTS": os.pathsep.join(map(str, dirs)) + os.pathsep}
 
-# ── Compiling a subject ──────────────────────────────────────────────────────
-def build_subject(subject, results):
-    """Compile every document of a subject into dist/<subject>/, recording each in results.
+# ── Compiling the subjects ───────────────────────────────────────────────────
+def subject_documents(subject):
+    """Copy the ready-made PDFs of a subject to dist/ and list its documents to compile.
 
-    results maps "subject/file" to "ok" or "error".
+    Returns (messages about the subject, [(label, tex, dest)]): label is "subject/file", dest the
+    PDF's place in dist/<subject>/.
     """
     subject_dir = config.P.root / subject
     if not subject_dir.is_dir():
-        print(f"\n{BOLD}{subject}{RESET}: folder not found, skipping.")
-        return
+        return [f"\n{BOLD}{subject}{RESET}: folder not found, skipping."], []
 
     # Standalone documents only (files pulled in with \input have no \documentclass),
     # plus the generated per-week documents (_weekNN.tex, see week_documents)
@@ -102,57 +103,94 @@ def build_subject(subject, results):
     # PDFs that are not produced by a .tex here (e.g. downloaded sheets)
     extra_pdfs = sorted(p for p in subject_dir.rglob("*.pdf") if p.with_suffix(".tex") not in tex_files)
     if not tex_files and not extra_pdfs:
-        print(f"\n{BOLD}{subject}{RESET}: no documents found, skipping.")
-        return
+        return [f"\n{BOLD}{subject}{RESET}: no documents found, skipping."], []
 
-    print(f"\n{BOLD}{subject}{RESET}")
-
+    messages = [f"\n{BOLD}{subject}{RESET}"]
     out_dir = config.P.dist / subject
     out_dir.mkdir(parents=True, exist_ok=True)
-    env = tex_env()
 
     # Copy them as is, keeping their subfolder (cheatsheets/x.pdf -> dist/<subject>/cheatsheets/x.pdf)
     for pdf in extra_pdfs:
         rel = pdf.relative_to(subject_dir)
         (out_dir / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(pdf, out_dir / rel)
-        ok(f"{rel.as_posix()}  →  dist/{subject}/{rel.as_posix()}")
+        messages.append(ok_line(f"{rel.as_posix()}  →  dist/{subject}/{rel.as_posix()}"))
 
+    docs = []
     for tex in tex_files:
         rel = tex.relative_to(subject_dir)
-        label = f"{subject}/{rel.as_posix()}"
-        info(f"Compiling {rel.as_posix()} …")
+        # Mirror the source layout: week/01.tex -> dist/<subject>/week/01.pdf;
+        # generated weeks go to the same place: _week01.tex -> dist/<subject>/week/01.pdf
+        dest = out_dir / ("week/" + tex.stem[len("_week"):] + ".pdf" if tex in week_docs else rel.with_suffix(".pdf"))
+        docs.append((f"{subject}/{rel.as_posix()}", tex, dest))
+    return messages, docs
 
-        cmd = [
-            "latexmk",
-            "-pdf",
-            "-interaction=nonstopmode",
-            "-halt-on-error",
-            "-cd",          # change to file's directory
-            str(tex),
+def compile_document(tex, dest, env, kept):
+    """Run latexmk on a document and copy its PDF to dest. Returns (compiled, first error lines).
+
+    kept: the document's folder in the cache (see build_cache.py), or None. latexmk finds there
+    what the last build made and runs nothing when no source of the document has changed.
+    """
+    if kept:
+        build_cache.restore(kept, tex)
+    cmd = [
+        "latexmk",
+        "-pdf",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-cd",          # change to file's directory
+        str(tex),
+    ]
+
+    # errors="replace": TeX writes raw bytes ("Missing character: There is no \xb0") and cuts
+    # long lines in the middle of a UTF-8 character; decoding them strictly raised in CI and
+    # stopped the whole build before dist/index.html was written
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+
+    pdf = tex.with_suffix(".pdf")
+    if proc.returncode == 0 and pdf.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(pdf, dest)
+        if kept:
+            build_cache.store(kept, tex)
+        return True, []
+    if kept:
+        build_cache.forget(kept)
+    # The first error (and some context) for quick diagnosis
+    lines = [f"(exit {proc.returncode})"]
+    log = tex.with_suffix(".log")
+    if log.exists():
+        text = log.read_text(errors="replace").splitlines()
+        start = next((i for i, l in enumerate(text) if l.startswith("!")), max(len(text) - 20, 0))
+        lines += text[start:start + 12]
+    return False, lines
+
+def build_subjects(subjects, jobs=1, cache=None):
+    """Compile every document of the subjects into dist/, `jobs` at a time.
+
+    Returns {"subject/file": "ok" or "error"}. The documents of all the subjects share one pool,
+    and the console shows them in the same order whatever finishes first. cache: a folder that
+    keeps what LaTeX made between two builds (see build_cache.py), or None.
+    """
+    listed = [(s, *subject_documents(s)) for s in subjects]
+    env = tex_env()
+    results = {}
+    with ThreadPoolExecutor(max(1, jobs)) as pool:
+        running = [
+            (messages, [(label, tex, dest, pool.submit(compile_document, tex, dest, env, cache and Path(cache) / label))
+                        for label, tex, dest in docs], subject)
+            for subject, messages, docs in listed
         ]
-
-        # errors="replace": TeX writes raw bytes ("Missing character: There is no \xb0") and cuts
-        # long lines in the middle of a UTF-8 character; decoding them strictly raised in CI and
-        # stopped the whole build before dist/index.html was written
-        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
-
-        pdf = tex.with_suffix(".pdf")
-        if proc.returncode == 0 and pdf.exists():
-            # Mirror the source layout: week/01.tex -> dist/<subject>/week/01.pdf;
-            # generated weeks go to the same place: _week01.tex -> dist/<subject>/week/01.pdf
-            dest = out_dir / ("week/" + tex.stem[len("_week"):] + ".pdf" if tex in week_docs else rel.with_suffix(".pdf"))
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(pdf, dest)
-            ok(f"{rel.as_posix()}  →  dist/{subject}/{dest.relative_to(out_dir).as_posix()}")
-            results[label] = "ok"
-        else:
-            err(f"{rel.as_posix()} failed (exit {proc.returncode})")
-            # Print the first error (and some context) for quick diagnosis
-            log = tex.with_suffix(".log")
-            if log.exists():
-                lines = log.read_text(errors="replace").splitlines()
-                start = next((i for i, l in enumerate(lines) if l.startswith("!")), max(len(lines) - 20, 0))
-                for line in lines[start:start + 12]:
-                    print(f"       {line}")
-            results[label] = "error"
+        for messages, docs, subject in running:
+            print("\n".join(messages), flush=True)
+            for label, tex, dest, future in docs:
+                rel = label.split("/", 1)[1]
+                compiled, lines = future.result()
+                if compiled:
+                    ok(f"{rel}  →  dist/{dest.relative_to(config.P.dist).as_posix()}")
+                else:
+                    err(f"{rel} failed {lines[0]}")
+                    for line in lines[1:]:
+                        print(f"       {line}")
+                results[label] = "ok" if compiled else "error"
+    return results
