@@ -2,11 +2,11 @@
 // Music for the usual look of the page: an early-80s hi-fi cassette deck in the bottom left corner
 // (brushed aluminium, smoked cassette door, two backlit VU meters, a red tape counter and a row of
 // piano keys). The music comes in bands, the deck's "stations" (TAPE_BANDS, tapebands.js). A YouTube
-// tape plays in a hidden <iframe> driven by postMessage commands, like the Christmas mix (youtube.js,
-// muted during ads); an audio file of notes-musics or a live stream plays in an <audio>.
+// tape plays in YouTube's player (youtube.js), which shows on the stage (stage.js); an audio file of
+// notes-musics or a live stream plays in an <audio>.
 // The keys: ↺ restarts the tape, ◀◀ / ▶▶ wind 30 s back / forward, ▶❚❚ plays or
-// pauses, and the station key opens the station rack (taperack.js), where a station and a tape are
-// chosen; a new station's name shows on the counter a moment.
+// pauses, and the station key opens the stage: the big screen with every station and every tape
+// (stage.js); a new station's name shows on the counter a moment.
 // As the Christmas turntable's sleeve, the next tape of the band waits in its case leaning behind
 // the deck: clicking it puts it in too. A change of tape is done as on the real thing: the door
 // opens, the tape comes out, the next one goes in, the door closes, it plays. When a tape ends the
@@ -14,11 +14,20 @@
 // Unlike the screens' music, nothing plays by itself: someone reading notes at noon did not ask for
 // music. The chosen tape is remembered; a screen (jazz bar, Christmas...) takes the deck away, and
 // it comes back stopped with the day.
-// The tape in the deck: band and tape in it, remembered as "band:tape"
+// The tape in the deck: band and tape in it, remembered by what the tape plays, since the lives on air
+// change (lofilives.js); "band:tape", by numbers, is how it was remembered before
+const tapeId = tape => tape.id || tape.file || tape.stream;
 let [tapeBand, tapeAt] = (() => {
   try {
-    const [b, t] = (localStorage.getItem("tape") || "").split(":").map(Number);
-    if (TAPE_BANDS[b] && TAPE_BANDS[b].tapes[t]) return [b, t];
+    const saved = localStorage.getItem("tape") || "";
+    if (/^\d+:\d+$/.test(saved)) {
+      const [b, t] = saved.split(":").map(Number);
+      if (TAPE_BANDS[b] && TAPE_BANDS[b].tapes[t]) return [b, t];
+    }
+    for (let b = 0; b < TAPE_BANDS.length; b++) {
+      const t = TAPE_BANDS[b].tapes.findIndex(tape => tapeId(tape) === saved);
+      if (t >= 0) return [b, t];
+    }
   } catch (e) {}
   return [0, 0];
 })();
@@ -29,7 +38,10 @@ const tapeNext = () => (tapeAt + 1) % TAPE_BANDS[tapeBand].tapes.length;
 
 // The cassette drawn in CSS: a shell, a coloured label with the tape's name, a window with its two
 // reels (spinning while it plays)
-const cassette = tape => `<span class="cassette" style="--tc:${tape.color}"><b>${tape.icon} ${tape.short}</b>` +
+// (its name may be a live's title, from YouTube: escaped)
+const TAPE_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+const tapeText = s => String(s).replace(/[&<>"]/g, c => TAPE_ESCAPES[c]);
+const cassette = tape => `<span class="cassette" style="--tc:${tape.color}"><b>${tapeText(tape.icon)} ${tapeText(tape.short)}</b>` +
   '<i class="reels"><i></i><i></i></i></span>';
 // The keys, left to right as on the decks of the time (text glyphs, not emoji: ︎). The
 // restart key shows a circling arrow, the station key a broadcast mark: an antenna and its waves.
@@ -37,9 +49,9 @@ const TAPE_KEYS = [
   ["restart", '<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M8.6 3.4A5.4 5.4 0 1 1 6.7 8.6"/><path class="head" d="M5.2 1.2l5.1 1.3-3.6 3.7z"/></svg>', "Restart the tape"],
   ["rew", "◀︎◀︎", "Rewind 30 s"],
   ["play", "▶︎<small>❚❚</small>", "Play"], ["ff", "▶︎▶︎", "Fast forward 30 s"],
-  ["band", '<svg viewBox="0 0 24 16" aria-hidden="true"><circle cx="12" cy="8" r="2.2"/><path d="M8.2 4.2a5.4 5.4 0 0 0 0 7.6M15.8 4.2a5.4 5.4 0 0 1 0 7.6M5.2 1.4a9.6 9.6 0 0 0 0 13.2M18.8 1.4a9.6 9.6 0 0 1 0 13.2"/></svg>', "Next station"],
+  ["band", '<svg viewBox="0 0 24 16" aria-hidden="true"><circle cx="12" cy="8" r="2.2"/><path d="M8.2 4.2a5.4 5.4 0 0 0 0 7.6M15.8 4.2a5.4 5.4 0 0 1 0 7.6M5.2 1.4a9.6 9.6 0 0 0 0 13.2M18.8 1.4a9.6 9.6 0 0 1 0 13.2"/></svg>', "All the music"],
 ];
-// A key of the deck, by its name in TAPE_KEYS: the video monitor (tapemonitor.js) has copies of them
+// A key of the deck, by its name in TAPE_KEYS
 const tapeKeyButton = k => {
   const key = TAPE_KEYS.find(entry => entry[0] === k);
   return `<button type="button" class="key ${k}" data-key="${k}" title="${key[2]}" aria-label="${key[2]}">${key[1]}</button>`;
@@ -57,8 +69,7 @@ tapeDeck.innerHTML = '<button type="button" class="case"></button><div class="de
 const tapeBay = tapeDeck.querySelector(".bay"), tapeCase = tapeDeck.querySelector(".case");
 const tapeKey = k => tapeDeck.querySelector(`.key.${k}`);
 
-// The counter: the tape's time, LIVE for a live, or the band's name a moment after a change; on
-// every counter of the deck (the video monitor has one too, tapemonitor.js)
+// The counter: the tape's time, LIVE for a live, or the band's name a moment after a change
 const paintCounter = () => {
   const t = Math.floor(tapeTime);
   const text = performance.now() < tapeFlashUntil ? TAPE_BANDS[tapeBand].short
@@ -75,7 +86,7 @@ const paintTapes = () => {
     play.title = tapePlaying ? "Pause" : "Play";
     play.setAttribute("aria-label", play.title);
   });
-  // a live has no tape to wind (on every copy of those keys)
+  // a live has no tape to wind 
   tapeDeck.querySelectorAll(".key.restart, .key.rew, .key.ff").forEach(key => { key.disabled = !!tape.live; });
   // The case behind the deck: the next tape of the band, its label showing (none in a band of one)
   tapeDeck.classList.toggle("single", band.tapes.length < 2);
@@ -83,7 +94,7 @@ const paintTapes = () => {
   tapeCase.title = `Put in ${next.name}`;
   tapeCase.setAttribute("aria-label", tapeCase.title);
   paintCounter();
-  tapeDeck.dispatchEvent(new Event("tapechange"));  // for what else shows the deck's state (taperack.js)
+  tapeDeck.dispatchEvent(new Event("tapechange"));  // for what else shows the deck's state (stage.js)
 };
 // The label says what plays for a few seconds after a change, then only on hover / focus
 const tellTape = () => {
@@ -92,14 +103,14 @@ const tellTape = () => {
   tapeTell = setTimeout(() => tapeDeck.classList.remove("tell"), 4000);
 };
 
-// The sources. YouTube: a hidden <iframe> of youtube.js, kept when the tape comes out (it comes
-// back where it was, with no new ad) and muted while an ad plays. mp3 and stream: an <audio>,
-// never put in the page (screens.js).
+// The sources. YouTube: the player of youtube.js. mp3 and stream: an <audio>, never put in the page
+// (screens.js).
 const TAPE_YT = {  // the deck, as the owner of a YouTube player: its time and its end
   onTime: t => { tapeTime = t; paintCounter(); },
   onEnd: () => { if (tapePlaying) swapTape(tapeBand, tapeNext()); },
+  onState: on => { tapePlaying = on; paintTapes(); },  // played or paused by the player's own buttons
 };
-const tapeYT = () => tapeSrc && tapeSrc.tagName === "IFRAME";
+const tapeYT = () => tapeSrc && tapeSrc.yt;
 const tapeStop = () => {  // the tape out of the deck: a YouTube player waits, paused; an <audio> goes
   if (tapeYT()) ytPause(tapeNow().id, TAPE_YT);
   else dropTrack(tapeSrc);
@@ -110,12 +121,9 @@ const tapeStop = () => {  // the tape out of the deck: a YouTube player waits, p
 const tapeStart = () => {
   const tape = tapeNow();
   if (tape.id) {
-    const player = ytPlay(tape.id, TAPE_YT, true);
-    // played to its end before (the station looping back to it, or a station of one tape): from the start
-    if (player.ready && player.state === 0) ytSeek(tape.id, TAPE_YT, 0);
-    tapeSrc = player.frame;
-    tapeReady = true;  // commands before the player is ready wait in youtube.js
-    tapeTime = player.time;
+    tapeSrc = { yt: true };
+    tapeReady = true;  // what is asked before the player is ready waits in youtube.js
+    tapeTime = ytPlay(tape.id, TAPE_YT, true).time;
     return;
   }
   const track = tapeSrc = tape.file ? preloadTrack(tape.file, { loop: false }) : new Audio(tape.stream);
@@ -153,7 +161,9 @@ const tapeSeek = t => {
 // Changing tape, step by step (the moves are CSS transitions, tapes.css): the door opens (.open),
 // the tape slides up out of the well (.eject), the new one is put above it without a transition
 // (.insert), then slides down into it, the door closes, and it plays. The case behind the deck
-// dips meanwhile (.swap). With reduced motion the tape is simply changed.
+// dips meanwhile (.swap). With reduced motion, or under the stage (tapeUnseen, set by stage.js), the tape is
+// simply changed: the music starts at once.
+let tapeUnseen = () => false;
 const tapeLater = (ms, fn) => tapeTimers.push(setTimeout(fn, ms));
 const swapTape = (band, i) => {
   if (tapeSwapping) return;
@@ -165,10 +175,10 @@ const swapTape = (band, i) => {
   }
   tapeBand = band;
   tapeAt = i;
-  try { localStorage.setItem("tape", `${band}:${i}`); } catch (e) {}
+  try { localStorage.setItem("tape", tapeId(tapeNow())); } catch (e) {}
   const putIn = () => { tapeBay.innerHTML = cassette(tapeNow()); };
   const done = () => { tapeSwapping = false; tapeDeck.classList.remove("swap"); tapePlay(); tellTape(); };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { putIn(); return done(); }
+  if (tapeUnseen() || matchMedia("(prefers-reduced-motion: reduce)").matches) { putIn(); return done(); }
   tapeSwapping = true;
   paintTapes();
   tellTape();

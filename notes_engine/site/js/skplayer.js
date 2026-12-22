@@ -10,13 +10,12 @@
 // flower of the track chosen is open wider, it turns slowly while its track plays. Its name only shows as the
 // flower's tooltip. The play / pause (.skplay, hidden) is in musicButtons: the space bar clicks it.
 // Nothing plays by itself; the track chosen is remembered (sk-track). The tracks are YouTube
-// videos, played through youtube.js (hidden players, muted during their ads, made ahead by
-// ytall.js), or audio files of notes-musics (screenTrack, screens.js): add one to SK_TRACKS ({ id } or
+// videos, played through youtube.js, or audio files of notes-musics (screenTrack, screens.js): add one to SK_TRACKS ({ id } or
 // { file }, its name, short: its cassette's label, bpm: its tempo, for the strikes, and color: its
 // flower's) to add a flower. They are also the cassette deck's "Sakura" band (tapebands.js).
 const SK_TRACKS = [
   { file: "sakura/wafu-rock.mp3", video: "tWzZhZU3sOI", name: "Wafū rock: shamisen and heavy bass", short: "Wafū", bpm: 140, color: "#6cd46a" },
-  { id: "AK51LblcEOw", name: "Sakura, traditional koto music", short: "Koto", bpm: 72, color: "#5aa8ff" },
+  { id: "AK51LblcEOw", video: false, name: "Sakura, traditional koto music", short: "Koto", bpm: 72, color: "#5aa8ff" },
   { id: "oxlaAdCY4jA", name: "Cherry blossom zen music", short: "Zen", bpm: 64, color: "#e8323c" },
   { file: "sakura/sengoshin.mp3", name: "Sengoshin, gods of the war drums", short: "Drums", bpm: 120, color: "#a066e0" },
   { file: "sakura/tao.m4a", video: "S-h8z0zgX_U", name: "Tao, on the path of the samurai", short: "Tao", bpm: 64, color: "#2a2230" },
@@ -140,7 +139,7 @@ const skTrackPlay = on => {
   else skTrack.pause();
 };
 const skTrackDrop = () => {
-  if (skTrack && skTrack.yt) ytPause(skTrack.yt, SK_YT);  // its player stays, paused: no new ad later
+  if (skTrack && skTrack.yt) ytPause(skTrack.yt, SK_YT);  
   else dropTrack(skTrack);
   skTrack = null;
 };

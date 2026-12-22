@@ -2,7 +2,7 @@
 // The music of the Halloween screens, played by a pumpkin cocotte in the bottom left corner (an
 // enamelled cast-iron pot on a wooden board, drawn in hwcocotte.js): while the music plays its lid
 // lifts and bobs as if simmering, and steam escapes.
-// The tracks are HW_TRACKS: a YouTube video (id, played through youtube.js, its ads muted) or an
+// The tracks are HW_TRACKS: a YouTube video (id, played through youtube.js) or an
 // audio file of notes-musics (file: its path there, screenTrack); its colour is the soup's while
 // it plays. The day's cassette deck plays them too (tapebands.js: icon, live, and tape, its label's
 // colour, dark enough for white letters). As the
@@ -50,8 +50,7 @@ const hwSoup = () => {
   hwMusic.style.setProperty("--soup", hwTrack().color);
   hwMusic.style.setProperty("--bubble", hwTint(hwTrack().color, .45));
 };
-// Putting the track on, and taking it off: an <audio>, or the YouTube player (kept in the page
-// once made, paused: coming back to it plays on with no new ad)
+// Putting the track on, and taking it off: an <audio>, or the YouTube player
 const hwStart = muted => {
   const t = hwTrack();
   if (t.file) hwAudioEl = screenTrack(t.file, { muted });

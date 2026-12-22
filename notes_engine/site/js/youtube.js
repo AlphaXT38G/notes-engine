@@ -1,180 +1,252 @@
-// ── YouTube players (the day's cassettes, the Christmas mix, the jazz bar's videos) ──
-// The music still played from YouTube: hidden <iframe>s driven by postMessage commands, as the
-// YouTube iframe API does, without loading its script. Two things the plain embed did badly:
-// - Ads. A video may open with an ad (and a long mix or a live may break for more), played at
-//   full volume where the music was expected. The embed does not say plainly when an ad plays: it
-//   reports the ad's time as the video's, but the ad's length with it (progressState), not the
-//   video's. So a player stays muted until its video's own time moves, and is muted again whenever
-//   an ad plays or that time stops moving while it should play: what is heard is only the music,
-//   from its first note.
-// - Ads again and again. A player was removed with its tape and a new one, with a new ad, made
-//   when the tape came back. Now a player, once made, stays in the page (paused, out of sight),
-//   so coming back to a video plays on where it was, with no ad. And ytWarm() makes the players
-//   ahead, muted, lets them go through their ads, then pauses them at the start of the music:
-//   picking one later plays the music at once. ytall.js makes every video of the site ahead.
-// One player per video, shared by its users (the cassette deck and the Christmas turntable may
-// both play the Christmas mix): the last to play it owns it, and only the owner pauses it.
-//   ytWarm(id)                      makes the player ahead: muted, its ad played, then paused
-//   ytPlay(id, owner, sound)        plays it; owner: an object, with optional onTime(t) / onEnd()
+// ── YouTube, the official player ──
+// Every video of the site (the day's cassettes, the Christmas mix, the jazz bar's videos...) plays in
+// ONE player, YouTube's own (https://developers.google.com/youtube/iframe_api_reference), kept in the
+// page and given another video when the music changes. Its script is loaded the first time a video is
+// asked for: a visit without one asks nothing of YouTube.
+// A player that nobody sees is what went wrong before: YouTube holds back the ads of a hidden player,
+// and the music after them never came. So whenever YouTube needs the visitor (an ad, a browser that
+// wants a tap before any sound), the player is IN SIGHT and takes the clicks (.ytask): the ad can be
+// skipped as on YouTube. It shows on the stage by day (stage.js), on a screen's television when it is
+// out (scrvidpic.js), or else in a small card above the player of the corner (screens.css), which goes
+// once the music plays.
+// A second player, muted, shows the video of an audio file (ytClip), only while it is watched.
+//   ytPlay(id, owner, sound)        plays it; owner: an object, with optional onTime(t), onEnd() and
+//                                   onState(playing), when the player's own buttons are used
 //   ytPause(id, owner)              pauses it, if owner still has it
-//   ytSound(id, owner, on)          sound on / off (it stays muted during ads anyway)
+//   ytSound(id, owner, on)          sound on / off
 //   ytSeek(id, owner, t)            goes to t seconds
-//   ytPlayer(id)                    the player: { ready, time, state, warm, error, ... }
+//   ytClip(id, owner, t)            shows it muted from t seconds, in the second player
+//   ytOf(id)                        the player that has this video, or null: { box, state, time, live, ask... }
 //   ytTrack(id, { muted })          the video as a screen's track, like an <audio> (see below)
 //   musicTrack(track, { muted })    a track of a list, video (id) or file of notes-musics (file)
-const YT_PLAYERS = {};
-const YT_STILL_MS = () => document.hidden ? 3000 : 1200;  // time standing still for this long: an ad
-let ytTicker = null;
+// A "ytstate" event is sent on document when a player's state changes. The states: "starting" (loading,
+// or an ad), "playing", "paused", "ended", "blocked" (a tap is needed) and "error".
+const YT_HOST = "https://www.youtube-nocookie.com";  // no cookie before something is played
+const YT_WAIT_MS = 12000;    // YouTube's script is given up after this long
+const YT_SLOW_MS = 15000;    // a start this long with no ad is said to be slow
+const YT_CARD_MS = 4000;     // a start this long shows the player: most music starts sooner, an ad does not end so soon
+const YT_ERRORS = {};        // the videos YouTube refuses (removed, private, not embeddable), by id
+const YT_TIMES = {};         // where each video was left (s): it goes on from there
+const YT_SLOTS = {};         // the two players: main (the music) and clip (muted)
+let ytLoading = null, ytTicker = null, ytFails = 0;
 
-const ytCommand = (p, func, args = []) =>
-  p.frame.contentWindow && p.frame.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), "*");
-const ytPlayer = id => {
-  if (YT_PLAYERS[id]) return YT_PLAYERS[id];
-  const frame = document.createElement("iframe");
-  frame.className = "ytplayer";
-  frame.title = "Music";
-  frame.allow = "autoplay; encrypted-media";
-  // Muted from the start: the sound comes on with the music, never with an ad (ytHear)
-  frame.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&controls=0&enablejsapi=1`;
-  const p = YT_PLAYERS[id] = {
-    id, frame, ready: false, state: -1, time: 0, movedAt: 0, muted: true, mutedAt: 0,
-    want: "play", owner: null, sound: false, warm: false, music: false, live: false, duration: 0, ad: false, error: 0,
-  };
-  // Ask the player to report its state and time: again and again until it answers, since it
-  // does not listen yet when the frame has just loaded
-  frame.addEventListener("load", () => {
-    let tries = 0;
-    const ask = () => {
-      if (p.ready || ++tries > 20) return;
-      frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id, channel: "widget" }), "*");
-      setTimeout(ask, 500);
+// YouTube's script. One that does not come is dropped whole, so that the next try starts anew
+const ytApi = () => {
+  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+  if (!ytLoading) ytLoading = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const fail = () => {
+      ytLoading = null;
+      script.remove();
+      const half = document.getElementById("www-widgetapi-script");
+      if (half) half.remove();
+      window.YT = undefined;
+      reject(new Error("YouTube cannot be reached"));
     };
-    ask();
+    const timer = setTimeout(fail, YT_WAIT_MS);
+    script.src = "https://www.youtube.com/iframe_api";
+    script.onerror = () => { clearTimeout(timer); fail(); };
+    window.onYouTubeIframeAPIReady = () => { clearTimeout(timer); resolve(window.YT); };
+    document.head.append(script);
   });
-  document.body.append(frame);
-  ytTick();
-  return p;
+  return ytLoading;
 };
 
-// The sound is on only when wanted, and while the video's own time moves (no ad, not stalled).
-// The player says whether it is muted; when that differs from what it should be, the command is
-// sent again (at most twice a second: the player may answer late).
-const ytHear = p => {
-  if (!p.ready) return;
-  const hear = p.want === "play" && p.sound && performance.now() - p.movedAt < YT_STILL_MS();
-  if (hear === !p.muted || performance.now() - p.mutedAt < 500) return;
-  p.mutedAt = performance.now();
-  ytCommand(p, hear ? "unMute" : "mute");
+const ytSlot = name => {
+  if (YT_SLOTS[name]) return YT_SLOTS[name];
+  const box = document.createElement("div");
+  box.className = "ytplayer";
+  box.innerHTML = '<div class="ythole"><div></div></div><p class="ytsay" role="status"></p>';
+  document.body.append(box);
+  return YT_SLOTS[name] = {
+    clip: name === "clip", box, player: null, making: false, id: "", owner: null, want: "pause", sound: false,
+    state: "idle", time: 0, live: false, duration: 0, ad: false, ask: false, askedAt: 0, soughtAt: 0,
+  };
 };
-// Every quarter of a second while a player plays or warms up: a time that stopped moving is
-// noticed even when the player sends nothing (it reports changes only). Asleep otherwise.
+const ytOf = id => Object.keys(YT_SLOTS).map(k => YT_SLOTS[k]).find(p => p.id === id) || null;
+const YT_SAYS = {
+  starting: "Starting, maybe after an ad…", ad: "An ad, then the music", blocked: "Tap the video to start the music",
+  error: "YouTube cannot play this one", slow: "YouTube is slow. Nothing? Tap the video",
+};
+// What to say of a player: an ad and a slow start are both "starting" for the rest of the site
+const ytSay = p => {
+  const slow = p.state === "starting" && performance.now() - p.askedAt > YT_SLOW_MS;
+  return YT_SAYS[p.ad ? "ad" : slow ? "slow" : p.state] || "";
+};
+
+// The state, and whether YouTube needs the visitor (ask): the player is then in sight, taking the clicks
+const ytShow = p => {
+  const waits = p.state === "starting" && performance.now() - p.askedAt > YT_CARD_MS;
+  const ask = p.want === "play" && (p.ad || waits || p.state === "blocked" || p.state === "error");
+  const say = ytSay(p), line = p.box.querySelector(".ytsay");
+  if (line.textContent !== say) line.textContent = say;
+  if (ask === p.ask) return;
+  p.ask = ask;
+  p.box.classList.toggle("ytask", ask);
+  document.dispatchEvent(new CustomEvent("ytstate", { detail: p }));
+};
+const ytBecome = (p, state) => {
+  if (p.state !== state) {
+    p.state = state;
+    if (state === "playing") ytFails = 0;
+    document.dispatchEvent(new CustomEvent("ytstate", { detail: p }));
+  }
+  ytShow(p);
+};
+const ytHear = p => {
+  if (!p.player) return;
+  if (p.sound) p.player.unMute(); else p.player.mute();
+};
+
+// A video refused: the next one of its owner's list, unless several are refused in a row
+const ytRefused = (p, code) => {
+  const id = p.id;
+  if (code) YT_ERRORS[id] = code;
+  ytBecome(p, "error");
+  if (!code || p.clip || ++ytFails > 3) return;
+  setTimeout(() => {
+    if (p.id === id && p.state === "error" && p.want === "play" && p.owner && p.owner.onEnd) p.owner.onEnd();
+  }, 1500);
+};
+
+// What the player says, when it is about the video asked for (an event may still be the one before's)
+const ytEvent = (p, code) => {
+  const data = p.player.getVideoData ? p.player.getVideoData() : null;
+  if ((code === 0 || code === 1) && (!data || data.video_id !== p.id)) return;
+  if (code === 0) {
+    delete YT_TIMES[p.id];
+    ytBecome(p, "ended");
+    if (p.want === "play" && p.owner && p.owner.onEnd) p.owner.onEnd();
+  } else if (code === 1) {
+    if (p.want !== "play") {  // its own play button
+      if (!p.owner || !p.owner.onState) { p.player.pauseVideo(); return; }
+      p.want = "play";
+      p.owner.onState(true);
+    }
+    ytTick();
+  } else if (code === 2 && !p.ad) {
+    if (p.want === "play" && p.owner && p.owner.onState && p.state === "playing") {  // its own pause button
+      p.want = "pause";
+      p.owner.onState(false);
+    }
+    ytBecome(p, "paused");
+  }
+};
+
+// An ad: the player then gives the ad's length as the one being played (progressState), or another
+// video's identifier; the video's own length is the first one given with its own identifier
+const ytAd = (p, info, data) => {
+  const played = info.progressState && info.progressState.duration;
+  if (data && data.video_id && data.video_id !== p.id) return true;
+  if (!played || !p.duration) return false;
+  return p.live ? played < 600 : Math.abs(played - p.duration) > 2;
+};
+// Four times a second while a player plays: its time, its ads. It plays once its time moves: until then
+// YouTube loads the video or shows an ad.
+const ytRead = p => {
+  if (p.want !== "play" || p.state === "error") return;
+  if (p.player) {
+    const data = p.player.getVideoData ? p.player.getVideoData() : null, code = p.player.getPlayerState();
+    const time = p.player.getCurrentTime() || 0, long = p.player.getDuration() || 0;
+    if (data && data.video_id === p.id) {
+      p.live = !!data.isLive;
+      if (long && !p.duration) p.duration = long;
+    }
+    p.ad = ytAd(p, p.player.playerInfo || {}, data);
+    if (code === 1 && !p.ad && time > 0 && data && data.video_id === p.id) {
+      const moved = time !== p.time;
+      p.time = time;
+      if (!p.live) YT_TIMES[p.id] = time;
+      if (moved || p.state === "playing") ytBecome(p, "playing");
+      if (p.owner && p.owner.onTime) p.owner.onTime(time);
+    }
+  }
+  ytShow(p);
+};
 const ytTick = () => {
   if (ytTicker) return;
   ytTicker = setInterval(() => {
-    const busy = Object.keys(YT_PLAYERS).map(id => YT_PLAYERS[id]).filter(p => p.want === "play" || p.warm);
-    busy.forEach(ytHear);
+    const busy = Object.keys(YT_SLOTS).map(k => YT_SLOTS[k]).filter(p => p.want === "play");
+    busy.forEach(ytRead);
     if (!busy.length) { clearInterval(ytTicker); ytTicker = null; }
   }, 250);
 };
 
-// What the players report: that they are ready (commands now work), whether they are muted, their
-// video's time and their state (1 = playing, 0 = the video has ended)
-window.addEventListener("message", e => {
-  if (typeof e.data !== "string" || e.data.charAt(0) !== "{") return;
-  const id = Object.keys(YT_PLAYERS).find(k => YT_PLAYERS[k].frame.contentWindow === e.source);
-  if (!id) return;
-  const p = YT_PLAYERS[id];
-  let msg;
-  try { msg = JSON.parse(e.data); } catch (err) { return; }
-  const info = msg.info && typeof msg.info === "object" ? msg.info : {};
-  const state = msg.event === "onStateChange" ? msg.info : info.playerState;
-  if (!p.ready && (msg.event === "onReady" || msg.event === "initialDelivery" || state !== undefined)) {
-    p.ready = true;
-    // It autoplays: a player paused before it was ready is paused now
-    if (p.want === "pause" && !p.warm) ytCommand(p, "pauseVideo");
-  }
-  // The video cannot play here (removed, private, not embeddable: 100, 101, 150...): it never will
-  if (msg.event === "onError") p.error = Number(msg.info) || 1;
-  if (typeof info.muted === "boolean") p.muted = info.muted;
-  if (typeof state === "number") p.state = state;
-  // The video, as first reported with its own id (a live has no fixed length)
-  const data = info.videoData;
-  if (data && data.video_id === id && !p.duration) p.live = !!data.isLive;
-  if (typeof info.duration === "number" && info.duration > 0 && !p.duration && data && data.video_id === id) p.duration = info.duration;
-  // An ad. The player reports the AD's time as currentTime, running like the music's, and the ad's
-  // length in progressState (16 s, 30 s... where the video lasts an hour; a live has no end, so a
-  // short length is an ad there). Other signs: another video, a length that is not the video's,
-  // an event named after it. Meanwhile the video's time is taken as standing still: no picture
-  // (snow), no sound, the time reported not the video's.
-  const ps = info.progressState;
-  if (ps && typeof ps.duration === "number" && ps.duration > 0 && p.duration) {
-    p.ad = p.live ? ps.duration < 600 : Math.abs(ps.duration - p.duration) > 2;
-  } else if (data && data.video_id) p.ad = data.video_id !== id;
-  else if (typeof info.duration === "number" && p.duration && !p.live) p.ad = Math.abs(info.duration - p.duration) > 2;
-  if (/ad(start|break|play)/i.test(msg.event)) p.ad = true;
-  if (/ad(end|complete)/i.test(msg.event)) p.ad = false;
-  if (p.ad) p.movedAt = 0;
-  if (typeof info.currentTime === "number" && !p.ad) {
-    // The player reports only what changed, and it starts playing by itself (autoplay) before it
-    // listens: its "playing" state may never come, the state left at -1 (or 3) while the time runs.
-    // A time running forward by small steps, with no ad, is a video playing.
-    const step = info.currentTime - p.time;
-    // Only small steps forward count: the end of an ad may report one last time of its own (a jump)
-    if (p.state !== 1 && p.state !== 2 && p.state !== 0 && step > 0 && step < 1.5) p.state = 1;
-    if (step > 0.01 && step < 1.5 && p.state === 1) {
-      p.movedAt = performance.now();
-      p.music = true;
-    }
-    p.time = info.currentTime;
-    if (p.owner && p.owner.onTime && p.want === "play") p.owner.onTime(p.time);
-  }
-  // Warming up: the music has started (the ad, if any, is over), so it waits there, at the start
-  if (p.warm && p.music) {
-    p.warm = false;
-    if (p.want !== "play") {
-      ytCommand(p, "pauseVideo");
-      if (!p.live) { ytCommand(p, "seekTo", [0, true]); p.time = 0; }  // a live plays on from there
-    }
-  }
-  if (state === 0 && p.want === "play" && p.owner && p.owner.onEnd) p.owner.onEnd();
-  ytHear(p);
-});
-
-const ytWarm = id => {
-  if (YT_PLAYERS[id]) return;
-  const p = ytPlayer(id);
-  p.want = "pause";
-  p.warm = true;
+const ytMake = p => {
+  p.making = true;
+  const made = p.id;
+  ytApi().then(YT => {
+    new YT.Player(p.box.querySelector(".ythole > div"), {
+      host: YT_HOST, width: "100%", height: "100%", videoId: made,
+      playerVars: { autoplay: p.want === "play" ? 1 : 0, mute: p.sound ? 0 : 1, playsinline: 1, rel: 0, start: Math.floor(p.time) },
+      events: {
+        onReady: e => {
+          p.player = e.target;
+          p.making = false;
+          ytHear(p);
+          if (p.id !== made) ytLoad(p, p.id);  // another one was asked for meanwhile
+          else if (p.want === "play") p.player.playVideo();
+          else p.player.pauseVideo();
+          document.dispatchEvent(new CustomEvent("ytstate", { detail: p }));
+        },
+        onStateChange: e => { if (p.player) ytEvent(p, e.data); },
+        onAutoplayBlocked: () => { if (p.want === "play") ytBecome(p, "blocked"); },
+        onError: e => ytRefused(p, Number(e.data) || 1),
+      },
+    });
+  }).catch(() => { p.making = false; ytRefused(p, 0); });
 };
-const ytPlay = (id, owner, sound) => {
-  const p = ytPlayer(id);
+// Another video in the same player: browsers let it play on by itself, even in a tab nobody looks at
+const ytLoad = (p, id) => {
+  Object.assign(p, { id, time: YT_TIMES[id] || 0, live: false, duration: 0, ad: false, askedAt: performance.now() });
+  p.state = "";
+  ytBecome(p, "starting");
+  if (p.player) p.player.loadVideoById({ videoId: id, startSeconds: p.time });
+  else if (!p.making) ytMake(p);
+};
+const ytStart = (p, id, owner, sound) => {
   p.owner = owner;
   p.want = "play";
   p.sound = sound;
-  p.warm = false;
-  if (p.ready) ytCommand(p, "playVideo");
-  ytTick();
   ytHear(p);
+  if (p.id !== id || p.state === "error" || p.state === "idle") ytLoad(p, id);
+  else if (p.state === "paused" || p.state === "ended" || p.state === "blocked") {
+    if (p.state === "ended" && p.player) p.player.seekTo(0, true);
+    p.askedAt = performance.now();
+    ytBecome(p, "starting");
+    if (p.player) p.player.playVideo();
+  }
+  ytTick();
   return p;
 };
+const ytPlay = (id, owner, sound) => ytStart(ytSlot("main"), id, owner, sound);
+const ytClip = (id, owner, t) => {
+  YT_TIMES[id] = t || 0;
+  return ytStart(ytSlot("clip"), id, owner, false);
+};
+const ytHeld = (id, owner) => {  // the player of this video, if owner still has it
+  const p = ytOf(id);
+  return p && p.owner === owner ? p : null;
+};
 const ytPause = (id, owner) => {
-  const p = YT_PLAYERS[id];
-  if (!p || p.owner !== owner) return;
+  const p = ytHeld(id, owner);
+  if (!p) return;
   p.want = "pause";
-  if (p.ready && !p.warm) ytCommand(p, "pauseVideo");
-  ytHear(p);
+  if (p.player) p.player.pauseVideo();
+  p.ad = false;
+  if (p.state !== "error" && p.state !== "ended") ytBecome(p, "paused"); else ytShow(p);
 };
 const ytSound = (id, owner, on) => {
-  const p = YT_PLAYERS[id];
-  if (!p || p.owner !== owner) return;
+  const p = ytHeld(id, owner);
+  if (!p) return;
   p.sound = on;
   ytHear(p);
 };
 const ytSeek = (id, owner, t) => {
-  const p = YT_PLAYERS[id];
-  if (!p || p.owner !== owner || !p.ready) return;
-  ytCommand(p, "seekTo", [t, true]);
-  p.time = t;
+  const p = ytHeld(id, owner);
+  if (!p || !p.player || p.ad) return;
+  p.player.seekTo(t, true);
+  p.time = YT_TIMES[id] = t;
 };
 
 // A YouTube video played as a screen's track: the little a player uses of an <audio> (play(),
@@ -193,8 +265,7 @@ const ytTrack = (id, { muted = false } = {}) => {
     addEventListener(type, fn) { if (type === "ended") ended.push(fn); },
     drop() { ytPause(id, owner); },
   };
-  const p = ytPlay(id, owner, sound);
-  if (p.ready && p.state === 0) ytSeek(id, owner, 0);  // played to its end before: from the start
+  ytPlay(id, owner, sound);
   return track;
 };
 const musicTrack = (track, options) => (track.id ? ytTrack(track.id, options) : screenTrack(track.file, options));

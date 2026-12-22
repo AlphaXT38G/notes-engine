@@ -4,12 +4,13 @@
 // Christmas, Halloween, sakura), then the radios live, in one band. A tape is a YouTube video (`id`), an audio
 // file of notes-musics (`file`, its path there) or a live stream (`stream`), with its `icon`, its
 // `short` name for the cassette's label, its `name` and the `color` of the label; `live` when it
-// cannot be wound. A YouTube tape can be watched on the deck's video monitor (tapevideo.js); `video`
+// cannot be wound. The stage (stage.js) shows the video of a YouTube tape; `video`
 // gives another tape a YouTube video to show while it plays (an audio file of a long mix: the
 // video's id), or takes it away from a YouTube tape (`video: false`, for a short song). A band has a
 // `name` and a `short` name for the deck's counter.
 // More music: add tapes or bands here. The screens' track lists are defined by their files
 // (jazz.js, xmusic.js, hwmusic.js, skplayer.js), loaded before this one.
+// The lives of Lofi Girl on air now come first in the Lofi band (lofilives.js).
 const TAPE_BANDS = [
   { name: "Lofi", short: "LOFI", tapes: [
     { id: "_jH2oTNRe7g", icon: "🍂", short: "Autumn", name: "Cozy autumn lofi", color: "#d9622b" },

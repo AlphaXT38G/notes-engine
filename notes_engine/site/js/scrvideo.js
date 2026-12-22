@@ -1,6 +1,5 @@
 // ── Watching a video on a screen's music player: the television ──
-// What the day's cassette deck does with its VIDEO pill (tapevideo.js, tapemonitor.js), for the music
-// players of the screens: the Christmas turntable, the jazz bar's, the Halloween cocotte, the sakura
+// What the day's stage does (stage.js), for the music players of the screens: the Christmas turntable, the jazz bar's, the Halloween cocotte, the sakura
 // shamisen. Each screen gives its player a television of its own look, in a pair of files of its own
 // (scrtvxmas.js / .css, scrtvjazz, scrtvhw, scrtvsakura: its adapter and its look); what they share is
 // in four files, loaded in this order:
@@ -11,15 +10,15 @@
 //   scrvidfull.js   full screen, the window changing size, the F key
 // How it goes:
 // - a medallion set on the player (.svtrig, on a spot of it: `spot`), shown while the track on has a
-//   long video (videoLong(), tapevideo.js: a live, 20 min at least, or an audio file's `video`);
-//   pressed, the music plays and a ring turns around it while the video's player goes through its ad
-//   (the player's label says so), as the deck's LOAD;
+//   video (trackVideo(), videotools.js); pressed, the music plays and a ring turns around it until
+//   YouTube's player is there (the player's label says so), a moment the first time only;
 // - then the player turns into the television, in its corner, with the look's own transformation; its
 //   tube comes on with the look's own effect and shows the video, with a plate (track, counter) and
 //   keys (↺ ◀◀ ▶❚❚ ▶▶, next music, CRT, full screen, ⏏) that go away while the pointer rests; ⏏ turns
 //   it back into the player.
 // The sound stays the player's: a YouTube track's player is shown as it plays; an audio file's video
-// is a player of its own, muted, following the music's time. As on the deck, YouTube's <iframe>s never
+// is a player of its own, muted, following the music's time. An ad shows on the tube as it is, whole,
+// and takes the clicks (.svfront.ask: the keys move out of its Skip button's way). YouTube's <iframe>s never
 // move (they would load again, ad included): the one shown is laid exactly over the tube's place. It
 // cannot go inside the television, so the television is two layers around it: .svback (the cabinet,
 // under the picture) and .svfront (over the picture, laid on the tube: the plate, the keys, the snow,
@@ -40,8 +39,12 @@
 //   chrome    [w, h]: the cabinet's width and height besides the tube, in rem (to fit the window)
 const SV_ALL = [];
 const SV_FOLLOW = {};  // the owner of an audio file's video player (youtube.js)
-// The keys: the deck's glyphs (TAPE_KEYS, tapes.js and tapemonitor.js) under the screens' names
-const svGlyph = k => TAPE_KEYS.find(entry => entry[0] === k)[1];
+// The keys: the deck's glyphs (TAPE_KEYS, tapes.js) and three of the televisions' own
+const SV_GLYPHS = TAPE_KEYS.concat([
+  ["crt", "CRT"], ["eject", "⏏︎"],
+  ["full", '<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M5 6.5V3h4M15 3h4v3.5M19 9.5V13h-4M9 13H5V9.5"/></svg>'],
+]);
+const svGlyph = k => SV_GLYPHS.find(entry => entry[0] === k)[1];
 const SV_KEYS = [
   ["restart", svGlyph("restart"), "From the start"], ["rew", svGlyph("rew"), "Back 30 s"], ["play", "▶︎", "Play / pause"],
   ["ff", svGlyph("ff"), "Forward 30 s"], null, ["next", "⇄", "Next music"], ["crt", svGlyph("crt"), "Cathode ray look"],
@@ -78,7 +81,7 @@ const svRand = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
 const svTime = sv => {
   const m = sv.media();
   if (!m) return 0;
-  if (m.yt) return YT_PLAYERS[m.yt] ? YT_PLAYERS[m.yt].time : 0;
+  if (m.yt) return ytOf(m.yt) ? ytOf(m.yt).time : 0;
   return m.currentTime || 0;
 };
 const svSeek = (sv, t) => {
@@ -86,7 +89,7 @@ const svSeek = (sv, t) => {
   if (!m) return;
   t = Math.max(0, t);
   if (m.yt) {
-    const p = YT_PLAYERS[m.yt];
+    const p = ytOf(m.yt);
     if (p && !p.live) ytSeek(m.yt, p.owner, t);
   } else m.currentTime = isFinite(m.duration) ? Math.min(t, m.duration - .5) : t;
 };
@@ -95,7 +98,7 @@ const svSeek = (sv, t) => {
 // (all its HTML static, from its adapter; the track's name only ever goes in as text)
 const svScreen = cfg => {
   const sv = Object.assign({ on: false, out: false, lit: false, full: false, frame: null, box: null, placed: "", spotAt: "",
-    lostAt: 0, asked: 0, followed: "", timers: [] }, cfg);
+    asks: false, asked: 0, followed: "", timers: [] }, cfg);
   const make = (tag, cls, html) => {
     const el = document.createElement(tag);
     el.className = `${cls} ${sv.look}`;
@@ -118,7 +121,7 @@ const svScreen = cfg => {
     const key = e.target.closest(".svkey");
     if (key) SV_ACTIONS[key.dataset.key](sv);
   });
-  sv.rest = pointerRest(sv.front);  // the plate and keys go away while the pointer rests (tapemonitor.js)
+  sv.rest = pointerRest(sv.front);  // the plate and keys go away while the pointer rests (videotools.js)
   SV_ALL.push(sv);
   return sv;
 };
@@ -134,9 +137,13 @@ const SV_ACTIONS = {
   full: sv => svFull(sv, !sv.full),
   eject: sv => svClose(sv),
 };
-// The CRT look, the deck's (setCrt, tapemonitor.js: remembered), on every television too
-const svCrtOn = () => tapeDeck.classList.contains("crt");
+// The CRT look: an old tube's, on every television, remembered
+let svCrtLook = false;
+try { svCrtLook = localStorage.getItem("tape-crt") === "1"; } catch (e) {}
+const svCrtOn = () => svCrtLook;
 const svCrt = on => {
-  setCrt(on);
+  svCrtLook = on;
+  if (on) secretFound("crt");
+  try { localStorage.setItem("tape-crt", on ? "1" : "0"); } catch (e) {}
   SV_ALL.forEach(sv => sv.front.classList.toggle("crt", on));
 };

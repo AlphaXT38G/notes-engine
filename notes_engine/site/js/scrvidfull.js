@@ -1,8 +1,8 @@
 // ── Watching a video on a screen's music player: full screen and the window ──
 // The picture filling the window (black around it, the plate and keys larger: scrvideo.css), with the
-// browser's own full screen when it can (pageFullscreen, tapemonitor.js); the browser leaving it
+// browser's own full screen when it can (pageFullscreen, videotools.js); the browser leaving it
 // (Escape, its own way) brings the television back. The window changing size lays the television out
-// again. The F key puts it full screen or back, as on the deck's monitor.
+// again. The F key puts it full screen or back.
 const svFull = (sv, on) => {
   if (on === sv.full) return;
   sv.full = on;

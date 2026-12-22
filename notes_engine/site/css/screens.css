@@ -2,9 +2,21 @@
 /* The effects canvas of the screens (lightning, snow, stars...), drawn by js/fx.js. Over the page
    by default (the shows throw fire over it); a calm screen may put it behind (calm.css) */
 #metalfx{position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
-/* The YouTube players of the music (js/youtube.js: the cassettes, the Christmas mix): there,
-   playing, but out of sight and out of the way. Kept in the page once made, even paused */
-.ytplayer{position:fixed;left:0;bottom:0;width:200px;height:113px;opacity:0;pointer-events:none;z-index:-1;border:0}
+/* YouTube's player (js/youtube.js), kept in the page once made. The music of a screen plays on with it
+   out of sight; whenever it needs the visitor (.ytask: an ad to go through, a tap for the sound) it
+   comes in sight, in a card above the player of the bottom left corner, unless the stage (.onstage, stage.css) or a television
+   (.svscreen, scrvideo.css) shows it already */
+.ytplayer{position:fixed;left:1.1rem;bottom:11.5rem;width:20rem;height:11.25rem;opacity:0;pointer-events:none;z-index:-1}
+.ytplayer .ythole{position:absolute;left:0;top:0;width:100%;height:100%;background:#000}
+.ytplayer iframe{display:block;width:100%;height:100%;border:0}
+.ytplayer .ytsay{display:none}
+.ytplayer.ytask{pointer-events:auto}
+.ytplayer.ytask:not(.onstage):not(.svscreen){z-index:46;opacity:1;height:13.4rem;overflow:hidden;border-radius:10px;background:#16171b;box-shadow:0 10px 34px rgba(0,0,0,.45);transition:opacity .3s}
+.ytplayer.ytask:not(.onstage):not(.svscreen) .ythole{height:11.25rem}
+.ytplayer.ytask:not(.onstage):not(.svscreen) .ytsay{display:block;position:absolute;left:.8rem;right:.8rem;bottom:0;margin:0;color:#f2f2f4;font:600 .8rem/2.15rem system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.ytplayer{left:.75rem;width:min(20rem,calc(100vw - 1.5rem))}}
+/* No page scroll bar beside a picture in full screen (pageFullscreen, videotools.js) */
+html.tapefull{overflow:hidden}
 /* A stuck pointer (js/stuckpointer.js: the snowman's snowball, the spider's web): the sheet that
    hides the real one and catches the clicks, and the stuck one over it */
 .stuck-sheet{position:fixed;inset:0;z-index:80;cursor:none}
