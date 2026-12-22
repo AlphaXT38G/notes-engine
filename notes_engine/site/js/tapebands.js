@@ -1,7 +1,9 @@
 // ── The cassette deck's stations ──
-// What the day's cassette deck (tapes.js) plays, in bands, its "stations": the lofi mixes (mostly
-// YouTube), then the music of the screens (jazz bar, late night, metal show, epic finale,
-// Christmas, Halloween, sakura), then the radios live, in one band. A tape is a YouTube video (`id`), an audio
+// What the day's cassette deck (tapes.js) plays, in bands, its "stations": first the lofi without
+// advertising (nothing from YouTube: a file of notes-musics and the radios of Hamnava, which gives
+// their address to embed on https://hamnava.stream), then the lofi of YouTube, then
+// the music of the screens (jazz bar, late night, metal show, epic finale, Christmas, Halloween,
+// sakura), then the radios live, in one band. A tape is a YouTube video (`id`), an audio
 // file of notes-musics (`file`, its path there) or a live stream (`stream`), with its `icon`, its
 // `short` name for the cassette's label, its `name` and the `color` of the label; `live` when it
 // cannot be wound. The stage (stage.js) shows the video of a YouTube tape; `video`
@@ -10,12 +12,18 @@
 // `name` and a `short` name for the deck's counter.
 // More music: add tapes or bands here. The screens' track lists are defined by their files
 // (jazz.js, xmusic.js, hwmusic.js, skplayer.js), loaded before this one.
-// The lives of Lofi Girl on air now come first in the Lofi band (lofilives.js).
+// The lives of Lofi Girl on air now come first in the YouTube lofi band (LOFI_BAND, lofilives.js).
+const LOFI_BAND = 1;
 const TAPE_BANDS = [
-  { name: "Lofi", short: "LOFI", tapes: [
+  // no `video` here: YouTube would put its advertisements before it
+  { name: "Lofi, no ads", short: "NO ADS", tapes: [
+    { stream: "https://hamnava.stream/lofi/stream?_ic2=1", icon: "🎧", short: "Lofi", name: "Hamnava Lofi radio", color: "#3d7a24", live: true },
+    { file: "lofi/1-am-study-session.mp3", icon: "📚", short: "1 A.M.", name: "1 A.M. study session", color: "#5a5fc4" },
+    { stream: "https://hamnava.stream/chill/stream?_ic2=1", icon: "🌊", short: "Chill", name: "Hamnava Chill radio", color: "#2a8fa8", live: true },
+  ] },
+  { name: "Lofi YouTube", short: "LOFI", tapes: [
     { id: "_jH2oTNRe7g", icon: "🍂", short: "Autumn", name: "Cozy autumn lofi", color: "#d9622b" },
     { id: "XVFUtEh9zrY", icon: "☀️", short: "Summer", name: "Summer lofi", color: "#e8a92a" },
-    { file: "lofi/1-am-study-session.mp3", video: "MhuV4g-rMRU", icon: "📚", short: "1 A.M.", name: "1 A.M. study session", color: "#5a5fc4" },
     { id: "FJs41oeAnHU", icon: "🌃", short: "Tokyo", name: "Tokyo lofi hip hop night", color: "#2a8fa8" },
     { id: "09K79_bD6w0", icon: "📼", short: "Silence", name: "Japanese lofi night", color: "#7a4fb0" },
     { id: "rFZHOHl-L8A", icon: "📻", short: "Radio", name: "Lofi hip hop radio", color: "#c43d6a", live: true },

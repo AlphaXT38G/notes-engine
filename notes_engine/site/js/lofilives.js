@@ -1,5 +1,5 @@
 // ── The lofi lives on air ──
-// Every live of Lofi Girl, at the head of the deck's Lofi band (tapebands.js). Which ones are on air
+// Every live of Lofi Girl, at the head of the deck's YouTube lofi band (tapebands.js). Which ones are on air
 // changes (a live that starts again has another identifier), so they are read from YouTube when the
 // stage opens on the music (readLives(), stage.js), never before, and at most every LIVES_FRESH_MS; those
 // of the last time show at once. No key and no server: YouTube's own player lists the playlists of a
@@ -11,7 +11,7 @@ const LIVES_CHANNEL = "SJ4gkVC6NrvII8umztf0Ow";  // Lofi Girl's identifier, with
 const LIVES_LISTS = [["UULF", 5], ["UULV", 60]];
 const LIVES_KEY = "lofi-lives", LIVES_FRESH_MS = 5 * 60000, LIVES_ONE_MS = 4000, LIVES_TRIES = 3;
 const LIVES_COLORS = ["#2a8fa8", "#7a4fb0", "#c43d6a", "#3d7a24", "#c4561c", "#2f5d8a", "#8a5a08", "#17643a"];
-const LIVES_MIXES = TAPE_BANDS[0].tapes.slice();  // the band's own tapes, after the lives
+const LIVES_MIXES = TAPE_BANDS[LOFI_BAND].tapes.slice();  // the band's own tapes, after the lives
 let livesReading = null, livesAt = 0;
 
 // A live as a tape: the emoji of its title on the label, with its first words; a colour of its own that
@@ -24,7 +24,7 @@ const liveTape = ({ id, title }) => {
 };
 // The lives take their place in the band; the tape in the deck stays in it, at its new place
 const setLives = lives => {
-  const band = TAPE_BANDS[0], now = tapeBand === 0 ? tapeNow() : null;
+  const band = TAPE_BANDS[LOFI_BAND], now = tapeBand === LOFI_BAND ? tapeNow() : null;
   const tapes = lives.map(liveTape);
   const mixes = LIVES_MIXES.filter(tape => !tapes.some(live => live.id === tape.id));
   if (now && !tapes.concat(mixes).some(tape => tapeId(tape) === tapeId(now))) tapes.push(now);
@@ -118,6 +118,6 @@ const readLives = () => {
 (({ lives, at }) => { livesAt = at > Date.now() ? 0 : at; if (lives.length) setLives(lives); })(livesKnown());
 // The tape remembered may be a live, known only now
 try {
-  const saved = localStorage.getItem("tape"), i = TAPE_BANDS[0].tapes.findIndex(tape => tapeId(tape) === saved);
-  if (i >= 0) { tapeBand = 0; tapeAt = i; }
+  const saved = localStorage.getItem("tape"), i = TAPE_BANDS[LOFI_BAND].tapes.findIndex(tape => tapeId(tape) === saved);
+  if (i >= 0) { tapeBand = LOFI_BAND; tapeAt = i; }
 } catch (e) {}

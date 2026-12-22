@@ -53,8 +53,9 @@ const stagePlace = () => {
 };
 const stageState = () => {
   const p = stageMain(), tape = tapeNow();
-  if (!tapeSrc) return "";
+  if (!tapeSrc) return tapeSilent ? "No answer, try another one" : "";
   if (p && ytSay(p)) return ytSay(p);
+  if (!p && tapePlaying && tapeSrc.readyState < 3) return "Starting…";
   return tapePlaying ? (tape.live ? "Live now" : "Playing") : "Paused";
 };
 const paintStage = () => {
@@ -106,7 +107,7 @@ const paintStageList = () => {
     stageDrawn = drawn;
     drawStageRows(band.tapes);
   }
-  const say = stageBand !== 0 ? "" : livesReading ? "Asking YouTube which lives are on air…" : "";
+  const say = stageBand !== LOFI_BAND ? "" : livesReading ? "Asking YouTube which lives are on air…" : "";
   stagePart(".ssay").textContent = say;
   stagePart(".ssay").hidden = !say;
   paintStage();
@@ -145,7 +146,7 @@ const setStage = open => {
   stagePart(".sb.small").focus({ preventScroll: true });
   stageTicker = setInterval(stageTick, 250);
   stageTick();
-  if (stageBand === 0) readLives();
+  if (stageBand === LOFI_BAND) readLives();
 };
 const STAGE_ACTIONS = {
   prev: () => swapTape(tapeBand, (tapeAt - 1 + TAPE_BANDS[tapeBand].tapes.length) % TAPE_BANDS[tapeBand].tapes.length),
@@ -163,7 +164,7 @@ stage.addEventListener("click", e => {
     paintStageList();
     stageTracks.scrollTop = 0;
     stageTabs.children[stageBand].focus({ preventScroll: true });
-    if (stageBand === 0) readLives();
+    if (stageBand === LOFI_BAND) readLives();
   } else {
     const i = TAPE_BANDS[stageBand].tapes.findIndex(tape => tapeId(tape) === b.parentElement.dataset.id);
     if (stageBand === tapeBand && i === tapeAt && tapeSrc) TAPE_ACTIONS.play();

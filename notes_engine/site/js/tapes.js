@@ -15,14 +15,15 @@
 // music. The chosen tape is remembered; a screen (jazz bar, Christmas...) takes the deck away, and
 // it comes back stopped with the day.
 // The tape in the deck: band and tape in it, remembered by what the tape plays, since the lives on air
-// change (lofilives.js); "band:tape", by numbers, is how it was remembered before
+// change (lofilives.js); "band:tape", by numbers, is how it was remembered before the station without
+// advertising, which took the first place
 const tapeId = tape => tape.id || tape.file || tape.stream;
 let [tapeBand, tapeAt] = (() => {
   try {
     const saved = localStorage.getItem("tape") || "";
     if (/^\d+:\d+$/.test(saved)) {
       const [b, t] = saved.split(":").map(Number);
-      if (TAPE_BANDS[b] && TAPE_BANDS[b].tapes[t]) return [b, t];
+      if (TAPE_BANDS[b + 1] && TAPE_BANDS[b + 1].tapes[t]) return [b + 1, t];
     }
     for (let b = 0; b < TAPE_BANDS.length; b++) {
       const t = TAPE_BANDS[b].tapes.findIndex(tape => tapeId(tape) === saved);
@@ -32,6 +33,8 @@ let [tapeBand, tapeAt] = (() => {
   return [0, 0];
 })();
 let tapeSrc = null, tapeReady = false, tapePlaying = false, tapeTime = 0, tapeTell = null;
+const TAPE_STILL_MS = 8000;
+let tapeSilent = false;  // the last file or radio did not answer (said on the stage)
 let tapeSwapping = false, tapeTimers = [], tapeFlashUntil = 0;
 const tapeNow = () => TAPE_BANDS[tapeBand].tapes[tapeAt];
 const tapeNext = () => (tapeAt + 1) % TAPE_BANDS[tapeBand].tapes.length;
@@ -120,6 +123,7 @@ const tapeStop = () => {  // the tape out of the deck: a YouTube player waits, p
 };
 const tapeStart = () => {
   const tape = tapeNow();
+  tapeSilent = false;
   if (tape.id) {
     tapeSrc = { yt: true };
     tapeReady = true;  // what is asked before the player is ready waits in youtube.js
@@ -130,6 +134,30 @@ const tapeStart = () => {
   tapeReady = true;
   track.addEventListener("timeupdate", () => { if (tapeSrc === track) { tapeTime = track.currentTime; paintCounter(); } });
   track.addEventListener("ended", () => { if (tapeSrc === track && tapePlaying) swapTape(tapeBand, tapeNext()); });
+  // One that does not answer: the deck stops, instead of turning in silence
+  const silent = () => {
+    if (tapeSrc !== track) return;
+    tapeStop();
+    tapePlaying = false;
+    tapeSilent = true;
+    paintTapes();
+  };
+  track.addEventListener("error", silent);
+  if (tape.stream) {
+    // A radio that stays still is asked once more (the same <audio>, which the visitor's click let play)
+    let last = 0, asked = false;
+    const watch = setInterval(() => {
+      if (tapeSrc !== track) { clearInterval(watch); return; }
+      const still = tapeTime === last;
+      last = tapeTime;
+      if (!still) { asked = false; return; }
+      if (asked) { silent(); return; }
+      asked = true;
+      last = tapeTime = 0;  // the reload puts it back there, which is no progress
+      track.src = tape.stream;
+      track.play().catch(() => {});
+    }, TAPE_STILL_MS);
+  }
   track.play().catch(() => {});
 };
 const tapePlay = () => {
