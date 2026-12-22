@@ -103,7 +103,9 @@ let svTicker = null;
 const svWake = on => {
   clearInterval(svTicker);
   svTicker = on ? setInterval(svTick, 250) : null;
-  svTick();
+  // The medallion is placed from where the player is laid out: at the next frame, with the whole
+  // screen in place, rather than in the middle of the change (the page would be laid out twice)
+  if (on) requestAnimationFrame(svTick); else svTick();
 };
 document.addEventListener("phase", e => svWake(!!e.detail));
 

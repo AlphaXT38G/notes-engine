@@ -397,6 +397,6 @@ document.addEventListener("sakura", e => setSakura(e.detail));
 document.addEventListener("phase", () => {
   if (!skOn || skNight() === skWasNight) return;
   skWasNight = skNight();
-  skRelight(true);
+  skRelight(false);  // already lit for this hour when the screen has just come
   skEach("night", skWasNight);
 });

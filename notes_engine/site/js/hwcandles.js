@@ -141,7 +141,7 @@ hwPart({
     HW_CANDLES.forEach((c, i) => hwCandlePaint(i));
     row.append(hwWaxBar, hwCandles);
     view.append(hwWaxView, hwCandleSolo);
-    hwCandlePlace();
+    requestAnimationFrame(hwCandlePlace);  // once the whole scene is there: measured now, the page would be laid out twice
     addEventListener("resize", hwCandlePlace);
   },
   off() {

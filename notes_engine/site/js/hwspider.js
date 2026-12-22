@@ -78,7 +78,7 @@ const hwWebStep = dt => {
   if (!under.pinned) under.y += 90 * dt * dt;  // the spider's weight
   for (let n = 0; n < 4; n++) {
     for (const [a, b, len] of hwWebLinks) {
-      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;  // Math.hypot is far slower, and this runs 50 000 times to settle the web
       if (d <= len) continue;  // a thread pulls, it never pushes
       const f = (d - len) / d * .5;
       if (!a.pinned) { a.x += dx * f; a.y += dy * f; }
