@@ -247,7 +247,8 @@ fxLayers.push({
 // is removed when the calm night ends.
 const CALM_VOLUME = .6;
 let calmTrack = null, calmPlaying = false;
-let calmAudio = null;  // { ac, master, timer, birdAt }: the birds' Web Audio, while the calm night runs
+let calmAudio = null;  // { ac, master, birdAt }: the birds' Web Audio, made when the first one sings
+let calmBirds = null;  // their timer, while the calm night runs
 const calmMuted = () => !!calmTrack && calmTrack.muted;
 const calmClock = how => { if (calmAudio) calmAudio.ac[how](); };  // "resume" / "suspend" the birds' audio
 const paintCalmVolume = () => { calmTrack.volume = CALM_VOLUME * (1 - calmDawn * .5); };  // lower as the dawn comes
@@ -279,22 +280,28 @@ const calmBird = (ac, out, t) => {
     t += len + .03 + Math.random() * .08;
   }
 };
+// Opening the sound card holds the page up (over a second on some computers): not when the screen
+// comes, only once a bird is about to sing
 const startCalmBirds = () => {
-  if (calmAudio || !window.AudioContext) return;
-  const ac = new AudioContext(), master = ac.createGain();
-  master.gain.value = .5;
-  master.connect(ac.destination);
-  const audio = calmAudio = { ac, master, birdAt: 0 };
-  audio.timer = setInterval(() => {
-    if (calmDawn <= .45 || ac.state !== "running" || ac.currentTime < audio.birdAt) return;
+  if (calmBirds || !window.AudioContext) return;
+  calmBirds = setInterval(() => {
+    if (calmDawn <= .45 || !calmPlaying || calmMuted() || !screenGesture()) return;
+    if (!calmAudio) {
+      const ac = new AudioContext(), master = ac.createGain();
+      master.gain.value = .5;
+      master.connect(ac.destination);
+      calmAudio = { ac, master, birdAt: 0 };
+    }
+    const { ac, master } = calmAudio;
+    if (ac.state !== "running" || ac.currentTime < calmAudio.birdAt) return;
     calmBird(ac, master, ac.currentTime + .05);
-    audio.birdAt = ac.currentTime + 4 + Math.random() * 10;
+    calmAudio.birdAt = ac.currentTime + 4 + Math.random() * 10;
   }, 500);
 };
 const stopCalmBirds = () => {
-  if (!calmAudio) return;
-  clearInterval(calmAudio.timer);
-  calmAudio.ac.close();
+  clearInterval(calmBirds);
+  calmBirds = null;
+  if (calmAudio) calmAudio.ac.close();
   calmAudio = null;
 };
 
