@@ -39,12 +39,12 @@ const makeLook=o=>{const W=1024,H=2048,c=mk(W,H),g=c.getContext('2d'),pos=[],uv=
 const makeBody=look=>({look,B:new Float32Array(BONES.length*6),np:new Float32Array(NN*2),nv:new Float32Array(NN*2),nt:new Float32Array(NN*2),no:new Float32Array(NN*2),nf:new Float32Array(NN*2),hp:new Float32Array(8),hv:new Float32Array(8),ho:new Float32Array(8),on:false,rx:0,ry:0,out:new Float32Array(look.nv*2),vb:gl.createBuffer(),flip:[1,0,0,0,1,0]});
 const setBones=(o,b)=>{const B=o.B,p=(n,m)=>B.set(m,BI[n]*6);p('ROOT',b.ROOT);p('TOR',b.TOR);p('HEAD',b.HEAD);p('HAT',b.HAT);p('FAR',b.FAR);p('SAYA',b.SAYA);p('SW',b.SW);p('BLADE',b.blade);
  p('LU',b.L.U);p('LL',b.L.L);p('LF',b.L.F);p('RU',b.R.U);p('RL',b.R.L);p('RF',b.R.F);p('NU',b.N.U);p('NL',b.N.L);p('SU',b.S.U);p('SL',b.S.L);o.flip=b.FLIP;o.vis=b.q.vis>.5;o.arm=b.q.arm>.02};
-// cloth and hair on springs. dx: how far he moved on the ground since the last time (the cloth stays behind)
-const simBody=(o,b,t,dt,wind,dx)=>{const B=o.B,T=o.nt,P=o.np,V=o.nv,F=o.nf,hp=o.hp,hv=o.hv;
+// cloth and hair on springs. dx, dy: how far he moved since the last time (the cloth stays behind)
+const simBody=(o,b,t,dt,wind,dx,dy=0)=>{const B=o.B,T=o.nt,P=o.np,V=o.nv,F=o.nf,hp=o.hp,hv=o.hv;
  for(let i=0;i<NN;i++){let x=0,y=0;for(const [m,wx,wy,w] of netL[i]){x+=B[m]*wx+B[m+1]*wy+B[m+2]*w;y+=B[m+3]*wx+B[m+4]*wy+B[m+5]*w}T[2*i]=x;T[2*i+1]=y}
  const ht=o.ht||(o.ht=new Float32Array(8));HK.forEach((k,i)=>{const h=HEMS[k],m=BI[h[0]]*6;ht[2*i]=B[m]*h[1]+B[m+1]*h[2]+B[m+2];ht[2*i+1]=B[m+3]*h[1]+B[m+4]*h[2]+B[m+5]});
  const rx=B[0]*555+B[1]*900+B[2],ry=B[3]*555+B[4]*900+B[5];
- if(!o.on){o.on=true;P.set(T);V.fill(0);hp.set(ht);hv.fill(0)}else{const cx=(rx-o.rx)*.8+Math.max(-160,Math.min(160,dx))*.22,cy=(ry-o.ry)*.8;for(let i=0;i<NN;i++){P[2*i]+=cx;P[2*i+1]+=cy}for(let i=0;i<4;i++){hp[2*i]+=cx;hp[2*i+1]+=cy}}
+ if(!o.on){o.on=true;P.set(T);V.fill(0);hp.set(ht);hv.fill(0)}else{const cx=(rx-o.rx)*.8+Math.max(-160,Math.min(160,dx))*.22,cy=(ry-o.ry)*.8-Math.max(-130,Math.min(130,dy))*.34;for(let i=0;i<NN;i++){P[2*i]+=cx;P[2*i+1]+=cy}for(let i=0;i<4;i++){hp[2*i]+=cx;hp[2*i+1]+=cy}}
  o.rx=rx;o.ry=ry;
  for(let i=0;i<NN;i++){const q=net[i],ph=t*3.3-q.x*.010-q.y*.0065,W=wind*q.w*q.k;F[2*i]=W*(9*Math.sin(ph)+5*Math.sin(ph*.57+2)+5);F[2*i+1]=W*(13*Math.sin(ph*1.05+.9)+6*Math.sin(ph*1.7)-3)}
  const n=Math.max(1,Math.ceil(dt/.0085)),h=dt/n;

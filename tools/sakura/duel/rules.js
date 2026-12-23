@@ -11,9 +11,13 @@
   const seq=(...q)=>{for(const k of q){for(let i=0;i<70&&!(me().touched&&me().mv);i++)run(1);if(typeof k==='function')k();else{dn(k);run(2);up(k)}run(3)}};
   me().ki=300;tap('L');run(4);seq('M','H','S','U');run(260);ok(a+' léger-moyen-fort-technique-ultime',best>=4,best+' coups, vie '+Math.round(him().hp));
   go(a);best=0;dn('d');step(2);dn('H');run(2);up('H');up('d');for(let i=0;i<60&&!me().touched;i++)run(1);dn('u');run(3);up('u');for(let i=0;i<40&&me().st!=='air';i++)run(1);for(const k of'LMH'){dn(k);run(12);up(k)}run(60);ok(a+' lancé puis aérien',best>=4,best+' coups');
-  go(a);const y0=[];dn('u');step(3);up('u');for(let i=0;i<60;i++){step(1);y0.push(-me().y)}ok(a+' saut',Math.max(...y0)>600,Math.round(Math.max(...y0)))
+  go(a);const y0=[];dn('u');step(3);up('u');for(let i=0;i<60;i++){step(1);y0.push(-me().y)}ok(a+' saut',Math.max(...y0)>950,Math.round(Math.max(...y0)));go(a,1500);dn('u');step(3);up('u');step(16);tap('S');const dv=me().mv&&me().mv.key,h0=him().hp;ok(a+' technique en l’air',dv==='jS',dv);step(120);ok(a+' retombe sur ses pieds',me().y===0&&me().st==='idle',me().st)
+  go(a,1000);dn('H');step(3);dn('S');step(2);let got='';for(let i=0;i<50;i++){step(1);if(me().mv&&me().mv.key.startsWith('sp'))got=me().mv.key}up('S');up('H');ok(a+' S avec V encore enfoncé',got.startsWith('sp1'),got);
   for(const s of['sp1','sp2','sp3','sp4']){go(a,900);const h=me().max;me().ki=0;if(s!=='sp1')dn(s==='sp2'?'d':s==='sp3'?'r':'l');step(1);dn('S');step(2);up('S');for(const k of'dlr')up(k);const m=me().mv&&me().mv.key;step(150);ok(a+' '+s,m&&m.startsWith(s),me().st+' '+Math.round(him().max-him().hp))}}
  if(window.PART!==undefined&&window.PART<2){window.BOT2=null;return JSON.stringify({KO:ko,ok:out,ER:window.ER})}
+ {go('ronin',3000);dn('r');step(3);up('r');step(3);dn('r');step(24);const r=me().st,x=me().x;step(20);const v=(me().x-x)*3;up('r');step(3);const k=me().st;step(30);ok('course puis freinage',r==='run'&&k==='skid'&&me().st==='idle',r+' '+Math.round(v)+'/s '+k)}
+ {go('ronin',700);dn('u');dn('r');step(3);up('u');step(80);up('r');step(20);ok('salto par-dessus lui',me().x>him().x&&me().f<0,Math.round(me().x-him().x)+' '+me().f)}
+ {go('ronin');me().ki=0;tap('U');step(5);ok('ultime sans barre : le jeu le dit',document.querySelector('.l .word').textContent.includes('2 barres'))}
  const mot=(name,ks,want)=>{go('ronin',1500);for(const st of ks){for(const k of'lrud')up(k);for(const k of st)dn(k);step(3)}dn('M');step(2);up('M');for(const k of'lrud')up(k);const m=me().mv&&me().mv.key;ok('motif '+name,m&&m.startsWith(want),m)};
  mot('236',['d','dr','r'],'sp1');mot('623',['r','d','dr'],'sp2');mot('214',['d','dl','l'],'sp3');mot('22',['d','','d'],'sp4');me().ki=300;
  const def=(name,id,keys,test,D=620)=>{go('ronin',D);const h=me().hp;for(const k of keys)dn(k);step(4);strike(id);step(70);ok(name,test(h-me().hp),Math.round(h-me().hp));for(const k in K)up(k)};

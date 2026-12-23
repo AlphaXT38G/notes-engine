@@ -1,5 +1,8 @@
 // ── The rules: states, inputs, hits, parries, scenes ──
 const F0=1480,ARENA=2100,GRAV=6400,FR=1/60;
+// a jump: how high, for a fighter whose `jump` is 2400; fast up, a breath at the top, faster down
+const JUMP_H=1230,G_UP=11800,G_TOP=7200,G_DOWN=13200;
+const airG=p=>p.hop?GRAV*1.28:p.vy<-800?G_UP:p.vy<700?G_TOP:G_DOWN;
 const HURT_W=150,KI_MAX=300,RANKS={L:1,M:2,H:3,K:2};
 let me,him,shots=[],traps=[],fx=[],hs=0,shk=0,slowF=0,slowK=1,clk=0,phase='off',pt=0,round=1,timer=90,scene_=null,cine=null,ink=0,inkT=0,dim=0,dimT=0,redMoon=0,mode='vs',level=1,wash_=0,washRGB='255,255,255';
 const cam={x:0,y:0,v:.36,fx:0,fy:760,z:0,punch:0};
@@ -9,7 +12,7 @@ const makeFighter=(id,x,f)=>{const c=buildFighter(id);return{id,c,x,y:0,vx:0,vy:
 const play_=(p,anim,bl=4)=>{for(const k of PK)p.qf[k]=p.q[k];p.bl=bl;p.bt=0;p.anim=anim;p.s=0;p.lastRx=0;p.trail.push(null)};
 const setSt=(p,st,po,bl)=>{p.st=st;p.mv=null;p.stT=0;if(po&&p.po!==po||st==='block'||st==='hit'){p.po=po;play_(p,p.c.po[po],bl)}};
 const down_=p=>p.st==='down'||p.st==='rise'||p.st==='lose';
-const free=p=>p.st==='idle'||p.st==='crouch'||p.st==='guard';
+const free=p=>p.st==='idle'||p.st==='run'||p.st==='skid'||p.st==='crouch'||p.st==='guard';
 const say4=(p,s,cls)=>UI.word(p,s,cls);
 const washIt=(rgb,a)=>{washRGB=rgb;wash_=Math.max(wash_,a)};
 const spk=(x,y,n,v,c,up=0,g=1300)=>{if(fx.length>260)return;for(let i=0;i<n;i++){const a=Math.random()*TAU,s=v*rnd(.2,1);fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-up,g:c==='dust'?250:g,a:0,l:rnd(.25,.62),c,w:rnd(3,8)})}};
@@ -65,19 +68,21 @@ const ko=(p,o,m)=>{o.hp=0;p.ki=Math.min(KI_MAX,p.ki+20);const last=p.wins>=1||mo
 const endRound=(p,o,m)=>{if(phase==='ko')return;phase='ko';pt=0;p.wins++;UI.marks();hs=20;slowF=1.3;slowK=.28;shk=34;washIt('255,255,255',.85);kanji('斬','#d3122b',900);SND.drum(1.3);SND.steel();UI.koName(p);if(!scene_){o.vy=-1500;o.y=Math.min(o.y,-2);o.vx=p.f*780;setSt(o,'juggle','fly',3)}};
 // ── moves ──
 const startMove=(p,m)=>{p.st='move';p.po='';p.mv=m;p.stT=0;p.hits=0;p.touched=false;p.arm=false;p.evI=0;play_(p,m.anim,m.rank>1?4:2);if(p.y===0)p.vx=0;if(m.inv)p.inv=0;if(m.name&&m.rank===4){UI.move(p,m.name);SND.swish(.5)}if(m.ghost||m.rank>=4)p.gT=.3};
-const pickMove=(p,c)=>{const d=p.c0,b=c.id,V=p.c.mv;if(b==='sp1'||b==='sp2'||b==='sp3'||b==='sp4')return V[b+(c.s||0)];if(p.y<0)return V['j'+b]||(b==='jL'?V.jL:null);if(b==='H'&&d.dir===p.f&&!d.down)return V.fH;return V[(d.down?'c':'')+b]||V[b]};
-const cancels=(p,m)=>{const a=p.mv;if(!a||!p.touched||a.noHit||a.rank>=4)return false;if(p.s>a.st+a.ac+(m.rank>3?12:9))return false;return m.rank>a.rank||m.rank===a.rank&&(a.rank===1?p.chain<3&&m.key!==a.key||a.key==='L'&&p.chain<3:!!a.kick!==!!m.kick)};
+const pickMove=(p,c)=>{const d=p.c0,b=c.id,V=p.c.mv;if(b==='sp1'||b==='sp2'||b==='sp3'||b==='sp4')return p.y<0?V.jS:V[b+(c.s||0)];if(p.y<0)return b==='S'?V.jS:V['j'+b]||(b==='jL'?V.jL:null);if(b==='H'&&d.dir===p.f&&!d.down)return V.fH;return V[(d.down?'c':'')+b]||V[b]};
+const cancels=(p,m)=>{const a=p.mv;if(!a||a.noHit||a.rank>=4)return false;
+ // a technique also comes out of a blow that met nothing, once it is over
+ if(!p.touched)return m.rank===4&&p.s>a.st+a.ac;if(p.s>a.st+a.ac+(m.rank>3?12:9))return false;return m.rank>a.rank||m.rank===a.rank&&(a.rank===1?p.chain<3&&m.key!==a.key||a.key==='L'&&p.chain<3:!!a.kick!==!!m.kick)};
 const doCmd=(p,c)=>{const o=other(p),air=p.y<0;
- if(c.id==='super'){if(air||p.ki<200||phase!=='fight')return false;const ok=free(p)||p.st==='move'&&p.touched&&p.mv.rank<5||p.free>0;if(!ok)return false;p.ki-=200;p.f=o.x>p.x?1:-1;cineStart(p);startMove(p,p.c.mv.super);return true}
+ if(c.id==='super'){if(p.ki<200&&phase==='fight'&&p===me&&!(p.sayT>clk)){p.sayT=clk+.8;say4(p,'Ultime : 2 barres','bad')}if(air||p.ki<200||phase!=='fight')return false;const ok=free(p)||p.st==='move'&&p.touched&&p.mv.rank<5||p.free>0;if(!ok)return false;p.ki-=200;p.f=o.x>p.x?1:-1;cineStart(p);startMove(p,p.c.mv.super);return true}
  if(c.id==='dash'||c.id==='bdash'){if(air)return false;
   if(p.st==='move'&&p.touched&&p.mv.rank<4&&p.ki>=100&&c.id==='dash'){p.ki-=100;p.f=o.x>p.x?1:-1;setSt(p,'dash','dash',2);p.gT=.3;hs=8;dim=.4;ring(p.x,F0-800,620,p.c.glow,.4);say4(p,'Rupture','good');SND.bell();return true}
   if(!free(p)||p.cd>0)return false;setSt(p,c.id,c.id,2);if(c.id==='bdash'){p.inv=.18;p.dodged=false}p.gT=.24;p.cd=.1;SND.swish(.6);spk(p.x,F0,12,500,'dust',90);return true}
  if(c.id==='parry'){if(air)return false;if(p.st==='block'){if(p.ki<100)return false;p.ki-=100;say4(p,'Contre-garde','good');setSt(p,'idle','stand');p.f=o.x>p.x?1:-1;startMove(p,{...p.c.mv.H,st:5,anim:compile(p.c.S,[[3,'l',{vis:1,...SIDE}],[6,'x',{...FLAT,...feet(p.c.S,-160),vis:1}],[18,'l',{}],[34,'s',{...p.c.S,...feet(p.c.S,-160)}]],35),len:35,ac:5,rc:25,inv:[0,9],kd:1,dmg:45});return true}
   if(!free(p)&&!(p.free>0)&&!(p.st==='beat'))return false;p.f=o.x>p.x?1:-1;setSt(p,'parry','parry',1);p.held=false;return true}
- if(c.id==='jump'){if(!free(p)&&!(p.st==='move'&&p.touched&&p.mv.launch&&p.mv.key==='cH'))return false;p.jd=c.dir||0;p.air={};setSt(p,'pre','pre',2);return true}
+ if(c.id==='jump'){if(!free(p)&&!(p.st==='move'&&p.touched&&p.mv.launch&&p.mv.key==='cH'))return false;p.jd=c.dir||0;p.air={};p.hop=p.st==='move';p.jr=p.st==='run';if(p.hop||!p.jr)p.vx=0;setSt(p,'pre','pre',2);return true}
  if(c.id==='throw'){if(air||!free(p)&&!(p.free>0))return false;p.f=o.x>p.x?1:-1;p.vx=0;setSt(p,'grab','grab',2);return true}
  const m=pickMove(p,c);if(!m)return false;
- if(air){if(m.rank>3)return false;const ok=p.st==='air'||p.st==='move'&&p.mv.air&&p.touched&&m.rank>=p.mv.rank&&!p.air[m.key];if(!ok||p.air[m.key])return false;p.air[m.key]=1;startMove(p,m);return true}
+ if(air){if(m.rank>3&&!m.dive)return false;const ok=p.st==='air'||p.st==='move'&&p.mv.air&&!p.mv.dive&&p.touched&&m.rank>=p.mv.rank;if(!ok||p.air[m.key])return false;p.air[m.key]=1;startMove(p,m);return true}
  if(free(p)||p.free>0&&p.st==='beat'){p.chain=1;p.f=o.x>p.x?1:-1;startMove(p,m);return true}
  if(p.st==='move'&&cancels(p,m)){p.chain=m.rank===p.mv.rank?p.chain+1:1;startMove(p,m);return true}
  return false};
@@ -114,24 +119,40 @@ const stepScene=(f)=>{const c=scene_;const {p,v}=c;c.t+=f;const dm=n=>{p.combo++
 const cineStart=p=>{cine={p,t:0};dim=.9;SND.bell();SND.drum(1);kanji(p.c.kanji,'rgb('+p.c.glow+')',800);UI.super(p)};
 // ── one step of one fighter. c: what he asks for ──
 const control=(p,c,d)=>{const o=other(p);p.c0=c;p.back=c.dir===-p.f;p.low=!!c.down;p.techT=c.cmd&&c.cmd.id==='throw'?.15:Math.max(0,(p.techT||0)-d);
- if(c.cmd)p.buf={...c.cmd,t:c.cmd.id[0]==='s'?.2:.14};if(p.buf){if(doCmd(p,p.buf))p.buf=null;else if((p.buf.t-=d)<=0)p.buf=null}
+ if(c.cmd)p.buf={...c.cmd,t:c.cmd.id[0]==='s'?.36:.16};if(p.buf){if(doCmd(p,p.buf))p.buf=null;else if((p.buf.t-=d)<=0)p.buf=null}
  if(p.st==='parry'){p.held=p.stT>11&&c.parry;if(p.held){p.ki=Math.max(0,p.ki-d*70)}if(p.stT>(p.held&&p.ki>0?60:20)){setSt(p,'idle','stand',5);p.cd=.05}return}
  if(!free(p))return;
- if(Math.abs(o.x-p.x)>40&&o.st!=='scene'){const f=o.x>p.x?1:-1;if(f!==p.f){p.f=f;p.back=c.dir===-f}}
+ if(Math.abs(o.x-p.x)>40&&o.st!=='scene'){const f=o.x>p.x?1:-1;if(f!==p.f){p.f=f;p.back=c.dir===-f;p.turn=1;if(p.st==='run')setSt(p,'idle','stand',6)}}
  // he holds back while a blow comes: the guard goes up by itself
  const threat=p.back&&(o.mv&&!o.mv.counter&&o.s<o.mv.st+(o.mv.ac||0)+2&&Math.abs(o.x-p.x)<(o.mv.reach||900)+520||shots.some(q=>q.own===o&&(p.x-q.x)*q.f>-100&&Math.abs(p.x-q.x)<900)||traps.some(q=>q.own===o&&q.t>.35&&Math.abs(q.x-p.x)<420));
  if(threat){p.vx=0;const k=c.down?'cguard':'guard';if(p.po!==k)setSt(p,'guard',k,3);return}
+ // he runs as long as the way is held and there is room, then brakes
+ if(p.st==='run'){if(c.dir===p.f&&!c.down&&(o.x-p.x)*p.f>760){p.vx+=(p.f*p.c.walk*2.5-p.vx)*Math.min(1,d*9);return}if(!c.down&&c.dir!==-p.f){setSt(p,'skid','skid',3);return}}
+ if(p.st==='skid'&&!c.down&&p.stT<11){p.vx*=Math.exp(-d*13);return}
  if(c.down){if(p.st!=='crouch'||p.po!=='crouch')setSt(p,'crouch','crouch',5);p.vx=0;return}
  if(p.st!=='idle'||p.po!=='stand')setSt(p,'idle','stand',6);
  const w=c.dir?c.dir*(c.dir===p.f?p.c.walk:p.c.back):0;p.vx+=(w-p.vx)*Math.min(1,d*16)};
 const posed=(p,t,out)=>{const q=out;evalAnim(p.anim,p.s,q);
- if(p.st==='idle'&&p.po==='stand'||phase==='pick'){const k=cl(Math.abs(p.vx)/300),a=p.walk,b=Math.sin(t*2.3+(p===me?0:2));q.Lx+=Math.sin(a)*150*k;q.Rx-=Math.sin(a)*150*k;q.Ly-=Math.max(0,Math.cos(a))*58*k;q.Ry-=Math.max(0,-Math.cos(a))*58*k;q.ry+=Math.abs(Math.sin(a))*18*k+6*b;q.tA-=.05*k*Math.sign(p.vx*p.f||1);if(q.vis>.5){q.hy+=8*b;q.sw+=.018*b}}
+ const run=p.st==='run',on=run||p.st==='idle'&&p.po==='stand'||phase==='pick';
+ if(on){const G=p.c.G,k=cl(Math.abs(p.vx)/(run?900:330)),b=Math.sin(t*2.1+(p===me?0:2)),b2=Math.sin(t*1.05+(p===me?0:2)),still=1-k,s=G.s*(run?1.45:1),up=G.up*(run?2.6:1),st=run?.36:.6;
+  // each foot: set down in front, carried back by the ground, then lifted and thrown forward
+  const foot=(u,n)=>{u-=Math.floor(u);let x,y=0,r=0;if(u<st){const v=u/st;x=-s+2*s*v;r=v<.18?-.30*(1-v/.18):v>.72?.75*(v-.72)/.28:0;if(v>.72)y=-46*(v-.72)/.28}else{const v=(u-st)/(1-st),e=v*v*(3-2*v);x=s-2*s*e;y=-46*(1-v)-Math.sin(v*Math.PI)*up*(run?1.15-.5*v:1);r=.75*(1-v)*(1-v)-.30*v*v}
+   q[n+'x']+=(x-(run?0:q[n+'x']*.62))*k;q[n+'y']+=y*k;q[n+'r']+=r*k*(run?1.2:.8)};
+  foot(p.walk,'L');foot(p.walk+.5,'R');
+  const c1=Math.cos(p.walk*TAU),c2=Math.cos(p.walk*2*TAU);
+  // the hips drop on each step and rise between, the shoulders answer the legs, the head stays level
+  q.ry+=(c2*G.bob*(run?1.5:1)+(run?-10:12))*k+(6*b+4)*still;q.tA+=(c1*.028+(G.roll||0)*c1-(run?0:.045*Math.sign(p.vx*p.f||1)))*k+.010*b2*still;q.hA-=(c1*.03+(G.roll||0)*.8*c1)*k+.012*b2*still;q.rA+=c1*(run?.32:.22)*k+.03*b*still;q.sA+=(-c2*.03)*k;
+  if(q.vis>.5){q.hy+=(c2*13)*k+8*b*still;q.hx+=c1*(run?26:16)*k+3*b2*still;q.sw+=(c1*.05)*k+.018*b*still}}
+ // his weight: knees that give when he lands or stops, a body that leans into its starts and brakes
+ if(on||p.st==='land'||p.st==='crouch'||p.st==='skid'){q.ry+=p.dip||0;q.tA-=(p.dip||0)*.0006;q.tA-=p.lean||0;q.hA+=(p.lean||0)*.5}
+ // turning round: the body goes through its profile
+ if(p.turn>0&&p.st!=='scene'){const u=1-p.turn;q.flip*=u<.5?-(1-2*u):2*u-1;q.ry+=26*Math.sin(u*Math.PI)}
  const rx=q.rx;q.rx=0;q.Lx-=rx;q.Rx-=rx;
  if(p.bt<p.bl){const u=1-p.bt/p.bl,k=u*u,f=p.qf;for(const n of PK){if(n==='vis'||n==='flip')continue;let a=f[n];if(n==='sw'){while(a-q.sw>Math.PI)a-=TAU;while(a-q.sw<-Math.PI)a+=TAU}if(n==='rot'){while(a-q.rot>Math.PI)a-=TAU;while(a-q.rot<-Math.PI)a+=TAU}q[n]+=(a-q[n])*k}if(f.vis>.5&&q.vis<.5&&p.bt<p.bl*.6)q.vis=1}
  return rx};
 const wp=(p,v)=>[p.x+p.f*p.c.size*(555-v[0]),p.y+F0+(v[1]-F0)*p.c.size];
 const qt={...REST},spdOf=p=>.0019;
-const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.inv-=d;p.cd-=d;p.gT-=d;if(p.free>0)p.free-=f;p.flash=Math.max(0,(p.flash||0)-d*9);if(p.st!=='block')p.gd=Math.min(100,p.gd+d*11);
+const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.turn=Math.max(0,(p.turn||0)-f/7);p.dipV=(p.dipV||0)-((p.dip||0)*330+(p.dipV||0)*17)*Math.min(d,.02);p.dip=(p.dip||0)+p.dipV*d;p.vs=(p.vs||0)+(p.vx-(p.vs||0))*Math.min(1,d*8);p.lean=cl((p.vx-p.vs)*p.f/1100,-1,1)*.17;p.inv-=d;p.cd-=d;p.gT-=d;if(p.free>0)p.free-=f;p.flash=Math.max(0,(p.flash||0)-d*9);if(p.st!=='block')p.gd=Math.min(100,p.gd+d*11);
  if(m&&m.inv&&was>=m.inv[0]&&was<=m.inv[1])p.inv=Math.max(p.inv,.02);
  // the pose moves on; small steps while the blade cuts, for its trail
  const cutting=(m&&!m.kick&&!m.noHit||m&&m.noHit&&!m.counter&&!m.gone||p.st==='beat'||p.st==='scene')&&p.q.vis>.5,n=cutting?Math.max(1,Math.min(9,Math.ceil(d/spdOf(p)))):1;let rx=0;
@@ -140,10 +161,13 @@ const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.inv-=d;p
  while(p.trail.length&&(!p.trail[0]||clk-p.trail[0].t>.15))p.trail.shift();
  if(p.st==='scene'){if(scene_&&p===scene_.v&&p.vy){p.vy+=GRAV*.7*d;p.y+=p.vy*d;p.x+=p.vx*d;if(p.y>=0){p.y=0;p.vy=0;p.vx=0;p.po='lie';act(p,'fall',2);p.po='lie';SND.drum(.5);spk(p.x,F0,24,700,'dust',160)}}p.x=cl(p.x,-ARENA-300,ARENA+300);return}
  if(m)stepMove(p,m,was,d);
- if(p.st==='idle'){p.x+=p.vx*d;const w=p.walk;p.walk+=p.vx*p.f*d*.0105;if((w/Math.PI|0)!==(p.walk/Math.PI|0)&&Math.abs(p.vx)>200)SND.step()}
- else if(p.st==='dash'){const k=1-p.stT/22;p.x+=p.f*2850*d*k*Math.min(1,Math.max(0,((o.x-p.x)*p.f-560)/200)||(o.y<-700?1:0));if(p.stT>10&&p.buf||p.stT>=16)setSt(p,'idle','stand',6)}
- else if(p.st==='bdash'){p.x-=p.f*2700*d*(1-p.stT/24);if(p.stT>=20)setSt(p,'idle','stand',6)}
- else if(p.st==='pre'){if(p.stT>=4){p.vy=-p.c.jump*1.47;p.y=-1;p.vx=p.jd*880;setSt(p,'air','up',4);SND.swish(.35);spk(p.x,F0,14,460,'dust',100)}}
+ // on his feet: the steps follow the ground covered, so that a foot set down does not slide
+ if(p.st==='idle'||p.st==='run'||p.st==='skid'){p.x+=p.vx*d;const run=p.st==='run',w=p.walk,G=p.c.G;p.walk+=p.vx*p.f*d*(run?.48:.6)/(2*G.s*(run?1.45:1)*p.c.size);
+  if(Math.floor(w*2)!==Math.floor(p.walk*2)&&Math.abs(p.vx)>200&&p.st!=='skid'){SND.step();if(run||G.heavy)spk(p.x-p.f*60,F0,run?9:5,run?520:300,'dust',run?150:70);if(G.heavy)p.dipV=(p.dipV||0)+500}
+  if(p.st==='skid'&&Math.random()<d*70)spk(p.x+p.f*170,F0,2,420,'dust',90)}
+ else if(p.st==='dash'){const k=1-p.stT/22;p.x+=p.f*2850*d*k*Math.min(1,Math.max(0,((o.x-p.x)*p.f-560)/200)||(o.y<-700?1:0));if(p.stT>10&&p.buf||p.stT>=16){if(!p.buf&&p.c0&&p.c0.dir===p.f&&(o.x-p.x)*p.f>1000){setSt(p,'run','run',5);p.vx=p.f*1500}else setSt(p,'idle','stand',7)}}
+ else if(p.st==='bdash'){p.x-=p.f*2700*d*(1-p.stT/24);if(was<12&&p.s>=12){spk(p.x,F0,12,480,'dust',90);SND.step();p.dipV=900}if(p.stT>=20)setSt(p,'idle','stand',7)}
+ else if(p.st==='pre'){if(p.stT>=4){const G=p.c.G,k=p.c.jump/2400;p.vy=p.hop?-p.c.jump*1.47:-Math.sqrt(2*G_UP*(JUMP_H-(G_UP/G_TOP-1)*800*800/2/G_UP))*k;p.y=-1;p.vx=p.jd*(p.hop?880:p.jr?1650:1080);setSt(p,'air',p.hop||!p.jd?'up':p.jd===p.f?G.f:G.b,3);SND.swish(.55);spk(p.x-p.jd*90,F0,G.heavy?26:18,620,'dust',120);ring(p.x,F0-6,G.heavy?430:300,'255,226,236',.3,.18);spk(p.x,F0,7,700,'petal',620,500);if(G.f==='spinF')p.gT=.3}}
  else if(p.st==='land'){if(p.stT>=(p.lag||5)){p.lag=0;setSt(p,'idle','stand',5)}}
  else if(p.st==='beat'){if(p.stT>=(p.po==='beat2'?20:19))setSt(p,'idle','stand',7)}
  else if(p.st==='block'){p.stunT-=f;if(p.stunT<=0)setSt(p,'idle','stand',5)}
@@ -152,9 +176,9 @@ const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.inv-=d;p
  else if(p.st==='down'){if(p.stT>(p.hp<=0?1e9:p.c0&&p.c0.cmd||p.quick?8:26)){p.quick=false;setSt(p,'rise',p.c0&&(p.c0.dir===-p.f)?'tech':'rise',4);p.inv=.55}}
  else if(p.st==='rise'){if(p.po==='tech'&&p.stT<14)p.x-=p.f*950*d;p.inv=Math.max(p.inv,.05);if(p.stT>=(p.po==='tech'?20:24))setSt(p,'idle','stand',6)}
  // in the air
- if(p.y<0){const hv=p.st==='juggle'?.82:p.st==='air'||p.mv&&p.mv.air?1.28:1;p.vy+=GRAV*hv*d;p.y+=p.vy*d;p.x+=p.vx*d;if(p.st==='air'&&p.c0&&p.c0.dir)p.vx+=p.c0.dir*500*d;
-  if(p.y>=0){p.y=0;p.vy=0;if(p.st==='juggle'){SND.drum(.5);spk(p.x,F0,26,700,'dust',170);shk=Math.max(shk,8);p.vx=0;p.st='down';p.mv=null;p.stT=0;p.po='lie';play_(p,p.c.po.fall,2);p.s=5;endCombo(o)}
-   else{spk(p.x,F0,10,420,'dust',90);SND.step();const air=p.mv&&p.mv.air,hit=p.mv&&p.mv.jump;p.vx=0;if(p.mv&&hit){p.lag=9}else p.lag=air?4:3;if(!(p.mv&&p.mv.leap)){setSt(p,'land','land',3)}}}}
+ if(p.y<0){const m_=p.mv;p.vy+=(p.st==='juggle'?GRAV*.82:m_&&m_.dive?(p.s<9?600:3000):p.st==='air'||m_&&m_.air?airG(p):GRAV)*d;p.y+=p.vy*d;p.x+=p.vx*d;if(p.st==='air'&&p.c0&&p.c0.dir)p.vx+=p.c0.dir*700*d;
+  if(p.y>=0){const fell=p.vy;p.y=0;p.vy=0;if(p.st==='juggle'){SND.drum(.5);spk(p.x,F0,26,700,'dust',170);shk=Math.max(shk,8);p.vx=0;p.st='down';p.mv=null;p.stT=0;p.po='lie';play_(p,p.c.po.fall,2);p.s=5;endCombo(o)}
+   else{const hv=p.c.G.heavy,dive=p.mv&&p.mv.dive;spk(p.x,F0,dive||hv?30:18,dive||hv?900:640,'dust',150);ring(p.x,F0-6,dive||hv?560:360,'255,226,236',.34,.18);SND.step();if(dive||hv){SND.drum(dive?.8:.45);shk=Math.max(shk,dive?12:6)}p.dipV=Math.min(4200,fell*.8);const air=p.mv&&p.mv.air,hit=p.mv&&p.mv.jump;p.vx=0;if(p.mv&&hit){p.lag=9}else p.lag=dive?15:hv?6:air?4:3;p.hop=false;if(!(p.mv&&p.mv.leap)){setSt(p,'land',dive||hv?'heavy':'land',2)}}}}
  if(p.push){const k=Math.min(1,d*60);p.x+=p.push*d;p.push*=Math.exp(-d*9);if(Math.abs(p.push)<8)p.push=0;
   // against the edge, the push goes back to the one who strikes
   if(Math.abs(p.x)>ARENA&&(p.st==='hit'||p.st==='block')&&o.y===0&&k){o.x-=Math.sign(p.x)*Math.abs(p.push)*d*.8}}
@@ -171,7 +195,7 @@ const stepMove=(p,m,was,d)=>{const o=other(p),s=p.s;
  if(!m.noHit&&s>=m.st&&was<=m.st+m.ac){const n=m.multi||1,i=p.hits;if(i<n&&s>=m.st+i*(m.gap||0)&&touches(p,o,m)){let h=m;if(m.multi&&i===n-1&&m.last)h={...m,...m.last};else if(m.multi&&i<n-1)h={...m,launch:m.launch&&-900,kd:0,big:0};
    if(m.super){if(land(p,o,h)){p.hits++;p.touched=true;if(o.st==='hit'||o.st==='juggle'||phase==='finish'){if(phase==='fight'||phase==='ko'){o.y=0;o.vy=0;if(phase==='fight')startScene(p,p.id)}}}return}
    if(land(p,o,h)){p.hits++;p.touched=true}else p.hits+=m.multi?1:0}}
- if(p.mv===m&&s>=m.len){p.on=true;if(p.y<0){if(m.air)setSt(p,'air','up',8);else setSt(p,'air','up',8)}else{p.lag=0;setSt(p,'idle','stand',5)}}};
+ if(p.mv===m&&s>=m.len){p.on=true;if(p.y<0){setSt(p,'air','drop',8)}else{p.lag=0;setSt(p,'idle','stand',5)}}};
 const stepShots=d=>{for(let i=shots.length;i--;){const q=shots[i],o=other(q.own);q.t+=d;q.x+=q.f*q.v*d;
   for(const r of shots)if(r!==q&&r.own!==q.own&&Math.abs(r.x-q.x)<220&&q.t<9&&r.t<9){q.t=r.t=99;clash(q.x,F0-700,1.2)}
   if(q.t<9){const h=heights(o);if(h&&Math.abs(o.x-q.x)<230&&(q.kind==='quake'?h[0]<260:h[0]<900&&h[1]>420)){if(land(q.own,o,{dmg:q.dmg,hs:q.hs,bs:q.bs,rank:4,low:q.low,kd:q.kd,big:1,push:900},q))q.t=99}}
@@ -190,7 +214,7 @@ const think=(p,a,d)=>{const L_=LV[level],o=other(p),c={dir:0},D=Math.abs(o.x-p.x
  if(a.hold>0){c.dir=-p.f;c.down=a.lowG;return c}
  // what he started, he carries on
  if(p.st==='move'&&p.touched&&o.st!=='block'&&Math.random()<L_.combo*d*45){const r=p.mv.rank;if(p.mv.key==='cH'&&Math.random()<.7){cmd('jump');c.cmd.dir=p.f}else if(p.y<0)cmd(r===1?'M':'H');else if(p.ki>=200&&r>=2&&Math.random()<L_.sup*.5)cmd('super');else if(r===1)cmd('M');else if(r===2)Math.random()<.45?(c.down=true,cmd('H')):Math.random()<.5?cmd('H'):cmd('sp'+pick([1,2,3]),1);else if(r===3&&p.mv.key!=='cH')cmd('sp'+pick([1,3]),2);return c}
- if(p.st==='air'){if(p.vy>-700&&D<1100&&Math.random()<d*14)cmd(o.y<0?pick(['L','M']):pick(['M','H','K']));c.dir=p.f;return c}
+ if(p.st==='air'){if(p.vy>-300&&D<1250&&Math.random()<d*14)cmd(o.y<0?pick(['L','M']):pick(['M','H','K']));c.dir=p.f;return c}
  if(!free(p)&&p.st!=='beat')return c;
  if(p.st==='beat'||o.po==='recoil'||o.po==='stun'&&o.st==='hit'){if(D<near+200)cmd(p.ki>=200&&Math.random()<L_.sup?'super':pick(['H','M']));else c.dir=p.f;return c}
  if(o.y<-300&&D<950&&o.st==='air'&&Math.random()<d*(2+level*5)){if(Math.random()<.5)cmd('sp2',1);else{c.down=true;cmd('H')}return c}
