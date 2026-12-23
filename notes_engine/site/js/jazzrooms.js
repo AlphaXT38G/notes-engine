@@ -12,13 +12,14 @@ const jroom = document.createElement("div");
 jroom.id = "jroom";
 jroom.setAttribute("aria-hidden", "true");
 let jroomNow = null;  // the room asked for, null outside the bar
+let jroomImg = null;  // its picture, the last asked for
 const jroomUpright = matchMedia("(max-aspect-ratio:3/4)");
 const jroomEnter = name => {
   jroomNow = name;
-  const img = new Image();
+  const img = jroomImg = new Image();
   img.alt = "";
   img.addEventListener("load", () => {
-    if (jroomNow !== name) return;  // left, or another room asked for, meanwhile
+    if (jroomImg !== img) return;  // left, another room asked for, or the phone turned back, meanwhile
     const old = [...jroom.children];
     jroom.append(img);
     if (!jroom.isConnected) document.body.prepend(jroom);
@@ -31,7 +32,7 @@ const jroomEnter = name => {
   img.src = `img/jazz/${name}${jroomUpright.matches ? "-phone" : ""}.webp`;
 };
 const jroomLeave = () => {
-  jroomNow = null;
+  jroomNow = jroomImg = null;
   jroom.textContent = "";
   jroom.remove();
   delete document.body.dataset.room;
@@ -44,4 +45,5 @@ document.addEventListener("phase", e => {
 const jroomTurn = () => { if (jroomNow) jroomEnter(jroomNow); };
 if (jroomUpright.addEventListener) jroomUpright.addEventListener("change", jroomTurn);
 else jroomUpright.addListener(jroomTurn);  // Safari before 14
-JAZZ_ROOMS.forEach(([word, name]) => onCode(word, () => { if (jroomNow && jroomNow !== name) jroomEnter(name); }));
+// typed outside the bar, they do nothing and are no secret found
+JAZZ_ROOMS.forEach(([word, name]) => onCode(word, () => { if (jroomNow && jroomNow !== name) jroomEnter(name); }, () => !!jroomNow));

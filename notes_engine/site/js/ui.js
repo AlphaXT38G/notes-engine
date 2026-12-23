@@ -89,9 +89,14 @@ q.addEventListener("input", runSearch);
 // a shortcut clicked in a scene (CODES.peace()...) is not: that shortcut is a secret of its own.
 let secretFound = () => {};
 const CODES = {};
-const typedCode = word => { secretFound(`code-${word}`); CODES[word](); };
-const onCode = (word, fn) => {
+const CODES_WHERE = {};  // where a code does something, for those that only work on one screen
+const typedCode = word => {
+  if (!CODES_WHERE[word] || CODES_WHERE[word]()) secretFound(`code-${word}`);
+  CODES[word]();
+};
+const onCode = (word, fn, where) => {
   CODES[word] = fn;
+  CODES_WHERE[word] = where;
   let pos = 0;  // how many letters of the word have been typed so far
   document.addEventListener("keydown", e => {
     if (e.target.matches("input")) return;  // typing in the search field is a search
