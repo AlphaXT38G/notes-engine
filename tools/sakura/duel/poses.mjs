@@ -1,0 +1,8 @@
+// A sheet of one fighter's poses: node poses.mjs <out.jpg> <fighter> 'M|8' 'M|11' 'block|3'...   ('moves': every blow at its strike)
+import {open,sleep} from '../studies/cdp.mjs';import {resolve} from 'node:path';import {writeFileSync} from 'node:fs';
+const [out,id,...L]=process.argv.slice(2),b=await open({w:900,h:640});
+await b.send('Page.navigate',{url:'file:///'+resolve('duel.html').replace(/\\/g,'/')+'#profil'});for(let i=0;i<200;i++){await sleep(150);try{if(await b.ev('return !!(window.DUEL&&DUEL()&&DUEL().phase)'))break}catch{}}
+const r=await b.ev(`FIGHT.start('${id}','ronin');window.HOLD=1;await new Promise(r=>setTimeout(r,120));const cv=document.querySelector('#sc');let L=${JSON.stringify(L)};const m=FIGHT.me,V=m.c.mv;if(L[0]==='moves')L=['stand|0','crouch|0','L','M','H','K','cL','cM','cH','cK','fH','jL','jM','jH','jK','sp11','sp21','sp31','sp41','super'].map(k=>k.includes('|')?k:k+'|'+(V[k].st+Math.ceil(V[k].ac*.75)));
+ const C=Math.min(6,Math.ceil(Math.sqrt(L.length*1.3))),w=310,h=270,c=document.createElement('canvas');c.width=C*w;c.height=Math.ceil(L.length/C)*h;const g=c.getContext('2d');FIGHT.him.x=2000;m.x=0;
+ L.forEach((e,i)=>{const [k,s]=e.split('|');FIGHT.shotPose(m,k,+s);m.body.on=false;m.x=0;FIGHT.phase='fight';for(let j=0;j<14;j++){m.s=+s;FIGHT.draw(5+j/60)}const H=cv.height,W=cv.width,S=H*.98;g.drawImage(cv,W/2-S*.60,H*.02,S*1.14,S,i%C*w,(i/C|0)*h,w,h);g.fillStyle='#fff';g.font='16px sans-serif';g.fillText(e,i%C*w+6,(i/C|0)*h+18)});return c.toDataURL('image/jpeg',.85)`);
+writeFileSync(out,Buffer.from(r.split(',')[1],'base64'));console.log(b.logs.join('\n').slice(0,900));await b.close();process.exit(0)
