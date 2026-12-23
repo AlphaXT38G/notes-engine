@@ -56,6 +56,8 @@ tools/                serve.py (a local server that can seek in the music), chec
                       sprites from src/lake-dragon.png: Konami's Lake Dragon, ripped by Badbatman3,
                       used with permission), sakura/studies/ (tries of a new sakura screen, not in the site),
                       sakura/rig/ (the painted samurai cut into parts, the tree cleaned, the checks of the living screen: its README.md),
+                      sakura/duel/ (four playable tries of the samurai's duel, not in the site: `python mk.py`, then serve the folder;
+                      bot.mjs plays them to their end, shot.mjs takes pictures),
                       jazz/ (the path traced rooms of the jazz bar, see its README.md)
 ```
 
