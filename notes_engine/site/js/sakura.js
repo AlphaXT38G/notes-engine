@@ -177,6 +177,14 @@ const skAudioCtx = () => {
   if (skAudio && skAudio.state === "suspended") skAudio.resume().catch(() => {});
   return skAudio;
 };
+// The browser opens its sound slowly the first time (over a second on a busy computer): done ahead, or
+// the first cut of the samurai would freeze halfway. Not for everybody: only once the pointer is over
+// something of the scene, or the page has been touched. Silent until a sound is asked for
+const skAudioAhead = () => {
+  if (skAudio || !window.AudioContext) return;
+  const open = () => { if (skOn && !skAudio) skAudio = new AudioContext(); };
+  if (window.requestIdleCallback) requestIdleCallback(open, { timeout: 1000 }); else setTimeout(open, 0);
+};
 const skOut = () => {
   const ac = skAudioCtx();
   if (!ac || !screenGesture()) return null;
@@ -254,6 +262,8 @@ const skAlphaMap = img => {
 };
 const skOpaqueAt = (img, x, y, min = 80) => {
   if (!img || !img.isConnected) return false;
+  // a picture not come yet shows nothing (unless sklive.js draws it in its place: skMap)
+  if (img.skMap === undefined && !(img.getAttribute("src") && img.complete && img.naturalWidth)) return false;
   const r = img.getBoundingClientRect();
   if (x < r.left || x >= r.right || y < r.top || y >= r.bottom) return false;
   const m = skAlphaMap(img);
@@ -276,6 +286,7 @@ const skHover = e => {
   const hit = skFree(e.target) ? skHitAt(e.clientX, e.clientY) : null;
   if (hit === skHovered) return;
   skHovered = hit;
+  if (hit) skAudioAhead();
   root.classList.toggle("skhand", !!hit);
   document.body.title = hit && hit.title || "";
 };
@@ -379,6 +390,7 @@ const setSakura = on => {
     addEventListener("resize", skResize);
     addEventListener("pointermove", skOnMove, { passive: true });
     document.addEventListener("click", skOnClick);
+    document.addEventListener("pointerdown", skAudioAhead, { passive: true });
     document.addEventListener("visibilitychange", skVisible);
     skVisible();
     skDrawStill();
@@ -387,6 +399,9 @@ const setSakura = on => {
     removeEventListener("resize", skResize);
     removeEventListener("pointermove", skOnMove);
     document.removeEventListener("click", skOnClick);
+    document.removeEventListener("pointerdown", skAudioAhead);
+    // the last sound rings out, then the sound rests (skAudioCtx wakes it)
+    setTimeout(() => { if (!skOn && skAudio && skAudio.state === "running") skAudio.suspend().catch(() => {}); }, 3000);
     document.removeEventListener("visibilitychange", skVisible);
     skEach("off");
     skBack.remove();
