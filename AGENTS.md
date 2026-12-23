@@ -60,7 +60,7 @@ tools/                serve.py (a local server that can seek in the music), chec
                       bot.mjs plays them to their end, shot.mjs takes pictures; `profil` is a fighting game of its own in fight/: body.js
                       (one fighter, one draw call), moves.js (the four fighters and their blows, in frames at 60 a second), engine.js (the rules),
                       main.js (keys, touch, menus, picture); skins.py dyes the painted parts into the four fighters; poses.mjs shows any pose,
-                      match.mjs plays two fighters against each other, rules.js checks the rules through the real keys),
+                      match.mjs plays two fighters against each other, film.mjs shows a move image by image, rules.mjs checks the rules through the real keys),
                       jazz/ (the path traced rooms of the jazz bar, see its README.md)
 ```
 
