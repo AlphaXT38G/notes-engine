@@ -51,20 +51,28 @@ const skProvoked = () => {
   if (!sam) return;
   secretFound("sk-provoked");
   skSamBusy = true;
-  const alive = skLive.act("face");  // he turns, draws, then sheathes and bows
-  if (!alive) sam.classList.add("face");
   const [x, y] = skSamTop();
-  setTimeout(() => skSay(x, y, "You will not let me be."), 300);
-  setTimeout(() => skSay(x, y, "Then draw your blade."), 3300);
-  if (!alive) setTimeout(() => skSteel(0), 3300);
+  let duel = false;
   const back = () => {
     sam.classList.remove("face");
     skSamBusy = false;
   };
-  setTimeout(() => {
-    if (typeof skDuel === "function") skDuel(back);  // the duel (later): he turns back once it ends
-    else { skSay(x, y, "…Another day.", 2600); setTimeout(back, alive ? 4300 : 2600); }
-  }, 6300);
+  const cues = [
+    [.3, () => skSay(x, y, "You will not let me be.")],
+    [3.3, () => skSay(x, y, "Then draw your blade.")],
+    [6.3, () => {
+      duel = typeof skDuel === "function";
+      if (duel) skDuel(back);  // the duel (later): he turns back once it ends
+      else skSay(x, y, "…Another day.", 2600);
+    }],
+  ];
+  // he turns, draws, then sheathes and bows: his words keep to his moves (a hidden tab or a slow
+  // device holds both back), and he can be clicked again once he has finished
+  if (skLive.act("face", () => { if (!duel) back(); }, cues)) return;
+  sam.classList.add("face");
+  cues.forEach(([when, call]) => setTimeout(call, when * 1000));
+  setTimeout(() => skSteel(0), 3300);
+  setTimeout(() => { if (!duel) back(); }, 8900);
 };
 skHit({
   title: "The samurai",
