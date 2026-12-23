@@ -4,12 +4,14 @@
 // grass bends, the sheet beats in the wind under its stone, and the samurai moves (his body and
 // his actions: skbody.js). A second canvas, shown only during an action, draws the trail of the
 // blade, the dust, the sparks and the shock wave.
-//   skLive.act(name, onEnd)  plays an action of the samurai; false if he cannot (not ready, busy)
+//   skLive.act(name, onEnd, cues)  plays an action of the samurai; false if he cannot (not ready, busy).
+//                            cues: [[seconds into the action, what to call then]...]
 //   skLive.shake()           the tree shaken by a click
 // The painted layers of skscene.js stay in the page, hidden (.sklive in css/sakura.css): the clicks
 // are tested on them, and they show again wherever this cannot run: reduced motion, no WebGL, its
 // context lost, or a page opened as a file (the browser then refuses the pictures to WebGL).
-// A slow device gets a smaller canvas, then one drawing out of two (keepUp).
+// Drawn 60 times a second or so, even on a faster screen. A slow device gets a smaller canvas, then one
+// drawing out of two, and if even that is too much the still pictures (keepUp).
 const skLive = (() => {
   const B = skBody, mul = B.mul, at = (x, y, s = 1) => [s, 0, x, 0, s, y];
   const HE = [1062, 328, 228 / 1024];  // the samurai's place in the right group's box, and his scale (SK_LAYERS)
@@ -54,17 +56,26 @@ void main(){vec2 p=a*sz;vec3 q=vec3(p,1.);gl_Position=vec4(dot(m0,q),dot(m1,q),0
 if(kind>1.5){float g=sin(t*1.7-p.x*.02+n(p*.02)*4.)*1.7*(1.+gust*1.8)+sin(t*4.1-p.x*.07)*.5;d=-vec2(g+gust*1.5,abs(g)*.25)/sz;}
 else{vec2 o=vec2(0.);for(int i=0;i<4;i++){vec2 f=B[i].xy,e=B[i].zw-f;float L=length(e);e/=L;vec2 r=p-f;float u=dot(r,e)/L,s=abs(r.x*e.y-r.y*e.x)/(L*.2+95.),w=clamp(u,0.,1.15);w=w*w*(1.6-.6*w)*exp(-s*s);float g=-Ba[i]*w;o+=vec2(r.x*cos(g)-r.y*sin(g),r.x*sin(g)+r.y*cos(g))-r;}
 v=(p+o)/sz;if(kind>.5){float k=n(p*.006)*6.28+n(p*.017+9.)*3.;d=vec2(sin(t*1.05+k)*3.+sin(t*2.6+p.x*.045+k)*1.1-gust*5.,cos(t*.9+k*1.3)*2.4+sin(t*3.1+p.y*.06+k))*(1.+gust*2.)/sz;}}}`;
-  const LAYER_F = `precision mediump float;varying vec2 v,d;uniform sampler2D T,M;uniform mat3 K;uniform vec2 who;uniform float al;
+  // (some phones compute mediump on 16 bits: too coarse to point at one pixel of these pictures)
+  const FINE = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n";
+  const LAYER_F = FINE + `varying vec2 v,d;uniform sampler2D T,M;uniform mat3 K;uniform vec2 who;uniform float al;
 void main(){vec4 c=texture2D(T,v-d*dot(texture2D(M,v).rg,who));gl_FragColor=vec4(K*c.rgb,c.a)*al;}`;
   // MESH: the samurai's parts and the sheet, corners worked out here
   const MESH_V = "attribute vec2 a,c;uniform vec3 m0,m1;varying vec2 v;void main(){v=c;vec3 q=vec3(a,1.);gl_Position=vec4(dot(m0,q),dot(m1,q),0.,1.);}";
-  const MESH_F = `precision mediump float;varying vec2 v;uniform sampler2D T;uniform mat3 K;uniform vec4 tint;uniform float al;
+  const MESH_F = FINE + `varying vec2 v;uniform sampler2D T;uniform mat3 K;uniform vec4 tint;uniform float al;
 void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tint.a),c.a)*al;}`;
 
-  const canvas = document.createElement("canvas"), over = document.createElement("canvas"), pen = over.getContext("2d");
-  canvas.className = "skgl";
+  // a new canvas each time the screen comes: the one before gave its memory back (free), for good
+  const fresh = () => {
+    const c = document.createElement("canvas");
+    c.className = "skgl";
+    c.addEventListener("webglcontextlost", e => { e.preventDefault(); if (c === canvas) giveUp(); });
+    return c;
+  };
+  let canvas = fresh();
+  const over = document.createElement("canvas"), pen = over.getContext("2d");
   over.className = "skgl skglfx";
-  let gl = null, G = null, wanted = false, ready = false, scale = 1, every = 1, turnNo = 0, slow = 0, frames = 0, late = false;
+  let gl = null, G = null, wanted = false, ready = false, last = null;  // last: what was drawn last [body, t]
 
   // compiled in the background: nothing is asked of a program before linked() says it is done, asking
   // would make the page wait
@@ -156,7 +167,9 @@ void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tin
   const layer = name => skBack.querySelector(".skl-" + name);
   const opacityMap = (w, h, draw) => ({ w, h, data: small(w, h, draw).getContext("2d").getImageData(0, 0, w, h).data });
   const start = pics => {
-    gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
+    // no antialiasing: the edges are in the pictures' own transparency. And no WebGL worked out by the
+    // processor (failIf...): the still pictures are far better then
+    gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true });
     if (!gl) throw new Error("no WebGL");
     if (gl.isContextLost()) throw new Error("context lost");
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -193,26 +206,30 @@ void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tin
   };
   // anything refused (a picture, the graphics card) and the still pictures come instead
   const attempt = fn => { try { fn(); } catch (e) { giveUp(); } };
-  const giveUp = () => { if (wanted) { wanted = false; free(); stills(); } };
+  const giveUp = () => { if (!wanted) return; wanted = false; free(); clear(); over.style.display = "none"; overOn = false; stills(); end(); };
   const stills = () => {  // the still pictures instead
     ready = false;
     skBack.classList.remove("sklive");
     ["samurai", "paper"].forEach(n => { const el = layer(n); if (el && !el.src) el.src = el.dataset.src; });
   };
   const free = () => {
-    const lost = gl && gl.getExtension("WEBGL_lose_context");
-    gl = G = null;
+    const lose = gl && !gl.isContextLost() && gl.getExtension("WEBGL_lose_context"), old = canvas;
+    gl = G = last = null;
     ready = false;
-    return lost;
+    spare.length = 0;
+    canvas = fresh();
+    old.remove();
+    if (lose) lose.loseContext();  // the graphics card's memory given back now, not when the browser tidies up
   };
-  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); if (wanted) { wanted = false; free(); end(); stills(); } });
 
   // ── The samurai's actions ──
-  let action = null, time = 0, onEnd = null, clock = 0, hold = 0, shake = 0, flash = 0, ghosting = 0;
+  let action = null, time = 0, onEnd = null, cues = [], clock = 0, hold = 0, shake = 0, flash = 0, ghosting = 0;
   const trail = [], ghosts = [], bits = [], rings = [];
+  const spare = [];  // the corners of bodies no longer drawn, used again
   const end = () => {
     const done = onEnd;
     action = onEnd = null;
+    cues = [];
     time = 0;
     if (done) done();
   };
@@ -287,16 +304,19 @@ void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tin
       time += d;
       const b = B.pose(action, time, t);
       B.ACTIONS[action].ev.forEach(([when, what]) => { if (when > before && when <= time) EVENTS[what](b); });
+      const said = cues.filter(([when]) => when > before && when <= time);
       if (time >= B.ACTIONS[action].len) end();
+      said.forEach(([, call]) => call());
     }
     clock += d;
     while (trail.length && clock - trail[0].t > .15) trail.shift();
     const b = B.pose(action, time, t);
     B.cloth(b, t, Math.max(1e-4, d), .35 + skWind * .9);
-    const body = B.mesh(b);
+    if (last && ghosts.every(q => q.body !== last[0])) spare.push(last[0].points);
+    const body = B.mesh(b, spare.pop());
     ghosting -= d;
     if (ghosting > 0 && d > dt * .5) ghosts.push({ body, t: clock });
-    while (ghosts.length && clock - ghosts[0].t > .26) ghosts.shift();
+    while (ghosts.length && clock - ghosts[0].t > .26) spare.push(ghosts.shift().body.points);
     shake *= Math.exp(-dt * 9);
     flash *= Math.exp(-dt * 11);
     for (let i = bits.length; i--;) {
@@ -336,7 +356,7 @@ void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tin
     return [1, 2, 3].map(j => skMix(K[i - 1][j], K[i][j], u));
   };
   const sail = t => {
-    const g = G.sail.p, o = new Float32Array(g.length);
+    const g = G.sail.p, o = G.sail.now || (G.sail.now = new Float32Array(g.length));
     for (let i = 0; i < o.length; i += 2) {
       const x = g[i] * 918, y = g[i + 1] * 612;  // the size it was cut at
       const free_ = Math.min(1, skSmooth(330, 40, x) * skSmooth(190, 330, y) + .6 * skSmooth(330, 500, y) * (1 - skSmooth(520, 640, x)));
@@ -355,14 +375,14 @@ void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tin
     gl.uniform3f(U.m1, c[3], c[4], c[5]);
   };
   const bind = (unit, tex) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); };
-  const NONE = new Float32Array(4), PLACES = new Float32Array(BOUGHS.reduce((l, b) => l.concat(b.slice(0, 4)), []));
+  const NONE = new Float32Array(4), BENT = new Float32Array(4), AS_IS = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), PLACES = new Float32Array(BOUGHS.reduce((l, b) => l.concat(b.slice(0, 4)), []));
   // kind: 0 a picture as it is (carried by the boughs if bend), 1 blossoms, 2 grass
   const picture_ = (tex, m, w, h, kind, bend, alpha = 1, K = tint) => {
     const U = G.layer.U;
     matrix(U, m);
     gl.uniform2f(U.sz, w, h);
     gl.uniform1f(U.kind, kind);
-    gl.uniform1fv(U.Ba, bend ? new Float32Array(boughs.map(q => q.a)) : NONE);
+    gl.uniform1fv(U.Ba, bend ? BENT : NONE);
     gl.uniform1f(U.al, alpha);
     gl.uniformMatrix3fv(U.K, false, K);
     gl.uniform2f(U.who, kind === 1 ? 1 : 0, kind === 2 ? 1 : 0);  // the mask's channel: blossoms, grass
@@ -413,13 +433,15 @@ void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tin
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     clip = [2 / W, 0, -1, 0, -2 / H, 1];
+    boughs.forEach((q, i) => { BENT[i] = q.a; });
+    last = [body, t];
     useLayers(t);
     const crown = mul(plane(15), at(0, -190)), near = plane(17), corner = mul(near, at(PAPER[0], PAPER[1], PAPER[2]));
     picture_(G.tree, crown, SK_BW, SK_BH, 1, true);
     const lamp = skSmooth(.3, .8, skL.night);
     if (lamp > .01) {  // the veins of light: added, as light is, only over the wood
       gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE);
-      picture_(G.veins, crown, SK_BW, SK_BH, 0, true, lamp * (.65 + .15 * Math.sin(t * .8)), new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]));
+      picture_(G.veins, crown, SK_BW, SK_BH, 0, true, lamp * (.65 + .15 * Math.sin(t * .8)), AS_IS);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
     picture_(G.knoll, mul(near, at(0, 60)), SK_BW, SK_BH, 2, false);
@@ -502,18 +524,41 @@ void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tin
     canvas.height = Math.round(skLay.H * d);
     over.width = skLay.W;
     over.height = skLay.H;
+    if (last) { draw(last[0], last[1], 0); drawOver(); }  // a canvas given a size is emptied: never shown so
   };
-  // Below about 40 images a second, twice in a row: a smaller canvas, then one drawing out of two
-  const keepUp = dt => {
-    slow += dt;
-    if (++frames < 80) return;
-    const mean = slow / frames;
-    slow = frames = 0;
-    if (mean < .025 || document.hidden) { late = false; return; }
+  // Below about 40 images a second, twice in a row (80 images each): a smaller canvas, twice, then
+  // one drawing out of two, then, under 10 a second, the still pictures. But a phone saving its battery holds every page
+  // at 30 images a second, however light it is: if a smaller canvas changes nothing, its size comes
+  // back and it is left alone, unless it is slower than that hold.
+  // sum and count: the real time between the browser's images (dt is cut at .05 s, sakura.js)
+  let scale = 1, every = 1, turnNo = 0, sum = 0, count = 0, seen = 0, late = false, before = 0, held = false;
+  const rested = () => { sum = count = seen = 0; late = false; };
+  const keepUp = t => {
+    const gap = t - seen;
+    seen = t;
+    if (gap <= 0 || gap > .5) return;  // the first one, or a page that was hidden
+    sum += gap;
+    if (++count < 80) return;
+    const mean = sum / count;
+    sum = count = 0;
+    if (before) {  // the canvas has just been made smaller, for a mean of `before`: was it worth it?
+      const better = mean < before * .9;
+      before = 0;
+      if (!better) {
+        scale /= .75;
+        fitCanvas();
+        held = true;
+      }
+    }
+    if (mean < .025) { late = false; return; }
+    if (held && mean < .037) return;
     if (!late) { late = true; return; }
     late = false;
-    if (scale > .6) { scale *= .75; fitCanvas(); } else every = 2;
+    if (scale > .6 && !held) { before = mean; scale *= .75; fitCanvas(); }
+    else if (every === 1) every = 2;
+    else if (mean > .1) giveUp();
   };
+  let due = 0;  // the time not drawn yet
 
   skPart({
     on() {
@@ -531,7 +576,8 @@ void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tin
         clear();
         over.style.display = "none";
         overOn = false;
-        slow = frames = 0;
+        rested();
+        due = 0;
         fitCanvas();
         stand();
         this.light();
@@ -539,12 +585,6 @@ void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tin
         const t = performance.now() / 1000;
         draw(live(1 / 60, t), t, 0);
         skBack.classList.add("sklive");  // the still layers hide as the canvas shows
-        // the browser opens its sound slowly the first time (over a second on a busy computer): done
-        // ahead, at rest, or the first cut would freeze halfway. Silent until a sound is asked for
-        setTimeout(() => {
-          const open = () => { if (wanted && !skAudio && window.AudioContext) skAudio = new AudioContext(); };
-          if (window.requestIdleCallback) requestIdleCallback(open, { timeout: 4000 }); else open();
-        }, 800);
       };
       Promise.all(Object.keys(pics).map(k => loaded(pics[k]))).then(() => {
         if (!wanted || G) return;
@@ -559,27 +599,32 @@ void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(mix(K*c.rgb,tint.rgb*c.a,tin
       clear();
       free();
       skBack.classList.remove("sklive");
-      canvas.remove();
       over.remove();
     },
-    resize() { if (ready) { fitCanvas(); stand(); } },
+    resize() { if (ready) { stand(); fitCanvas(); } },
     light() {
       const m = skTintRows(skL);  // rows; WebGL takes columns
       tint = new Float32Array([m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]);
     },
     frame(dt, t) {
-      if (!ready || !dt) return;
-      keepUp(dt);
-      if (++turnNo % every) return;
-      const d = Math.min(.05, dt * every), body = live(d, t);
+      if (!ready) return;
+      if (!dt) { if (last) draw(last[0], t, 0); return; }  // reduced motion asked for meanwhile: the light only
+      keepUp(t);
+      if (!ready) return;  // too slow: the still pictures are back
+      due += dt;
+      // a 120 or 144 Hz screen: one image out of two is plenty
+      if (due < .0105 || ++turnNo % every) return;
+      const d = Math.min(.05 * every, due), body = live(d, t);
+      due = 0;
       draw(body, t, d);
       drawOver();
     },
   });
   return {
-    act(name, done) {
+    act(name, done, calls = []) {
       if (!ready || action) return false;
       action = name;
+      cues = calls;
       time = 0;
       onEnd = done;
       return true;
