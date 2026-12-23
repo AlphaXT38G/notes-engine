@@ -1,0 +1,2 @@
+const cv=document.getElementById('sc'),x=cv.getContext('2d');cv.width=2304;cv.height=1536;x.scale(1.5,1.5);x.fillStyle='#4f9df0';x.fillRect(0,0,BW,BH);const D=(c,a=0,b=0,w=BW,h=BH)=>x.drawImage(c,a,b,w,h);const tm=(n,f)=>{const t=performance.now(),v=f();console.log(n,Math.round(performance.now()-t));return v};
+const N_=tm('ground',NEAR),T=tm('trunk',paintTrunk),B=tm('boughs',()=>BGH.map(paintBough));const pb=k=>B.filter(b=>b.b===k).forEach(b=>D(b.c,b.x0,b.y0,b.w,b.h));D(N_.sl.c);pb(1);D(T);D(N_.kn.c);pb(0);window.READY=1;

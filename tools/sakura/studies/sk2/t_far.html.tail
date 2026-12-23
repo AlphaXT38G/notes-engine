@@ -1,0 +1,5 @@
+window.LY=0;const cv=document.getElementById('sc'),x=cv.getContext('2d');cv.width=1536;cv.height=1024;cv.style.cssText='width:1536px;height:1024px';const D=(c,a=0,b=0,w=BW,h=BH)=>x.drawImage(c,a,b,w,h);const tm=(n,f)=>{const t=performance.now(),v=f();console.log(n,Math.round(performance.now()-t));return v};
+D(tm('sky',paintSky));D(tm('cu',()=>cumulus(620,300,5)),760,250,620,300);D(tm('cu',()=>cumulus(420,200,8,{n:5})),-60,150,420,200);D(tm('vol',paintVolcano),0,300,BW,460);D(tm('rng',paintRanges),0,0,BW,800);
+D(tm('h0',()=>paintHill([[900,590],[1040,550],[1180,520],[1320,470],[1540,400]],{seed:4,size:30,deep:150,a:.42,m0:560,m1:700})));const m=tm('m',()=>mist(1100,320,1));D(m,800,560,900,240);
+D(tm('h1',()=>paintHill([[-20,330],[90,372],[200,436],[300,500],[420,610],[520,720]],{seed:2,size:46,deep:260,a:.2,m0:520,m1:700})));D(m,-250,560,950,270);D(tm('spur',paintSpur));D(tm('pag',paintPagoda).c,546,206,380,450);D(m,150,740,1000,280);
+D(tm('h3',()=>paintHill([[-20,610],[120,670],[260,760],[420,870],[560,960]],{seed:9,size:74,deep:300,a:.04,m0:800,m1:1000})));D(m,-80,820,1300,280);window.READY=1;
