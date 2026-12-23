@@ -11,7 +11,6 @@ for(const id of ids){if(id==='menu'){await go('');await b.shot(out+'-menu.jpg')}
  if(id==='faceaface'){await sleep(1200);await b.shot(`${out}-${id}-1.jpg`);for(let i=0;i<300;i++){await sleep(15);if(await b.ev("return document.querySelector('#kanji').textContent==='斬'"))break}await key('Space');await sleep(150);await b.shot(`${out}-${id}-2.jpg`)}
  if(id==='parades'){for(let i=0;i<3;i++){await sleep(1500);await b.shot(`${out}-${id}-${i+1}.jpg`)}}
  if(id==='lames'){for(let i=0;i<3;i++){await mouse('mouseMoved',w*(.4+.1*i),h*.5);await sleep(1500);await b.shot(`${out}-${id}-${i+1}.jpg`)}}
- if(id==='profil'){await sleep(1500);await b.shot(`${out}-${id}-1.jpg`);b.send('Input.dispatchKeyEvent',{type:'keyDown',code:'ArrowRight',key:'ArrowRight'});await sleep(500);await b.shot(`${out}-${id}-2.jpg`);await b.send('Input.dispatchKeyEvent',{type:'keyUp',code:'ArrowRight',key:'ArrowRight'});await key('KeyX');await sleep(120);await b.shot(`${out}-${id}-3.jpg`);await key('ArrowUp');await sleep(200);await b.shot(`${out}-${id}-4.jpg`)}
  console.log(id,'fps',await fps(1200))}
  console.log(id,'errors',await b.ev('return JSON.stringify([...new Set(ER)])'),b.logs.splice(0).join('|').slice(0,500))}
 await b.close();process.exit(0)

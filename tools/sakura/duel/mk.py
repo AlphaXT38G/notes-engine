@@ -2,7 +2,7 @@
 
 Built on the animated samurai's page (../rig/mk.py makes it): its scene, its camera and its hits.
 """
-import base64, io, os, subprocess, sys
+import base64, io, json, os, subprocess, sys
 from PIL import Image
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -24,11 +24,14 @@ sub("const IMG={", 'const IMG={"ground": "data:image/webp;base64,' + base64.b64e
 # close to him, the view stops at the edge of the paintings; HX_: where he is on the screen
 sub("const fx=mix(W/2,sx,kz)", "const fx=Math.min(mix(W/2,sx,kz),W-W/(2*Z)-4)")
 sub("const at=(g,d)=>", "window.HX_=(W/2+(sx-fx)*Z)/W;const at=(g,d)=>")
+# the fighters (skins.py makes them), decoded only when the fight is opened
+b64 = lambda p: base64.b64encode(open(f"{here}/{p}", "rb").read()).decode()
+skins = "const SKINS={" + ",".join(f'{n}:"data:image/webp;base64,{b64(f"skins/{n}.webp")}"' for n in ("ronin", "shiro", "akai", "tsuki")) + "},SHEET_P=" + read("skins/places.json") + ",PMETA=META;\n"
 # the demo's own buttons, keys and loop give way to the duels'
 sub("ov.onclick=()=>go(['iai','combo','jump','dash','guard'][Math.random()*5|0]);", "")
 sub("addEventListener('keydown',e=>{const n=Object.keys(ACT)[+e.key-1];if(n)go(n)});", "")
 sub("buildSam(N,META);", "window.PARTS_=N;P.ground=mask(I.ground,gr);buildSam(N,META);")
 sub("zoom=1;window.READY=1;requestAnimationFrame(loop)})();", "boot()})();")
-js = js.replace("(async()=>{const I={};", "let boot;(async()=>{const I={};") + "\n{\n" + "\n".join(read(f) for f in ("common.js", "stand.js", "parry.js", "rain.js", "side.js")).replace("const boot=", "boot=") + "\n}\n"
-open(f"{here}/duel.html", "w", encoding="utf8").write(read("page.html").replace("/*JS*/", js))
+js = skins.replace("PMETA=META", "PMETA=" + json.dumps(json.load(open(f"{here}/../rig/parts/parts.json")))) + js.replace("(async()=>{const I={};", "let boot;(async()=>{const I={};") + "\n{\n" + "\n".join(read(f) for f in ("common.js", "stand.js", "parry.js", "rain.js", "fight/body.js", "fight/moves.js", "fight/engine.js", "fight/main.js")).replace("const boot=", "boot=") + "\n}\n"
+open(f"{here}/duel.html", "w", encoding="utf8").write(read("page.html").replace("/*CSS*/", read("fight/fight.css")).replace("/*JS*/", js))
 print("duel.html", os.path.getsize(f"{here}/duel.html") // 1024, "KB")
