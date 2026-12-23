@@ -1,0 +1,12 @@
+/* The rooms of the jazz bar (js/jazzrooms.js): a picture behind the page while the bar is open, in
+   #jroom, under the smoke and the notes. body[data-room] is only there with a picture, never at
+   closing time. */
+#jroom{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#jroom img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;opacity:0;transition:opacity .9s}
+#jroom img.on{opacity:1}
+/* A veil: the title's band and the column of the courses are darker, the sides stay clear */
+#jroom::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent calc(50% - 34rem),rgba(14,7,5,.5) calc(50% - 24rem),rgba(14,7,5,.5) calc(50% + 24rem),transparent calc(50% + 34rem)),linear-gradient(rgba(12,6,4,.4),transparent 32%)}
+/* Cards nearly opaque, with a background (they have none elsewhere): the texts are read over a picture */
+body.night[data-room]{--card:rgba(24,12,9,.9)}
+body.night[data-room] section{background:var(--card)}
+@media(prefers-reduced-motion:reduce){#jroom img{transition:none}}

@@ -225,6 +225,8 @@ of the moment (e.g. on a normal day, `boo`, the saxophonist, then `armstrong` sh
   `armstrong`, `yeti` and `boo` eggs and a forced `?screen=`, so it shows the day (or the calm
   night), the bar itself at bar time (21:30 – 01:00), or Christmas / Halloween during their
   periods (`backToClock()` in `armstrong.js`).
+- `primo`, `deuxio`, `tertio`, `quarto`: in the open jazz bar only, its room: the counter, the salon,
+  the stage, the fireside (`jazzrooms.js`), until the bar closes; without them it is drawn at random.
 - `peace`: the calm night at any time, over the day, the jazz bar and Christmas (a later show
   wins, and the calm night comes back after it); `yeti` or `armstrong` typed after it wins. Typed
   again on the calm night it goes back to the normal screen of that moment (on the calm night of
@@ -350,6 +352,7 @@ The search field finds subjects and documents by name (`ui.js`) and by what the 
 | `screens.js` | **the screen engine**: `SCREENS`, `SCHEDULE`, `OVERRIDES`, `everySecond`, `applyScreen()`; `screenTrack()` / `preloadTrack()` / `dropTrack()` for the screens' music; `musicButtons`, the play / pause buttons the space bar clicks |
 | `youtube.js` | YouTube's official player (its iframe API, loaded the first time a video is asked for): ONE player for all the music, given another video when the track changes, and a second one, muted, for the video of an audio file while it is watched (`ytClip()`). `ytPlay()` / `ytPause()` / `ytSound()` / `ytSeek()`, `ytOf(id)` (the player that has a video), `ytTrack()`, a video as a screen's track (what a player uses of an `<audio>`), and `musicTrack()`, a track of a list from a video (`id`) or a file (`file`). A player nobody sees never gets through its ads: whenever YouTube needs the visitor (an ad, a tap for the sound: `.ytask`) it is in sight and takes the clicks, on the stage, on a television, or in a card above the player of the corner. A `ytstate` event tells each change |
 | `jazz.js` | jazz bar screens (`evening`, `closing`): smoke, notes, turntable playing `JAZZ_TRACKS` one after the other (`jazz/`: noir jazz and electro swing, and two electro swing videos from YouTube, through `musicTrack()`; also the cassette deck's Jazz band), the other records in their sleeves fanned out behind it (`#jsleeves`, the next in front; a click on one puts it on, as on the Christmas turntable), each record with a label colour of its own (`disc`), neon sign going out |
+| `jazzrooms.js` | the rooms of the jazz bar (`evening` only): one of four pictures behind the page (`img/jazz/`: the counter, the salon, the stage, the fireside; a `-phone` cut for upright screens), drawn at random each time the bar opens; the `primo`, `deuxio`, `tertio`, `quarto` codes, one per room |
 | `closing.js` | closing time: the life-size bartender behind his bar (photo layers from `img/bartender/`: head nodding, forearm tapping the desk bell, chest breathing), swinging lamp, desk bell "ding" (Web Audio), typed speech, chalkboard with countdown, "Good night" |
 | `fx.js` | the effects canvas of every screen: `fxLayers` (by `<body>` class), `blob()`, the animation loop |
 | `christmas.js` | Christmas screens: date override and `yeti` code; the helpers the other Christmas files share (`seeded()`, `f1()`, `XMAS_LIGHTS`, `xmasStill()`) |
@@ -431,7 +434,7 @@ The search field finds subjects and documents by name (`ui.js`) and by what the 
 
 ### CSS files, in cascade order
 
-`base.css` (layout, cards, search, previews) → `quiz.css` (the Quiz button, the page while a quiz is open) → `quizscreens.css` (the quiz dressed for each screen) → `flames.css` → `surprise.css` → `jazz.css` → `closing.css` →
+`base.css` (layout, cards, search, previews) → `quiz.css` (the Quiz button, the page while a quiz is open) → `quizscreens.css` (the quiz dressed for each screen) → `flames.css` → `surprise.css` → `jazz.css` → `jazzrooms.css` (the pictures behind the bar) → `closing.css` →
 `metal.css` → `epic.css` → `bard.css` → `christmas.css` → `snowman.css` → `sansfight.css` → `halloween.css` → `hwlife.css` → `hwcreatures.css` → `hwmusic.css` → `sakura.css` → `calm.css` → `tapes.css` → `stage.css` (the stage: the day's music in big) → `scrvideo.css` → `scrtvxmas.css` → `scrtvjazz.css` → `scrtvhw.css` → `scrtvsakura.css` (the screens' televisions: what they share, then each look) → `screens.css` (effects canvas, view transitions) → `musichide.css` (the phones' button hiding the music players) → `secrets.css` (the secrets' tab, parchment and note) → `konami.css`.
 The Konami file is last on purpose: during its animation `body.rift .wrap` must win over every
 theme's `.wrap` rule.

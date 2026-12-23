@@ -18,7 +18,8 @@ const SECRETS = [
     ["screen-sakura", "Cherry blossoms by day"], ["screen-sakura-night", "Cherry blossoms by night"],
   ]],
   ["Codes", "✎", [["konami", "The Konami code"]].concat(
-    secretCodes(["yeti", "boo", "kojiro", "armstrong", "peace", "kamelot", "normal", "candy", "shenron"]))],
+    secretCodes(["yeti", "boo", "kojiro", "armstrong", "peace", "kamelot", "normal", "candy", "shenron",
+      "primo", "deuxio", "tertio", "quarto"]))],
   ["Shows", "🔥", [
     ["fire-clicks", "Twenty flames in a minute"], ["more-epic", "Asked for more epicness"],
   ]],
