@@ -54,7 +54,8 @@ tools/                serve.py (a local server that can seek in the music), chec
                       generator on a light grey, cut into notes_engine/site/img/sakura/*.webp with
                       alpha, the pagoda's night lights, the tree's veins of light, and the dragon's
                       sprites from src/lake-dragon.png: Konami's Lake Dragon, ripped by Badbatman3,
-                      used with permission)
+                      used with permission), sakura/studies/ (tries of a new sakura screen, not in the site),
+                      jazz/ (the path traced rooms of the jazz bar, see its README.md)
 ```
 
 The notes repository provides, at its root:

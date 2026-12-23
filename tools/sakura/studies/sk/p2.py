@@ -1,0 +1,6 @@
+exec(open('p1.py').read().split("sub('e_main.js'")[0])
+sub('a_lib.js',[("sm(.09,0,ed)*.2;","sm(.07,0,ed)*.08;"),("sm(.24,.15,ed)*.09","sm(.24,.15,ed)*.03"),("n1*.3+(","n1*.42+(")])
+sub('c_near.js',[("tips.push([b[0],b[1],.6],[m","tips.push([b[0],b[1],.6,1],[m"),("for(const [x,y,k] of tips){const","for(const [x,y,k,on] of tips){if(on&&!back)continue;const")])
+sub('e_main.js',[("sway(L.lb[1],t);cx.drawImage(L.tr,0,0)});pl(17,()=>cx.drawImage(L.kn.c,20,0,BW,BH));\n pl(15,()=>{for(let i=2;i<L.lb.length;i++)sway(L.lb[i],t)});","sway(L.lb[1],t);for(let i=3;i<L.lb.length;i++)sway(L.lb[i],t);cx.drawImage(L.tr,0,0);sway(L.lb[2],t)});pl(17,()=>cx.drawImage(L.kn.c,20,0,BW,BH));"),
+("L.pag.c,552,222","L.pag.c,552,208"),("fillRect(552+x,222+y","fillRect(552+x,208+y"),
+("const load=async()=>{const o={};const el=document.getElementById('ld');","const load=async()=>{const o={};const el=document.getElementById('ld');if(window.BAKED){const im=async u=>{const i=new Image;i.src=u;await i.decode();const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);return c};const go=async v=>{if(typeof v==='string'&&v.startsWith('data:'))return im(v);if(Array.isArray(v)&&typeof v[0]!=='number')return Promise.all(v.map(go));if(v&&typeof v==='object'&&!Array.isArray(v)){const q={};for(const k in v)q[k]=await go(v[k]);return q}return v};Object.assign(o,await go(BAKED))}else ")])

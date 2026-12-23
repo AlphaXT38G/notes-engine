@@ -1,0 +1,5 @@
+import {open,sleep} from '../cdp.mjs';import {resolve} from 'node:path';
+const m=process.argv[2]==='m',b=await open(m?{w:390,h:844,mobile:true,throttle:4}:{});const t0=Date.now();await b.send('Page.navigate',{url:'file:///'+resolve('sakura-maquette.html').replace(/\\/g,'/')});
+for(let i=0;i<200;i++){await sleep(50);try{if(await b.ev('return !!window.READY'))break}catch{}}console.log('ready',Date.now()-t0);await sleep(1200);
+const f=()=>b.ev('const n=fr,a=fT,t=performance.now();await new Promise(r=>setTimeout(r,2500));return [((fr-n)/(performance.now()-t)*1000).toFixed(0)+" fps",((fT-a)/(fr-n)).toFixed(1)+" ms JS"].join()');
+console.log(m?'phone x4':'pc',await f());if(m)await b.shot('v-tel.jpg');else{await b.ev("document.querySelector('[data-a=zoom]').click()");await sleep(1800);console.log('zoom',await f());await b.ev("document.querySelector('[data-a=iai]').click();await new Promise(r=>{const k=()=>last-iai>1.12?(window.FREEZE=1,r()):requestAnimationFrame(k);k()})");await b.shot('v-cut.jpg')}console.log(b.logs.join());await b.close();process.exit(0)

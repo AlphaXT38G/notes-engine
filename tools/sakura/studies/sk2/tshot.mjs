@@ -1,0 +1,2 @@
+import {open,sleep} from '../cdp.mjs';import {resolve} from 'node:path';
+const [f,o,w=1536,h=1024]=process.argv.slice(2);const b=await open({w:+w,h:+h});await b.send('Page.navigate',{url:'file:///'+resolve(f).replace(/\\/g,'/')});let ok=0;for(let i=0;i<150&&!ok;i++){await sleep(250);try{ok=await b.ev('return !!window.READY')}catch{}if(b.logs.length)break}await b.shot(o);console.log(ok,b.logs.join('\n'),b.events.filter(e=>e.method==='Runtime.consoleAPICalled').map(e=>e.params.args.map(a=>a.value).join(' ')).join(', '));await b.close();process.exit(0)
