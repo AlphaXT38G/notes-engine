@@ -313,10 +313,39 @@ const skBody = (() => {
     if (Math.abs(dx) > e.max) { e.px = e.tx + Math.sign(dx) * e.max; e.vx *= .5; }
     if (Math.abs(dy) > e.max) { e.py = e.ty + Math.sign(dy) * e.max; e.vy *= .5; }
   };
+  // Every point is carried by a few bones, each with a weight that never changes: hakama, trunk, foot...
+  // say which, and carried() asks them once, a bone at a time. After that a frame is only sums, no
+  // array made for each of the 900 points (sixty times a second, that fed the garbage collector).
+  // A list for one point: bone, weight, bone, weight...
+  const BONES = [["root"], ["torso"], ["head"], ["hat"], ["saya"], ["hilt"], ["blade"], ["far"], ["near", "U"], ["near", "L"], ["sword", "U"], ["sword", "L"], ["L", "U"], ["L", "L"], ["L", "F"], ["R", "U"], ["R", "L"], ["R", "F"]];
+  const NIL = [0, 0, 0, 0, 0, 0], ONE = [0, 0, 1, 0, 0, 0];  // ONE sends every point to (1, 0): what comes out is the weight
+  const probe = {};
+  BONES.forEach(([k, l]) => { if (l) { probe[k] = probe[k] || {}; probe[k][l] = NIL; } else probe[k] = NIL; });
+  const carried = (to, x, y) => {
+    const out = [];
+    BONES.forEach(([k, l], i) => {
+      const of = l ? probe[k] : probe, key = l || k;
+      of[key] = ONE;
+      const w = to(probe, x, y)[0];
+      of[key] = NIL;
+      if (Math.abs(w) > 1e-6) out.push(i, w);
+    });
+    return out;
+  };
+  const bones = BONES.map(() => NIL);
+  const readBones = b => { for (let i = 0; i < BONES.length; i++) { const k = BONES[i]; bones[i] = k[1] ? b[k[0]][k[1]] : b[k[0]]; } };
+  net.forEach(e => { e.by = carried(hakama, e.x, e.y); });
+  const all = net.concat(hemList);
   const cloth = (b, t, dt, wind) => {
-    net.forEach(e => { const p = hakama(b, e.x, e.y); e.tx = p[0]; e.ty = p[1]; });
+    readBones(b);
+    for (let i = 0; i < net.length; i++) {
+      const e = net[i], by = e.by;
+      let x = 0, y = 0;
+      for (let j = 0; j < by.length; j += 2) { const m = bones[by[j]], w = by[j + 1]; x += w * (m[0] * e.x + m[1] * e.y + m[2]); y += w * (m[3] * e.x + m[4] * e.y + m[5]); }
+      e.tx = x; e.ty = y;
+    }
     hemList.forEach(e => { const p = e.place(b); e.tx = p[0]; e.ty = p[1]; });
-    const all = net.concat(hemList), root = at(b.root, 555, 900);
+    const root = at(b.root, 555, 900);
     if (!settled) { settled = true; all.forEach(e => { e.px = e.tx; e.py = e.ty; e.vx = e.vy = 0; }); }
     else {
       const cx = (root[0] - lastRoot[0]) * CARRY, cy = (root[1] - lastRoot[1]) * CARRY;
@@ -345,11 +374,7 @@ const skBody = (() => {
     for (let m = -1; m < 3; m++) for (let n = -1; n < 3; n++) out.push([net[skClamp(j + m, 0, NY - 1) * NX + skClamp(i + n, 0, NX - 1)], a[n + 1] * b[m + 1] * loose]);
     return out;
   };
-  const skirt = (b, x, y, w) => {
-    const p = hakama(b, x, y);
-    for (let i = 0; i < 16; i++) { p[0] += w[i][0].ox * w[i][1]; p[1] += w[i][0].oy * w[i][1]; }
-    return p;
-  };
+  const skirt = (b, x, y) => hakama(b, x, y);  // then the net's pull (weights), added in mesh()
   const hang = (p, e, w) => { p[0] += e.ox * w; p[1] += e.oy * w; return p; };
   const sleeve = (arm, e) => (b, x, y) =>
     hang(blend(at(b[arm].U, x, y), at(b[arm].L, x, y), skSmooth(395, 520, y)), e, Math.pow(skSmooth(430, 740, y), 1.5) * (.45 + .55 * skSmooth(330, 470, x)));
@@ -378,17 +403,19 @@ const skBody = (() => {
     ["sleeveN", 5, 11, sleeve("near", hems.near)],
     ["hatF", 4, 2, (b, x, y) => at(b.hat, x, y)],
   ].map(([name, nx, ny, to, when, alpha]) => ({ name, nx, ny, to, when, alpha }));
-  const rest = [], uv = [], index = [];
+  const rest = [], uv = [], index = [], by = [], pulls = [];
   PARTS.forEach(p => {
     const [sx, sy, sw, sh] = SHEET[p.name], [x, y, w, h] = p.name === "blade" ? [-8, -19, 512, 48] : SHEET[p.name].slice(4);
     p.from = rest.length / 2;
     p.first = index.length;
-    p.weights = p.to === skirt ? [] : null;
     for (let j = 0; j <= p.ny; j++) for (let i = 0; i <= p.nx; i++) {
       const u = i / p.nx, v = j / p.ny, X = x + w * u, Y = y + h * v;
       rest.push(X, Y);
       uv.push((sx + sw * u) / SHEET_W, (sy + sh * v) / SHEET_H);
-      if (p.weights) p.weights.push(weights(X, Y));
+      by.push(carried(p.to, X, Y));
+      // the springs that pull it: the net's for the hakama, a hem's or the hair's for the others
+      if (p.to === skirt) pulls.push(weights(X, Y));
+      else pulls.push(hemList.map(e => { e.ox = 1; const w = p.to(probe, X, Y)[0]; e.ox = 0; return [e, w]; }).filter(q => Math.abs(q[1]) > 1e-6));
     }
     for (let j = 0; j < p.ny; j++) for (let i = 0; i < p.nx; i++) {
       const a = p.from + j * (p.nx + 1) + i, c = a + p.nx + 1;
@@ -397,15 +424,20 @@ const skBody = (() => {
     p.to_ = rest.length / 2;
     p.count = index.length - p.first;
   });
-  // the corners of every part that shows, in this pose, and the parts to draw: [first index, count, opacity]
-  const mesh = b => {
-    const points = new Float32Array(rest.length), parts = [];
+  // the corners of every part that shows, in this pose, and the parts to draw: [first index, count,
+  // opacity]; written in `points` when given (an array of a frame gone, used again)
+  const mesh = (b, points = new Float32Array(rest.length)) => {
+    const parts = [], f = b.flip;
+    readBones(b);
     PARTS.forEach(p => {
       if (p.when && !p.when(b)) return;
       for (let i = p.from; i < p.to_; i++) {
-        const w = p.to(b, rest[2 * i], rest[2 * i + 1], p.weights && p.weights[i - p.from]), f = b.flip;
-        points[2 * i] = f[0] * w[0] + f[2];
-        points[2 * i + 1] = w[1];
+        const X = rest[2 * i], Y = rest[2 * i + 1], c = by[i], s = pulls[i];
+        let x = 0, y = 0;
+        for (let j = 0; j < c.length; j += 2) { const m = bones[c[j]], w = c[j + 1]; x += w * (m[0] * X + m[1] * Y + m[2]); y += w * (m[3] * X + m[4] * Y + m[5]); }
+        for (let j = 0; j < s.length; j++) { const e = s[j][0], w = s[j][1]; x += e.ox * w; y += e.oy * w; }
+        points[2 * i] = f[0] * x + f[2];
+        points[2 * i + 1] = y;
       }
       parts.push([p.first, p.count, p.alpha ? p.alpha(b) : 1]);
     });
