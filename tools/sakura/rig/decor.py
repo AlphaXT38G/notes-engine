@@ -12,7 +12,8 @@ def out(n,a,al):
     b=a.copy();b[...,3]=a[...,3]*al;Image.fromarray(np.clip(b,0,255).astype(np.uint8)).save(f'{O}/{n}.webp',quality=88,method=4)
 v=load('valley');h,w=v.shape[:2]
 # the pale walls of the pagoda had gone with the background: small holes shut in the picture get their paint back
-S0=np.array(Image.open(f'{SRC}/valley.webp').convert('RGB').resize((w,h),1)).astype(np.float32);n,lb,st,_=cv2.connectedComponentsWithStats((v[...,3]<250).astype(np.uint8),connectivity=4)
+S0=np.array(Image.open(f'{SRC}/valley.webp').convert('RGB').resize((w,h),1)).astype(np.float32);v[515:650,:300,:3]=S0[515:650,:300];v[515:650,:300,3]=255  # the mist of the left edge, taken for background by cut.py
+n,lb,st,_=cv2.connectedComponentsWithStats((v[...,3]<250).astype(np.uint8),connectivity=4)
 ok=np.array([i>0 and st[i,4]<h*w*.0012 and st[i,1]>0 for i in range(n)]);hole=cv2.dilate(ok[lb].astype(np.uint8),np.ones((3,3)))>0;v[hole,:3]=S0[hole]*[.97,.93,.93];v[hole,3]=255
 peak=[(405,120),(445,120),(500,200),(530,330),(615,360),(625,400),(720,500),(660,560),(480,545),(300,490),(190,440),(140,410),(150,385),(255,350),(265,300),(275,270),(345,215)]
 pm=poly(peak,h,w,7);inner=poly(peak,h,w,0)
