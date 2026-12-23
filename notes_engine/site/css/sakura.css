@@ -43,6 +43,8 @@ body.sakura .bar span{background:linear-gradient(90deg,#f4a6c0,#d9577f)}
 /* the banks of mist drifting between the valley and the near ground: puffs drawn once by gradients,
    wider than the window, slid and faded (translate and opacity only: the compositor's work) */
 .skl.skfog3{background:radial-gradient(22% 55% at 12% 60%,var(--fog),transparent 70%),radial-gradient(18% 45% at 34% 45%,var(--fog),transparent 70%),radial-gradient(24% 60% at 58% 62%,var(--fog),transparent 70%),radial-gradient(20% 50% at 80% 48%,var(--fog),transparent 70%),radial-gradient(16% 40% at 95% 66%,var(--fog),transparent 70%);opacity:.75;animation:sk-fog3 19s ease-in-out infinite alternate}
+/* the bank between the far slopes and the pagoda's rock */
+.skl.skfog4{background:radial-gradient(20% 45% at 20% 55%,var(--fog),transparent 70%),radial-gradient(26% 50% at 52% 60%,var(--fog),transparent 70%),radial-gradient(18% 42% at 82% 50%,var(--fog),transparent 70%);opacity:.6;animation:sk-fog3 31s ease-in-out infinite alternate-reverse}
 @keyframes sk-fog2{from{translate:-5% 0}to{translate:5% -3%}}
 @keyframes sk-fog3{0%{translate:6% 2%;opacity:.55}50%{opacity:.85}to{translate:-7% -2%;opacity:.6}}
 @keyframes sk-fog{to{translate:4% 0}}
@@ -62,6 +64,11 @@ body.sakura .bar span{background:linear-gradient(90deg,#f4a6c0,#d9577f)}
 /* The great tree shaken by a click: its crown sways hard, then settles */
 .sktree.shake{animation:sk-shake 1.4s cubic-bezier(.3,.6,.4,1)}
 @keyframes sk-shake{15%{rotate:1.4deg}35%{rotate:-1deg}55%{rotate:.6deg}75%{rotate:-.3deg}to{rotate:0deg}}
+/* The near ground alive (sklive.js): its canvas takes the place of the still layers, which stay to
+   be clicked; the second canvas (the blade's trail, dust, sparks) shows during an action only */
+.skgl{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.sklive .skl-tree,.sklive .skl-veins,.sklive .skl-knoll,.sklive .skl-samurai,.sklive .skl-paper{visibility:hidden;filter:none;will-change:auto}
+.sklive .sktree,.sklive .sksamurai{animation:none}
 /* the veins of light in the tree's wood, at night: light, not tinted, discreet */
 .skl.skveins{filter:none;mix-blend-mode:screen;opacity:calc(var(--lamp,0) * .8)}
 /* The petals (skpetals.js): behind the courses over the land, and the near ones in front */

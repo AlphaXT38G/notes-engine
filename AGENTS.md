@@ -55,6 +55,7 @@ tools/                serve.py (a local server that can seek in the music), chec
                       alpha, the pagoda's night lights, the tree's veins of light, and the dragon's
                       sprites from src/lake-dragon.png: Konami's Lake Dragon, ripped by Badbatman3,
                       used with permission), sakura/studies/ (tries of a new sakura screen, not in the site),
+                      sakura/rig/ (the painted samurai cut into parts, the tree cleaned, the checks of the living screen: its README.md),
                       jazz/ (the path traced rooms of the jazz bar, see its README.md)
 ```
 
@@ -184,8 +185,10 @@ the great tree and drift with the wind, pushed and swirled by the pointer; a cli
 A click on the tree shakes it and a gust takes a handful of petals; shaken six times within
 eight seconds, it lets go of a storm of petals blown at us, clinging to the glass until
 they cover the view, then sliding down.
-A click on the samurai and he answers with an iai, the draw and cut in one move: a white crescent
-cuts the air and the petals it crosses in two. Teased three times within 30 s, he turns to face us
+The near ground lives: the boughs sway, the blossoms tremble, the grass bends, the sheet beats in the
+wind. A click on the samurai and he moves, another action each time (`SK_MOVES`): an iai, the draw
+and cut in one move (a white crescent cuts the air and the petals it crosses in two), a combo, a
+leaping cut, a dash, a guard. Teased three times within 30 s, he turns to face us
 and challenges us (`skProvoked()`; the duel itself is to come: `skDuel`, see `sksamurai.js`). The
 wind chime hanging from the tree swings in the wind and rings (a click rings it too). A
 shamisen leaning in the bottom left corner plays the music (its bachi; it strikes on the beat,
@@ -400,9 +403,11 @@ The search field finds subjects and documents by name (`ui.js`) and by what the 
 | `hwcocotte.js` | the player: the enamelled pumpkin cocotte, its soup the colour of the track (`HW_COCOTTE`), the potion flasks (`hwFlaskSvg`, three shapes in turn) and the smoke clouds (`HW_SMOKES`, `hwSmokeSrc()`: an `<img>` whose fraying filters are rendered once) |
 | `hwmotion.js` | the scene alive: the planes slid by the pointer and the scroll (parallax, in the effects canvas' loop; the werewolf, the castle's buttons and the jar follow their plane), gusts of wind (`#hwscene.gust`, `hwWind`: the tree bends, the leaves blow across), shooting stars, a light walking from window to window, bats bursting from the keep, the hand rising from the earth |
 | `sakura.js` | Sakura screens: date override and `kojiro` code, the two layers (`#skscene` behind the page, `#skfront` above it), the parts registry (`skPart()`: `{on, off, night, resize, light, frame}`), one animation loop for them all, the light of the hour (`skLight()`, `skHour()`, `?skhour=`), the layout, the wind (`skWind`, `skGust()`), the parallax, the Web Audio sounds (`skTone()`, `skNoise()`), `skSay()` speech bubbles, the clicks on the scene (`skHit()`, tested on the painted pixels: `skOpaqueAt()`), the teasing (`skTease()`) and the duel hook (`skDuel`) |
-| `skscene.js` | the landscape from painted layers: the day's sky (a painting) over the night's (drawn: stars, the pink moon), the far volcano, mist, the valley and its pagoda (its windows lit at night), the clouds of the valley and banks of mist drifting between it and the near ground (gradients slid and faded: compositor only), the left slope, the great tree, the knoll, the samurai, the paper; three groups fitted to the window (`skPlaceGroups()`), the parallax, the tint of the hour (`skTintRGB()`, `#sk-tint`) |
+| `skscene.js` | the landscape from painted layers: the day's sky (a painting) over the night's (drawn: stars, the pink moon), the far volcano, mist, the valley and its pagoda (its windows lit at night), the valley in three depths (`valley-back`, `valley-peak`, `valley-front`) with the mist between them, the clouds and banks of mist drifting between it and the near ground (gradients slid and faded: compositor only), the left slope, the great tree, the knoll, the samurai, the paper; three groups fitted to the window (`skPlaceGroups()`), the parallax, the tint of the hour (`skTintRGB()`, `#sk-tint`) |
+| `skbody.js` | the samurai's body (`skBody`): the 15 parts of the painting (`img/sakura/body.webp`, one sheet), his skeleton (arms and legs reaching where they are told), his cloth on springs, his actions as lists of keys (`ACTIONS`); no drawing here, only where every corner goes |
+| `sklive.js` | the near ground alive (`skLive`): tree, knoll, sheet and samurai drawn in one WebGL canvas in place of the still layers, which stay hidden in the page for the clicks and show again when it cannot run (reduced motion, no WebGL, a page opened as a file); trails, dust, sparks and shock waves on a second canvas; `act()`, `shake()`; he stands further right when the courses would hide him (`stand()`); pictures sent to the graphics card one per frame, a smaller canvas on slow devices (`keepUp`) |
 | `skplay.js` | what is clicked in the scene: the tree (shaken, petals), the sheet of paper (blown away, back), the moon at night (`peace`) |
-| `sksamurai.js` | the samurai: breathing, the iai (`skIai()`), his grumbles, provoked at the third tease (`skProvoked()`), the hook for the duel to come (`skDuel`) |
+| `sksamurai.js` | the samurai clicked: his actions in turn (`SK_MOVES`, played by `skLive.act()`; the still picture only has the iai, `skIai()`), his grumbles, provoked at the third tease (`skProvoked()`), the hook for the duel to come (`skDuel`) |
 | `skpetals.js` | the petals (two canvases, behind and in front of the courses, sharp), the pointer's swirl, `skPetalBurst()`, `skSlash()` (the cut, the petals cut in two), the petals caught, the storm of petals blown at us (`skPetalStorm()`), the fireflies at night |
 | `skfurin.js` | the wind chime: swinging in the wind, ringing (a click, or the wind when it swings hard), a little light in its glass at night |
 | `sklantern.js` | the silk lantern of the night, hanging on a short chain from the top of the left margin, beside the courses: lit or put out by a click, swinging in the wind (a pendulum) |

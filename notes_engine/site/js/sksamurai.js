@@ -2,6 +2,8 @@
 // He stands on the knoll looking over the valley (the painted layer .sksamurai, skscene.js). He
 // breathes, and his image sways a little in the wind (css/sakura.css, the `scale` and `rotate`
 // properties: the parallax uses `transform`).
+// Where the near ground is alive (sklive.js) he moves for real: a click and he plays one of his
+// actions (skbody.js), in turn. Elsewhere he is a still picture, and what follows is what he does.
 // A click on him (on his painted part: skOpaqueAt) and he answers with an iai: the draw and the
 // cut in one move, too fast to see. His image lunges and blurs (css: .iai), a white crescent cuts
 // the air in front of him and the petals it crosses in two (skSlash, skpetals.js), the swish of
@@ -24,9 +26,13 @@ const skSteel = delay => {
   skTone(2637, 1.4, { gain: .05, delay: delay + .05 });
   skTone(3951, .9, { gain: .03, delay: delay + .05 });
 };
+// Alive (sklive.js), he answers with his actions in turn: the iai first, a combo, a leap, a dash, a guard
+const SK_MOVES = ["iai", "combo", "jump", "dash", "guard"];
+let skMoveNo = 0;
 const skIai = () => {
   const sam = skSam();
   if (!sam || skSamBusy) return;
+  if (skLive.act(SK_MOVES[skMoveNo % SK_MOVES.length], () => { skSamBusy = false; })) { skMoveNo++; skSamBusy = true; return; }
   skSamBusy = true;
   const r = sam.getBoundingClientRect(), y = r.top + r.height * .42, x = r.left + r.width * .3;
   sam.classList.remove("iai");
@@ -45,18 +51,19 @@ const skProvoked = () => {
   if (!sam) return;
   secretFound("sk-provoked");
   skSamBusy = true;
-  sam.classList.add("face");
+  const alive = skLive.act("face");  // he turns, draws, then sheathes and bows
+  if (!alive) sam.classList.add("face");
   const [x, y] = skSamTop();
   setTimeout(() => skSay(x, y, "You will not let me be."), 300);
   setTimeout(() => skSay(x, y, "Then draw your blade."), 3300);
-  setTimeout(() => skSteel(0), 3300);
+  if (!alive) setTimeout(() => skSteel(0), 3300);
   const back = () => {
     sam.classList.remove("face");
     skSamBusy = false;
   };
   setTimeout(() => {
     if (typeof skDuel === "function") skDuel(back);  // the duel (later): he turns back once it ends
-    else { skSay(x, y, "…Another day.", 2600); setTimeout(back, 2600); }
+    else { skSay(x, y, "…Another day.", 2600); setTimeout(back, alive ? 4300 : 2600); }
   }, 6300);
 };
 skHit({

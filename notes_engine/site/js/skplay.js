@@ -40,6 +40,7 @@ skHit({
       clearTimeout(tree.shakeEnd);
       tree.shakeEnd = setTimeout(() => tree.classList.remove("shake"), 1500);
     });
+    skLive.shake();
     skPetalBurst(x, y, 36);
     skGust(.8);
     // shaken again and again (six times within eight seconds): the storm of petals (skpetals.js)

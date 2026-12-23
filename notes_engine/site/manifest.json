@@ -93,6 +93,8 @@
     "js/hwmotion.js",
     "js/sakura.js",
     "js/skscene.js",
+    "js/skbody.js",
+    "js/sklive.js",
     "js/skplay.js",
     "js/sksamurai.js",
     "js/skpetals.js",

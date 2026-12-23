@@ -13,9 +13,11 @@
 // The screen is made of parts, each in its own file, registered here with skPart():
 //   skscene.js     the landscape: painted layers (img/sakura/) in depth, mist, the night sky and
 //                  its moon, the parallax, the tint of the hour
+//   skbody.js      the samurai's body: his parts, his skeleton, his cloth, his actions
+//   sklive.js      the near ground alive (WebGL): the tree, the grass, the sheet and the samurai moving
 //   skplay.js      the clicks on the tree (shaken; six times: the storm of petals), the paper (blown
 //                  away), the moon (the calm night)
-//   sksamurai.js   the samurai: the iai, his grumbles, provoked at the third tease (skDuel to come)
+//   sksamurai.js   the samurai clicked: another action each time, his grumbles, provoked at the third tease (skDuel to come)
 //   skpetals.js    the petals in the air, behind and in front of the page, the storm of petals, the
 //                  cut of the iai, the fireflies at night
 //   skfurin.js     the wind chime hanging from the tree
@@ -241,6 +243,7 @@ const skHitAt = (x, y) => {
 // Whether a point of the screen is on the painted part of a layer (not on its transparent
 // margins): the image's alpha, read once into a small copy (a quarter of its size)
 const skAlphaMap = img => {
+  if (typeof img.skMap === "function") img.skMap = img.skMap();  // a layer drawn otherwise (sklive.js) says what it shows
   if (img.skMap !== undefined) return img.skMap;
   if (!img.complete || !img.naturalWidth) return null;
   const c = document.createElement("canvas"), w = c.width = Math.max(1, img.naturalWidth >> 2), h = c.height = Math.max(1, img.naturalHeight >> 2);

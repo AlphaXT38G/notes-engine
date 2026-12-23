@@ -4,13 +4,15 @@
 // a theatre set, with mist between them:
 //   - the sky (a painting by day; at night, drawn here: a violet gradient, stars, the pink moon);
 //   - far away, the snowy volcano over a sea of clouds;
-//   - a veil of mist, then the valley: wooded slopes with cherry trees in bloom and, on its rocky
-//     spur, the five-storeyed pagoda (its windows glow at night, pagoda-lights.webp);
+//   - a veil of mist, then the valley in three depths, mist drifting between them: the wooded
+//     slopes behind, the rocky spur and its five-storeyed pagoda (its windows glow at night,
+//     pagoda-lights.webp), the wood in front;
 //   - the clouds filling the bottom of the valley;
 //   - on the left, a rocky slope; on the right, the knoll covered with petals, the great cherry
 //     tree whose branches arch over the whole top of the window (at night, veins of light run up
 //     its wood: tree-veins.webp, made by tools/sakura/cut.py), the samurai looking over the
-//     valley, the sheet of paper with its ink drawing, the brush and the inkstone.
+//     valley, the sheet of paper with its ink drawing, the brush and the inkstone. All of the
+//     right side is still here; where it can, sklive.js draws it alive over these layers.
 // The layers are placed in the box they were painted in (1536 x 1024). The far ones are fitted to
 // cover the window (centred, held to the bottom); the left slope and the right group (tree, knoll,
 // samurai, paper) are fitted to the window's height and held to their side, so the samurai stays in
@@ -54,9 +56,12 @@ const SK_NIGHT_SKY = (() => {
 const SK_LAYERS = [
   ["mountains", "mountains.webp", "back", 3, -557, -164, 1920, "skfar"],
   ["mist1", "", "back", 5, 0, 560, SK_BW, "skfog"],
-  ["valley", "valley.webp", "back", 7, 0, 0, SK_BW],
-  ["lights", "pagoda-lights.webp", "back", 7, 0, 0, SK_BW, "sklights"],
+  ["valley-back", "valley-back.webp", "back", 5.5, 0, 343, 1536],
+  ["mist4", "", "back", 6.5, -200, 560, SK_BW + 400, "skfog skfog4"],
+  ["valley-peak", "valley-peak.webp", "back", 8, 223, 239, 992],
+  ["lights", "pagoda-lights.webp", "back", 8, 0, 0, SK_BW, "sklights"],
   ["mist2", "", "back", 9, -220, 780, SK_BW + 440, "skfog skfog2"],
+  ["valley-front", "valley-front.webp", "back", 11, 0, 639, 1328],
   ["mist3", "", "back", 11, -260, 690, SK_BW + 520, "skfog skfog3"],
   ["slope", "slope.webp", "left", 14, 0, 410, 920],
   ["tree", "tree.webp", "right", 15, 0, -190, SK_BW, "sktree"],
@@ -65,7 +70,7 @@ const SK_LAYERS = [
   ["samurai", "samurai.webp", "right", 17, 1062, 328, 228, "sksamurai"],  // both feet in the grass
   ["paper", "paper.webp", "right", 18, 1268, 642, 262, "skpaper"],
 ];
-const SK_RATIO = { "samurai.webp": 1.5 };  // height / width (the others are 1024 / 1536)
+const SK_RATIO = { "samurai.webp": 1.5, "valley-back.webp": 648 / 1536, "valley-peak.webp": 711 / 992, "valley-front.webp": 352 / 1328 };  // height / width (the others are 1024 / 1536)
 const skNightSky = document.createElement("div"), skDaySky = document.createElement("img"), skLand = document.createElement("div");
 skNightSky.className = "sknightsky";
 skNightSky.innerHTML = SK_NIGHT_SKY;
@@ -109,11 +114,14 @@ const skTintRGB = (L, far) => {
   const night = skSmooth(.2, .9, L.night) * (far ? .72 : 1), warm = skClamp(L.rays, 0, 1.7);
   return [0, 1, 2].map(i => skMix(1, [1.06, .93, .8][i], warm) * skMix(1, [.27, .24, .5][i], night));
 };
-const skTintMatrix = (L, far) => {
+const skTintRows = (L, far) => {  // 3 x 3, row by row
   const night = skSmooth(.2, .9, L.night) * (far ? .72 : 1), m = skTintRGB(L, far);
   const d = night * .35, g = [.3, .59, .11];  // desaturation towards grey
-  const rows = [0, 1, 2].map(i => [0, 1, 2].map(j => (m[i] * ((i === j ? 1 - d : 0) + d * g[j])).toFixed(3)).join(" ") + " 0 0");
-  return `${rows.join(" ")} 0 0 0 1 0`;
+  return [0, 1, 2].reduce((l, i) => l.concat([0, 1, 2].map(j => m[i] * ((i === j ? 1 - d : 0) + d * g[j]))), []);
+};
+const skTintMatrix = (L, far) => {
+  const m = skTintRows(L, far).map(v => v.toFixed(3));
+  return `${m.slice(0, 3).join(" ")} 0 0 ${m.slice(3, 6).join(" ")} 0 0 ${m.slice(6).join(" ")} 0 0 0 0 0 1 0`;
 };
 
 // Where each group's box is on the screen: the back covers the window, the sides fit its height
@@ -150,8 +158,9 @@ const skPlaceMoon = () => {
 
 skPart({
   on() {
-    // the images load only when the screen first shows
-    skPlanes.forEach(({ el }) => { if (el.dataset.src && !el.src) el.src = el.dataset.src; });
+    // the images load only when the screen first shows; the samurai's and the paper's only if the
+    // living ones cannot (sklive.js)
+    skPlanes.forEach(({ el }) => { if (el.dataset.src && !el.src && !/samurai|paper/.test(el.dataset.src)) el.src = el.dataset.src; });
     if (!skDaySky.src) skDaySky.src = SK_IMG + "sky.webp";
     skBack.append(skTint, skNightSky, skDaySky, skLand, skSunGlow, skVeil);
   },
