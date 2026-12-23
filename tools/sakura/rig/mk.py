@@ -14,7 +14,7 @@ s=s.replace('let X={},P={}','let sam_={},X={},P={}')
 s=s.replace('/*SAM*/',lambda m:open('sam.js',encoding='utf8').read()) if False else s.replace('/*SAM*/',open('sam.js',encoding='utf8').read())
 D='../../../notes_engine/site/img/sakura/'
 u=lambda b,m='webp':f'data:image/{m};base64,'+base64.b64encode(b).decode()
-im={k:u(open(D+f+'.webp','rb').read()) for k,f in dict(sky='sky',mountains='mountains',valley='valley',lights='pagoda-lights',slope='slope',tree='tree',veins='tree-veins',knoll='knoll').items()}
+im={k:u(open(('decor/' if f=='valley' else D)+f+'.webp','rb').read()) for k,f in dict(sky='sky',mountains='mountains',valley='valley',lights='pagoda-lights',slope='slope',tree='tree',veins='tree-veins',knoll='knoll').items()}
 for n in ['v_back','v_peak','v_front','p_base','p_top','p_sheet']:im[{'p_sheet':'p_sheet_'}.get(n,n)]=u(open(f'decor/{n}.webp','rb').read())
 M=json.load(open('parts/parts.json'));tot=0
 for n in M:
