@@ -37,6 +37,8 @@ notes_engine/site/    the index page (HTML, CSS, JS inlined into one dist/index.
   template.html         the HTML skeleton, with {{placeholders}}
   manifest.json         which CSS / JS files go in the page, IN ORDER
   css/  js/             one file per theme / screen / feature
+  duel/                 the samurai's duel, a page of its own copied to dist/duel/ and opened in a frame (js/skduel.js):
+                        made by tools/sakura/duel/site.py, never edited by hand
   img/  audio/          images and sound effects, copied as files to dist/img/ and dist/audio/
                         (too heavy to inline; the music is in notes-musics, see "The music" below); img/bartender/ holds the closing bartender's layers (the Gigachad
                         meme photo, dressed as a bartender by an image generator, used as an
@@ -56,12 +58,14 @@ tools/                serve.py (a local server that can seek in the music), chec
                       sprites from src/lake-dragon.png: Konami's Lake Dragon, ripped by Badbatman3,
                       used with permission), sakura/studies/ (tries of a new sakura screen, not in the site),
                       sakura/rig/ (the painted samurai cut into parts, the tree cleaned, the checks of the living screen: its README.md),
-                      sakura/duel/ (four playable tries of the samurai's duel, not in the site: `python mk.py`, then serve the folder;
+                      sakura/duel/ (the samurai's duel. `python site.py` (Pillow) makes the site's page of it, notes_engine/site/duel/, from fight/: run it after any change there.
+                      `python mk.py`, then serve the folder: the test page, with three older tries that are not in the site;
                       bot.mjs plays them to their end, shot.mjs takes pictures; `profil` is a fighting game of its own in fight/: body.js
                       (one fighter, one draw call), moves.js (the four fighters and their blows, in frames at 60 a second), engine.js (the rules),
                       main.js (keys, touch, menus, picture); skins.py dyes the painted parts into the four fighters; poses.mjs shows any pose,
                       match.mjs plays two fighters against each other, film.mjs shows a move image by image, rules.mjs checks the rules through the real keys),
-                      jazz/ (the path traced rooms of the jazz bar, see its README.md)
+                      jazz/ (the path traced rooms of the jazz bar, see its README.md),
+                      music/ (check.mjs plays the music for real in a headless Chrome: every screen's player, or every tape of the deck)
 ```
 
 The notes repository provides, at its root:
@@ -194,7 +198,8 @@ The near ground lives: the boughs sway, the blossoms tremble, the grass bends, t
 wind. A click on the samurai and he moves, another action each time (`SK_MOVES`): an iai, the draw
 and cut in one move (a white crescent cuts the air and the petals it crosses in two), a combo, a
 leaping cut, a dash, a guard. Teased three times within 30 s, he turns to face us
-and challenges us (`skProvoked()`; the duel itself is to come: `skDuel`, see `sksamurai.js`). The
+and challenges us (`skProvoked()`): a fighting game opens over the page (`skduel.js`), four fighters to
+choose from, combos, skills, parries, supers and final blows, against the computer or in training (reduced motion: no duel). The
 wind chime hanging from the tree swings in the wind and rings (a click rings it too). A
 shamisen leaning in the bottom left corner plays the music (its bachi; it strikes on the beat,
 its strings can be plucked), chosen on sakura flowers in an arc around it, one flower
@@ -412,7 +417,8 @@ The search field finds subjects and documents by name (`ui.js`) and by what the 
 | `skbody.js` | the samurai's body (`skBody`): the 15 parts of the painting (`img/sakura/body.webp`, one sheet), his skeleton (arms and legs reaching where they are told), his cloth on springs, his actions as lists of keys (`ACTIONS`); no drawing here, only where every corner goes |
 | `sklive.js` | the near ground alive (`skLive`): tree, knoll, sheet and samurai drawn in one WebGL canvas in place of the still layers, which stay hidden in the page for the clicks and show again when it cannot run (reduced motion, no WebGL, a page opened as a file); trails, dust, sparks and shock waves on a second canvas; `act()`, `shake()`; he stands further right when the courses would hide him (`stand()`); pictures sent to the graphics card one per frame, 60 drawings a second at most, a smaller canvas on slow devices, the still layers on the slowest (`keepUp`) |
 | `skplay.js` | what is clicked in the scene: the tree (shaken, petals), the sheet of paper (blown away, back), the moon at night (`peace`) |
-| `sksamurai.js` | the samurai clicked: his actions in turn (`SK_MOVES`, played by `skLive.act()`; the still picture only has the iai, `skIai()`), his grumbles, provoked at the third tease (`skProvoked()`), the hook for the duel to come (`skDuel`) |
+| `sksamurai.js` | the samurai clicked: his actions in turn (`SK_MOVES`, played by `skLive.act()`; the still picture only has the iai, `skIai()`), his grumbles, provoked at the third tease (`skProvoked()`, which opens the duel) |
+| `skduel.js` | the samurai's duel (`skDuel(onEnd)`): its page, `duel/`, in a frame over the window, loaded only then; the scene behind rests meanwhile (`skDueling`); the page's messages (`ready`, `won`, `leave`, `fail`); taken away with the screen, or when it cannot load. The game itself: `tools/sakura/duel/` |
 | `skpetals.js` | the petals (two canvases, behind and in front of the courses, sharp), the pointer's swirl, `skPetalBurst()`, `skSlash()` (the cut, the petals cut in two), the petals caught, the storm of petals blown at us (`skPetalStorm()`), the fireflies at night |
 | `skfurin.js` | the wind chime: swinging in the wind, ringing (a click, or the wind when it swings hard), a little light in its glass at night |
 | `sklantern.js` | the silk lantern of the night, hanging on a short chain from the top of the left margin, beside the courses: lit or put out by a click, swinging in the wind (a pendulum) |

@@ -9,9 +9,8 @@
 // the air in front of him and the petals it crosses in two (skSlash, skpetals.js), the swish of
 // the blade, the ring of the steel, then the click of the guard against the scabbard.
 // Every click teases him (skTease, sakura.js): the second time he grumbles; the third within 30 s
-// he turns to face us (skProvoked) and challenges us. The duel itself will come later, like the
-// snowman's fight (sansfight.js): skDuel, null until a duel file sets it to a function that
-// starts the fight and calls back when it ends (skDuel(onEnd)). Until then he gives up, turns back.
+// he turns to face us (skProvoked) and challenges us: skDuel(onEnd) (skduel.js) opens the
+// duel and calls back when it is left; it returns false where it cannot run: he gives up, turns back.
 const SK_GRUMBLES = ["…", "Hm.", "Let me watch the valley.", "The blossoms do not need your help.", "Revise. I meditate."];
 const skSam = () => skBack.querySelector(".sksamurai");
 let skSamBusy = false;
@@ -61,9 +60,8 @@ const skProvoked = () => {
     [.3, () => skSay(x, y, "You will not let me be.")],
     [3.3, () => skSay(x, y, "Then draw your blade.")],
     [6.3, () => {
-      duel = typeof skDuel === "function";
-      if (duel) skDuel(back);  // the duel (later): he turns back once it ends
-      else skSay(x, y, "…Another day.", 2600);
+      duel = typeof skDuel === "function" && skDuel(back) !== false;  // he turns back once it ends
+      if (!duel) skSay(x, y, "…Another day.", 2600);
     }],
   ];
   // he turns, draws, then sheathes and bows: his words keep to his moves (a hidden tab or a slow
