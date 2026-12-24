@@ -38,7 +38,7 @@ const SECRETS = [
   ]],
   ["Sakura", "🌸", [
     ["sk-sake", "Poured the sake"], ["sk-shred", "Shredded the shamisen"], ["sk-dragon", "Made the dragon roar"],
-    ["sk-moon", "The pink moon"], ["sk-provoked", "Provoked the samurai"], ["sk-storm", "The storm of petals"],
+    ["sk-moon", "The pink moon"], ["sk-provoked", "Provoked the samurai"], ["sk-duel", "Beat the samurai"], ["sk-storm", "The storm of petals"],
   ]],
   ["Cassette deck", "📼", [
     ["video", "Watched a tape's video"], ["crt", "The cathode ray tube"],

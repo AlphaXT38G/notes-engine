@@ -237,7 +237,8 @@ def build_index():
     dist.mkdir(exist_ok=True)
     # Images (site/img/) and sound effects (site/audio/) are the only files of the engine the page
     # loads besides itself: too heavy to inline. The music stays in notes-musics ("music" setting)
-    for folder in ("img", "audio"):
+    # duel/ is the samurai's fight, a page of its own opened in a frame (js/skduel.js)
+    for folder in ("img", "audio", "duel"):
         if (SITE / folder).is_dir():
             shutil.copytree(SITE / folder, dist / folder, dirs_exist_ok=True)
     (dist / "index.html").write_text(page, encoding="utf-8")
@@ -250,7 +251,7 @@ def build_index():
 # Internet, makers' browsers, old Android WebViews) or older Safari. The page aims at Chromium 73
 # / Safari 12.1 (2019): one of these in a site/js file stops that file there.
 TOO_NEW = {
-    r"\?\.(?=[\w$\[(])": "optional chaining ?. (Chromium 80)",
+    r"\?\.(?=[A-Za-z_$\[(])": "optional chaining ?. (Chromium 80)",
     r"\?\?": "nullish ?? (Chromium 80)",
     r"(\|\||&&|\?\?)=": "logical assignment (Chromium 85)",
     r"\.at\(": "Array/String .at() (Chromium 92)",
@@ -270,7 +271,7 @@ def check_compat():
     Comments are left out (a // after a space or at the start of a line, so URLs stay). Only a
     warning: the page is written, but that file will not run on those browsers.
     """
-    files = json.loads((SITE / "manifest.json").read_text(encoding="utf-8"))["js"] + ["js/head.js"]
+    files = json.loads((SITE / "manifest.json").read_text(encoding="utf-8"))["js"] + ["js/head.js", "duel/duel.js"]
     found = []
     for rel in files:
         for n, line in enumerate((SITE / rel).read_text(encoding="utf-8").splitlines(), 1):

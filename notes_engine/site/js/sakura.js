@@ -301,7 +301,7 @@ const skOnClick = e => {
 // (sksamurai.js: skProvoked). A duel will start there: skDuel, null until a duel file (later, like
 // the snowman's fight, sansfight.js) sets it to a function that starts the fight and calls back
 // when it ends (skDuel(onEnd)).
-let skTeases = [], skDuel = null;
+let skTeases = [], skDuel = null, skDueling = false;  // skDueling: the scene rests behind the duel (skduel.js)
 const skTease = () => {
   const now = performance.now();
   skTeases = skTeases.filter(t => now - t < 30000);
@@ -371,7 +371,7 @@ everySecond.push(() => {
 });
 const skVisible = () => {
   if (!skOn) return;
-  if (document.hidden || skStill()) skStop(); else skStart();
+  if (document.hidden || skStill() || skDueling) skStop(); else skStart();
 };
 
 const setSakura = on => {
