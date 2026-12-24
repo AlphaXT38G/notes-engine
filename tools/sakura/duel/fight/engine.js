@@ -10,7 +10,7 @@ const other=p=>p===me?him:me,looks={};
 const makeFighter=(id,x,f)=>{const c=buildFighter(id);return{id,c,x,y:0,vx:0,vy:0,f,hp:c.hp,max:c.hp,ki:0,gd:100,wins:0,st:'idle',po:'stand',anim:c.po.stand,s:0,bt:9,bl:1,walk:0,inv:0,stunT:0,combo:0,comboDmg:0,jug:0,cd:0,air:{},buf:null,c0:{},body:makeBody(looks[id]),q:{...REST},qf:{...REST},lastRx:0,trail:[],ghosts:[],gT:0,push:0,on:true,parT:99,hitT:0,x0:x,seen:0}};
 // a new pose, reached from the one he is in over `bl` frames
 const play_=(p,anim,bl=4)=>{for(const k of PK)p.qf[k]=p.q[k];p.bl=bl;p.bt=0;p.anim=anim;p.s=0;p.lastRx=0;p.trail.push(null)};
-const setSt=(p,st,po,bl)=>{p.st=st;p.mv=null;p.stT=0;if(po&&p.po!==po||st==='block'||st==='hit'){p.po=po;play_(p,p.c.po[po],bl)}};
+const setSt=(p,st,po,bl)=>{p.on=true;p.st=st;p.mv=null;p.stT=0;if(po&&p.po!==po||st==='block'||st==='hit'){p.po=po;play_(p,p.c.po[po],bl)}};
 const down_=p=>p.st==='down'||p.st==='rise'||p.st==='lose';
 const free=p=>p.st==='idle'||p.st==='run'||p.st==='skid'||p.st==='crouch'||p.st==='guard';
 const say4=(p,s,cls)=>UI.word(p,s,cls);
@@ -26,27 +26,30 @@ const gain=(p,k)=>{p.ki=Math.min(KI_MAX,p.ki+k)};
 // ── blows ──
 const heights=o=>{const y=-o.y;if(down_(o)||o.st==='held')return null;return[y,y+(o.st==='crouch'||o.po==='cguard'||o.po==='cblock'||o.mv&&o.mv.key[0]==='c'?1000:1420)]};
 const band=(p,m)=>{const y=-p.y;return m.air?[y-420,y+1150]:m.low?[0,170]:m.up?[250,2300]:m.over?[0,1500]:m.kick?[y+300,y+1150]:[y+260,y+1330]};
-const touches=(p,o,m)=>{const d=(o.x-p.x)*p.f,h=heights(o),b=band(p,m);return h&&d>-140&&d<(m.reach||900)+HURT_W&&h[0]<b[1]&&h[1]>b[0]};
+// a blow that goes through him hits all it crossed since it started (fromX), even in one image
+const touches=(p,o,m)=>{let d=(o.x-p.x)*p.f;if(m.through&&d<0&&(o.x-p.fromX)*p.f>0)d=0;const h=heights(o),b=band(p,m);return h&&d>-140&&d<(m.reach||900)+HURT_W&&h[0]<b[1]&&h[1]>b[0]};
 const facing=(o,x)=>(x-o.x)*o.f>=-60;
 const canGuard=(o,m)=>o.back&&o.y===0&&(free(o)||o.st==='block')&&(m.low?o.low:m.air||m.over?!o.low:true);
 const endCombo=p=>{const o=other(p);if(p.combo>1)UI.comboEnd(p);p.combo=0;p.comboDmg=0;o.jug=0};
 const hurt=(p,o,dmg,raw)=>{const k=raw?1:Math.max(.28,1-.1*Math.max(0,p.combo-2));const d=Math.max(1,Math.round(dmg*k*(raw?.8:.72)));if(mode!=='train'||o===me)o.hp-=d;p.comboDmg+=d;if(mode==='train'&&o===me)o.hp=Math.max(o.hp,1);return d};
 const clash=(x,y,k=1)=>{spk(x,y,40*k|0,2100,'hot',200);ring(x,y,300+230*k,'255,232,180');line_(x,y,1.2+rnd(-.4,.4),.9*k,'255,214,140')};
 // a blow lands. shot: the wave, quake or trap that carries it
-const land=(p,o,m,shot)=>{const sx=shot?shot.x:p.x,cx=o.x+o.f*60,cy=F0+o.y-(m.low?260:m.up?1050:m.kick?760:820),front=facing(o,sx),dir=shot?shot.f||p.f:p.f;
- if(o.inv>0){if(o.st==='bdash'&&!o.dodged){o.dodged=true;slowF=.22;slowK=.35;say4(o,'Esquive');gain(o,14)}return false}
+const land=(p,o,m,shot)=>{const sx=shot?shot.x:p.x,cx=o.x+o.f*60,cy=F0+o.y-(m.low?260:m.up?1050:m.kick?760:820),front=facing(o,!shot&&m.through?p.fromX:sx),dir=shot?shot.f||p.f:p.f;
+ // nothing lands on one who already lost, nor in the middle of a scene
+ if(phase!=='fight'||scene_)return false;
+ if(o.inv>0){if(o.st==='bdash'&&!o.dodged){o.dodged=true;slowF=.22;slowK=.35;say4(o,'Dodge');gain(o,14)}return false}
  // his counter stance turns the blow back
  const cw=o.mv&&o.mv.counter;if(cw&&!shot&&front&&o.s>=cw[0]&&o.s<=cw[1]){riposte(o,p,o.mv);return true}
  // the parry
  if(o.st==='parry'&&front&&o.stT<=(o.held?22:11)){beat(o,p,m,cx,cy,shot);return true}
  // through the armour of a heavy move
- const ar=o.mv&&o.mv.armor;if(ar&&o.s>=ar[0]&&o.s<=ar[1]&&!m.super&&!o.arm){o.arm=true;hurt(p,o,m.dmg*.5);hs=6;shk=8;spk(cx,cy,24,1500,'hot',100);SND.steel(.7);o.flash=1;say4(o,'Encaisse');return true}
+ const ar=o.mv&&o.mv.armor;if(ar&&o.s>=ar[0]&&o.s<=ar[1]&&!m.super&&!o.arm){o.arm=true;hurt(p,o,m.dmg*.5);hs=6;shk=8;spk(cx,cy,24,1500,'hot',100);SND.steel(.7);o.flash=1;say4(o,'Armoured');return true}
  if(canGuard(o,m)){const big=m.big||m.super;o.gd-=big?24:m.rank>1?14:8;hs=big?7:4;shk=big?10:5;const y=m.low?F0-300:F0-880;spk(o.x+o.f*170,y,big?30:16,1500,'hot',120);SND.steel(big?1:.65);if(m.rank>3)hurt(p,o,m.dmg*.12,1);gain(p,6);gain(o,4);
-  o.push=dir*(big?1150:720);if(o.gd<=0){o.gd=55;setSt(o,'hit','stun',3);o.stunT=66;hs=14;shk=20;ring(cx,cy,700,'255,190,90');say4(o,'Garde brisée','bad');SND.drum();return true}
+  o.push=dir*(big?1150:720);if(o.gd<=0){o.gd=55;setSt(o,'hit','stun',3);o.stunT=66;hs=14;shk=20;ring(cx,cy,700,'255,190,90');say4(o,'Guard broken','bad');SND.drum();return true}
   o.stunT=(m.bs||13);setSt(o,'block',o.low?'cblock':'block',2);return true}
  // it hurts
  const counter=o.mv&&!o.mv.counter&&o.s<o.mv.st+(o.mv.ac||0)&&o.y===0&&p.combo===0;p.combo++;p.cdT=0;const d=hurt(p,o,m.dmg*(counter?1.2:1));gain(p,m.rank>3?9:7+m.rank*3);gain(o,5+m.rank*2);UI.combo(p);
- const big=m.big||m.super||m.rank>3;hs=big?11:m.rank>1?8:6;shk=Math.max(shk,big?20:9);cam.punch=big?1:.45;o.flash=1;if(counter){hs+=6;say4(p,'Contre !','good')}
+ const big=m.big||m.super||m.rank>3;hs=big?11:m.rank>1?8:6;shk=Math.max(shk,big?20:9);cam.punch=big?1:.45;o.flash=1;if(counter){hs+=6;say4(p,'Counter!','good')}
  if(m.kick){SND.drum(.5);SND.flesh();ring(cx,cy,340,'255,236,214',.3);spk(cx,cy,14,1000,'dust',160)}else{SND.flesh();SND.steel(.25);line_(cx,cy,m.up?1.25*dir:m.low?.1:-.65*dir+rnd(-.15,.15),big?1.6:1,p.c.glow);spk(cx,cy,big?34:18,1500,'petal',320,500)}if(big)SND.drum(.7);
  if(o===me)washIt('190,0,30',.16);
  const st=Math.max(9,(m.hs||18)+(counter?8:0)-Math.max(0,p.combo-5));o.push=o.y<0?dir*420:dir*(m.push||(big?820:520));o.f=sx>o.x?1:-1;
@@ -58,26 +61,27 @@ const land=(p,o,m,shot)=>{const sx=shot?shot.x:p.x,cx=o.x+o.f*60,cy=F0+o.y-(m.lo
 // ── the parry: his blade beaten aside, everything stops ──
 const beat=(o,p,m,cx,cy,shot)=>{const perfect=o.stT<=5&&!o.held,k=m.low?2:m.up||m.air||m.over?1:(o.beat=((o.beat||0)+1)%3),y=m.low?F0-420:m.over||m.air?F0-1220:F0-860,x=o.x+o.f*330;
  setSt(o,'beat','beat'+k,1);o.inv=.1;gain(o,perfect?46:20);o.gd=Math.min(100,o.gd+(perfect?30:10));clash(x,y,perfect?2:1);spk(x,y,perfect?26:10,1300,'petal',240,420);SND.steel(perfect?1.3:.9);
- if(perfect){hs=17;shk=15;dim=.72;cam.punch=1.5;cam.fx=x;ring(x,y,1100,o.c.glow,.6);ring(x,y,640,'255,255,255',.4);line_(x,y,.5,1.8,o.c.glow,.5);line_(x,y,-.9,1.6,'255,255,255',.5);kanji('弾','#ffe9a8',420);say4(o,'Parade parfaite','good');SND.bell();o.free=10;if(!shot){setSt(p,'hit','recoil',2);p.stunT=44;p.push=-p.f*560;p.vx=0;if(p.y<0){p.vy=-900;setSt(p,'juggle','fly',3)}}}
- else{hs=9;shk=9;dim=Math.max(dim,.3);say4(o,'Parade');o.free=13;if(!shot&&p.y===0){p.push=-p.f*620}}};
-const riposte=(o,p,m)=>{hs=20;shk=12;dim=.85;cam.punch=1.4;SND.steel(1.2);SND.bell();clash(o.x+o.f*300,F0-820,1.6);kanji('返',o.c.id==='shiro'?'#cfe0ff':'#ffd2e4',420);say4(o,m.name,'good');const h={...o.c.mv.H,key:'H',dmg:m.cdmg,rank:4,kd:1,reach:1700,big:1,through:1,st:5,hs:30,ghost:1};h.anim=compile(o.c.S,[[4,'l',{vis:1,...SIDE}],[7,'x',{...FLAT,...feet(o.c.S,-700),vis:1}],[24,'l',{}],[40,'s',{...o.c.S,...feet(o.c.S,-700)}]],41);h.len=41;h.ac=5;h.rc=31;o.inv=.35;startMove(o,h);p.vx=0;setSt(p,'hit','recoil',2);p.stunT=30};
+ if(perfect){hs=17;shk=15;dim=.72;cam.punch=1.5;cam.fx=x;ring(x,y,1100,o.c.glow,.6);ring(x,y,640,'255,255,255',.4);line_(x,y,.5,1.8,o.c.glow,.5);line_(x,y,-.9,1.6,'255,255,255',.5);kanji('弾','#ffe9a8',420);say4(o,'Perfect parry','good');SND.bell();o.free=10;if(!shot){setSt(p,'hit','recoil',2);p.stunT=44;p.push=-p.f*560;p.vx=0;if(p.y<0){p.vy=-900;setSt(p,'juggle','fly',3)}}}
+ else{hs=9;shk=9;dim=Math.max(dim,.3);say4(o,'Parry');o.free=13;if(!shot&&p.y===0){p.push=-p.f*620}}};
+const riposte=(o,p,m)=>{o.f=p.x>o.x?1:-1;hs=20;shk=12;dim=.85;cam.punch=1.4;SND.steel(1.2);SND.bell();clash(o.x+o.f*300,F0-820,1.6);kanji('返',o.c.id==='shiro'?'#cfe0ff':'#ffd2e4',420);say4(o,m.name,'good');const h={...o.c.mv.H,key:'H',dmg:m.cdmg,rank:4,kd:1,reach:1700,big:1,through:1,st:5,hs:30,ghost:1};h.anim=compile(o.c.S,[[4,'l',{vis:1,...SIDE}],[7,'x',{...FLAT,...feet(o.c.S,-700),vis:1}],[24,'l',{}],[40,'s',{...o.c.S,...feet(o.c.S,-700)}]],41);h.len=41;h.ac=5;h.rc=31;o.inv=.35;startMove(o,h);p.vx=0;setSt(p,'hit','recoil',2);p.stunT=30};
 const ko=(p,o,m)=>{o.hp=0;p.ki=Math.min(KI_MAX,p.ki+20);const last=p.wins>=1||mode==='sudden';
  // the last round is won standing: he staggers, waiting for the final blow
- if(last&&phase==='fight'&&!scene_&&mode!=='train'){phase='finish';pt=0;o.y=0;setSt(o,'dizzy','stun',4);hs=16;slowF=.6;slowK=.35;shk=24;dim=.5;washIt('255,255,255',.7);p.push=0;UI.finish(p);SND.drum(1.3);SND.bell();return}
+ if(last&&phase==='fight'&&!scene_&&mode!=='train'){phase='finish';pt=0;o.y=0;setSt(o,'dizzy','stun',4);hs=16;slowF=.6;slowK=.35;shk=24;dim=.5;washIt('255,255,255',.7);p.push=0;p.buf=o.buf=null;UI.finish(p);SND.drum(1.3);SND.bell();return}
  endRound(p,o,m)};
-const endRound=(p,o,m)=>{if(phase==='ko')return;phase='ko';pt=0;p.wins++;UI.marks();hs=20;slowF=1.3;slowK=.28;shk=34;washIt('255,255,255',.85);kanji('斬','#d3122b',900);SND.drum(1.3);SND.steel();UI.koName(p);if(!scene_){o.vy=-1500;o.y=Math.min(o.y,-2);o.vx=p.f*780;setSt(o,'juggle','fly',3)}};
+let wonBy=null;
+const endRound=(p,o,m)=>{if(phase==='ko')return;phase='ko';pt=0;wonBy=p;p.wins++;UI.marks();hs=20;slowF=1.3;slowK=.28;shk=34;washIt('255,255,255',.85);kanji('斬','#d3122b',900);SND.drum(1.3);SND.steel();UI.koName(p);if(!scene_){o.vy=-1500;o.y=Math.min(o.y,-2);o.vx=p.f*780;setSt(o,'juggle','fly',3)}};
 // ── moves ──
-const startMove=(p,m)=>{p.st='move';p.po='';p.mv=m;p.stT=0;p.hits=0;p.touched=false;p.arm=false;p.evI=0;play_(p,m.anim,m.rank>1?4:2);if(p.y===0)p.vx=0;if(m.inv)p.inv=0;if(m.name&&m.rank===4){UI.move(p,m.name);SND.swish(.5)}if(m.ghost||m.rank>=4)p.gT=.3};
+const startMove=(p,m)=>{p.fromX=p.x;p.st='move';p.po='';p.mv=m;p.stT=0;p.hits=0;p.touched=false;p.arm=false;p.evI=0;play_(p,m.anim,m.rank>1?4:2);if(p.y===0)p.vx=0;if(m.inv)p.inv=0;if(m.name&&m.rank===4){UI.move(p,m.name);SND.swish(.5)}if(m.ghost||m.rank>=4)p.gT=.3};
 const pickMove=(p,c)=>{const d=p.c0,b=c.id,V=p.c.mv;if(b==='sp1'||b==='sp2'||b==='sp3'||b==='sp4')return p.y<0?V.jS:V[b+(c.s||0)];if(p.y<0)return b==='S'?V.jS:V['j'+b]||(b==='jL'?V.jL:null);if(b==='H'&&d.dir===p.f&&!d.down)return V.fH;return V[(d.down?'c':'')+b]||V[b]};
 const cancels=(p,m)=>{const a=p.mv;if(!a||a.noHit||a.rank>=4)return false;
  // a technique also comes out of a blow that met nothing, once it is over
- if(!p.touched)return m.rank===4&&p.s>a.st+a.ac;if(p.s>a.st+a.ac+(m.rank>3?12:9))return false;return m.rank>a.rank||m.rank===a.rank&&(a.rank===1?p.chain<3&&m.key!==a.key||a.key==='L'&&p.chain<3:!!a.kick!==!!m.kick)};
+ if(!p.touched)return m.rank===4&&p.s>a.st+a.ac;if(p.s>a.st+a.ac+(m.rank>3?12:9))return false;return m.rank>a.rank||m.rank===a.rank&&(a.rank===1?p.chain<3&&m.key!==a.key||a.key==='L'&&p.chain<3:!!a.kick!==!!m.kick&&p.chain<2)};
 const doCmd=(p,c)=>{const o=other(p),air=p.y<0;
- if(c.id==='super'){if(p.ki<200&&phase==='fight'&&p===me&&!(p.sayT>clk)){p.sayT=clk+.8;say4(p,'Ultime : 2 barres','bad')}if(air||p.ki<200||phase!=='fight')return false;const ok=free(p)||p.st==='move'&&p.touched&&p.mv.rank<5||p.free>0;if(!ok)return false;p.ki-=200;p.f=o.x>p.x?1:-1;cineStart(p);startMove(p,p.c.mv.super);return true}
+ if(c.id==='super'){if(p.ki<200&&phase==='fight'&&p===me&&!(p.sayT>clk)){p.sayT=clk+.8;say4(p,'The super needs 2 bars','bad')}if(air||p.ki<200||phase!=='fight')return false;const ok=free(p)||p.st==='move'&&p.touched&&p.mv.rank<5||p.free>0;if(!ok)return false;p.ki-=200;p.f=o.x>p.x?1:-1;cineStart(p);startMove(p,p.c.mv.super);return true}
  if(c.id==='dash'||c.id==='bdash'){if(air)return false;
-  if(p.st==='move'&&p.touched&&p.mv.rank<4&&p.ki>=100&&c.id==='dash'){p.ki-=100;p.f=o.x>p.x?1:-1;setSt(p,'dash','dash',2);p.gT=.3;hs=8;dim=.4;ring(p.x,F0-800,620,p.c.glow,.4);say4(p,'Rupture','good');SND.bell();return true}
+  if(p.st==='move'&&p.touched&&p.mv.rank<4&&p.ki>=100&&c.id==='dash'){p.ki-=100;p.f=o.x>p.x?1:-1;setSt(p,'dash','dash',2);p.gT=.3;hs=8;dim=.4;ring(p.x,F0-800,620,p.c.glow,.4);say4(p,'Break','good');SND.bell();return true}
   if(!free(p)||p.cd>0)return false;setSt(p,c.id,c.id,2);if(c.id==='bdash'){p.inv=.18;p.dodged=false}p.gT=.24;p.cd=.1;SND.swish(.6);spk(p.x,F0,12,500,'dust',90);return true}
- if(c.id==='parry'){if(air)return false;if(p.st==='block'){if(p.ki<100)return false;p.ki-=100;say4(p,'Contre-garde','good');setSt(p,'idle','stand');p.f=o.x>p.x?1:-1;startMove(p,{...p.c.mv.H,st:5,anim:compile(p.c.S,[[3,'l',{vis:1,...SIDE}],[6,'x',{...FLAT,...feet(p.c.S,-160),vis:1}],[18,'l',{}],[34,'s',{...p.c.S,...feet(p.c.S,-160)}]],35),len:35,ac:5,rc:25,inv:[0,9],kd:1,dmg:45});return true}
+ if(c.id==='parry'){if(air)return false;if(p.st==='block'){if(p.ki<100)return false;p.ki-=100;say4(p,'Guard counter','good');setSt(p,'idle','stand');p.f=o.x>p.x?1:-1;startMove(p,{...p.c.mv.H,st:5,anim:compile(p.c.S,[[3,'l',{vis:1,...SIDE}],[6,'x',{...FLAT,...feet(p.c.S,-160),vis:1}],[18,'l',{}],[34,'s',{...p.c.S,...feet(p.c.S,-160)}]],35),len:35,ac:5,rc:25,inv:[0,9],kd:1,dmg:45});return true}
   if(!free(p)&&!(p.free>0)&&!(p.st==='beat'))return false;p.f=o.x>p.x?1:-1;setSt(p,'parry','parry',1);p.held=false;return true}
  if(c.id==='jump'){if(!free(p)&&!(p.st==='move'&&p.touched&&p.mv.launch&&p.mv.key==='cH'))return false;p.jd=c.dir||0;p.air={};p.hop=p.st==='move';p.jr=p.st==='run';if(p.hop||!p.jr)p.vx=0;setSt(p,'pre','pre',2);return true}
  if(c.id==='throw'){if(air||!free(p)&&!(p.free>0))return false;p.f=o.x>p.x?1:-1;p.vx=0;setSt(p,'grab','grab',2);return true}
@@ -87,8 +91,8 @@ const doCmd=(p,c)=>{const o=other(p),air=p.y<0;
  if(p.st==='move'&&cancels(p,m)){p.chain=m.rank===p.mv.rank?p.chain+1:1;startMove(p,m);return true}
  return false};
 // ── throws ──
-const tryGrab=(p,range,dmg,name)=>{const o=other(p),d=(o.x-p.x)*p.f;if(d<0||d>range||o.y<0||o.inv>0||down_(o)||o.st==='hit'&&!name||o.st==='pre')return false;
- if(!name&&(o.st==='grab'||o.techT>0)){hs=10;clash((p.x+o.x)/2,F0-820,1);say4(o,'Dégagé');for(const q of[p,o]){setSt(q,'idle','stand',6);q.push=-q.f*1100}return true}
+const tryGrab=(p,range,dmg,name)=>{const o=other(p),d=(o.x-p.x)*p.f;if(phase!=='fight'||d<0||d>range||o.y<0||o.inv>0||down_(o)||o.st==='hit'&&!name||o.st==='pre')return false;
+ if(!name&&(o.st==='grab'||o.techT>0)){hs=10;clash((p.x+o.x)/2,F0-820,1);say4(o,'Escaped');for(const q of[p,o]){setSt(q,'idle','stand',6);q.push=-q.f*1100}return true}
  startScene(p,'throw',{dmg,name});return true};
 // ── scenes: throws, supers, finishers. A list of [frame, what happens] ──
 const act=(p,k,bl=2)=>{p.po='';play_(p,p.c.po[k]||p.c.mv[k].anim,bl)};
@@ -122,7 +126,8 @@ const control=(p,c,d)=>{const o=other(p);p.c0=c;p.back=c.dir===-p.f;p.low=!!c.do
  if(c.cmd)p.buf={...c.cmd,t:c.cmd.id[0]==='s'?.36:.16};if(p.buf){if(doCmd(p,p.buf))p.buf=null;else if((p.buf.t-=d)<=0)p.buf=null}
  if(p.st==='parry'){p.held=p.stT>11&&c.parry;if(p.held){p.ki=Math.max(0,p.ki-d*70)}if(p.stT>(p.held&&p.ki>0?60:20)){setSt(p,'idle','stand',5);p.cd=.05}return}
  if(!free(p))return;
- if(Math.abs(o.x-p.x)>40&&o.st!=='scene'){const f=o.x>p.x?1:-1;if(f!==p.f){p.f=f;p.back=c.dir===-f;p.turn=1;if(p.st==='run')setSt(p,'idle','stand',6)}}
+ // (never towards one whose dash is going through him: his guard would be taken from behind)
+ if(Math.abs(o.x-p.x)>40&&o.st!=='scene'&&!(o.mv&&o.mv.through&&o.s<=o.mv.st+o.mv.ac)){const f=o.x>p.x?1:-1;if(f!==p.f){p.f=f;p.back=c.dir===-f;p.turn=1;if(p.st==='run')setSt(p,'idle','stand',6)}}
  // he holds back while a blow comes: the guard goes up by itself
  const threat=p.back&&(o.mv&&!o.mv.counter&&o.s<o.mv.st+(o.mv.ac||0)+2&&Math.abs(o.x-p.x)<(o.mv.reach||900)+520||shots.some(q=>q.own===o&&(p.x-q.x)*q.f>-100&&Math.abs(p.x-q.x)<900)||traps.some(q=>q.own===o&&q.t>.35&&Math.abs(q.x-p.x)<420));
  if(threat){p.vx=0;const k=c.down?'cguard':'guard';if(p.po!==k)setSt(p,'guard',k,3);return}
