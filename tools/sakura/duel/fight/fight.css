@@ -32,3 +32,4 @@
 @media(max-width:760px) and (pointer:coarse){.tips{top:150px}}
 @media(prefers-reduced-motion:reduce){.combo.go,.word.go,.mvn.go,.bigw.go,.fin.go{animation:none}}
 @media(max-width:359px){.stick{width:104px;height:104px}.stick i{left:26px;top:26px}.keys{grid-template-columns:repeat(4,46px);gap:5px}.keys button{font-size:11px}}
+.keyset small{opacity:.75;font-size:.85em}

@@ -66,7 +66,7 @@ scene = sorted((here / "scene").glob("*.*"))  # the planes of the night, by ../a
 data = ("const IMG=" + json.dumps({f.stem: "scene/" + f.name for f in scene})
         + ",SKIN=(id,side)=>id+'-'+side+'.webp',RIGS=" + json.dumps(bodies["rigs"]) + ",SHEETS=" + json.dumps(bodies["sheets"]) + ",WEAPS=" + json.dumps(bodies["weapons"]) + ",ART=" + json.dumps(art) + ",SITE=true;")
 head = "// Made by tools/sakura/duel/site.py from tools/sakura/duel/fight/: change it there, not here.\n(()=>{\n'use strict';\n"
-fight = "\n".join(read(f"fight/{n}.js") for n in ("effects", "body", "pose", "chain", "postures", *bodies["rigs"], "arts", "engine", "scenes", "main"))
+fight = "\n".join(read(f"fight/{n}.js") for n in ("effects", "body", "pose", "chain", "postures", *bodies["rigs"], "brush", "arts", "engine", "scenes", "main"))
 js = head + "\n".join([data, core, rig, common, "{", fight, "}", boot]) + "})();\n"
 (out / "duel.js").write_text(js, encoding="utf-8", newline="\n")
 

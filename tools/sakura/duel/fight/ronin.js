@@ -52,7 +52,7 @@ CH.ronin={name:'THE RŌNIN',kanji:'浪',style:'Balanced',line:'A wave from afar,
  const HIGH={l:-12,p:-2,tw:-.45,Su:74,Sf:72,w:142,y:-60},LOW={l:32,p:12,tw:.55,Su:-54,Sf:22,w:-52,y:-150};
  return{
  // a flick of the wrists, the point first
- L:B({st:5,ac:3,rc:10,dmg:34,hs:15,bs:11,keys:[[3,{l:0,tw:-.15,Su:-44,Sf:96,w:88,x:10}],[5.6,{x:70,l:16,p:8,tw:.35,Su:-20,Sf:22,w:4,Lx:S.Lx+66,Rr:-30,y:-96},'x'],[9,{w:-4,Su:-24}]]}),
+ L:B({hi:1,st:5,ac:3,rc:10,dmg:34,hs:15,bs:11,keys:[[3,{l:0,tw:-.15,Su:-44,Sf:96,w:88,x:10}],[5.6,{x:70,l:16,p:8,tw:.35,Su:-20,Sf:22,w:4,Lx:S.Lx+66,Rr:-30,y:-96},'x'],[9,{w:-4,Su:-24}]]}),
  // from high, a step, down to the knee
  M:B({st:8,ac:3,rc:16,dmg:62,hs:20,bs:14,keys:[[5,{...HIGH,x:-14,Lx:S.Lx+30,Ly:44}],[6.6,{w:150,l:-15}],[9.4,{x:120,Lx:S.Lx+150,Ly:0,l:20,p:9,tw:.4,Su:-10,Sf:12,w:-6,y:-120,Rr:-38,f:'shout'}],[12,{...LOW,x:132}],[16,{w:-58,l:34}]]}),
  // one hand, the whole body behind it: from behind his back, a half turn of steel
@@ -71,7 +71,7 @@ CH.ronin={name:'THE RŌNIN',kanji:'浪',style:'Balanced',line:'A wave from afar,
  jH:J({st:10,ac:7,rc:15,dmg:84,hs:24,bs:16,spike:1,big:1,keys:[[7,{Su:108,Sf:60,w:182,l:-24,p:-10,n:0,Lh:-70,Ln:100,Rh:-120,Rn:90}],[8.6,{w:190,l:-27}],[12,{Su:-10,Sf:8,w:-14,l:34,p:14,tw:.4,Lh:0,Ln:90,Rh:-60,Rn:80,f:'shout'}],[16,{Su:-70,Sf:14,w:-88,l:50}],[24,{w:-94}]]}),
  jK:J({kick:1,hit:'L',st:5,ac:10,rc:9,dmg:50,hs:19,bs:12,keys:[[3,{Lh:6,Ln:110,Rh:-30,Rn:110,l:6}],[6.5,{Lh:-22,Ln:0,Lr:36,Lz:1.05,Rh:-50,Rn:118,l:-16,p:-14,Su:-60,Sf:60,w:120,f:'shout'},'x'],[16,{Lh:-24}]]}),
  // Kazekiri: a cut that lets go of a wave
- ...three('sp1',s=>B({name:'Kazekiri',st:13-s,ac:3,rc:25,dmg:0,noHit:1,trace:'W',keys:[[8,{y:-140,l:4,p:0,tw:-1,Su:-140,Sf:36,w:-168,Nk:0,Nu:-46,Nf:66,x:-20}],[10.6-s,{w:-174,tw:-1.05}],[14-s,{x:80,Lx:S.Lx+110,y:-150,l:20,p:10,tw:.7,Su:20,Sf:6,w:24,Nu:-150,Nf:24,Rr:-46,f:'shout'}],[17-s,{l:6,tw:1,Su:62,Sf:16,w:108}],[25,{w:118,Su:66}]],ev:[[14-s,p=>shoot(p,{kind:'wave',v:1500+500*s,dmg:66+8*s,hs:22,bs:16,y:620})]]})),
+ ...three('sp1',s=>B({name:'Kazekiri',st:13-s,ac:3,rc:25,dmg:0,noHit:1,trace:'W',keys:[[8,{y:-140,l:4,p:0,tw:-1,Su:-140,Sf:36,w:-168,Nk:0,Nu:-46,Nf:66,x:-20}],[10.6-s,{w:-174,tw:-1.05}],[14-s,{x:80,Lx:S.Lx+110,y:-150,l:20,p:10,tw:.7,Su:20,Sf:6,w:24,Nu:-150,Nf:24,Rr:-46,f:'shout'}],[17-s,{l:6,tw:1,Su:62,Sf:16,w:108}],[25,{w:118,Su:66}]],ev:[[14-s,p=>shoot(p,{kind:'wave',hi:s?0:1,v:1500+500*s,dmg:66+8*s,hs:22,bs:16,y:620})]]})),
  // Shōryūzan: the rising dragon, he leaves the ground with his blade
  ...three('sp2',s=>B({name:'Shōryūzan',up:1,st:5,ac:13,rc:31+3*s,dmg:108+16*s,hs:30,bs:18,launch:-2300,big:1,inv:[0,9+2*s],jump:[5,-1900-180*s,330],cine:s===2?'dragon':0,keys:[[3.4,{y:-330,l:44,p:18,tw:-.6,Su:-124,Sf:30,w:-168}],[6,{x:80,y:-40,l:12,tw:.2,Su:-20,Sf:10,w:-20,Lk:1,Rk:1,Lh:-60,Ln:40,Rh:-100,Rn:12,Rr:-60,Lr:-40,f:'shout'}],[10,{x:130,y:0,l:-18,p:-12,n:-20,tw:.6,Su:78,Sf:6,w:92,Lh:-20,Ln:110,Rh:-104,Rn:8}],[14,{Su:104,w:150,tw:.3}],[24,{l:-6,w:166,Lh:-40,Ln:80,Rh:-96,Rn:40}],[36,{Lh:-70,Ln:26,Rh:-98,Rn:30,l:14,w:90,Su:10,Sf:60}]]})),
  // Hayate: gone, and behind him, the blade already low

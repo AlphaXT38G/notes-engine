@@ -36,7 +36,7 @@ CH.tick={name:'TICK',kanji:'時',style:'Tricks and time',line:'A dandy off an ol
  blows(S,C){const F=this,B=o=>blow(F,{ov:0,...o}),D=o=>blow(F,{ov:0,...o},C),J=o=>blow(F,{air:1,ov:0,...o});
  const food=['egg','fish','bacon'],toss=(p,i,v,vh)=>{shots.push({own:p,x:p.x+p.f*420,f:p.f,t:0,life:2.4,kind:'food',sp:food[i%3],v,h:900,vh,g:5200,dmg:34,hs:22,bs:13,bounce:1,ph:i,end:q=>popLcd('star',q.x,F0-60,.7)});SND.beep(620+i*150,.06,1.2)};
  return{
- L:B({st:5,ac:3,rc:9,dmg:32,hs:15,bs:11,keys:[[3,{prop:'bell',Su:20,Sf:110,w:110,l:0}],[6,{x:60,l:18,p:6,Lx:S.Lx+60,Su:6,Sf:12,w:8,y:-80,Nu:-160,Nf:20,N:'open',f:'shout'},'x'],[12,{Su:-8,w:-12}]],ev:[[6,()=>{tone(1318,.5,.2);tone(2637,.35,.1)}]]}),
+ L:B({hi:1,st:5,ac:3,rc:9,dmg:32,hs:15,bs:11,keys:[[3,{prop:'bell',Su:20,Sf:110,w:110,l:0}],[6,{x:60,l:18,p:6,Lx:S.Lx+60,Su:6,Sf:12,w:8,y:-80,Nu:-160,Nf:20,N:'open',f:'shout'},'x'],[12,{Su:-8,w:-12}]],ev:[[6,()=>{tone(1318,.5,.2);tone(2637,.35,.1)}]]}),
  M:B({st:8,ac:4,rc:14,dmg:62,hs:20,bs:14,keys:[[4,{x:-10,prop:'umbrella',Su:-150,Sf:80,w:4,l:-2,y:-120}],[9,{x:130,y:-215,l:40,p:18,n:-26,tw:-.3,Lx:S.Lx+210,Rx:S.Rx-120,Rr:-26,Su:4,Sf:2,w:2,Nu:-168,Nf:8,N:'open',f:'shout'},'x'],[17,{l:38}]]}),
  H:B({st:17,ac:5,rc:22,dmg:106,hs:26,bs:17,big:1,push:1000,kd:1,keys:[[6,{prop:'hammer',y:20,l:-14,Su:80,Sf:50,w:130,Nu:120,Nf:60,N:'open',f:'shout',o:'up'}],[12,{w:146,l:-18}],[15,{x:60,Su:50,Sf:20,w:64,Lx:S.Lx+90}],[18,{x:130,y:-250,l:46,p:16,n:-22,Lx:S.Lx+210,Rx:S.Rx-60,Rr:-40,Su:-14,Sf:14,w:-24,Nu:178,Nf:10,o:'main'},'x'],[30,{y:-240}]],ev:[[18,p=>{quake(p,800,20);popLcd('boom',p.x+p.f*850,F0-170,1.2,.24)}]]}),
  // the pointed shoe

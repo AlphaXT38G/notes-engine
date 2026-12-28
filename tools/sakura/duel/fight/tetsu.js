@@ -23,10 +23,10 @@ CH.tetsu={name:'TETSU',kanji:'拳',style:'Fists',line:'Always in your face: the 
  const barrage=(t0,n,g,x0,dx)=>{const K=[],H=[2,-10,9,-4,14,-14,5,0];for(let i=0;i<n;i++){const t=t0+i*g,h=H[i%8],x=x0+dx*i;K.push(i%2?[t,{x,Nu:h,Nf:4,Su:-76,Sf:136,tw:.95,l:20+h*.3,Nz:1.12,Sz:1}]:[t,{x,Su:h+4,Sf:4,Nu:-96,Nf:138,tw:-.35,l:16+h*.3,Sz:1.12,Nz:1}])}return K};
  const comets=(p,n=3)=>{for(let i=0;i<n;i++){const y=F0+p.y-840+rd(-330,280),v=rd(4200,6200);P_('splash',p.x+p.f*rd(180,380),y,rd(.09,.15),rd(46,74),40,{vx:p.f*v,ro:0,run:.012,asp:.62,rgb:i%3?p.c.glow:'255,255,255',al:.9})}};
  return{
- L:B({st:4,ac:3,rc:7,dmg:28,hs:15,bs:11,keys:[[2,{x:6,tw:.1,Su:-40,Sf:112}],[4.4,{x:56,l:16,p:8,tw:-.42,Su:-3,Sf:5,Nu:-80,Nf:138,Lx:S.Lx+60,y:-104,Rr:-38,Sz:1.08},'x'],[7,{Su:-5}]]}),
+ L:B({hi:1,st:4,ac:3,rc:7,dmg:28,hs:15,bs:11,keys:[[2,{x:6,tw:.1,Su:-40,Sf:112}],[4.4,{x:56,l:16,p:8,tw:-.42,Su:-3,Sf:5,Nu:-80,Nf:138,Lx:S.Lx+60,y:-104,Rr:-38,Sz:1.08},'x'],[7,{Su:-5}]]}),
  M:B({hit:'N',st:7,ac:3,rc:12,dmg:58,hs:20,bs:14,keys:[[4,{x:-10,tw:-.35,l:4,Nu:-128,Nf:120,Lx:S.Lx+20,Ly:30}],[7.6,{x:110,Lx:S.Lx+120,Ly:0,l:26,p:12,tw:1.05,Nu:-1,Nf:3,Su:-70,Sf:134,y:-130,Rr:-52,Nz:1.12,f:'shout'},'x'],[12,{l:28,Nu:-4}]]}),
  // from the hips to the fist, the whole body turning: a hook that ends across him
- H:B({hit:'N',st:12,ac:4,rc:20,dmg:100,hs:26,bs:17,push:1000,big:1,keys:[[7.5,{x:-30,y:-170,l:-4,p:-4,tw:-.9,Nu:-168,Nf:60,Su:-44,Sf:110,Lx:S.Lx-10}],[9.5,{Lx:S.Lx+80,Ly:50}],[13,{x:200,Lx:S.Lx+250,Ly:0,y:-150,l:22,p:12,tw:1.1,Nu:8,Nf:20,Su:-110,Sf:120,Rr:-56,Nz:1.25,f:'shout'}],[16.5,{x:226,l:34,tw:1.3,Nu:-14,Nf:78,Nz:1.1}],[23,{l:36,Nu:-20,Nf:92}]]}),
+ H:B({hi:1,hit:'N',st:12,ac:4,rc:20,dmg:100,hs:26,bs:17,push:1000,big:1,keys:[[7.5,{x:-30,y:-170,l:-4,p:-4,tw:-.9,Nu:-168,Nf:60,Su:-44,Sf:110,Lx:S.Lx-10}],[9.5,{Lx:S.Lx+80,Ly:50}],[13,{x:200,Lx:S.Lx+250,Ly:0,y:-150,l:22,p:12,tw:1.1,Nu:8,Nf:20,Su:-110,Sf:120,Rr:-56,Nz:1.25,f:'shout'}],[16.5,{x:226,l:34,tw:1.3,Nu:-14,Nf:78,Nz:1.1}],[23,{l:36,Nu:-20,Nf:92}]]}),
  // a roundhouse to the head
  K:B({kick:1,hit:'R',st:9,ac:4,rc:17,dmg:62,hs:21,bs:14,push:950,keys:[[5,{x:30,y:-60,l:6,p:-4,tw:.3,Rk:1,Rh:-20,Rn:120,Rr:0,Lx:S.Lx+40}],[9.6,{x:90,y:-26,l:-34,p:-26,n:14,tw:.7,Rh:36,Rn:2,Rr:88,Rz:1.12,Su:-60,Sf:120,Nu:-130,Nf:40,f:'shout'},'x'],[13,{Rh:32,l:-32}],[18,{Rh:-10,Rn:110,Rr:20,l:4,p:0}]]}),
  cL:D({low:1,st:4,ac:3,rc:8,dmg:26,hs:14,bs:10,keys:[[2.4,{Su:-60,Sf:120}],[4.6,{x:46,l:42,tw:-.3,Su:-26,Sf:6,Lx:C.Lx+44},'x'],[8,{l:40}]]}),

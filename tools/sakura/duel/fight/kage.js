@@ -23,7 +23,7 @@ CH.kage={name:'KAGE',kanji:'影',style:'Sickle and chain',line:'She holds you at
  return{
  L:B({st:5,ac:3,rc:9,dmg:30,hs:15,bs:11,keys:[[3,{tw:.1,Su:-20,Sf:108,w:140}],[5.6,{x:70,l:30,p:14,tw:-.4,Su:-14,Sf:14,w:26,Lx:S.Lx+66,Rr:-46,y:-206},'x'],[8.5,{Su:-34,w:-14}]]}),
  // the weight, straight as an arrow
- M:B({hit:'C',st:10,ac:4,rc:20,dmg:54,hs:20,bs:14,push:560,keys:[[6,{y:-190,l:2,tw:-.4,Nu:150,Nf:20,x:-10}],[10.6,{x:60,l:32,p:16,tw:.9,Nu:0,Nf:3,Lx:S.Lx+70,Rr:-52,y:-210,f:'shout'},'x'],[15,{l:30}],...out(10,-1,1020)]}),
+ M:B({hi:1,hit:'C',st:10,ac:4,rc:20,dmg:54,hs:20,bs:14,push:560,keys:[[6,{y:-190,l:2,tw:-.4,Nu:150,Nf:20,x:-10}],[10.6,{x:60,l:32,p:16,tw:.9,Nu:0,Nf:3,Lx:S.Lx+70,Rr:-52,y:-210,f:'shout'},'x'],[15,{l:30}],...out(10,-1,1020)]}),
  // the whole chain swung round over her head
  H:B({hit:'C',st:15,ac:5,rc:24,dmg:92,hs:25,bs:16,push:900,big:1,keys:[[7,{y:-150,l:-10,p:-4,tw:-.8,Nu:158,Nf:14,cs:0,ca:200,cr:420,x:-30,Lx:S.Lx-20}],[12,{ca:120,cr:700,Nu:110,Lx:S.Lx+60,Ly:40}],[16,{ca:8,cr:880,Nu:6,Nf:4,x:120,Lx:S.Lx+150,Ly:0,l:34,p:16,tw:1,y:-230,Rr:-54,f:'shout'}],[20,{ca:-46,cr:860,Nu:-40,l:44,tw:1.2}],[28,{ca:-120,cr:320,Nu:-30,Nf:60}],[33,{cr:225,cs:1}]]}),
  // low, a full turn, the heel cuts the legs' height then the ribs
