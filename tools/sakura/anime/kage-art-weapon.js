@@ -1,0 +1,35 @@
+// Kage's kusarigama in lacquer (outlines of kage-weapon.js): a blade of black lacquer whose edge is mother-of-pearl, its spine gilt; the shaft in
+// black, gold and vermilion; the links of the chain in gold, the weight black and gold. Same frames and boxes as the first one.
+const A = require('./kage-art-kit.js'), { BUTT } = require('./kage-weapon.js');
+const { F, mix, path, flat, line, stroke, ribbon, M, GOLD, PEARL, lac, dust, gem, soft, fade } = A, PI = Math.PI, X = 150, Y = 284, UP = -36, INK = '#08040e';
+const ring = (r, w, x = 0) => `<circle cx="${x}" cy="0" r="${r}" fill="none" stroke="${INK}" stroke-width="${w + 4.6}"/><circle cx="${x}" cy="0" r="${r}" fill="none" stroke="${GOLD.mid}" stroke-width="${w}"/><circle cx="${x}" cy="0" r="${r}" fill="none" stroke="${GOLD.c}" stroke-width="${w * .6}"/><path d="M${x - r * .87} ${r * .3}A${r} ${r} 0 0 1 ${x + r * .3} ${-r * .87}" fill="none" stroke="${GOLD.hi}" stroke-width="${w * .44}" stroke-linecap="round"/>`;
+const bar = (a, b, h0, h1) => [[a, h0, 1], [b, h0, 1], [b, h1, 1], [a, h1, 1]];
+const weapon = () => { let s = ring(11, 5.4, BUTT[0]);
+  const spine = [[262, 10], [292, -18], [312, -66], [314, -122], [296, -178], [260, -226], [206, -262], [152, -276]], edge = [[152, -276], [204, -240], [238, -196], [254, -146], [254, -94], [244, -48], [232, -8]];
+  const S = line(spine, 10), E = line(edge, 10), R = [...E].reverse(), at = (L, t) => { const u = Math.max(0, Math.min(1, t)) * (L.length - 1), i = Math.min(L.length - 2, u | 0); return [mix(L[i][0], L[i + 1][0], u - i), mix(L[i][1], L[i + 1][1], u - i)]; }, q = (t, k) => { const p = at(S, t), r = at(R, t); return [mix(p[0], r[0], k), mix(p[1], r[1], k)]; };
+  const between = (k0, k1, a = 0, b = 1) => { const e = (f, t) => typeof f === 'function' ? f(t) : f, P = [], Q = []; for (let i = 0; i <= 50; i++) { const t = mix(a, b, i / 50); P.push(q(t, e(k0, t))); Q.push(q(t, e(k1, t))); } return path(P.concat(Q.reverse())); }, along = (k, a, b, w) => ribbon([...Array(41)].map((_, i) => { const t = mix(a, b, i / 40); return [...q(t, typeof k === 'function' ? k(t) : k), w / 2 * Math.sin(PI * (i / 40 * .94 + .03))]; }));
+  const temper = t => .6 + .05 * Math.sin(t * 34) + .04 * Math.sin(t * 71 + 1), top = h => `<g transform="translate(${UP} 0)">${h}</g>`;
+  // the edge: mother-of-pearl in long shards, every one with its colours, brighter to the very edge
+  let pearl = ''; for (let i = 0; i < 15; i++) { const a = i / 15, b = (i + 1) / 15, c = PEARL[(i * 3) % 8], d = PEARL[(i * 5 + 1) % 8]; pearl += F(path([...[0, .2, .4, .6, .8, 1].map(z => q(mix(a, b, z), temper(mix(a, b, z)))), q(b + .012, 1.1), q(a + .012, 1.1)]), fade(q(a, .6), q(b, 1), [[0, c], [.5, '#ffffff'], [1, d]])) + F(path([q(b - .003, temper(b)), q(b + .003, temper(b)), q(b + .015, 1.1), q(b + .009, 1.1)]), '#4c5f8c', .5); }
+  s += top(lac({ P: [...S, ...E.slice(1)], open: [...S, ...E.slice(1)].map(() => false) }, M.RO, { gilt: 6.6, ink: 4.4, sheen: [[between(t => .3 - .1 * Math.sin(PI * t), t => .3 + .12 * Math.sin(PI * t), .08, .82), 1, 4]], dust: [[between(0, .62, 0, .6), q(.02, .3), q(.6, .3), .9]],
+    over: pearl + soft(1.2, F(between(.86, 1.1), '#ffffff', .75)) + F(along(temper, 0, .97, 4.4), INK) + F(along(temper, 0, .97, 2.8), GOLD.lit) + F(along(.24, .05, .7, 2.4), GOLD.c) + F(along(t => .36 + .05 * Math.sin(t * 20), .04, .5, 2.2), GOLD.c) + `<circle cx="288" cy="-44" r="7" fill="${INK}"/>` + ring(5.4, 2.6, 0).replace(/cx="0" cy="0"/g, 'cx="288" cy="-44"').replace(/<path[^>]*>/, '') }));
+  // the shaft: black, bound in vermilion where the hand holds it
+  s += lac([[-116, -9.4, 1], [60, -9.6], [204, -11, 1], [204, 11, 1], [60, 9.8], [-116, 9.4, 1]], M.RO, { gilt: 3.6, ink: 4, fill: '#0b0714', sheen: [[bar(64, 200, -6.4, -1.6), 1, 1.2]], dust: [[bar(60, 210, -12, 12), [206, 0], [70, 0], .7]] });
+  const cord = (x, k, w) => stroke([[x, -13 * k], [x + 8, 0], [x + 16, 13 * k]], w, { a: .9, b: .9 }); let bind = F(flat(bar(-82, 56, -11.4, 11.4)), '#30050c'); for (let i = 0; i < 9; i++) bind += F(cord(-84 + i * 15.4, 1, 7), '#a81410') + F(cord(-84 + i * 15.4, -1, 9.4), '#30050c') + F(cord(-84 + i * 15.4, -1, 6.8), '#dc3420') + F(cord(-85 + i * 15.4, -1, 1.8), '#ffb08a');
+  s += `<clipPath id="kzbind"><path d="${flat(bar(-80, 54, -10.4, 10.4))}"/></clipPath><g clip-path="url(#kzbind)">${bind}${F(flat(bar(-90, 60, 5, 14)), '#30050c', .5)}</g>` + F(stroke([[-82, -10.8], [56, -10.8]], 3.4, { a: 1, b: 1 }) + stroke([[-82, 10.8], [56, 10.8]], 3.8, { a: 1, b: 1 }), INK);
+  const up = fade([0, -13], [0, 13], [[0, GOLD.c], [.26, GOLD.hi], [.5, GOLD.c], [1, GOLD.lo]]), collar = (x, l, h) => lac([[x, -h, 1], [x + l, -h, 1], [x + l + 1.4, 0], [x + l, h, 1], [x, h, 1], [x - 1.4, 0]], M.NA, { fill: up, gilt: 0, ink: 3.8 });
+  s += collar(-90, 9, 12.4) + collar(54, 9, 12.4) + collar(-122, 17, 12.6) + collar(150, 6, 12);
+  // the spike that goes on past the blade, and the socket that holds it
+  s += top(lac([[272, -10, 1], [300, -7], [352, 0, 1], [300, 8], [272, 11, 1]], M.NA, { fill: up, gilt: 0, ink: 4, lines: [[[[284, -2], [344, 0]], 2.2, GOLD.hi]] }));
+  s += top(lac([[222, -15, 1], [250, -17], [280, -15, 1], [284, 0], [280, 16, 1], [250, 18], [222, 15, 1], [219, 0]], M.RO, { gilt: 5.4, ink: 4, sheen: [[bar(230, 274, -10, -4), 1, 2.4]], over: gem([251, 0], 7.6, 9.6, 0, 2) }));
+  return { w: 474, h: 312, x: -X, y: -Y, svg: `<g transform="translate(${X} ${Y})">${s}</g>` }; };
+const chain = () => {
+  const oval = (rx, ry, w, c) => `<rect x="${-rx}" y="${-ry}" width="${2 * rx}" height="${2 * ry}" rx="${ry}" fill="none" stroke="${c}" stroke-width="${w}"/>`, at = (w, h, s) => ({ w, h, svg: `<g transform="translate(${w / 2} ${h / 2})">${s}</g>` }), way = (d, c, w) => `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const link = at(44, 30, oval(14.5, 7.6, 9.4, INK) + oval(14.5, 7.6, 5.4, GOLD.mid) + oval(14.5, 7.6, 3, GOLD.c) + way('M-13 -6.8Q-10 -8 -6 -8H8', GOLD.hi, 2.4) + way('M-8 7.8H8Q12 7.6 13.6 5', GOLD.lo, 2.2));
+  const side = at(44, 20, way('M-14 0H14', INK, 12.4) + way('M-14 0H14', GOLD.lo, 8) + way('M-14 -.4H14', GOLD.c, 5) + way('M-13 -1.8H12', GOLD.hi, 2.2));
+  // the weight: eight sides of black lacquer edged with gold, a stone of mother-of-pearl
+  let s = ring(9.6, 5.6);
+  s += lac([[9, -8, 1], [22, -10], [30, -13, 1], [84, -24, 1], [101, -17, 1], [110, 0, 1], [101, 17, 1], [84, 24, 1], [30, 13, 1], [22, 10], [9, 8, 1]], M.RO, { gilt: 6, ink: 4.4, sheen: [[[[36, -9, 1], [80, -17, 1], [82, -10, 1], [36, -5, 1]], 1, 2.4]], re: [[[36, 9, 1], [82, 17, 1], [82, 12, 1], [36, 6, 1]]], over: F(stroke([[30, -4.4], [84, -8.4], [99, -7]], 2.4) + stroke([[30, 4.4], [84, 8.4], [99, 7]], 2.4), GOLD.c) + F(stroke([[84, -24], [86, 0], [84, 24]], 2.8, { a: 1, b: 1 }), GOLD.lit) + gem([62, 0], 11, 5.4, 0, 1) });
+  s += lac([[14, -11.6, 1], [23, -12.6, 1], [24, 0], [23, 12.6, 1], [14, 11.6, 1], [13, 0]], M.SH, { gilt: 0, ink: 3.6, sheen: [[bar(15, 22, -8, -3), 1, 1.2]] });
+  return { link, side, weight: { w: 136, h: 64, x: -20, y: -32, svg: `<g transform="translate(20 32)">${s}</g>` } }; };
+module.exports = { weapon, chain };
