@@ -474,6 +474,18 @@
         Math.round(a1) + " " + Math.round(a0.d)
       );
       ok("arnaud: the other one too", b0.off && b0.d > b1 * 1.2, Math.round(b1) + " " + Math.round(b0.d));
+      go("arnaud", 900);
+      FIGHT.startScene(me(), "super", {});
+      until(() => S().scene && FIGHT.scene.n > 2, 400);
+      const off = me().body.bare;
+      until(() => !S().scene, 900);
+      step(2);
+      ok("arnaud: his hat is off while he strikes, and back at the end", off && !me().body.bare, off + " " + me().body.bare);
+      go("arnaud", 900);
+      FIGHT.startScene(him(), "finish", {});
+      until(() => me().body.cutAt, 300);
+      step(60);
+      ok("arnaud: the final blow takes his hat too", me().body.cutAt && me().body.bare === true, me().body.bare);
     }
     // Fuchi: the water in his dish, the puddles, the eddy
     if (FIGHT.ids.includes("fuchi")) {
@@ -546,6 +558,139 @@
       ok("fuchi: no guard holds it", e_.got && e_.d > 60, Math.round(e_.d));
       e_ = eddy("jump");
       ok("fuchi: a jump avoids it", !e_.got && e_.d === 0, e_.got + " " + Math.round(e_.d));
+      free_();
+    }
+    // Heike: the shell, what the pincer holds, the claw on its chain, the tide
+    if (FIGHT.ids.includes("heike")) {
+      const back_ = () => until(() => me().st === "idle" && !S().scene, 300),
+        // one blow of the other one on him, standing still unless `how`: what it cost him
+        take = (id, how) => {
+          const h = me().hp,
+            cr = me().k.cr;
+          window.BOT1 = how || still;
+          strike(id);
+          until(() => me().hp < h || me().k.cr !== cr, 60);
+          step(1);
+          return h - me().hp;
+        };
+      go("heike", 600);
+      step(20);
+      let d = take("M");
+      ok("heike: standing still, a blow from the front breaks on his shell", d === 0 && me().k.cr === 1, Math.round(d) + " " + me().k.cr);
+      ok("heike: and it is seen", me().body.mark === "1" && me().st === "idle", me().body.mark);
+      step(6);
+      me().x = him().x - 560;
+      d = take("L");
+      ok("heike: the blow right after it hurts", d > 0, Math.round(d));
+      go("heike", 600);
+      step(20);
+      d = take("M", () => ({ dir: me().f }));
+      ok("heike: walking, he takes it", d > 0 && !me().k.cr, Math.round(d));
+      go("heike", 600);
+      step(20);
+      me().f = -me().f;
+      window.BOT1 = still;
+      once("BOT2", { id: "throw" });
+      until(() => me().hp < me().max, 120);
+      ok("heike: a throw passes the shell", me().hp < me().max && !me().k.cr, Math.round(me().max - me().hp));
+      go("heike", 600);
+      for (let i = 0; i < 3; i++) {
+        me().k.sore = 0;
+        me().x = him().x - 600;
+        step(30);
+        take("M");
+        back_();
+      }
+      until(() => me().k.bare > 0, 60);
+      ok("heike: the third crack and it falls", me().k.bare > 7 && me().hp === me().max, Math.round(me().max - me().hp));
+      step(2);
+      ok("heike: bare, it is seen", me().body.mark === "B", me().body.mark);
+      const pace = () => {
+        const x = me().x;
+        window.BOT1 = () => ({ dir: me().f });
+        step(30);
+        window.BOT1 = still;
+        return Math.abs(me().x - x);
+      };
+      window.BOT2 = still;
+      me().x = -1900;
+      him().x = 1900;
+      const fast = pace();
+      step(8 * 60);
+      ok("heike: eight seconds, and it has grown again", !me().k.bare && me().body.mark === "" && !me().k.cr, me().body.mark);
+      me().x = -1900;
+      const slow = pace();
+      ok("heike: bare, he is faster", fast > slow * 1.15, Math.round(fast) + " " + Math.round(slow));
+      // the pincer
+      const held = (key, o = {}) => {
+        free_();
+        go("heike", 640);
+        const by = o.by || "H";
+        go("heike", me().c.mv[by].reach - 160);
+        if (o.guard) window.BOT2 = () => ({ dir: -him().f });
+        tap(by);
+        const on = until(() => me().k.on && me().k.on.t > 0, 80);
+        if (o.off) once("BOT2", { id: "throw" });
+        step(8);
+        const h = him().hp;
+        if (key) dn(key);
+        const way = until(() => me().k.on && me().k.on.way, 40) && me().k.on.way;
+        if (key) up(key);
+        const e = until(() => !me().k.on, 90);
+        step(2);
+        const x = (him().x - me().x) * me().f;
+        until(() => me().st === "idle", 120);
+        return { on, way, e, x, d: h - him().hp, free: him().st !== "held" };
+      };
+      let c = held("H");
+      ok("heike: the heavy blow holds, heavy again shuts it", c.on && c.way === "shutH_" && c.d > 30, c.way + " " + Math.round(c.d));
+      const big = c.d;
+      c = held("M", { by: "M" });
+      ok("heike: so does the medium one, less hard", c.on && c.way === "shutM_" && c.d > 20 && c.d < big, c.way + " " + Math.round(c.d));
+      c = held("T");
+      ok("heike: the throw key sends him over his shoulders", c.way === "over_" && c.x < 0 && c.d > 20, c.way + " " + Math.round(c.x) + " " + Math.round(c.d));
+      c = held("");
+      ok("heike: nothing asked, he lets him down", c.way === "let_" && c.e && c.d === 0 && c.free, c.way + " " + Math.round(c.d));
+      c = held("", { off: 1 });
+      ok("heike: the throw key in time gets out of it", c.on && !c.way && c.d === 0, c.way + " " + Math.round(c.d));
+      c = held("", { guard: 1 });
+      ok("heike: a guard is not held", !c.on);
+      // the claw
+      go("heike", 1500);
+      once("BOT1", { id: "sp1", s: 0 });
+      until(() => him().hp < him().max, 90);
+      const far = Math.abs(him().x - me().x);
+      back_();
+      const near = Math.abs(him().x - me().x);
+      ok("heike: the claw on its chain brings him back", far > 1300 && near < 1000, Math.round(far) + " " + Math.round(near));
+      go("heike", 1900);
+      once("BOT1", { id: "sp1", s: 0 });
+      until(() => me().k.claw, 60);
+      me().x = him().x - 700;
+      strike("L");
+      until(() => me().hp < me().max, 60);
+      step(2);
+      ok("heike: struck, the claw is back at his arm", !me().k.claw && me().hp < me().max);
+      // the tide
+      const top = wet => {
+        go("heike", 1900);
+        if (wet) {
+          once("BOT1", { id: "sp4", s: 0 });
+          until(() => FIGHT.stand.some(q => q.tide && q.t > 0.6), 90);
+        }
+        let y = 0;
+        once("BOT2", { id: "jump", s: 0, dir: 0 });
+        for (let i = 0; i < 70; i++) {
+          step(1);
+          y = Math.min(y, him().y);
+        }
+        return -y;
+      };
+      const dry = top(0),
+        low = top(1);
+      ok("heike: in his tide one jumps lower", low > dry * 0.45 && low < dry * 0.8, Math.round(dry) + " " + Math.round(low));
+      step(6 * 60);
+      ok("heike: the tide goes out", !FIGHT.stand.some(q => q.tide));
       free_();
     }
   }
@@ -1191,6 +1336,7 @@
     // struck by all of them, he comes back on his feet
     for (const b of IDS) {
       go(a, 600, b);
+      if (a === "heike") me().k.sore = 9; // (standing still, his shell would take it: kits)
       strike("H");
       step(240);
       ok(

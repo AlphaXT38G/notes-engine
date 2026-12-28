@@ -1,7 +1,7 @@
 // Arnaud's head, three quarters front: a lean face of fifty years under the shadow of his hat, a scar through the near brow, a moustache
 // turned up, a pointed beard, long hair streaked with grey. head(name): calm, shout, hurt, closed. hair(): the mass at his back (hairB),
 // the far lock (hairS), the near one, over the collar (hairN). hat(): the brim behind (hatB), the crown and the brim before (hat), the
-// ostrich plume, the clasp that holds it (clasp). PTS: the joints of what swings.
+// ostrich plume, the clasp that holds it (clasp). crown(): what it hides. PTS: the joints of what swings.
 module.exports = K => {
   const { F, M, INK, mix, sm, rnd, path, flat, line, ribbon, stroke, piece, vine, along } = K,
     { SK, HA, HG, FE, FU, PL, GO, SIL, ST } = M,
@@ -1043,6 +1043,285 @@ module.exports = K => {
     ])
   });
 
+  // ---------- what the hat hid, seen only when it is off (`bare`, duel/fight/body.js): the forehead out of the shadow of the brim, his hair
+  // swept back over the skull, thin at the temples, more grey than below; it lies over the tops of the other locks
+  const crown = () => {
+    let h = piece(
+      [
+        [469, 190, 1],
+        [472, 160],
+        [482, 140],
+        [508, 130],
+        [540, 140],
+        [558, 166],
+        [560, 197, 1],
+        [546, 191],
+        [520, 188],
+        [506, 195],
+        [494, 200],
+        [484, 197],
+        [476, 192]
+      ],
+      SK,
+      {
+        lit: [
+          [
+            [466, 192, 1],
+            [470, 150, 1],
+            [500, 140, 1],
+            [518, 150],
+            [516, 170],
+            [504, 186],
+            [494, 194],
+            [482, 190]
+          ]
+        ],
+        shade: [
+          [
+            [538, 130, 1],
+            [534, 158],
+            [540, 178],
+            [528, 192, 1],
+            [566, 200, 1],
+            [566, 140, 1]
+          ],
+          [
+            [466, 158, 1],
+            [484, 158],
+            [508, 150],
+            [534, 158, 1],
+            [534, 120, 1],
+            [466, 120, 1]
+          ]
+        ],
+        lines: [
+          [
+            [
+              [489, 176],
+              [504, 172],
+              [524, 175]
+            ],
+            1.7,
+            SK.co
+          ],
+          [
+            [
+              [494, 166],
+              [508, 163],
+              [522, 165]
+            ],
+            1.5,
+            SK.co
+          ]
+        ],
+        moon: 0,
+        warm: 0,
+        w: 0,
+        flow: 10
+      }
+    );
+    // the scar goes on above the brow
+    h += F(
+      ribbon(
+        line(
+          [
+            [534.6, 180],
+            [531.6, 190],
+            [529, 200]
+          ],
+          6
+        ).map((q, i, L) => [...q, 0.6 + 2.6 * (i / (L.length - 1))])
+      ),
+      SK.cj
+    );
+    h += piece(
+      [
+        [473, 172, 1],
+        [466, 152],
+        [469, 128],
+        [483, 109],
+        [508, 97],
+        [540, 92],
+        [574, 95],
+        [604, 108],
+        [627, 132],
+        [639, 162],
+        [643, 194],
+        [636, 220],
+        [618, 232],
+        [596, 228],
+        [578, 218],
+        [562, 210],
+        [547, 200, 1],
+        [547, 174],
+        [540, 155],
+        [526, 144],
+        [508, 140],
+        [493, 143],
+        [483, 152],
+        [478, 162]
+      ],
+      HA,
+      {
+        shade: [
+          [
+            [560, 130, 1],
+            [600, 150],
+            [616, 196],
+            [612, 240, 1],
+            [660, 240, 1],
+            [660, 120, 1],
+            [620, 100, 1]
+          ]
+        ],
+        moon: 5,
+        warm: 0,
+        w: 5.6,
+        flow: 20
+      }
+    );
+    h += locks([
+      [
+        [
+          [479, 168, 1.6],
+          [471, 143, 7],
+          [482, 117, 8],
+          [510, 103, 8],
+          [548, 99, 6],
+          [586, 107, 0.6]
+        ],
+        HA,
+        { grain: 2, warm: 0, w: 4 }
+      ],
+      [
+        [
+          [485, 154, 1.8],
+          [499, 127, 9],
+          [532, 113, 10],
+          [576, 117, 10],
+          [610, 145, 9],
+          [627, 186, 7],
+          [626, 226, 0.6]
+        ],
+        HA,
+        { grain: 3, w: 4.2 }
+      ],
+      [
+        [
+          [500, 145, 1.6],
+          [520, 129, 8],
+          [552, 125, 10],
+          [586, 139, 11],
+          [606, 172, 10],
+          [612, 212, 7],
+          [604, 246, 0.6]
+        ],
+        HA,
+        { grain: 3, warm: 0, w: 4.2 }
+      ],
+      [
+        [
+          [517, 144, 1.6],
+          [543, 138, 8],
+          [570, 151, 11],
+          [589, 182, 11],
+          [596, 220, 8],
+          [590, 258, 0.6]
+        ],
+        HA,
+        { grain: 3, warm: 0, w: 4.2 }
+      ],
+      [
+        [
+          [535, 154, 1.6],
+          [554, 159, 8],
+          [571, 184, 11],
+          [578, 220, 9],
+          [574, 256, 0.6]
+        ],
+        HA,
+        { grain: 3, warm: 0, w: 4.2 }
+      ],
+      // the grey, from the temples back
+      [
+        [
+          [478, 152, 2],
+          [482, 129, 3.6],
+          [506, 112, 4],
+          [544, 107, 3.4],
+          [580, 113, 0.5]
+        ],
+        HG,
+        { grain: 0, w: 2.6, moon: 0, warm: 0 }
+      ],
+      [
+        [
+          [496, 145, 2],
+          [514, 128, 4],
+          [548, 120, 4.4],
+          [588, 133, 4.4],
+          [612, 168, 3.6],
+          [618, 206, 0.5]
+        ],
+        HG,
+        { grain: 0, w: 2.6, moon: 0, warm: 0 }
+      ],
+      [
+        [
+          [534, 147, 2],
+          [558, 151, 4.4],
+          [580, 177, 5],
+          [588, 214, 4],
+          [584, 246, 0.5]
+        ],
+        HG,
+        { grain: 0, w: 2.6, moon: 0, warm: 0 }
+      ],
+      [
+        [
+          [545, 172, 0.8],
+          [558, 190, 5],
+          [566, 220, 4],
+          [566, 250, 0.5]
+        ],
+        HG,
+        { grain: 0, w: 2.6, moon: 0, warm: 0 }
+      ],
+      // the hat took a few with it: one on the forehead, two in the air
+      [
+        [
+          [507, 141, 0.5],
+          [491, 156, 4.6],
+          [484, 174, 3.6],
+          [488, 192, 0.5]
+        ],
+        HA,
+        { grain: 0, w: 3.4, moon: 2.4, warm: 0 }
+      ],
+      [
+        [
+          [548, 101, 0.5],
+          [580, 88, 3.6],
+          [610, 92, 3],
+          [630, 108, 0.5]
+        ],
+        HA,
+        { grain: 0, w: 3.2, moon: 2, warm: 0 }
+      ],
+      [
+        [
+          [590, 113, 0.5],
+          [624, 112, 3.4],
+          [646, 130, 2.4],
+          [652, 150, 0.5]
+        ],
+        HG,
+        { grain: 0, w: 2.8, moon: 0, warm: 0 }
+      ]
+    ]);
+    return h;
+  };
+
   // ---------- the hat. The far brim is wide and dips over his far eye, the near one is pinned up against the crown, the back one falls
   const hat = () => {
     const p = {};
@@ -1597,6 +1876,7 @@ module.exports = K => {
     head: n => big(head(n)),
     hair: () => all(hair()),
     hat: () => all(hat()),
+    crown: () => big(crown()),
     plume: () => big(plume()),
     clasp: () => big(clasp())
   };

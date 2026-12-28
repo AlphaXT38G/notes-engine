@@ -208,6 +208,8 @@ const setBones = (o, b, F) => {
   if (W.prop) K.prop = W.prop[q.prop] || "";
   if (W.wind) put("wind", q.wind || "abcb"[Math.floor(clk * 5) & 3]);
   o.order = L.lists[q.o] ? q.o : L.lists.drawn ? (o.vis ? "drawn" : "sheathed") : Object.keys(L.lists)[0];
+  // (the same order in another state of his body, which his kit gives: "1", "2", "3", "B"...: heike.js)
+  if (F.states) o.order = L.lists[(q.o || "main") + (o.mark || "")] ? (q.o || "main") + (o.mark || "") : "main" + (o.mark || "");
 };
 // The cloth: every link is a pendulum drawn back to where its bone wants it. dx, dy: how far he moved
 // since the last time (the air holds the cloth back); ground: the height of the ground in his drawing.
@@ -333,8 +335,10 @@ const skinBody = o => {
     O = o.out,
     V = L.car;
   for (const r of L.lists[o.order].parts) {
-    const [a, z] = r.v;
-    if ((r.n === "blade" && !o.vis) || (r.g && o.pick[r.g] !== r.n)) {
+    const [a, z] = r.v,
+      hat = (r.c < 0 ? r.b : L.chains[r.c].on) === BI.HAT * 6;
+    // (bare: his hat is elsewhere, the hair it hid, `crown`, is seen instead)
+    if ((r.n === "blade" && !o.vis) || (r.g && o.pick[r.g] !== r.n) || (o.bare ? hat : r.n === "crown")) {
       O.fill(0, 2 * a, 2 * z);
       continue;
     }

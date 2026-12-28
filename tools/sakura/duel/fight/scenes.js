@@ -342,6 +342,7 @@ const SCENES = {
             y = v.y + F0 + (cy - F0) * z;
           o.cutAt = { x, y, a: 0, a0: an };
           scene_.H = { o: o.cutAt, x, vx: p.f * 330, vy: -2500, va: p.f * 5.4, t: 100, r: 125 * z, n: 0 };
+          kit_(v, "headless", scene_.H);
           SND.flesh();
           SND.steel(0.7);
           SND.boom(0.5);

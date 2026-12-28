@@ -18,7 +18,7 @@ const own = K => ({
   C: require('./arnaud-cape.js')(K)
 });
 const draw = ({ B, L, A, H, C }) => {
-  const p = { ...B.torso(), ...H.hair(), ...H.hat(), plume: H.plume(), clasp: H.clasp(), ...C.cloth() },
+  const p = { ...B.torso(), ...H.hair(), ...H.hat(), crown: H.crown(), plume: H.plume(), clasp: H.clasp(), ...C.cloth() },
     s = A.hands(J.sword, 0),
     n = A.hands(J.near, 1);
   for (const [k, near] of [
@@ -91,7 +91,7 @@ const CAPE = ['capeA', 'scab', 'capeB'],
   TRUNK = ['neck', 'belly', 'chest', 'belt', 'baldric'],
   FAR = ['upperS', 'wingS', 'handS', 'foreS', 'blade'],
   SHOULDER = ['upperN', 'wingN', 'mantle'],
-  HEAD = ['hairS', 'head', 'hairN', 'hat', 'plume', 'clasp'],
+  HEAD = ['hairS', 'head', 'hairN', 'crown', 'hat', 'plume', 'clasp'],
   REACH = ['handN', 'foreN'];
 const all = L =>
   L.flatMap(n => {
@@ -124,7 +124,7 @@ const RIG = {
     ...on('HIPS', 'hips', 'belt'),
     ...on('BELLY', 'belly'),
     ...on('CHEST', 'neck', 'chest', 'baldric', 'collar'),
-    ...on('HEAD', 'head', 'headShout', 'headHurt', 'headClosed'),
+    ...on('HEAD', 'head', 'headShout', 'headHurt', 'headClosed', 'crown'),
     ...on('HAT', 'hatB', 'hat', 'clasp'),
     ...on('S1', 'upperS', 'wingS'),
     ...on('S2', 'foreS'),

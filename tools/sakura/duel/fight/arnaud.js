@@ -64,25 +64,25 @@ const needles_ = g => {
 };
 // the eight thrusts of his super: [image, blow, side (-1: from behind him), how far, how high]; the ninth is the lunge
 const NINE_ = [
-  [88, "M", 1, 0, 0],
-  [106, "down_", 1, 70, -1500],
-  [122, "jM", 1, 1010, -560],
-  [136, "jM", -1, 1010, -560],
-  [148, "cM", 1, 0, 0],
-  [158, "L", -1, 0, 0],
-  [167, "jM", -1, 1010, -640],
-  [175, "L", 1, 0, 0]
+  [100, "M", 1, 0, 0],
+  [118, "down_", 1, 70, -1500],
+  [134, "jM", 1, 1010, -560],
+  [148, "jM", -1, 1010, -560],
+  [160, "cM", 1, 0, 0],
+  [170, "L", -1, 0, 0],
+  [179, "jM", -1, 1010, -640],
+  [187, "L", 1, 0, 0]
 ];
 // what they leave: threads through one point, one for each, then the figure they make, a compass rose. It closes at the end
 const ROSE_AT = [0, 90, 45, -45, 22.5, 67.5, -67.5, -22.5].map(a => (a * Math.PI) / 180);
 const rose_ = (g, p, x, y, t) => {
   const n = scene_.n || 0,
     art = p.c.engraved,
-    shut = cl((t - 240) / 22),
+    shut = cl((t - 252) / 22),
     k = 1 - shut * shut * shut * 0.97,
     turn = shut * shut * 1.2,
     w = 1 / Math.max(0.12, k);
-  if (!n || t > 262) return;
+  if (!n || t > 274) return;
   g.save();
   g.translate(x, y);
   g.rotate(turn);
@@ -97,9 +97,9 @@ const rose_ = (g, p, x, y, t) => {
           [4.4, "rgba(188,52,74,1)"]
         ]
       : [
-          [20, `rgba(${PINK_},.2)`],
-          [8, `rgba(${PINK_},.5)`],
-          [3, "rgba(255,238,242,1)"]
+          [30, `rgba(${PINK_},.24)`],
+          [13, `rgba(${PINK_},.7)`],
+          [5, "rgba(255,240,244,1)"]
         ]) {
       g.strokeStyle = cc;
       g.lineWidth = lw * w * 0.9;
@@ -109,20 +109,20 @@ const rose_ = (g, p, x, y, t) => {
       g.stroke();
     }
   };
-  const made = cl((t - 202) / 26);
+  const made = cl((t - 214) / 26);
   // the points of the rose: a light side, a dark one
   if (made > 0)
     for (let i = 0; i < 16; i++) {
       const a = (i * Math.PI) / 8,
         z = i % 4 === 0 ? 1 : i % 2 === 0 ? 0.62 : 0.4,
         L_ = 640 * z * made,
-        b = 104 * (i % 2 ? 0.8 : 1) * made;
+        b = (art ? 104 : 132) * (i % 2 ? 0.8 : 1) * made;
       for (const q of [-1, 1]) {
         g.fillStyle = art
           ? q > 0
             ? `rgba(188,52,74,${0.75 * made})`
             : `rgba(246,238,220,${0.9 * made})`
-          : `rgba(${q > 0 ? "255,226,232" : PINK_},${(q > 0 ? 0.8 : 0.5) * made})`;
+          : `rgba(${q > 0 ? "255,232,238" : "214,58,98"},${(q > 0 ? 0.95 : 0.82) * made})`;
         g.beginPath();
         g.moveTo(0, 0);
         g.lineTo(Math.cos(a) * L_, Math.sin(a) * L_);
@@ -134,14 +134,152 @@ const rose_ = (g, p, x, y, t) => {
     thread(ROSE_AT[i], i < 2 ? 760 : i < 4 ? 640 : 470, 1 - Math.pow(1 - cl((t - NINE_[i][0]) / 7), 3));
   if (made > 0)
     for (const q of [300, 326]) {
-      g.strokeStyle = art ? "rgba(188,52,74,.9)" : "rgba(255,226,232,.75)";
-      g.lineWidth = (q > 310 ? 3 : 6) * w;
+      g.strokeStyle = art ? "rgba(188,52,74,.9)" : "rgba(255,232,238,.95)";
+      g.lineWidth = (q > 310 ? 3 : 6) * (art ? 1 : 1.7) * w;
       g.beginPath();
       g.arc(0, 0, q, -Math.PI / 2, -Math.PI / 2 + TAU * made);
       g.stroke();
     }
   g.restore();
   if (n > 8) glint_(g, x, y, 300 * (0.5 + 0.5 * shut + 0.1 * Math.sin(t * 0.5)), art ? "188,52,74" : PINK_, 1, turn);
+};
+// ── his hat, when it is not on his head (`bare`, body.js) ──
+// where it sits, in the room; how it leans
+const hatAt_ = p => {
+  const J = p.body.look.R.joints.hat;
+  return at2(p, p.b, ap(p.b.HAT, J[0], J[1] - 14));
+};
+// the hat alone, its plume behind it. f: the side it looks at
+const hat_ = (g, x, y, f, ro) => {
+  g.save();
+  g.translate(x, y);
+  g.rotate(ro);
+  extra_("arnaud", g, "plume", -f * 250, -110, 2.1, 0, 1, f < 0 ? 1 : -1);
+  extra_("arnaud", g, "hat", 0, 0, 1.62, 0, 1, f < 0 ? 1 : -1);
+  g.restore();
+};
+// the same in ink, for the final blow, where everybody is a shape
+let hatInk_ = null;
+const hatShape_ = (g, x, y, f, ro, al) => {
+  if (!hatInk_) {
+    hatInk_ = mk(640, 480);
+    const c = hatInk_.getContext("2d");
+    c.scale(0.5, 0.5);
+    hat_(c, 640, 560, 1, 0);
+    c.globalCompositeOperation = "source-in";
+    c.fillStyle = "rgb(11,8,15)";
+    c.fillRect(0, 0, 1280, 960);
+  }
+  g.save();
+  g.translate(x, y);
+  g.rotate(ro);
+  g.scale(2 * f, 2);
+  g.globalAlpha = al;
+  g.drawImage(hatInk_, -320, -280);
+  g.restore();
+};
+// in his super: it goes up, out of sight, and is back on his head at HAT_ON
+const HAT_ON = 354;
+const flying_ = (g, p, t) => {
+  const h = scene_.hat,
+    f = p.f;
+  if (!h) return;
+  if (h.back) {
+    const [x, y] = hatAt_(p),
+      u = cl((t - HAT_ON + 42) / 42);
+    // (a leaf: it swings, less and less, and lands straight)
+    if (u > 0)
+      hat_(g, x + Math.sin(u * 9.4) * 190 * (1 - u), lerp(y - 1350, y, u * (0.8 + 0.2 * u)), f, Math.cos(u * 9.4) * 0.34 * (1 - u));
+    return;
+  }
+  const k = t - h.t;
+  if (k < 60) hat_(g, h.at[0] - f * k * 5, h.at[1] - 92 * k + 0.52 * k * k, f, -f * k * 0.21);
+};
+// ── the lamps of the bridge: one light dies at each of the nine thrusts, the great rose of the church last; they are all lit again
+// when his hat is back. Over each one the darker of two colours is kept, the picture's or the night's:
+// the glass and its glow go out, the bars and the walls that were dark stay as they are
+// [thrust, x, y, half width, half height, how far: 0 a pane near us, 1 one in the haze, 2 the glow of a lamp on what is around it] in the
+// arena's `main` picture; `near`: in its near one (../arenas/)
+const LAMPS_ = [
+    [0, 602, 660, 19, 32, 1],
+    [0, 590, 665, 120, 130, 2],
+    [1, 1551, 655, 19, 32, 1],
+    [1, 1560, 660, 125, 135, 2],
+    [2, 376, 356, 34, 31, 0],
+    [2, 370, 665, 40, 42, 0],
+    [3, 1648, 521, 30, 31, 0],
+    [3, 1800, 512, 30, 32, 0],
+    [3, 1958, 505, 30, 33, 0],
+    [4, 312, 810, 88, 44, 0],
+    [4, 20, 632, 32, 50, 0],
+    [5, 1884, 810, 140, 48, 0],
+    [5, 1744, 762, 16, 20, 0],
+    [6, 1604, 650, 36, 43, 0],
+    [6, 1809, 642, 35, 42, 0],
+    [6, 2022, 636, 36, 45, 0],
+    [6, 1739, 378, 34, 12, 0],
+    [6, 1956, 363, 38, 13, 0],
+    [6, 1812, 342, 76, 80, 0, 1],
+    [6, 1812, 342, 200, 200, 2, 1],
+    [7, 705, 682, 138, 44, 1],
+    [7, 1262, 716, 52, 38, 1],
+    [7, 1465, 690, 38, 70, 1],
+    [7, 887, 744, 9, 11, 1],
+    [7, 1097, 743, 9, 11, 1],
+    [7, 935, 790, 9, 11, 1],
+    [7, 1143, 868, 20, 15, 1],
+    [7, 1215, 795, 22, 10, 1],
+    [8, 921, 610, 31, 31, 1],
+    [8, 867, 628, 13, 31, 1],
+    [8, 978, 623, 13, 31, 1],
+    [8, 867, 742, 15, 21, 1],
+    [8, 922, 737, 15, 27, 1],
+    [8, 978, 742, 15, 21, 1],
+    [8, 1122, 624, 64, 38, 1]
+  ],
+  outs_ = {};
+const lamps_ = (W, H, gy, par, al) => {
+  const T = scene_.t,
+    n = Math.max(W * 1.16, (H * 2048) / 1152) / 2048,
+    bs = Math.max(W * 1.12, H * 1.42) / 1536,
+    s = bs * 0.75;
+  if (!outs_.t) {
+    outs_.x = gl.getExtension("EXT_blend_minmax");
+    // the night's colour in the middle, white at the edges: white changes nothing
+    outs_.t = [
+      [66, 74, 104],
+      [112, 120, 138],
+      [126, 104, 112]
+    ].map((C, i) => {
+      const c = mk(64, 64),
+        g = c.getContext("2d"),
+        I = g.createImageData(64, 64);
+      for (let k = 0; k < 4096; k++) {
+        const x = Math.abs((k % 64) - 31.5) / 31.5,
+          y = Math.abs((k >> 6) - 31.5) / 31.5,
+          d = i < 2 ? cl((Math.max(x, y) - 0.78) / 0.22) : cl(Math.hypot(x, y)),
+          u = d * d * (3 - 2 * d);
+        C.forEach((v, j) => (I.data[4 * k + j] = lerp(v, 255, u)));
+        I.data[4 * k + 3] = 255;
+      }
+      g.putImageData(I, 0, 0);
+      return tex(c);
+    });
+  }
+  if (!outs_.x || al < 0.9) return;
+  gl.blendEquation(outs_.x.MIN_EXT);
+  LAMPS_.forEach(([i, x, y, w0, h0, far, near], j) => {
+    const t = T - (i < 8 ? NINE_[i][0] : 212);
+    // (it flickers once, then it is out; back, they run from one end of the quay to the other)
+    if (t < 0 || (t > 2 && t < 5) || T > HAT_ON + 2 + j * 0.5) return;
+    const z = near ? n : s,
+      w = w0 * 1.2,
+      h = h0 * 1.2,
+      X_ = near ? W / 2 - 1024 * n + par * 0.3 : W / 2 - 768 * bs + par * 0.15,
+      Y_ = near ? Math.min(0, (gy - H * 0.87) * 0.2) - H * 0.1 : gy - 800 * bs;
+    draw(outs_.t[far], [(z * w) / 32, 0, X_ + z * (x - w), 0, (z * h) / 32, Y_ + z * (y - h)], 64, 64, 0, { far: 0.001 });
+  });
+  gl.blendEquation(gl.FUNC_ADD);
 };
 const GLOVE_LIFE = 6;
 const arnaudKit = {
@@ -185,9 +323,36 @@ const arnaudKit = {
   hurt(p, o, m) {
     if (m) arnaudKit.duel(o, p, m);
   },
+  // the head is gone, and the hat before it: it goes its own way, and settles on the ground
+  headless(p, o, H) {
+    p.body.bare = true;
+    const [x, y] = hatAt_(p),
+      f = p.f;
+    stand_({
+      x,
+      y,
+      a: 0,
+      vx: H.vx * 0.5 - f * 260,
+      vy: H.vy * 0.8,
+      life: 30,
+      step(q, d) {
+        if (q.y >= F0 - 60) return;
+        q.vy = Math.min(q.vy + 3300 * d, 760);
+        q.x += (q.vx + Math.sin(q.t * 5) * 300 * (q.vy > 0)) * d;
+        q.y = Math.min(F0 - 60, q.y + q.vy * d);
+        q.a = q.y < F0 - 60 ? (q.vy < 0 ? q.a - f * 8 * d : Math.cos(q.t * 5) * 0.4) : 0;
+      },
+      draw(g, q) {
+        if (inkT < 0.99) hat_(g, q.x, q.y, f, q.a);
+        if (inkT > 0.01) hatShape_(g, q.x, q.y, f, q.a, inkT);
+      }
+    });
+  },
   step(p, o, d) {
     const k = p.k,
       m = p.mv;
+    // (a staged move cut short leaves him his hat)
+    if (p.body.bare && !p.body.cutAt) p.body.bare = false;
     // both boots on his head: he bounces off it, up and back, and may strike again
     if (k.hop) {
       k.hop = 0;
@@ -439,6 +604,17 @@ CH.arnaud = {
         ],
         1e6
       ),
+      // two fingers under the brim, and the hat goes up over the houses; he looks at it leave
+      toss_: c(
+        [
+          [7, { y: -30, l: 6, n: 6, Nu: 50, Nf: 84, N: "open", Su: -70, Sf: 30, w: -46, Lx: 110, Rx: -100, Rr: 0, o: "front" }],
+          [10, { y: -90, l: 8, Nu: 40, Nf: 92 }],
+          [15, { y: 0, l: -10, n: -16, Nu: 94, Nf: 6, f: "shout", o: "up" }, "x"],
+          [30, { Nu: 98, n: -20 }],
+          [44, { ...S, f: "calm", o: "" }, "s"]
+        ],
+        1e6
+      ),
       // the blade goes home along his hip, without a look: the click
       sheathe_: c(
         [
@@ -453,12 +629,14 @@ CH.arnaud = {
         ],
         1e6
       ),
-      // all is over: two fingers to the brim of the hat
+      // all is over: the hat is back (2), he gives under it, then two fingers to the brim
       brim_: c(
         [
           [1, {}],
-          [12, { y: -6, n: 8, ht: 2, Nu: 44, Nf: 92, N: "open", o: "front" }],
-          [30, { n: 14, ht: 5, f: "calm" }]
+          [4, { y: -46, l: 6, n: 8, ht: 7 }, "x"],
+          [9, { y: 0, l: 1, n: -2, ht: -3 }],
+          [20, { y: -6, n: 8, ht: 2, Nu: 6, Nf: 72, N: "open", o: "front" }],
+          [34, { n: 14, ht: 5, f: "calm" }]
         ],
         1e6,
         {
@@ -914,8 +1092,8 @@ CH.arnaud = {
     // Neuf Points: he salutes; nine thrusts, each leaves a thread of rose hanging in the air of the quay and a lamp dies; he puts the
     // blade away, the threads close on him; then two fingers to the brim of the hat
     super: {
-      len: 360,
-      beats: [262],
+      len: 404,
+      beats: [274],
       k: 3,
       steps: () =>
         steps_(
@@ -930,6 +1108,7 @@ CH.arnaud = {
               scene_.x = v.x;
               scene_.dusk = 0;
               scene_.n = 0;
+              scene_.lamps = lamps_;
               p.gT = 0.5;
               look_("mid", 800, 2300, 10);
               SND.wind();
@@ -946,8 +1125,20 @@ CH.arnaud = {
             }
           ],
           [40, () => SND.swish(1)],
+          // his hat, thrown as high as the houses: he will be done before it is back
+          [50, p => act(p, "toss_", 5)],
           [
-            70,
+            63,
+            p => {
+              p.body.bare = true;
+              scene_.hat = { t: 63, at: hatAt_(p) };
+              look_(p, 1250, 1750, 12, 0.03 * p.f);
+              SND.swish(1.3);
+              SND.ting(0.8);
+            }
+          ],
+          [
+            84,
             p => {
               look_("mid", 830, 2050, 12);
               act(p, "stand", 6);
@@ -975,7 +1166,7 @@ CH.arnaud = {
           ),
           // the ninth, at the heart of it
           [
-            181,
+            193,
             p => {
               p.f = scene_.f0;
               p.y = 0;
@@ -985,7 +1176,7 @@ CH.arnaud = {
             }
           ],
           [
-            200,
+            212,
             (p, v, k) => {
               k(24);
               scene_.n = 9;
@@ -1000,7 +1191,7 @@ CH.arnaud = {
           ],
           // silence
           [
-            212,
+            224,
             (p, v) => {
               v.tk = 0;
               p.x = v.x - p.f * 900;
@@ -1011,14 +1202,14 @@ CH.arnaud = {
             }
           ],
           [
-            254,
+            266,
             () => {
               SND.steel(0.8);
               SND.star(5);
             }
           ],
           [
-            262,
+            274,
             (p, v, k) => {
               const y = F0 - 820;
               v.ts = 0;
@@ -1039,26 +1230,41 @@ CH.arnaud = {
             }
           ],
           [
-            296,
+            308,
             p => {
               stage_("bridge");
               scene_.dusk = 0.25;
               act(p, "brim_", 4);
-              look_(p, 1000, 1500, 7);
+              look_(p, 1180, 1850, 9);
+              scene_.hat = { back: 1 };
             }
           ],
-          [346, () => stage_("bridge", "", 0)]
+          // the hat comes down on his head, and the lamps light up again
+          [
+            HAT_ON,
+            p => {
+              p.body.bare = false;
+              scene_.hat = null;
+              jumpTo(p, 2);
+              SND.fist(0.35);
+              SND.ting(0.6);
+            }
+          ],
+          [390, () => stage_("bridge", "", 0)]
         ),
       over(g, p, v, t) {
+        flying_(g, p, t);
         needles_(g);
         rose_(g, p, scene_.x, F0 - 820, t);
       },
       each(p, v, t) {
-        if (t > 84 && t < 262) v.x = scene_.x;
-        if (t > 181 && t < 193) p.s = Math.min(p.s, 13.6);
-        if (t >= 193 && t < 199 && p.s < 14) jumpTo(p, 14);
+        // bareheaded, his hands at rest, until it is back
+        if (t > 309 && t < HAT_ON) p.s = Math.min(p.s, 1);
+        if (t > 96 && t < 274) v.x = scene_.x;
+        if (t > 193 && t < 205) p.s = Math.min(p.s, 13.6);
+        if (t >= 205 && t < 211 && p.s < 14) jumpTo(p, 14);
         // the mist runs along the quay
-        if (Math.random() < 0.25 && t < 255)
+        if (Math.random() < 0.25 && t < 267)
           P_("smoke", cam.x + rnd(-2200, 2200), F0 - rnd(20, 240), 2.2, 420, rnd(560, 800), {
             vx: -220,
             add: 0,
@@ -1366,7 +1572,7 @@ CH.arnaud = {
         bs: 13,
         point: 1,
         keys: [
-          [5, { Su: -120, Sf: 110, w: -6, l: -12, tw: -0.7, Nu: -20, Nf: 40, Lh: 4, Ln: 104, Rh: -40, Rn: 104 }],
+          [5, { Su: -120, Sf: 110, w: -6, l: -12, tw: -0.7, Nu: 214, Nf: 40, Lh: 4, Ln: 104, Rh: -40, Rn: 104 }],
           [
             8.6,
             {
@@ -1377,7 +1583,7 @@ CH.arnaud = {
               p: 18,
               n: -20,
               tw: 0.9,
-              Nu: -190,
+              Nu: 170,
               Nf: 8,
               Lh: -44,
               Ln: 14,
@@ -1420,7 +1626,7 @@ CH.arnaud = {
         bs: 12,
         keys: [
           [3.4, { Lh: 10, Ln: 116, Rh: -30, Rn: 116, l: 6, o: "kick" }],
-          [6.6, { Lh: -20, Ln: 0, Lr: 34, Rh: -56, Rn: 124, l: -18, p: -14, Su: -130, Sf: 40, w: 60, Nu: -170, Nf: 20, f: "shout" }, "x"],
+          [6.6, { Lh: -20, Ln: 0, Lr: 34, Rh: -56, Rn: 124, l: -18, p: -14, Su: -130, Sf: 40, w: 60, Nu: 190, Nf: 20, f: "shout" }, "x"],
           [17, { Lh: -22 }]
         ]
       }),
