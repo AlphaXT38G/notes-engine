@@ -1122,7 +1122,7 @@ const mgTrail = (p, view) => {
 
 // ── panels: the page cut in pieces for a moment ──
 // Each one is a still drawing: made once, in a corner of one picture kept aside, then laid on the screen between slanted gutters.
-// L: { P: its four corners (parts of the picture: top left, top right, bottom left, bottom right), who, x, y or at() that says them, vh (what is framed, as look_),
+// L: { P: its four corners (parts of the picture: top left, top right, bottom left, bottom right), who, x, y or where() that says them, vh (what is framed, as look_),
 // roll, bg: 'ink' or 'bare', from: where it slides in from, wait }
 let mgK = null;
 const mgPanels = (L, l) => {
@@ -1170,7 +1170,7 @@ const mgDrawPanels = (W, H, fb) => {
     K.L.forEach((L, i) => {
       const [bx, by, bw, bh] = mgBoxOf(L.P),
         // who moves fast is framed where he is now, not where he was when it was asked for
-        [x, y] = L.at ? L.at() : [L.x, L.y],
+        [x, y] = L.where ? L.where() : [L.x, L.y],
         c = mgCellOf(i, n),
         w = Math.round(c[2] * W),
         h = Math.round(c[3] * H),
@@ -1397,7 +1397,7 @@ const mgStorm = (from, to, every) => {
 const MG_SCENES = {
   super: mgStorm(58, 168, 9),
   // he falls from the sky, and he who waits does not look up
-  heaven: [[58, (p, v) => mgInset(p, { who: [v], at: () => [v.x, F0 + v.y - 760], vh: 2050, roll: 0.3 * p.f, lines: "fall" }, 0.66)]],
+  heaven: [[58, (p, v) => mgInset(p, { who: [v], where: () => [v.x, F0 + v.y - 760], vh: 2050, roll: 0.3 * p.f, lines: "fall" }, 0.66)]],
   // one inch: the fist that touches him, the eyes of him who feels it
   inch: [
     [

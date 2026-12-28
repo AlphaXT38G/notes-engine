@@ -90,7 +90,8 @@ const makeFighter = (id, x, f) => {
     jug: 0,
     cd: 0,
     air: {},
-    buf: null,
+    buf: null, // the key waiting for its turn, and those behind it
+    next: [],
     c0: {},
     body: makeBody(looks[id]),
     rope: c.chain ? makeRope() : null,
@@ -390,7 +391,7 @@ const land = (p, o, m, shot) => {
   if (canGuard(o, m)) {
     const big = m.big || m.super,
       poor = m.low && !o.low;
-    o.gd -= (big ? 24 : m.rank > 1 ? 14 : 8) * (poor ? 2 : 1);
+    o.gd -= (m.multi ? 36 / m.multi : big ? 24 : m.rank > 1 ? 14 : 8) * (poor ? 2 : 1);
     hs = big ? 7 : 4;
     shk = big ? 10 : 5;
     const y = m.low ? F0 - 300 : F0 - 880;
@@ -422,6 +423,8 @@ const land = (p, o, m, shot) => {
     return true;
   }
   // it hurts
+  const late = p.combo === 0 && o.st === "move" && o.mv && !o.mv.counter && o.y === 0 && o.s > o.mv.st + (o.mv.ac || 0) + 2;
+  const wrong = p.combo === 0 && o.back && o.y === 0 && (free(o) || o.st === "block") && o.low && (m.air || m.over);
   const counter = p.combo === 0 && (p.duckT > 0 || (o.mv && !o.mv.counter && o.s < o.mv.st + (o.mv.ac || 0) && o.y === 0));
   p.duckT = 0;
   o.free = 0;
@@ -442,7 +445,10 @@ const land = (p, o, m, shot) => {
   if (counter) {
     hs += 6;
     say4(p, "Counter!", "good");
-  }
+  } else if (late) {
+    hs += 3;
+    say4(p, "Punish", "good");
+  } else if (wrong) say4(o, "Guard high", "bad");
   bang(
     p,
     cx - dir * 40,
@@ -585,7 +591,7 @@ const ko = (p, o, m) => {
     dim = 0.5;
     washIt("255,255,255", 0.7);
     p.push = 0;
-    p.buf = o.buf = null;
+    forget(p, o);
     UI.finish(p);
     SND.drum(1.3);
     SND.bell();
@@ -825,7 +831,7 @@ const doCmd = (p, c) => {
   if (c.id === "throw") {
     if (air || (!free(p) && !(p.free > 0))) return false;
     p.f = o.x > p.x ? 1 : -1;
-    p.vx = 0;
+    p.vx = p.inv = 0;
     setSt(p, "grab", "grab", 2);
     return true;
   }
@@ -840,6 +846,7 @@ const doCmd = (p, c) => {
     return true;
   }
   if (free(p) || (p.free > 0 && p.st === "beat")) {
+    p.inv = 0;
     p.chain = 1;
     p.f = o.x > p.x ? 1 : -1;
     startMove(p, m);
@@ -852,6 +859,28 @@ const doCmd = (p, c) => {
   }
   return false;
 };
+// pushed away from each other: the throw is escaped, at once or once the hand is on him (freed)
+const apart = (p, o) => {
+  hs = 10;
+  clash((p.x + o.x) / 2, F0 - 820, 1);
+  say4(o, "Escaped");
+  for (const q of [p, o]) {
+    setSt(q, "idle", "stand", 6);
+    q.push = -q.f * 1100;
+  }
+};
+// (the hand is on him, the scene has begun: he still gets away)
+const freed = () => {
+  const { p, v } = scene_;
+  scene_ = null;
+  dimT = 0;
+  p.y = v.y = 0;
+  p.vy = v.vy = 0;
+  v.f = -p.f;
+  v.fell = false;
+  p.combo = 0;
+  apart(p, v);
+};
 // ── throws ──
 const tryGrab = (p, range, dmg, name, scene) => {
   const o = other(p),
@@ -859,13 +888,7 @@ const tryGrab = (p, range, dmg, name, scene) => {
   if (phase !== "fight" || d < 0 || d > range || o.y < 0 || o.inv > 0 || down_(o) || (o.st === "hit" && !name) || o.st === "pre")
     return false;
   if (!name && (o.st === "grab" || o.techT > 0)) {
-    hs = 10;
-    clash((p.x + o.x) / 2, F0 - 820, 1);
-    say4(o, "Escaped");
-    for (const q of [p, o]) {
-      setSt(q, "idle", "stand", 6);
-      q.push = -q.f * 1100;
-    }
+    apart(p, o);
     return true;
   }
   startScene(p, scene || "throw", { dmg, name });
@@ -880,6 +903,36 @@ const act = (p, k, bl = 2) => {
   p.shown = m;
   play_(p, a, bl);
 };
+// ── the keys typed ahead ──
+// A key of a higher rank waits behind the one before it (two at most): light, medium, heavy typed fast are three blows. The same key again
+// takes its own place, so hammering adds nothing. Nothing gets old while the blow before is still on its way.
+const forget = (...L) => {
+  for (const p of L) {
+    p.buf = null;
+    p.next.length = 0;
+  }
+};
+const BLOW_ = { L: 1, M: 2, K: 2, H: 3 },
+  rankOf = c => BLOW_[c.id] || (/^sp/.test(c.id) ? 4 : c.id === "super" ? 5 : 0);
+const keep = (p, c, t) => {
+  const q = p.next,
+    last = p.buf && (q[q.length - 1] || p.buf);
+  // a super typed while a skill still waits takes its place: the dearest key is never the one that is lost
+  if (last && c.id === "super" && rankOf(last) === 4) {
+    last.id = "super";
+    last.s = 0;
+    last.t = t;
+    return;
+  }
+  if (p.buf && p.st === "move" && rankOf(last) && rankOf(c) > rankOf(last) && q.length < 2) {
+    q.push({ ...c, t: Math.max(t, 0.2) });
+    p.chained = 1;
+  } else {
+    p.buf = { ...c, t };
+    q.length = 0;
+    p.chained = p.st === "move" && p.mv && rankOf(c) > p.mv.rank;
+  }
+};
 // ── one step of one fighter. c: what he asks for ──
 const control = (p, c, d) => {
   const o = other(p);
@@ -887,10 +940,11 @@ const control = (p, c, d) => {
   p.back = c.dir === -p.f;
   p.low = !!c.down;
   p.techT = c.cmd && c.cmd.id === "throw" ? 0.15 : Math.max(0, (p.techT || 0) - d);
-  if (c.cmd) p.buf = { ...c.cmd, t: c.cmd.id[0] === "s" ? 0.36 : 0.16 };
+  if (c.cmd) keep(p, c.cmd, c.cmd.id[0] === "s" ? 0.36 : 0.16);
   if (p.buf) {
-    if (doCmd(p, p.buf)) p.buf = null;
-    else if ((p.buf.t -= d) <= 0) p.buf = null;
+    const winding = p.st === "move" && !p.touched && p.s <= p.mv.st + (p.mv.ac || 0);
+    if (doCmd(p, p.buf)) p.buf = p.next.shift() || null;
+    else if (!(winding && p.chained) && (p.buf.t -= d) <= 0) forget(p);
   }
   if (p.st === "parry") {
     p.held = p.stT > 11 && c.parry;
@@ -1407,6 +1461,7 @@ const stepMove = (p, m, was, d) => {
       if (land(p, o, h)) {
         p.hits++;
         p.touched = true;
+        if (!m.multi && p.mv === m && p.s < m.at) lead_ = p;
       } else p.hits += m.multi ? 1 : 0;
     }
   }
@@ -1434,6 +1489,8 @@ const stepMove = (p, m, was, d) => {
 };
 // a fighter's own time: one who was dodged at the last moment is slowed
 // (still: he stops his own image, all that is his waits with him)
+// the one whose blow has just landed: while everything stops he goes on to the image where it touches (main.js)
+let lead_ = null;
 const rate = p => (p.still ? 0 : p.ts > 0 ? p.tk : 1);
 const stepShots = d0 => {
   for (let i = shots.length; i--;) {
@@ -1553,9 +1610,9 @@ const stepShots = d0 => {
 };
 // ── the one who plays against you ──
 const LV = [
-  { think: 0.5, re: [0.24, 0.42], guard: 0.38, parry: 0.02, combo: 0.5, agg: 0.5, sup: 0.4 },
-  { think: 0.28, re: [0.14, 0.28], guard: 0.62, parry: 0.12, combo: 0.85, agg: 0.68, sup: 0.8 },
-  { think: 0.15, re: [0.07, 0.16], guard: 0.82, parry: 0.32, combo: 1, agg: 0.85, sup: 1 }
+  { think: 1, re: [0.3, 0.5], guard: 0.14, parry: 0, combo: 0.06, agg: 0.26, sup: 0.05, rest: 1.6, pun: 0.12 },
+  { think: 0.28, re: [0.13, 0.26], guard: 0.66, parry: 0.1, combo: 0.8, agg: 0.62, sup: 0.8, rest: 0.45, pun: 0.4 },
+  { think: 0.15, re: [0.07, 0.16], guard: 0.7, parry: 0.24, combo: 1, agg: 0.8, sup: 1, rest: 0.12, pun: 0.65 }
 ];
 const brain = () => ({ t: 0.5, dir: 0, down: false, hold: 0, plan: null, re: 0, seen: null, q: [] });
 const think = (p, a, d) => {
@@ -1624,9 +1681,34 @@ const think = (p, a, d) => {
     if (level === 2 && p.ki >= 100 && Math.random() < d * 1.2) cmd("parry");
     return c;
   }
+  // the other one is open after his blow: he takes it or not, drawn once for each opening
+  if (o.st === "move" && o.mv && o.s > o.mv.st + (o.mv.ac || 0) + 1 && o.y === 0) {
+    if (a.open !== o.mv) {
+      a.open = o.mv;
+      a.pun = Math.random() < L_.pun;
+    }
+    if (a.pun && free(p)) {
+      const left = o.mv.len - o.s,
+        best = ["H", "M", "L"].find(k => p.c.mv[k].st + 1 < left && D < p.c.mv[k].reach + 60);
+      if (best) {
+        a.hold = 0;
+        a.pun = false;
+        cmd(best);
+        return c;
+      }
+    }
+  } else a.open = null;
   if (a.hold > 0) {
     c.dir = -p.f;
     c.down = a.lowG;
+    return c;
+  }
+  // a combo or a throw of his is over: he lets the other one breathe
+  if (a.was && !p.combo) a.rest = L_.rest * rnd(0.7, 1.3);
+  a.was = p.combo;
+  if (a.rest > 0 && free(p)) {
+    a.rest -= d;
+    c.dir = D < 1500 ? -p.f : 0;
     return c;
   }
   // what he started, he carries on
@@ -1660,10 +1742,6 @@ const think = (p, a, d) => {
       c.down = true;
       cmd("H");
     }
-    return c;
-  }
-  if (o.st === "move" && o.s > o.mv.st + o.mv.ac + 4 && D < near && Math.random() < d * (3 + level * 8)) {
-    cmd(pick(["M", "L", "H"]));
     return c;
   }
   if (a.t <= 0) {

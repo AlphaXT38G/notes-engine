@@ -625,25 +625,27 @@ const measure = (F, m) => {
   const fk = (F.fk = F.fk || skel(RIGS[F.id].front34)),
     q = {};
   let far = 0,
+    best_ = m.st, // the image where it reaches furthest: what the stop of a blow that lands must show
     lo = 1e9,
     hi = -1e9;
   const n = m.ac * 2;
   for (let i = 0; i <= n; i++) {
     const s = m.st + i / 2;
     evalAnim(m.anim, s, q);
-    const x = q.x,
-      y = m.leap ? 0 : 0;
+    const x = q.x;
     q.Lx -= x;
     q.Rx -= x;
     q.x = 0;
     const b = fk(q, 0, F);
     for (const k of [].concat(m.hit)) {
       const v = strikeAt(b, k, F.weapon);
+      if (555 + x - v[0] > far + 8 && s <= m.st + 2.5) best_ = s;
       far = Math.max(far, 555 + x - v[0]);
       lo = Math.min(lo, 1480 - v[1]);
-      hi = Math.max(hi, 1480 - v[1] + y);
+      hi = Math.max(hi, 1480 - v[1]);
     }
   }
   m.reach = Math.max(m.reach || 0, far * F.size + (m.hit === "W" ? 20 : 70));
   m.span = [lo * F.size, hi * F.size];
+  m.at = best_;
 };

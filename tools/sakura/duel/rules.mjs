@@ -1,4 +1,4 @@
-// The rules (rules.js) checked through the real keys: node rules.mjs [a fighter's name, or rest (what they share)]...; none: all of them
+// The rules (rules.js) checked through the real keys: node rules.mjs [a fighter's name, kits, edge or rest]...; none: all of them
 //   Without a browser (bare.mjs), a few seconds each. CHROME=1: in a real one, as before a commit. ALL=1 lists what passed
 import { readFileSync } from "node:fs";
 import { bare } from "./bare.mjs";
@@ -19,7 +19,7 @@ if (process.env.CHROME) {
     { duel } = await import("./page.mjs");
   const b = await open({ w: 900, h: 560 });
   await duel(b);
-  if (!parts.length) parts = [...(await b.ev("return FIGHT.ids")), "rest"];
+  if (!parts.length) parts = [...(await b.ev("return FIGHT.ids")), "kits", "edge", "rest"];
   for (const part of parts) {
     await b.ev(setup(part) + "return 1");
     bad += tell(part, JSON.parse(await b.ev("return " + code)), b.logs.join("\n").slice(0, 600));
@@ -27,7 +27,7 @@ if (process.env.CHROME) {
   await b.close();
 } else {
   const w = await bare();
-  if (!parts.length) parts = [...w.FIGHT.ids, "rest"];
+  if (!parts.length) parts = [...w.FIGHT.ids, "kits", "edge", "rest"];
   for (const part of parts) bad += tell(part, JSON.parse(await w.run(setup(part) + "return " + code)));
 }
 process.exit(bad ? 1 : 0);

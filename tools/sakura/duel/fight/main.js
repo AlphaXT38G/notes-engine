@@ -7,6 +7,7 @@ const reset4 = () => {
   STAND = [];
   fx = [];
   STK = [];
+  lead_ = null;
   mgReset();
   scene_ = cine = null;
   PP = [];
@@ -118,6 +119,11 @@ const update = (dt, t) => {
   inkT += (ink - inkT) * Math.min(1, dt * (ink ? 16 : 4));
   const c = phase === "pick" ? { dir: 0 } : read();
   // during a staged move his keys keep the beat
+  // a throw can be escaped once it is seen: until he is lifted
+  if (scene_ && c.cmd && c.cmd.id === "throw" && scene_.v === me && scene_.name === "throw" && scene_.t <= 12) {
+    freed();
+    c.cmd = null;
+  }
   if (scene_ && c.cmd && scene_.p === me) {
     press_();
     c.cmd = null;
@@ -130,8 +136,17 @@ const update = (dt, t) => {
   }
   if (hs > 0) {
     hs -= dt * 60;
+    // the picture that stays is the one where the blow touches: he goes on to it, the other one is already held
+    if (lead_) {
+      const q = lead_;
+      if (q.st === "move" && q.mv && q.s < q.mv.at) {
+        clk += dt;
+        stepF(q, Math.min(dt, (q.mv.at - q.s + 0.01) / 60), t);
+      } else lead_ = null;
+    }
     if (c.cmd) {
-      if (!(phase === "fight" && me.st === "move" && /^sp/.test(me.mv.key) && c.cmd.k && doCmd(me, c.cmd))) me.buf = { ...c.cmd, t: 0.2 };
+      if (!(phase === "fight" && me.st === "move" && /^sp/.test(me.mv.key) && c.cmd.k && doCmd(me, c.cmd)))
+        keep(me, c.cmd, c.cmd.id[0] === "s" ? 0.36 : 0.2);
     }
     return 0;
   }
@@ -176,7 +191,7 @@ const update = (dt, t) => {
       const w = me.st === "dizzy" ? him : me,
         q = a.cmd || me.buf;
       if (w === me && q && (q.id[0] === "s" || q.id === "H")) w.fin = true;
-      me.buf = null;
+      forget(me);
       const go = w === me ? w.fin : pt > 1.3;
       if (w === me) {
         b = idle;

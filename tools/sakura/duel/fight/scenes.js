@@ -438,7 +438,8 @@ const startScene = (p, name, o = {}) => {
   p.st = v.st = "scene";
   p.mv = v.mv = null;
   p.vx = v.vx = p.push = v.push = 0;
-  p.buf = v.buf = p.lock = null;
+  p.lock = null;
+  forget(p, v);
   p.on = v.on = true;
   if (name === "throw" || name === "finish" || name === "flurry") p.y = 0;
   p.combo = Math.max(p.combo, 1);
@@ -471,6 +472,11 @@ const stepScene = f => {
     c.i++;
   }
   if (c.each) c.each(p, v, c.t, f);
+  // (the computer gets away too; not the dummy of the training, nor one a check plays)
+  if (c.name === "throw" && !c.ai && c.t >= 7 && (v === me ? window.BOT : mode !== "train" && !window.BOT2)) {
+    c.ai = 1;
+    if (Math.random() < [0.05, 0.25, 0.45][level]) return freed();
+  }
   if (c.t >= c.len || (c.name !== "finish" && c.i >= c.steps.length && v.fell && c.t > c.steps[c.steps.length - 1][0] + 30)) {
     scene_ = null;
     dimT = 0;
