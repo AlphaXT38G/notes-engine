@@ -1,5 +1,6 @@
 // ── What stays: frost on a body, ice and plants standing on the ground ──
 // STAND: things that stand in the room for a while, drawn over the fighters' feet: { x, t, life, draw(g, q, u) } (u: from 1 to 0 as it goes).
+// under(view, u): what of it lies under their feet, drawn before them, with draw() of base.js.
 // Extras are the small drawings of a fighter's sheet that are no part of his body (`x_<name>`, anime/pack.py).
 const AMBER_ = "255,184,76"; // the light of the plant
 let STAND = [];

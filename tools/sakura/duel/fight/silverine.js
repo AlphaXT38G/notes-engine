@@ -24,73 +24,70 @@ Object.assign(SND, {
     noise(0.05, 3000, "bandpass", 0.4);
   }
 });
-// ── the bell-cover: a dome of silver, drawn as her armour is: flat tones, a sharp light, a line of ink ──
-// x, y: the middle of its rim. shut: 1 the light is out inside, only the edge shines
-const cover_ = (g, x, y, w, h, al = 1, a = 0, shut = 0) => {
-  if (al < 0.01 || w < 4) return;
-  const dome = k => {
-    g.beginPath();
-    g.moveTo(-0.5 * w * k, 0);
-    g.bezierCurveTo(-0.5 * w * k, -0.66 * h * k, -0.3 * w * k, -0.92 * h * k, 0, -0.92 * h * k);
-    g.bezierCurveTo(0.3 * w * k, -0.92 * h * k, 0.5 * w * k, -0.66 * h * k, 0.5 * w * k, 0);
-    g.closePath();
-  };
+// ── the cloche of her service: an extra of her sheet (../anime/silverine-cloche.js), so in the look that is on ──
+// Its picture is 960 x 720; the foot of the dome is at 676, its top at 176, as round as clocheR_ says
+const clocheR_ = v => 404 * Math.pow(1 - Math.pow(v, 2.35), 0.5) + 26;
+let dim__ = null; // the same in the dark: made once for each look
+const dimCloche_ = () => {
+  const I = IMGS.silverine,
+    D = SHEETS.silverine && SHEETS.silverine[SIDE0],
+    r = D && D.places.x_cloche;
+  if (!I || !r) return null;
+  if (dim__ && dim__.of === I) return dim__.c;
+  const k = I.width / D.size[0],
+    c = mk(Math.round(r[2] * k), Math.round(r[3] * k)),
+    g = c.getContext("2d");
+  g.drawImage(I, r[0] * k, r[1] * k, r[2] * k, r[3] * k, 0, 0, c.width, c.height);
+  g.globalCompositeOperation = "source-atop";
+  g.fillStyle = "rgba(10,7,30,.8)";
+  g.fillRect(0, 0, c.width, c.height);
+  dim__ = { of: I, c };
+  return c;
+};
+// x, y: the middle of its rim, z its size (1.85 covers a man who ducks). a: how it leans. o.dark: 0 to 1, the hall has gone out;
+// o.shine: where the sharp light is on it, from -1 (its left) to 1; o.rim: 0 to 1, how much light escapes under it
+const cloche_ = (g, x, y, z, a = 0, al = 1, o = {}) => {
+  if (al < 0.01) return;
+  if (o.rim > 0.01) {
+    const w = 470 * z,
+      h = (26 + 60 * o.rim) * z;
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    g.translate(x, y);
+    g.scale(1, h / w);
+    const q = g.createRadialGradient(0, 0, w * 0.5, 0, 0, w * 1.25);
+    q.addColorStop(0, "rgba(255,206,130," + 0.95 * o.rim + ")");
+    q.addColorStop(0.42, "rgba(255,170,84," + 0.5 * o.rim + ")");
+    q.addColorStop(1, "rgba(255,150,60,0)");
+    g.fillStyle = q;
+    g.fillRect(-w * 1.3, -w * 1.3, w * 2.6, w * 2.6);
+    g.restore();
+  }
   g.save();
   g.translate(x, y);
   g.rotate(a);
-  g.globalAlpha = al;
-  const L = shut ? ["#171331", "#262452", "#3b3d74", "#8f97c8"] : ["#2a2857", "#6c78b4", "#a9b6de", "#f4f6ff"],
-    band = (x0, x1, c) => {
-      g.fillStyle = c;
-      g.beginPath();
-      g.moveTo(x0 * w, 20);
-      g.bezierCurveTo(x0 * w, -0.66 * h, x0 * 0.62 * w, -0.92 * h, x0 * 0.1 * w, -0.95 * h);
-      g.lineTo(x1 * 0.1 * w, -0.95 * h);
-      g.bezierCurveTo(x1 * 0.62 * w, -0.92 * h, x1 * w, -0.66 * h, x1 * w, 20);
-      g.fill();
-    };
-  // its handle, a small pear
-  g.fillStyle = L[1];
-  g.strokeStyle = "#151130";
-  g.lineWidth = 9;
-  g.lineJoin = "round";
-  g.beginPath();
-  g.moveTo(-0.028 * w, -0.9 * h);
-  g.quadraticCurveTo(-0.01 * w, -0.96 * h, -0.05 * w, -h);
-  g.bezierCurveTo(-0.08 * w, -1.1 * h, 0.08 * w, -1.1 * h, 0.05 * w, -h);
-  g.quadraticCurveTo(0.01 * w, -0.96 * h, 0.028 * w, -0.9 * h);
-  g.fill();
-  g.stroke();
-  g.save();
-  dome(1);
-  g.clip();
-  g.fillStyle = L[1];
-  g.fillRect(-w, -1.1 * h, 2 * w, 1.2 * h);
-  band(-0.52, -0.43, L[0]);
-  band(-0.36, -0.16, L[2]);
-  band(-0.3, -0.225, L[3]);
-  band(-0.19, -0.175, L[3]);
-  band(0.16, 0.52, L[0]);
-  // the candles seen in it
-  g.fillStyle = shut ? "rgba(255,190,110,.12)" : "rgba(255,190,110,.5)";
-  band(0.33, 0.4, g.fillStyle);
-  // the rim's shade
-  g.fillStyle = L[0];
-  g.fillRect(-w, -0.075 * h, 2 * w, 0.02 * h);
-  g.restore();
-  dome(1);
-  g.stroke();
-  g.fillStyle = L[2];
-  g.beginPath();
-  g.moveTo(-0.54 * w, -0.045 * h);
-  g.lineTo(0.54 * w, -0.045 * h);
-  g.quadraticCurveTo(0.565 * w, -0.012 * h, 0.54 * w, 0.02 * h);
-  g.lineTo(-0.54 * w, 0.02 * h);
-  g.quadraticCurveTo(-0.565 * w, -0.012 * h, -0.54 * w, -0.045 * h);
-  g.fill();
-  g.stroke();
-  g.fillStyle = L[3];
-  g.fillRect(-0.44 * w, -0.034 * h, 0.4 * w, 0.014 * h);
+  g.scale(z, z);
+  g.translate(0, -346);
+  if (!o.dark || o.dark < 1) extra_("silverine", g, "cloche", 0, 0, 1, 0, al);
+  if (o.dark > 0.01) {
+    const c = dimCloche_();
+    g.globalAlpha = al * o.dark;
+    if (c) g.drawImage(c, -480, -360, 960, 720);
+  }
+  // the sharp light slides on the dome as it turns
+  if (o.shine !== undefined && Math.abs(o.shine) < 1) {
+    const spot = (u, v) => [
+      clocheR_(v) * Math.sin((u * Math.PI) / 2),
+      316 - 500 * v + clocheR_(v) * lerp(0.05, 0.15, v) * Math.cos((u * Math.PI) / 2)
+    ];
+    g.globalAlpha = al * Math.min(1, 3 * (1 - Math.abs(o.shine)));
+    g.fillStyle = "#fffdf4";
+    g.beginPath();
+    for (let i = 0; i <= 16; i++) g.lineTo(...spot(o.shine + 0.03 * (i / 16), lerp(0.14, 0.93, i / 16)));
+    for (let i = 16; i >= 0; i--)
+      g.lineTo(...spot(o.shine + 0.03 * (i / 16) + 0.066 * Math.pow(Math.sin((i / 16) * Math.PI), 0.5), lerp(0.14, 0.93, i / 16)));
+    g.fill();
+  }
   g.restore();
 };
 // ── the table cloth: a long width of damask that runs along the ground from her hand ──
@@ -119,6 +116,7 @@ const drape_ = (g, x0, y0, x1, h, w, al = 1) => {
     for (let i = z; i >= a; i--) g.lineTo(low[i][0], low[i][1]);
     g.closePath();
   };
+  const oil = CH.silverine.oil;
   g.save();
   g.globalAlpha = al;
   g.lineJoin = "round";
@@ -126,11 +124,19 @@ const drape_ = (g, x0, y0, x1, h, w, al = 1) => {
     const far = i / N,
       s = lit[i],
       wine = far > 0.86 + 0.03 * Math.sin(i * 2.1) ? 2 : far > 0.77 + 0.03 * Math.sin(i * 1.7) ? 1 : 0;
-    g.fillStyle = [
-      ["#8d85ba", "#c9c2e2", "#fff8ec"],
-      ["#7d3c68", "#b35a7c", "#d98a9a"],
-      ["#4e1238", "#7a1b40", "#a32c52"]
-    ][wine][s > 0.55 ? 2 : s > -0.3 ? 1 : 0];
+    g.fillStyle = (
+      oil
+        ? [
+            ["#7b6c58", "#c4b698", "#f6edd4"],
+            ["#5c2c26", "#8d4a3a", "#b98568"],
+            ["#31090f", "#5e121d", "#8a2a2b"]
+          ]
+        : [
+            ["#8d85ba", "#c9c2e2", "#fff8ec"],
+            ["#7d3c68", "#b35a7c", "#d98a9a"],
+            ["#4e1238", "#7a1b40", "#a32c52"]
+          ]
+    )[wine][s > 0.55 ? 2 : s > -0.3 ? 1 : 0];
     path(i, i + 1);
     g.fill();
     g.strokeStyle = g.fillStyle;
@@ -138,7 +144,7 @@ const drape_ = (g, x0, y0, x1, h, w, al = 1) => {
     g.stroke();
   }
   // the lines of its folds, then its outline
-  g.strokeStyle = "rgba(70,56,120,.55)";
+  g.strokeStyle = oil ? "rgba(74,54,36,.55)" : "rgba(70,56,120,.55)";
   g.lineWidth = 4;
   for (const [k, a, z] of [
     [0.3, 5, 34],
@@ -149,18 +155,18 @@ const drape_ = (g, x0, y0, x1, h, w, al = 1) => {
     g.stroke();
   }
   path(0, N);
-  g.strokeStyle = "#1b1238";
-  g.lineWidth = 8;
+  g.strokeStyle = oil ? "rgba(46,28,18,.7)" : "#1b1238";
+  g.lineWidth = oil ? 4 : 8;
   g.stroke();
   // its lace
   const d = Math.sign(x1 - x0);
   for (let i = 0; i < 5; i++) {
     const y = lerp(top[N][1], low[N][1], (i + 0.5) / 5);
-    g.fillStyle = "#1b1238";
+    g.fillStyle = oil ? "#5e121d" : "#1b1238";
     g.beginPath();
     g.arc(x1 + d * 6, y, 15, 0, TAU);
     g.fill();
-    g.fillStyle = "#c2607c";
+    g.fillStyle = oil ? "#a3705a" : "#c2607c";
     g.beginPath();
     g.arc(x1 + d * 6, y, 7, 0, TAU);
     g.fill();
@@ -246,6 +252,10 @@ const silverineKit = {
     const K = p.k,
       f = d * 60;
     if (!p.combo) K.had = 0;
+    // under her cloche: hidden, but still there (`gone` would let the other one walk through the silver)
+    const hid = !!(p.mv && p.mv.cover && p.s > 5 && p.s < 17);
+    if (hid || K.hid) p.on = !hid;
+    K.hid = hid;
     if (K.sent > 0) K.sent -= f;
     // the cloth pulled from under him: he falls towards her
     if (K.tug) {
@@ -397,14 +407,28 @@ const silverineKit = {
         drape_(g, h[0], h[1], h[0] + p.f * far * k, 90, s / 60, cl((z - s) / 5));
       }
     }
-    // the cover that rises around her
-    if (m && m.cover && p.b) {
+    // the cloche comes up around her out of the ground, leaps under what falls on her, and goes away as she stands up again
+    if (m && m.cover) {
       const [a, z, k] = m.cover,
         s = p.s;
       if (s > a && s < z) {
-        const u = 1 - Math.pow(1 - cl((s - a) / 6), 3),
-          e = cl((z - s) / 6);
-        cover_(g, p.x + p.f * 60, F0 + 14 - (1 - e) * 260, 1120 * k * (0.7 + 0.3 * u), 1640 * k * u, 0.82 * e, (1 - u) * 0.1);
+        const x = p.x + p.f * 40,
+          h = 1.42 * k * 720,
+          off = Math.max(0, s - (z - 9));
+        g.save();
+        g.beginPath();
+        g.rect(x - 1500, F0 - 6000, 3000, 6024);
+        g.clip();
+        cloche_(
+          g,
+          x,
+          F0 + 22 + h * Math.pow(1 - cl((s - a) / 3.4), 2) - 230 * Math.sin(cl((s - 6.5) / 7) * Math.PI) - 34 * off * off,
+          1.42 * k,
+          0.05 * Math.sin((s - a) * 0.9) * Math.exp(-(s - a) * 0.12) - p.f * off * 0.03,
+          cl((z - s) / 4),
+          { shine: s < a + 14 ? p.f * (0.8 - 1.5 * cl((s - a) / 14)) : undefined, rim: s > 6.5 ? Math.sin(cl((s - 6.5) / 7) * Math.PI) : 0 }
+        );
+        g.restore();
       }
     }
   },
@@ -434,90 +458,8 @@ const silverineKit = {
   }
 };
 // ── the things of the table that stand in the room ──
-// a table fork, as long as one of her tines (620), its points up: drawn once, in the faces and the ink line of the drawings
-let fork__ = null;
-const forkPic_ = () => {
-  if (fork__) return fork__;
-  const c = (fork__ = document.createElement("canvas"));
-  c.width = 200;
-  c.height = 660;
-  const g = c.getContext("2d");
-  g.translate(100, 20);
-  g.lineJoin = g.lineCap = "round";
-  const body = () => {
-    g.beginPath();
-    g.moveTo(-60, 4);
-    g.quadraticCurveTo(-72, 120, -62, 190);
-    g.quadraticCurveTo(-52, 262, -15, 284);
-    g.quadraticCurveTo(-8, 330, -10, 400);
-    g.quadraticCurveTo(-24, 500, -30, 566);
-    g.quadraticCurveTo(-28, 616, 0, 620);
-    g.quadraticCurveTo(28, 616, 30, 566);
-    g.quadraticCurveTo(24, 500, 10, 400);
-    g.quadraticCurveTo(8, 330, 15, 284);
-    g.quadraticCurveTo(52, 262, 62, 190);
-    g.quadraticCurveTo(72, 120, 60, 4);
-    // the three gaps, from the right to the left
-    for (const x of [36, 0, -36]) {
-      g.lineTo(x + 11, 150);
-      g.quadraticCurveTo(x, 172, x - 11, 150);
-      if (x > -30) {
-        g.lineTo(x - 13, 0);
-        g.lineTo(x - 23, 0);
-      }
-    }
-    g.closePath();
-  };
-  body();
-  g.strokeStyle = "#1b1238";
-  g.lineWidth = 14;
-  g.stroke();
-  g.fillStyle = "#8f9fd2";
-  g.fill();
-  g.save();
-  g.clip();
-  // lit from the left, night blue on the right, a thread of candle light at its edge
-  for (const [x, w, c] of [
-    [-80, 34, "#f6f8ff"],
-    [-46, 14, "#c3cdf0"],
-    [-20, 10, "#eef2ff"],
-    [16, 12, "#eef2ff"],
-    [28, 60, "#3c4a8c"],
-    [56, 8, "#e8b56a"]
-  ]) {
-    g.fillStyle = c;
-    g.fillRect(x, 0, w, 270);
-  }
-  g.fillStyle = "#f6f8ff";
-  g.fillRect(-30, 270, 22, 360);
-  g.fillStyle = "#3c4a8c";
-  g.fillRect(6, 270, 26, 360);
-  g.fillStyle = "#e8b56a";
-  g.fillRect(21, 440, 5, 180);
-  g.restore();
-  g.fillStyle = "#e8b56a";
-  g.strokeStyle = "#1b1238";
-  g.lineWidth = 5;
-  g.beginPath();
-  g.rect(-17, 296, 34, 16);
-  g.fill();
-  g.stroke();
-  g.beginPath();
-  g.ellipse(0, 578, 13, 24, 0, 0, TAU);
-  g.fill();
-  g.stroke();
-  return c;
-};
-const piece_ = (g, n, x, y, z, a, al = 1) => {
-  if (n !== "fork") return extra_("silverine", g, n, x, y, z, a, al);
-  g.save();
-  g.translate(x, y);
-  g.rotate(a);
-  g.scale(z, z);
-  g.globalAlpha = al;
-  g.drawImage(forkPic_(), -100, -330);
-  g.restore();
-};
+// when the fork is driven in, in Pique
+const PIQUES_ = [20, 29, 38];
 // a knife, a fork planted in the ground: it comes up (or down from the sky, from: how high), it shivers, it goes back
 const planted_ = (n, x, z, life, o = {}) =>
   stand_({
@@ -535,7 +477,8 @@ const planted_ = (n, x, z, life, o = {}) =>
       g.beginPath();
       g.rect(q.x - 900, F0 - 6000, 1800, 6000 + 16 + (o.dy || 0));
       g.clip();
-      piece_(
+      extra_(
+        "silverine",
         g,
         n,
         q.x + Math.sin(a) * L * z * 0.36,
@@ -575,7 +518,7 @@ const tossed_ = (n, x, y, vx, vy, z = 0.7, life = 1.1) =>
       }
     },
     draw(g, q, u) {
-      piece_(g, n, q.x, q.y, z, q.r, cl(u * 6));
+      extra_("silverine", g, n, q.x, q.y, z, q.r, cl(u * 6));
     }
   });
 // porcelain that breaks
@@ -622,82 +565,81 @@ const hung_ = (p, v, by, k = 1) => {
   v.x = lerp(v.x, at[0] + p.f * 30, k);
   v.y = Math.min(-20, lerp(v.y, at[1] - F0 + TINES_[by] * v.c.size, k));
 };
-// a cover that falls from the sky on x (at once `down` images later) and stays: q.hit makes it ring, q.up takes it away
+// the table is laid for the guest: larger for a giant
+const guest_ = v => Math.max(1, (v.c.tall || 0) / 1420);
+// the cloche falls from the sky on x (it is down `down` images later) and stays. What the scene writes on it: hit (it is struck, and
+// rings), bump and k (a blow from inside: it jumps by k), up (it goes away). o.dark: the hall is out, one gleam goes round it
 const lid_ = (x, life, o = {}) => {
   const q = {
     x,
     life,
-    hit: -9,
+    hit: -99,
+    bump: -99,
+    k: 1,
     up: 1e9,
     draw(g, q) {
       const s = q.t * 60,
-        d = 2700 * Math.pow(1 - cl(s / (o.down || 9)), 2),
+        down = o.down || 8,
+        d = 2600 * Math.pow(1 - cl(s / down), 2),
         u = Math.max(0, s - q.up),
         e = s - q.hit,
-        a = 0.05 * Math.exp(-e * 0.14) * Math.sin(e * 1.1) + u * (o.spin || 0) * 0.02;
-      cover_(
-        g,
-        q.x + u * (o.spin || 0) * 16,
-        F0 + 22 - d - u * u * (o.rise || 5) - u * 40,
-        1240,
-        1760,
-        o.al ? lerp(1, o.al, sm01(12, 26, s)) : 1,
-        a,
-        o.shut ? sm01(6, 26, s) : 0
-      );
-      // one gleam goes round it
-      if (o.shut && s > 24 && u <= 0) {
-        const z = cl((s - 24) / 26),
-          X = q.x - 560 + 400 * z,
-          Y = F0 - 300 - 1000 * Math.sin(z * 1.5);
-        lozenge_(g, X, Y, 90 + 60 * Math.sin(z * Math.PI), Math.PI / 2, Math.sin(z * Math.PI), SILV_);
-        lozenge_(g, X, Y, 60 * Math.sin(z * Math.PI), 0, Math.sin(z * Math.PI), "255,255,255");
-      }
+        b = s - q.bump,
+        // (it leaves the ground, comes back, and settles on its rim)
+        j = b < 9 ? Math.sin((b / 9) * Math.PI) * q.k : 0,
+        a =
+          0.045 * Math.exp(-e * 0.2) * Math.sin(e * 1.3) +
+          (b > 0 ? 0.07 * q.k * Math.exp(-b * 0.17) * Math.sin(b * 0.62) : 0) +
+          0.03 * Math.exp(-Math.max(0, s - down) * 0.3) * Math.sin((s - down) * 1.4) +
+          u * (o.spin || 0) * 0.02,
+        since = Math.min(s - down * 0.4, e > 0 ? e : 1e9, b > 0 ? b : 1e9);
+      cloche_(g, q.x + u * (o.spin || 0) * 16, F0 + 26 - d - 74 * j - u * u * (o.rise || 5) - u * 40, 1.85 * (o.z || 1), a, 1, {
+        dark: o.dark ? sm01(down + 2, down + 9, s) * (1 - sm01(0, 4, u)) : 0,
+        shine: since < 16 ? 0.8 - 1.5 * sm01(0, 15, since) : undefined,
+        rim: s < down ? 0 : u > 0 ? Math.max(0, 1 - u / 9) : Math.max(0.12, Math.min(1, 1.2 * j), 0.8 * Math.exp(-Math.max(0, b) * 0.22))
+      });
     }
   };
   stand_(q);
   return STAND[STAND.length - 1];
 };
-// his plate: porcelain as wide as he is tall. What is behind his feet is left out: the picture is laid over him
-const plate_ = (x, life) =>
+// the camera on her and on the cloche at x, she `far` from it: as asked, but on an upright phone wide enough for the whole of both
+const bothOf_ = (p, x, far, who, y, vh, k) =>
+  cv.height > cv.width * 1.1 ? look_({ x: x - p.f * (far / 2 - 225) }, y, Math.max(vh, (far + 1450) / 0.8), k) : look_(who, y, vh, k);
+// what is under it knocks: it jumps, and the light comes out at its rim
+const knock_ = k => {
+  const q = scene_.lid;
+  q.bump = q.t * 60;
+  q.k = k;
+  SND.drum(0.5 * k);
+  tone(196, 0.5, 0.2 * k, 0, 188);
+  SND.silver(0.8 * k, 0.62);
+  shk = Math.max(shk, 9 * k);
+  for (const d of [-1, 1]) smoke_(q.x + d * 760, F0 - 10, 3, 900 * k, { flat: 1, s: 90 });
+};
+// his dish: porcelain as wide as he is tall, an extra too, but laid under his feet: with the fighters, not over the picture
+let dish__ = null; // made once for each look
+const dishTex_ = () => {
+  const I = IMGS.silverine,
+    D = SHEETS.silverine && SHEETS.silverine[SIDE0],
+    r = D && D.places.x_dish;
+  if (!I || !r) return null;
+  if (dish__ && dish__.of === I) return dish__;
+  const k = I.width / D.size[0],
+    c = mk(Math.round(r[2] * k), Math.round(r[3] * k));
+  c.getContext("2d").drawImage(I, r[0] * k, r[1] * k, r[2] * k, r[3] * k, 0, 0, c.width, c.height);
+  if (dish__) gl.deleteTexture(dish__.t);
+  return (dish__ = { of: I, t: tex(c), w: r[6], h: r[7] });
+};
+const plate_ = (x, life, size = 1) =>
   stand_({
     x,
     life,
-    draw(g, q, u) {
-      const k = cl((q.t * 60) / 5),
-        w = 900 * (k + 0.12 * Math.sin(k * Math.PI)),
-        h = 96;
-      g.save();
-      g.globalAlpha = cl(u * 8);
-      g.beginPath();
-      g.rect(q.x - 1000, F0 - 200, 720, 400);
-      g.rect(q.x + 280, F0 - 200, 720, 400);
-      g.rect(q.x - 281, F0 + 14, 562, 200);
-      g.clip();
-      for (const [z, c, y] of [
-        [1, "#15102c", 16],
-        [0.985, "#8f9acb", 9],
-        [0.975, "#f3f0fb", 0],
-        [0.93, "#3f58ae", 0],
-        [0.9, "#f3f0fb", 0],
-        [0.87, "#d3a65c", 0],
-        [0.86, "#f8f5ff", 0],
-        [0.64, "#b6b1d2", 3],
-        [0.62, "#e6e2f2", 7]
-      ]) {
-        g.fillStyle = c;
-        g.beginPath();
-        g.ellipse(q.x, F0 + 14 + y, w * z, h * z, 0, 0, TAU);
-        g.fill();
-      }
-      g.fillStyle = "rgba(63,88,174,.8)";
-      for (let i = 0; i < 44; i++) {
-        const a = (i / 44) * TAU;
-        g.beginPath();
-        g.ellipse(q.x + Math.cos(a) * w * 0.75, F0 + 14 + Math.sin(a) * h * 0.75, 22, 6, 0, 0, TAU);
-        g.fill();
-      }
-      g.restore();
+    draw() {},
+    under(view, u) {
+      const D = dishTex_(),
+        k = cl((this.t * 60) / 5),
+        z = 2.1 * size * (k + 0.12 * Math.sin(k * Math.PI));
+      if (D) draw(D.t, mul(view, [z, 0, x - (z * D.w) / 2, 0, z, F0 + 36 - (z * D.h) / 2]), D.w, D.h, 0, { al: cl(u * 8), far: 0.001 });
     }
   });
 // a candle that lights: its stick, its flame, its light on what is around
@@ -774,23 +716,31 @@ const silverine_ = {
             v.f = -p.f;
             act(v, "held", 2);
             act(p, "onW_", 2);
+            scene_.x = p.x;
             look_("mid", 1000, 2200, 10);
             crash_(p, v.x, F0 - 800, 0.5, { n: 3, hs: 6 });
             SND.silver(1.5);
           }
         ],
-        ...[20, 29, 38].map((t, i) => [
+        // he is on the fork: she drives it further in, three times, each one harder
+        ...PIQUES_.map((t, i) => [
           t,
           (p, v, k) => {
+            const y = F0 + v.y - 760;
             k(11);
             scene_.kick = t;
-            v.flash = 0.7;
+            v.flash = 0.9;
+            act(v, "hitC", 1);
             SND.silver(1.2, 0.8 + i * 0.2);
-            wax_(v.x, F0 + v.y - 760, 14, 1700);
-            hs = 3;
-            shk = Math.max(shk, 8);
+            SND.swish(0.8);
+            ring(v.x, y, 460 + 170 * i, SILV_, 0.34);
+            wave_(v.x, y, 0.4 + 0.15 * i, 0.35);
+            wax_(v.x, y, 18 + 8 * i, 2100 + 300 * i);
+            hs = 3 + i;
+            shk = Math.max(shk, 10 + 4 * i);
           }
         ]),
+        ...PIQUES_.map(t => [t + 5, (p, v) => act(v, "held", 3)]),
         [46, p => (act(p, "upW_", 3), jumpTo(p, 2), look_("mid", 1330, 3300, 7))],
         [
           54,
@@ -822,18 +772,24 @@ const silverine_ = {
       ),
     each(p, v, t) {
       if (t < 54) {
+        // the fork drawn back, then in; he jumps on it
+        const next = PIQUES_.filter(q => q > t)[0],
+          back = next ? sm01(6, 0, next - t) : 0,
+          j = Math.exp(-(t - (scene_.kick || -99)) * 0.24);
+        p.x = scene_.x + p.f * (130 * j - 110 * back);
         hung_(p, v, "W", t < 8 ? 0.35 : 1);
-        v.y += 26 * Math.exp(-(t - (scene_.kick || -99)) * 0.25) * Math.sin(t * 2);
+        v.y += 50 * back - 170 * j;
+        v.x += p.f * 60 * j;
       } else if (t < 88) {
         const u = (t - 54) / 34;
         v.y = lerp(scene_.y0, -130, u * u) - 620 * Math.sin(Math.PI * Math.min(1, u * 1.02)) * (1 - 0.25 * u);
       }
     }
   },
-  // Service, stronger: the cover is put on him, she strikes it three times, and takes it off
+  // Service, stronger: the cloche is put on him, she strikes it three times, and takes it off: he is still ringing when she bows
   service: {
-    len: 136,
-    beats: [94],
+    len: 118,
+    beats: [76],
     k: 1.5,
     steps: (o, p) =>
       steps_(
@@ -844,43 +800,69 @@ const silverine_ = {
             stage_("void");
             v.f = -p.f;
             v.y = 0;
-            act(v, "hitC", 3);
+            act(v, "crouch", 3); // he sees it come
             act(p, "beat1", 4);
             scene_.x = v.x;
-            look_("mid", 820, 2300, 10);
-            scene_.lid = lid_(v.x, 132 / 60, { down: 9, spin: 2.2 * p.f, rise: 7, al: 0.55 });
+            bothOf_(p, v.x, 1850, "mid", 760, 2350, 10);
+            scene_.lid = lid_(v.x, 110 / 60, { down: 8, spin: 2.2 * p.f, rise: 7, z: guest_(v) });
           }
         ],
         [
-          9,
+          8,
           (p, v, k) => {
             k(12);
+            v.on = false;
             quake(p, (v.x - p.x) * p.f, 22);
             SND.cover();
             smoke_(v.x, F0 - 20, 10, 1500, { flat: 1, s: 130 });
           }
         ],
-        ...[32, 47, 62].map((t, i) =>
+        ...[16, 24, 32].map((t, i) =>
           cut_(t, "M", {
             dmg: 15,
             lead: 7,
-            d: m_(p, "M").reach + 330,
+            d: m_(p, "M").reach + 430,
             v: 0,
-            hs: 5,
+            hs: 3,
             shk: 12,
             fx(p, v) {
-              const x = v.x - p.f * 560;
+              const x = v.x - p.f * 480;
               scene_.lid.hit = scene_.lid.t * 60;
               SND.cover();
               SND.silver(1.4, 0.8 + 0.18 * i);
-              ring(x, F0 - 800, 520 + 160 * i, SILV_, 0.4);
-              wave_(x, F0 - 800, 0.7, 0.5);
-              wax_(x, F0 - 800, 16, 2000);
+              ring(x, F0 - 820, 520 + 160 * i, SILV_, 0.4);
+              wave_(x, F0 - 820, 0.7, 0.5);
+              wax_(x, F0 - 820, 16, 2000);
             }
           })
         ),
-        [74, p => (act(p, "stand", 8), look_("mid", 900, 1900, 5))],
-        cut_(94, "cH", {
+        [
+          34,
+          p => {
+            scene_.lid.up = scene_.lid.t * 60;
+            act(p, "stand", 8);
+            SND.swish(1.3);
+            SND.bell();
+            bothOf_(p, scene_.x, 1850, "mid", 860, 2100, 7);
+          }
+        ],
+        // he is seen once it is off the ground, low (or his head would come through the silver), and gets up under it
+        [
+          37,
+          (p, v) => {
+            v.on = true;
+            v.y = 0;
+            act(v, "crouch", 1);
+            slow_(0.45, 0.4);
+          }
+        ],
+        [41, (p, v) => act(v, "stun", 6)],
+        // it still rings in his head
+        ...[44, 52, 60].map((t, i) => [
+          t,
+          (p, v) => (ring(v.x, F0 - 1180, 380 + 110 * i, SILV_COLD, 0.45), SND.silver(0.5, 1.5 - 0.2 * i))
+        ]),
+        cut_(76, "cH", {
           dmg: 52,
           lead: 12,
           hs: 12,
@@ -888,7 +870,6 @@ const silverine_ = {
           big: 1,
           v: "fly",
           fx(p, v, x, y) {
-            scene_.lid.up = scene_.lid.t * 60;
             stage_("burst", SILV_);
             crash_(p, x, y, 1.1, { n: 7 });
             SND.cover();
@@ -900,7 +881,7 @@ const silverine_ = {
             look_("mid", 1050, 2800, 12);
           }
         }),
-        [118, () => stage_("burst", SILV_, 0)]
+        [100, () => stage_("burst", SILV_, 0)]
       )
   },
   // La Nappe, stronger: all that was on the table goes up with him, slowly; then both hands bring him down
@@ -984,9 +965,9 @@ const silverine_ = {
             v.tk = 0.4;
             scene_.x = v.x;
             scene_.p0 = p.x;
-            plate_(v.x, 128 / 60);
+            plate_(v.x, 128 / 60, guest_(v));
             SND.silver(1, 0.7);
-            look_(v, 760, 2100, 10);
+            bothOf_(p, v.x, Math.abs(v.x - p.x), v, 760, 2100, 10);
           }
         ],
         ...[10, 17, 24, 31, 38, 45].map((t, i) => [
@@ -1053,8 +1034,8 @@ const silverine_ = {
   },
   // Le Dernier Service: in the dark she lights the candles, the hall comes back; his plate, his knives and forks; then the cover
   super: {
-    len: 384,
-    beats: [300],
+    len: 352,
+    beats: [267],
     k: 3,
     steps: () =>
       steps_(
@@ -1079,7 +1060,7 @@ const silverine_ = {
           t,
           (p, v) => {
             const m = (scene_.p0 + scene_.x) / 2;
-            for (const s of [-1, 1]) candle_(m + s * (900 + i * 330), 1.5 - i * 0.12, (232 - t) / 60, i + (s > 0 ? 0 : 2));
+            for (const s of [-1, 1]) candle_(m + s * (900 + i * 330), 1.5 - i * 0.12, (218 - t) / 60, i + (s > 0 ? 0 : 2));
             if (i > 1) look_("mid", 860, 2100 + i * 130, 5);
           }
         ]),
@@ -1101,12 +1082,12 @@ const silverine_ = {
           88,
           (p, v, k) => {
             k(10);
-            plate_(scene_.x, (308 - 88) / 60);
+            plate_(scene_.x, (280 - 88) / 60, guest_(v));
             act(p, "sp40", 5);
             SND.silver(1.6, 0.7);
             SND.drum(0.7);
             shk = Math.max(shk, 10);
-            look_(v, 760, 2100, 7);
+            bothOf_(p, scene_.x, Math.abs(scene_.x - scene_.p0), v, 760, 2100, 7);
           }
         ],
         // the silver falls around him, each piece on its note
@@ -1116,7 +1097,7 @@ const silverine_ = {
             k(9);
             const s = i % 2 ? 1 : -1,
               n = i >> 1;
-            planted_(i % 4 > 1 ? "knife" : "fork", scene_.x + s * (300 + 118 * n), 1.35 + 0.16 * n, (236 - t) / 60, {
+            planted_(i % 4 > 1 ? "knife" : "fork", scene_.x + s * (300 + 118 * n), 1.35 + 0.16 * n, (220 - t) / 60, {
               from: 3000,
               a: s * (0.06 + 0.03 * n),
               dy: n % 2 ? 26 : 6
@@ -1132,49 +1113,63 @@ const silverine_ = {
           }
         ]),
         [196, p => (act(p, "sp40", 6), look_("mid", 900, 2700, 6))],
-        // the cover: dark, one gleam
+        // the cloche: the hall goes out, one gleam goes round the silver. Something knocks inside
         [
           206,
           (p, v) => {
-            scene_.lid = lid_(scene_.x, (384 - 206) / 60, { down: 10, shut: 1, rise: 6 });
-            v.tk = 0;
+            scene_.lid = lid_(scene_.x, (300 - 206) / 60, { down: 8, dark: 1, rise: 6, z: guest_(v) });
+            v.tk = 1;
+            act(v, "crouch", 3);
           }
         ],
         [
-          216,
+          214,
           (p, v, k) => {
             k(16);
+            v.on = false;
+            v.tk = 0;
             quake(p, (scene_.x - p.x) * p.f, 30);
             SND.cover();
             smoke_(scene_.x, F0 - 20, 16, 2000, { flat: 1, s: 160 });
-            hs = 8;
+            hs = 4;
           }
         ],
         [
-          232,
+          217,
           p => {
             stage_("void");
-            act(p, "sp40", 12);
-            look_(scene_.x - p.f * 420, 860, 2100, 3);
+            act(p, "sp40", 10);
+            bothOf_(p, scene_.x, 860, { x: scene_.x - p.f * 420 }, 760, 2150, 6);
             SND.wind();
           }
         ],
-        [250, () => SND.bell()],
-        [262, p => (act(p, "H", 10), SND.drum(0.7))],
+        [223, () => knock_(0.55)],
+        [230, p => (knock_(0.8), act(p, "H", 8))],
+        [237, () => knock_(1.25)],
         [
-          276,
+          243,
           p => {
             // it lifts, and the four tines are there
             scene_.lid.up = scene_.lid.t * 60;
             jumpTo(p, m_(p, "H").st - 6);
             SND.swish(1.2);
             SND.silver(1.6, 1.4);
-            slow_(0.5, 0.3);
-            look_("mid", 860, 1900, 9);
+            SND.drum(0.7);
+            bothOf_(p, scene_.x, 860, "mid", 860, 1900, 9);
           }
         ],
         [
-          300,
+          246,
+          (p, v) => {
+            v.on = true;
+            v.tk = 0.5;
+            act(v, "crouch", 1);
+            slow_(0.5, 0.3);
+          }
+        ],
+        [250, (p, v) => act(v, "stand", 5)],
+        [
+          267,
           (p, v, k) => {
             v.ts = 0;
             v.tk = 1;
@@ -1205,17 +1200,17 @@ const silverine_ = {
             look_("mid", 1050, 2900, 14);
           }
         ],
-        [342, () => stage_("banquet", "", 0)]
+        [309, () => stage_("banquet", "", 0)]
       ),
     each(p, v, t, f) {
-      if (t < 300) {
+      if (t < 267) {
         v.x = scene_.x;
         p.x = glide_(p.x, scene_.p0, t < 90 ? 0.05 : 0.2, f);
       }
       // the bow waits, at the top
-      if (t > 262 && t < 294 && p.shown) p.s = Math.min(p.s, m_(p, "H").st - 5);
-      if (t > 294 && t < 300 && p.s < m_(p, "H").st - 4) jumpTo(p, m_(p, "H").st - 4);
-      if (t > 262 && t < 300) p.x = scene_.x - p.f * 860;
+      if (t > 230 && t < 261 && p.shown) p.s = Math.min(p.s, m_(p, "H").st - 5);
+      if (t > 261 && t < 267 && p.s < m_(p, "H").st - 4) jumpTo(p, m_(p, "H").st - 4);
+      if (t > 230 && t < 267) p.x = glide_(p.x, scene_.x - p.f * 860, 0.12, f);
     }
   }
 };
@@ -1233,7 +1228,7 @@ CH.silverine = {
   },
   place: "banquet", // her hall (arenas.js)
   size: 0.95,
-  hp: 1120,
+  hp: 1060,
   power: 1.13, // slow gestures, few openings: the blow she was waiting for must count
   walk: 560,
   back: 480,
@@ -1998,9 +1993,9 @@ CH.silverine = {
           big: 1,
           inv: [0, 9 + 2 * s],
           cine: s === 2 ? "service" : 0,
-          cover: [4, 28, 1 + 0.07 * s],
+          cover: [2.4, 24, 1 + 0.06 * s], // (under it from 5 to 17 she is not seen: `step`)
           keys: [
-            [3.6, { y: -200, l: 22, p: 8, n: 20, Su: -100, Sf: 50, w: 100, Nu: -100, Nf: 60, f: "closed" }],
+            [3.8, { y: -330, l: 30, p: 10, n: 34, Su: -100, Sf: 50, w: 100, Nu: -100, Nf: 60, f: "closed" }],
             [
               8,
               {
@@ -2022,7 +2017,10 @@ CH.silverine = {
               },
               "x"
             ],
-            [22, { y: 0, w: 92 }]
+            // low again when it lifts, then up behind it
+            [13, { y: -330, l: 26, p: 8, n: 30, Su: 30, Sf: 40, w: 60, Nu: 20, Nf: 40, f: "closed" }],
+            [17, { y: -320 }],
+            [27, { y: 0, l: -4, p: 0, n: -8, Su: 40, Sf: 20, w: 70, Nu: 60, Nf: 20 }]
           ],
           ev: [
             [
@@ -2030,7 +2028,7 @@ CH.silverine = {
               p => {
                 SND.cover();
                 ring(p.x + p.f * 60, F0 - 20, 900, SILV_, 0.4, 0.16);
-                wax_(p.x + p.f * 60, F0 - 1300, 14, 1500);
+                wax_(p.x + p.f * 60, F0 - 1000, 14, 1500);
                 wave_(p.x, F0 - 800, 0.6, 0.4);
               }
             ]

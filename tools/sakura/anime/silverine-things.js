@@ -1,9 +1,11 @@
 // What Silverine holds, and the things of her table the game takes out: weapon() -> her carving fork, { svg, x, y, w, h } told from the
-// hand that holds it, its point along +x; extra() -> { tine, plate, knife, candle, cloth }, each { svg, w, h }.
+// hand that holds it, its point along +x; extra() -> { tine, plate, knife, candle, cloche, fork, dish }, each { svg, w, h }.
+// (the last three: silverine-cloche.js; cloth is only for the picture: the game drives her napkin and lays the table cloth by itself)
 const PI = Math.PI;
 module.exports = K => {
   const { MAT, F, mix, sm, path, flat, piece, tube, metal, beads, ball, relief, volute, ribbon, circle, blend } = K,
-    { SV, BS, VM, IR, CL, CD } = MAT;
+    { SV, BS, VM, IR, CL, CD } = MAT,
+    G = require('./silverine-cloche.js')(K);
   // ---------- the carving fork: black iron, two tines, its shaft twisted as the bars of a gate. It is drawn as she points it, to the left,
   // then turned round: so the moon falls on it from above
   const weapon = () => {
@@ -489,7 +491,9 @@ module.exports = K => {
     plate: { svg: plate(), w: 240, h: 124 },
     knife: { svg: knife(), w: 520, h: 90 },
     candle: { svg: candle(), w: 160, h: 420 },
-    cloth: { svg: cloth(), w: 700, h: 420 }
+    cloche: { svg: G.cloche(), w: 960, h: 720 },
+    fork: { svg: G.fork(), w: 160, h: 620 },
+    dish: { svg: G.dish(), w: 860, h: 190 }
   });
-  return { weapon, extra };
+  return { weapon, extra, cloth };
 };

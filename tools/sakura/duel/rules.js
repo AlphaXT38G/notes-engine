@@ -402,6 +402,17 @@
       tap("S");
       step(3);
       ok("silverine: a skill takes him off the tines", !me().k.on && me().mv && /^sp1/.test(me().mv.key), me().mv && me().mv.key);
+      // under the cloche nothing of him is seen: never for long, and he always comes out
+      for (const n of ["service", "super"]) {
+        go("silverine", 640);
+        FIGHT.startScene(me(), n, { dmg: 10 });
+        let hid = 0;
+        until(() => {
+          if (him().on === false) hid++;
+          return !FIGHT.scene;
+        }, 900);
+        ok("silverine: " + n + ", he is under the cloche less than 40 images", hid > 12 && hid < 40 && him().on, hid);
+      }
     }
     // Arnaud: the measure, what comes from the air, the cape, the glove
     if (FIGHT.ids.includes("arnaud")) {

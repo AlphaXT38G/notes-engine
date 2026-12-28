@@ -9,9 +9,12 @@ let far = null,
 const base = () => Math.min(devicePixelRatio || 1, 1.5);
 const fit = () => {
   if (!opened) return;
-  const d = base() * Qk;
+  const d = base() * Qk,
+    was = cv.height;
   cv.width = innerWidth * d;
   cv.height = innerHeight * d;
+  // the camera counts in points: with more or fewer of them it goes on showing the same thing (or the picture jumps for an instant)
+  if (was) cam.v *= cv.height / was;
   const e = Math.min(d, innerWidth < 760 ? 1.1 : 1.2);
   ov.width = innerWidth * e;
   ov.height = innerHeight * e;
@@ -185,6 +188,8 @@ const picture = (t, dt, d) => {
     fdt = dt * (hs > 0 ? 0.14 : cine ? 0.55 : slowF > 0 ? Math.max(0.3, slowK) : 1);
   if (wh) draw(wh === 1 ? X.white : X.dark, [W / 4, 0, 0, 0, H / 4, 0], 4, 4, 0, { far: 0.001 });
   else drawFx(view, true);
+  // what stands on the ground under their feet (marks.js)
+  if (!wh) for (const q of STAND) if (q.under) q.under(view, 1 - q.t / q.life);
   if (inkT < 0.5 && !wh && mgA < 0.5)
     for (const p of [me, him])
       if (p.on) {
