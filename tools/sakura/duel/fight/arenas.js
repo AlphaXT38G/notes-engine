@@ -6,7 +6,9 @@ const PLACES = {
   sakura: { name: "Blossom Hill", text: "The pagoda, under the pink moon" },
   ice: { name: "Frozen Strait", text: "A boat the winter never gave back", haze: "46,70,150", air: "snow" },
   garden: { name: "Lost Garden", text: "The temple the plants took over", haze: "34,72,96", air: "glow" },
-  pool: { name: "Deep Pool", text: "Lights set adrift under the falls", haze: "30,70,110", air: "glow" }
+  pool: { name: "Deep Pool", text: "Lights set adrift under the falls", haze: "30,70,110", air: "glow" },
+  banquet: { name: "Drowned Banquet", text: "Every candle lit, and no guest came", haze: "30,26,84", air: "glow" },
+  bridge: { name: "Bridge at the Last Lamp", text: "The old town, across the misty river", haze: "74,98,128", air: "none" }
 };
 const PLANES = { back: [2048, 1096], main: [2048, 1096], near: [2048, 1152], ground: [2304, 450] },
   placeT = {}, // the pictures of the places that are loaded
@@ -162,6 +164,7 @@ const drawAir = (g, t, dt, W, H, w2, h2) => {
     k = PLACES[at].air,
     n = innerWidth < 760 ? 22 : 40,
     q = h2 / 810;
+  if (k === "none") return; // nothing falls there
   for (let i = 0; i < n; i++) {
     const s = petals[i];
     stepAir(s, k, t, dt, W, H);

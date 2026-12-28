@@ -471,7 +471,11 @@ export const cloth = (S, top, len, m, { rows = 6, wave = 0.2, dir = [0, 0, -1], 
 // ── what several arenas are built of ──
 // a wall of rock: along a line of points on the ground [x, z], from y0 to top(k). It stands in columns, set back at each ledge; where it is
 //   flat something grows (mTop). out: +1 or -1, the side it comes towards. Gives back the ledges, to plant them
-export const crag = (S, path, { y0 = -1, top, n = 40, rows = 14, m, m2 = m, mTop = m, deep = 2, back = 0.18, ledges = 4, out = 1, r = S.r, N }) => {
+export const crag = (
+  S,
+  path,
+  { y0 = -1, top, n = 40, rows = 14, m, m2 = m, mTop = m, deep = 2, back = 0.18, ledges = 4, out = 1, r = S.r, N }
+) => {
   const L = [],
     P = [],
     on = k => {
@@ -526,7 +530,25 @@ export const crag = (S, path, { y0 = -1, top, n = 40, rows = 14, m, m2 = m, mTop
 export const gable = (
   S,
   f,
-  { w, d, y0, y1, rows = 9, cols = 26, m, m2 = m, moss, N, sag = 1, lap = 0.07, rag = 0.3, ends = true, mEnd = m, gone = () => false, ridge = m2 }
+  {
+    w,
+    d,
+    y0,
+    y1,
+    rows = 9,
+    cols = 26,
+    m,
+    m2 = m,
+    moss,
+    N,
+    sag = 1,
+    lap = 0.07,
+    rag = 0.3,
+    ends = true,
+    mEnd = m,
+    gone = () => false,
+    ridge = m2
+  }
 ) => {
   const yy = v => lerp(y0, y1, Math.pow(v, sag)),
     pt = (s, u, v, up = 0) => f([(u - 0.5) * w, yy(v) + up, (s * d * (1 - v)) / 2]);
@@ -566,13 +588,13 @@ export const gable = (
     for (const u of [0.02, 0.98])
       for (const s of [-1, 1])
         for (let j = 0; j < 4; j++)
-          S.tri(pt(s, u, j / 4, -0.04), pt(s, u, (j + 1) / 4, -0.04), f([(u - 0.5) * w, y0, (s * d * (1 - j / 4)) / 2]), mEnd),
+          (S.tri(pt(s, u, j / 4, -0.04), pt(s, u, (j + 1) / 4, -0.04), f([(u - 0.5) * w, y0, (s * d * (1 - j / 4)) / 2]), mEnd),
             S.tri(
               pt(s, u, (j + 1) / 4, -0.04),
               f([(u - 0.5) * w, y0, (s * d * (1 - j / 4)) / 2]),
               f([(u - 0.5) * w, y0, (s * d * (1 - (j + 1) / 4)) / 2]),
               mEnd
-            );
+            ));
 };
 // stones that fit one another: a pattern of cells that closes on itself every P along x. pts: [x, z]; gap: the joint; round: how worn its corners
 export const cells = (pts, P, [z0, z1], { gap = 0.02, round = 0.22, near = 1.6 } = {}) =>

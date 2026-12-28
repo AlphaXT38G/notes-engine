@@ -13,7 +13,7 @@ export async function open({w=1440,h=900,mobile=false,throttle=1,port=9400+Math.
   const pr=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new',`--remote-debugging-port=${port}`,`--user-data-dir=${dir}`,'--no-first-run','--mute-audio','--hide-scrollbars',...(process.env.GPU?['--use-angle=d3d11','--enable-gpu']:[]),`--window-size=${w},${h}`,'about:blank'],{stdio:'ignore'});
   // the browser never outlives the script: killed at its end, and after 50 s whatever happens
   process.on('exit',()=>{try{pr.kill()}catch{}});setTimeout(()=>{console.log('WATCHDOG');process.exit(1)},+(process.env.MAXMS||50000)).unref();
-  let t; for(let i=0;i<130;i++){try{t=(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page');if(t)break}catch{} await sleep(150)}
+  let t; for(let i=0;i<300;i++){try{t=(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page');if(t)break}catch{} await sleep(150)}
   const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r);
   let n=0; const wait=new Map(), logs=[], reqs=[], events=[];
   ws.onmessage=m=>{const d=JSON.parse(m.data); if(d.id){const w=wait.get(d.id);wait.delete(d.id);d.error?w[1](new Error(JSON.stringify(d.error))):w[0](d.result)} else {

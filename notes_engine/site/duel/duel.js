@@ -1007,7 +1007,7 @@ rest.push(Math.atan2(y, x));
 len.push(Math.hypot(x, y));
 }
 const k = c.k === undefined ? 0.4 : c.k,
-K = c.legs === undefined ? lerp(42, 360, k * k) : lerp(240, 420, k);
+K = c.legs === undefined ? lerp(42, 360, k * k) : c.soft ? lerp(120, 260, k) : lerp(240, 420, k);
 ci[n] = chains.length;
 chains.push({
 n,
@@ -1017,6 +1017,10 @@ rest,
 len,
 m,
 legs: c.legs,
+// soft: a heavy cloth cut in many short links. It bends little by little from the thigh to the shin, comes a little late, and lies
+// flat on the ground instead of going under it
+soft: c.soft,
+led: c.led, // the pose may lead it (`ca` its direction, `cs` how much, 0 to 1): a napkin that is snapped
 k,
 K,
 C: 2 * (c.legs === undefined ? 0.3 : 0.46) * Math.sqrt(K),
@@ -1031,7 +1035,7 @@ for (let i = 1; i < m; i++) {
 const tx = Math.cos(rest[i - 1]) + Math.cos(rest[i]),
 ty = Math.sin(rest[i - 1]) + Math.sin(rest[i]),
 u = ((x - p[i][0]) * tx + (y - p[i][1]) * ty) / Math.hypot(tx, ty),
-z = 0.42 * Math.min(len[i - 1], len[i]);
+z = (c.soft ? 0.5 : 0.42) * Math.min(len[i - 1], len[i]);
 if (Math.abs(u) < best) {
 best = Math.abs(u);
 j = i;
@@ -1195,6 +1199,10 @@ on: false
 };
 // where its bones want each link: a pleat follows the thigh, then the shin; the rest hangs from its bone
 const on = Math.atan2(B[m + 3], B[m]);
+const lead = c.led ? cl(b.q.cs) : 0,
+way = Math.PI + (b.q.ca - b.q.rot) * DEG,
+K = c.K * (1 + 9 * lead),
+C = c.C * (1 + 2 * lead);
 let up = 0;
 for (let i = 0; i < c.m; i++) {
 let d;
@@ -1202,10 +1210,11 @@ if (c.legs === undefined) d = on * (0.3 + 0.7 * c.k);
 else {
 const th = lerp(L1, R1, c.legs),
 sh = lerp(L2, R2, c.legs);
-d = i ? 0.35 * up + 0.65 * sh : th;
+d = c.soft ? lerp(th, sh, sm01(0.2, 0.85, (i + 0.5) / c.m)) * (1 - (0.22 * i) / c.m) : i ? 0.35 * up + 0.65 * sh : th;
 }
 up = i ? up : d;
-const T = c.rest[i] + d;
+let T = c.rest[i] + d;
+if (lead) T += lead * wrap(way - T);
 if (!s.on || o.moved) s.a[i] = T + (s.on ? wrap(s.a[i] - s.T[i]) : 0);
 else s.a[i] = T + wrap(s.a[i] - T);
 s.T[i] = T;
@@ -1221,11 +1230,12 @@ ax = Math.max(-900, Math.min(900, vx - s.vx)),
 ay = Math.max(-900, Math.min(900, vy - s.vy));
 s.vx = vx;
 s.vy = vy;
-const air = (c.legs === undefined ? 7 : 5) * (1.15 - 0.6 * c.k);
+const air = (c.legs === undefined ? 7 : 5) * (1.15 - 0.6 * c.k),
+fine = c.soft ? c.m / 3 : 1; // (a short link weighs less: it must not be thrown further for that)
 for (let i = 0; i < c.m; i++) {
 const nx = -Math.sin(s.a[i]),
 ny = Math.cos(s.a[i]);
-s.w[i] -= ((ax * nx + ay * ny) / c.len[i]) * 0.42;
+s.w[i] -= ((ax * nx + ay * ny) / (c.len[i] * fine)) * 0.42;
 }
 for (let j = 0; j < n; j++)
 for (let i = 0; i < c.m; i++) {
@@ -1235,8 +1245,8 @@ ph = t * 2.9 - i * 0.9 - c.ph,
 blow = wind * (1.1 - 0.8 * c.k) * (c.legs === undefined ? 1 : 0.35);
 // what the link above does is handed down, a little later: the cloth waves
 const want = s.T[i] + (i ? 0.7 * (s.a[i - 1] - s.T[i - 1]) : 0),
-push = (-(vx * nx + vy * ny) * air) / c.len[i] + blow * (4.2 * Math.sin(ph) + 2.4 * Math.sin(ph * 0.57 + 1.3) + 2);
-s.w[i] += h * ((want - s.a[i]) * c.K - s.w[i] * c.C + push);
+push = (-(vx * nx + vy * ny) * air) / (c.len[i] * fine) + blow * (4.2 * Math.sin(ph) + 2.4 * Math.sin(ph * 0.57 + 1.3) + 2);
+s.w[i] += h * ((want - s.a[i]) * K - s.w[i] * C + push * (1 - lead));
 s.a[i] += h * s.w[i];
 const e = s.a[i] - s.T[i];
 if (e > c.lim || e < -c.lim) {
@@ -1256,8 +1266,12 @@ s.y[i] = y;
 let a = s.a[i];
 const l = c.len[i],
 lo = ground - 8;
-if (y + l * Math.sin(a) > lo) {
-const v = Math.asin(cl((lo - y) / l, -1, 1)),
+// (a soft cloth comes down to the ground in a curve)
+const room = lo - y,
+fall = l * Math.sin(a),
+land_ = c.soft && room > 0 ? room * (fall < 0.55 * room ? 9 : 1 - 0.45 * Math.exp(1.22 - fall / (0.45 * room))) : room;
+if (fall > land_) {
+const v = Math.asin(cl(land_ / l, -1, 1)),
 side = Math.cos(a) >= 0;
 a = side ? v : Math.PI - v;
 s.a[i] = s.T[i] + wrap(a - s.T[i]);
@@ -1269,6 +1283,7 @@ y += l * Math.sin(a);
 }
 o.moved = false;
 o.on = true;
+o.ground = ground;
 };
 // every point of the body where the bones and the cloth put it
 const skinBody = o => {
@@ -1311,7 +1326,8 @@ q = d0 + wrap(d1 - d0) * w,
 C = Math.cos(q),
 S = Math.sin(q);
 O[2 * v] = s.x[j] + C * x - S * y;
-O[2 * v + 1] = s.y[j] + S * x + C * y;
+const h = o.ground + 6 - (O[2 * v + 1] = s.y[j] + S * x + C * y);
+if (c.soft && h < 46) O[2 * v + 1] = o.ground + 6 - 46 * Math.exp((h - 46) / 46);
 }
 }
 };
@@ -17588,7 +17604,9 @@ const PLACES = {
 sakura: { name: "Blossom Hill", text: "The pagoda, under the pink moon" },
 ice: { name: "Frozen Strait", text: "A boat the winter never gave back", haze: "46,70,150", air: "snow" },
 garden: { name: "Lost Garden", text: "The temple the plants took over", haze: "34,72,96", air: "glow" },
-pool: { name: "Deep Pool", text: "Lights set adrift under the falls", haze: "30,70,110", air: "glow" }
+pool: { name: "Deep Pool", text: "Lights set adrift under the falls", haze: "30,70,110", air: "glow" },
+banquet: { name: "Drowned Banquet", text: "Every candle lit, and no guest came", haze: "30,26,84", air: "glow" },
+bridge: { name: "Bridge at the Last Lamp", text: "The old town, across the misty river", haze: "74,98,128", air: "none" }
 };
 const PLANES = { back: [2048, 1096], main: [2048, 1096], near: [2048, 1152], ground: [2304, 450] },
 placeT = {}, // the pictures of the places that are loaded
@@ -17744,6 +17762,7 @@ const at = bgNow && PLACES[bgNow.k] && bgA > 0.5 ? bgNow.k : place,
 k = PLACES[at].air,
 n = innerWidth < 760 ? 22 : 40,
 q = h2 / 810;
+if (k === "none") return; // nothing falls there
 for (let i = 0; i < n; i++) {
 const s = petals[i];
 stepAir(s, k, t, dt, W, H);

@@ -28,5 +28,5 @@ def pack(arena):
     print(arena, total // 1024, "KB")
 
 
-for name in sys.argv[1:] or ["ice", "garden"]:
+for name in sys.argv[1:] or ["ice", "garden", "pool", "banquet", "bridge"]:
     pack(name)

@@ -344,10 +344,16 @@ export const strand = (S, p, len, M, { k = 1, sway = 0.12, step = 0.16, thin = 1
 // an old willow: limbs that go up and out, then a rain of strands. reach(x, y, z): how far down a strand may go
 export const willow = (S, p, h, M, { n = 150, lean = 0, reach = () => h, k = 1, wide = 1, r = S.r } = {}) => {
   const top = add(p, [lean * h * 0.3, h * 0.5, 0]);
-  trunk(S, [add(p, [-lean * 0.3, -0.4, 0]), add(p, [-0.05 * h, h * 0.2, 0]), add(p, [lean * h * 0.12, h * 0.36, 0]), top], q => h * (0.075 - 0.028 * q), M.bark, {
-    n: 13,
-    m2: M.moss
-  });
+  trunk(
+    S,
+    [add(p, [-lean * 0.3, -0.4, 0]), add(p, [-0.05 * h, h * 0.2, 0]), add(p, [lean * h * 0.12, h * 0.36, 0]), top],
+    q => h * (0.075 - 0.028 * q),
+    M.bark,
+    {
+      n: 13,
+      m2: M.moss
+    }
+  );
   const from = [];
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * 6.283 + r() * 0.5,
@@ -399,12 +405,20 @@ export const iris = (S, p, h, M, { flower = 1, m = M.iris } = {}) => {
   for (let i = 0; i < 6; i++) {
     const a = (i / 5 - 0.5) * 0.9 + (S.r() - 0.5) * 0.2,
       l = h * (0.6 + S.r() * 0.35);
-    leaf(S, add(p, [a * h * 0.08, 0, (S.r() - 0.5) * 0.08 * h]), [a * 0.5, 1, (S.r() - 0.5) * 0.3], l, h * 0.085, S.r() < 0.6 ? M.leaf : M.leaf2, {
-      n: 3,
-      droop: 0.05,
-      up: [0, 0, 1],
-      fold: 0.2
-    });
+    leaf(
+      S,
+      add(p, [a * h * 0.08, 0, (S.r() - 0.5) * 0.08 * h]),
+      [a * 0.5, 1, (S.r() - 0.5) * 0.3],
+      l,
+      h * 0.085,
+      S.r() < 0.6 ? M.leaf : M.leaf2,
+      {
+        n: 3,
+        droop: 0.05,
+        up: [0, 0, 1],
+        fold: 0.2
+      }
+    );
   }
   for (let q = 0; q < flower; q++) {
     const t = add(p, [(S.r() - 0.5) * h * 0.22, h * (0.92 + S.r() * 0.2), (S.r() - 0.5) * h * 0.1]),
@@ -463,7 +477,14 @@ export const pine = (S, p, h, lean, M, { clouds = 7, r = S.r, dense = 26 } = {})
         q = Math.sqrt(r()),
         o = add(c, [Math.cos(a) * R * q * 0.95, R * 0.22 * (1 - q * q), Math.sin(a) * R * q * 0.8]);
       for (let j = 0; j < 2; j++)
-        kite(S, o, unit([Math.cos(a) * q + (r() - 0.5) * 0.9, 0.55 + r() * 0.5 - q * 0.25, Math.sin(a) * q + (r() - 0.5) * 0.9]), R * (0.3 + r() * 0.2), R * 0.13, r() < 0.55 ? M.pine : M.leaf2);
+        kite(
+          S,
+          o,
+          unit([Math.cos(a) * q + (r() - 0.5) * 0.9, 0.55 + r() * 0.5 - q * 0.25, Math.sin(a) * q + (r() - 0.5) * 0.9]),
+          R * (0.3 + r() * 0.2),
+          R * 0.13,
+          r() < 0.55 ? M.pine : M.leaf2
+        );
     }
   };
   for (let i = 0; i < clouds; i++) {
@@ -482,19 +503,35 @@ export const clump = (S, p, r, M, { n = 5, stray = 12, r: q = S.r, top = M.leaf,
     const a = (i / n) * 6.283 + q(),
       d = i ? r * (0.42 + q() * 0.3) : 0,
       s = r * (i ? 0.62 + q() * 0.35 : 0.95);
-    chunk(S, at(p[0] + Math.cos(a) * d, p[1] + (i ? (q() - 0.75) * r * 0.6 : 0) - s * 0.3, p[2] + Math.sin(a) * d * 0.7, { ry: q() * 360, rz: (q() - 0.5) * 30 }), [s * 1.25, s * 0.95, s * 1.15], body, {
-      cuts: 11,
-      bite: 0.42,
-      foot: false,
-      r: q,
-      top
-    });
+    chunk(
+      S,
+      at(p[0] + Math.cos(a) * d, p[1] + (i ? (q() - 0.75) * r * 0.6 : 0) - s * 0.3, p[2] + Math.sin(a) * d * 0.7, {
+        ry: q() * 360,
+        rz: (q() - 0.5) * 30
+      }),
+      [s * 1.25, s * 0.95, s * 1.15],
+      body,
+      {
+        cuts: 11,
+        bite: 0.42,
+        foot: false,
+        r: q,
+        top
+      }
+    );
   }
   for (let i = 0; i < stray; i++) {
     const a = q() * 6.283,
       u = q() * 1.4 - 0.4,
       c = Math.sqrt(Math.max(0, 1 - u * u)),
       d = [Math.cos(a) * c, u, -Math.abs(Math.sin(a)) * c];
-    kite(S, add(p, mul(d, r * 0.62)), unit(add(d, [(q() - 0.5) * 0.8, -0.1, 0])), r * (0.3 + q() * 0.22), r * 0.17, leaves[(q() * leaves.length) | 0]);
+    kite(
+      S,
+      add(p, mul(d, r * 0.62)),
+      unit(add(d, [(q() - 0.5) * 0.8, -0.1, 0])),
+      r * (0.3 + q() * 0.22),
+      r * 0.17,
+      leaves[(q() * leaves.length) | 0]
+    );
   }
 };

@@ -59,7 +59,7 @@ tools/                serve.py (a local server that can seek in the music), chec
                       used with permission), sakura/studies/ (tries of a new sakura screen, not in the site),
                       sakura/rig/ (the painted samurai cut into parts, the tree cleaned, the checks of the living screen: its README.md),
                       sakura/anime/ (the drawings of the duel: its night and its seven fighters, drawn in code, cut in pieces: its README.md),
-                      sakura/arenas/ (the duel's two other arenas, models in facets rendered once into pictures: its README.md),
+                      sakura/arenas/ (the duel's other arenas, models in facets rendered once into pictures: its README.md),
                       sakura/duel/ (the samurai's duel, see "The duel" below; `python mk.py` makes a page of three older tries, not in the site,
                       that bot.mjs plays to their end and shot.mjs photographs),
                       jazz/ (the path traced rooms of the jazz bar, see its README.md),
@@ -162,7 +162,7 @@ Pillow) as `notes_engine/site/duel/`, which is never edited by hand. Its files, 
 | `hud.js` | what is on the screen around the fight: bars, words, the count of blows (`window.UI`, what the rules say to the screen) |
 | `input.js` | keyboard (each key can be changed, menu `Keys`, remembered), gamepad, touch, and `read()`, which turns them into commands |
 | `menus.js` | choosing a fighter, his moves, one's keys, the pause; what the opponent does in training |
-| `arenas.js` | where they fight: the sakura's night, the frozen strait, the lost garden (their pictures: `../arenas/`), loaded when they are wanted; the snow, petals and fireflies in the air. A fighter's home is his `place` |
+| `arenas.js` | where they fight: the sakura's night, the frozen strait, the lost garden, the deep pool, the drowned banquet, the bridge (their pictures: `../arenas/`), loaded when they are wanted; the snow, petals and fireflies in the air. A fighter's home is his `place` |
 | `backdrops.js` | the sky and its moon, the paper of the final blow, the backdrops of the staged moves |
 | `view.js` | the camera and the picture, plane by plane; fewer points when the computer is slow (`keepUp`) |
 | `main.js` | the fight's course (rounds, time, results), the fighters' pictures, what the page calls |
@@ -244,7 +244,7 @@ leaping cut, a dash, a guard. Teased three times within 30 s, he turns to face u
 and challenges us (`skProvoked()`): a fighting game opens over the page (`skduel.js`), seven fighters to
 choose from, each with his own way of fighting (the rōnin's sword, Tetsu's fists, Kage's sickle and chain,
 Goriki's giant club, Tick, a dandy out of an old pocket game, Hyōga, a penguin ferryman whose cold turns to ice,
-and Utsubo, a carnivorous plant with a whip), three arenas, combos, skills, parries, perfect
+and Utsubo, a carnivorous plant with a whip), six arenas, combos, skills, parries, perfect
 dodges, supers and final blows, against the computer or in training (reduced motion: no duel). The
 wind chime hanging from the tree swings in the wind and rings (a click rings it too). A
 shamisen leaning in the bottom left corner plays the music (its bachi; it strikes on the beat,
