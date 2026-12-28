@@ -625,6 +625,7 @@ const measure = (F, m) => {
   const fk = (F.fk = F.fk || skel(RIGS[F.id].front34)),
     q = {};
   let far = 0,
+    own = 0, // the same without the ground he covers meanwhile
     best_ = m.st, // the image where it reaches furthest: what the stop of a blow that lands must show
     lo = 1e9,
     hi = -1e9;
@@ -641,10 +642,13 @@ const measure = (F, m) => {
       const v = strikeAt(b, k, F.weapon);
       if (555 + x - v[0] > far + 8 && s <= m.st + 2.5) best_ = s;
       far = Math.max(far, 555 + x - v[0]);
+      own = Math.max(own, 555 - v[0]);
       lo = Math.min(lo, 1480 - v[1]);
       hi = Math.max(hi, 1480 - v[1]);
     }
   }
+  // (`exact`, for one who lives by the distance: his blade goes where it is seen, no further)
+  if (F.exact) far = own;
   m.reach = Math.max(m.reach || 0, far * F.size + (m.hit === "W" ? 20 : 70));
   m.span = [lo * F.size, hi * F.size];
   m.at = best_;

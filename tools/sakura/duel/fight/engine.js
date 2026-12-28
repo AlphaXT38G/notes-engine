@@ -221,7 +221,7 @@ const bang = (p, x, y, k, m) => {
   if (p.c.manga) return mgBang(p, x, y, k, m);
   const dir = p.f,
     h = [].concat(m.hit || "W")[0],
-    blunt = (h !== "W" && h !== "C") || p.c.blunt;
+    blunt = (h !== "W" && h !== "C" && h !== "T") || p.c.blunt;
   star_(x, y, (blunt ? 330 : 270) * k, p.c.glow, blunt ? 0 : -0.6 * dir);
   if (blunt) {
     SND.fist(k);
@@ -325,7 +325,7 @@ const endCombo = p => {
 };
 const hurt = (p, o, dmg, raw) => {
   const k = raw ? 1 : Math.max(0.28, 1 - 0.1 * Math.max(0, p.combo - 2));
-  const d = Math.max(1, Math.round(dmg * k * (p.c.power || 1) * (raw ? 0.8 : 0.72)));
+  const d = Math.max(1, Math.round(dmg * k * (p.c.power || 1) * (p.weak || 1) * (raw ? 0.8 : 0.72)));
   if (mode !== "train" || o === me) o.hp -= d;
   p.comboDmg += d;
   if (mode === "train" && o === me) o.hp = Math.max(o.hp, 1);
@@ -392,7 +392,7 @@ const land = (p, o, m, shot) => {
     const big = m.big || m.super,
       poor = m.low && !o.low;
     // (gd: what one blow of a throw in several parts takes, so that together they take what a `multi` does)
-    o.gd -= (m.gd || (m.multi ? 36 / m.multi : big ? 24 : m.rank > 1 ? 14 : 8)) * (poor ? 2 : 1);
+    o.gd -= (m.gd || (m.multi ? 36 / m.multi : big ? 24 : m.rank > 1 ? 14 : 8)) * (poor ? 2 : 1) * (o.c.frail || 1);
     hs = big ? 7 : 4;
     shk = big ? 10 : 5;
     const y = m.low ? F0 - 300 : F0 - 880;
@@ -1120,6 +1120,7 @@ const qt = { ...FULL },
 const traceOf = p => {
   const m = p.mv || (p.st === "scene" ? p.shown : null);
   if (m) {
+    if (m.point) return ""; // a thrust: a line of light, not an arc (arnaud.js)
     if (p.s < m.st - 3.5 || p.s > m.st + (m.ac || 0) + 3.5 || (m.noHit && !m.trace)) return "";
     return m.trace || [].concat(m.hit)[0];
   }
@@ -1599,7 +1600,8 @@ const stepShots = d0 => {
             big: 1,
             push: 1,
             frost: q.frost,
-            hit: q.hit
+            hit: q.hit,
+            cine: q.cine
           },
           { x: q.x + q.own.f * -1, f: q.own.f }
         ) &&

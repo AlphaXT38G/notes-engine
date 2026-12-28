@@ -138,7 +138,7 @@ const read = () => {
     }
     if (up && !(l && l.n > 6)) press.push("J");
   }
-  const c = { dir: x, down, parry: held.P, hold: held },
+  const c = { dir: x, down, up, parry: held.P, hold: held },
     late = []; // one blow an image: those that went down with it come at the next ones
   for (const a of press) {
     if (c.cmd && rankOf(c.cmd) && "LMHKSU".includes(a)) {

@@ -321,7 +321,7 @@ const skel = R => {
     for (const k of ["L", "R"]) {
       const g = I[k],
         A = hip(k),
-        e = reach(A, T[k], g, 1),
+        e = reach(A, T[k], g, (F && F.knees && F.knees[k]) || 1), // (his `knees`: which way each one bends)
         f = q[k + "k"];
       let u = e[0],
         lo = e[1];
@@ -429,7 +429,8 @@ const skel = R => {
     return b;
   };
 };
-// where a part of the body that strikes is: W the weapon's tip, S N the fists, L R the feet, C the chain's weight, Lk Rk the knees, Sf Nf the elbows
+// where a part of the body that strikes is: W the weapon's tip, S N the fists, L R the feet, C the chain's weight, Lk Rk the knees, Sf Nf the elbows,
+// T the tines of Silverine's head (weapon.tines, in the drawing of the head)
 // (tips: one for each thing he can hold)
 const tipOf = (b, W) => (W.tips && W.tips[b.q.prop]) || W.tip,
   nearOf = (b, W) => {
@@ -439,10 +440,12 @@ const tipOf = (b, W) => (W.tips && W.tips[b.q.prop]) || W.tip,
 const strikeAt = (b, k, W) =>
   k === "W"
     ? ap(b.blade, ...tipOf(b, W))
-    : k === "C"
-      ? b.weight
-      : k === "S" || k === "N"
-        ? b.hands[k]
-        : k === "L" || k === "R"
-          ? ap(b[k + "F"], b.look.toe[k][0], b.look.toe[k][1])
-          : ap(b[k[0] + "2"], ...b.look.mid[k[0]]);
+    : k === "T"
+      ? ap(b.HEAD, ...W.tines)
+      : k === "C"
+        ? b.weight
+        : k === "S" || k === "N"
+          ? b.hands[k]
+          : k === "L" || k === "R"
+            ? ap(b[k + "F"], b.look.toe[k][0], b.look.toe[k][1])
+            : ap(b[k[0] + "2"], ...b.look.mid[k[0]]);

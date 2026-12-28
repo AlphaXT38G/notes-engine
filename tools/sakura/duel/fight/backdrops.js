@@ -264,9 +264,11 @@ const lcdBack = (W, H, gy, al) => {
   draw(lcdT, [s, 0, (W - w * s) / 2, 0, s, (H - h * s) / 2], w, h, 0, { al, far: 0.001 });
   draw(X.dark, [W / 4, 0, 0, 0, (H * 0.006) / 4, gy + 4], 4, 4, 0, { al: al * 0.8, far: 0.001 });
 };
+let duskA = 0; // a staged move may put out the lights of the place it goes to (scene_.dusk, from 0 to 1)
 const backing = (W, H, gy, t, dt, par, view) => {
   const b = scene_ && scene_.bg;
-  if (b && (!bgNow || bgNow.k !== b.k || bgNow.rgb !== b.rgb)) bgNow = { ...b, s: 0, paper: scene_.p.c.brush, manga: scene_.p.c.manga };
+  if (b && (!bgNow || bgNow.k !== b.k || bgNow.rgb !== b.rgb))
+    bgNow = { ...b, s: 0, paper: scene_.p.c.brush, manga: scene_.p.c.manga, own: (scene_.p.c.stages || {})[b.k] };
   bgA += ((b ? b.a : 0) - bgA) * Math.min(1, dt * (b ? 16 : 7));
   if (bgA < 0.01 || !bgNow) return;
   bgNow.s += dt;
@@ -274,8 +276,15 @@ const backing = (W, H, gy, t, dt, par, view) => {
     rgb = bgNow.rgb || "255,170,214",
     s = bgNow.s,
     F = scene_ ? scene_.p.f : 1;
+  // (a backdrop of his own: `stages` in the fighter's file)
+  if (bgNow.own) {
+    bgNow.own(W, H, gy, t, bgA, par, view);
+    return;
+  }
   if (PLACES[k]) {
     if (k !== place) drawPlace(k, W, H, gy, par, bgA);
+    duskA += (((scene_ && scene_.dusk) || 0) - duskA) * Math.min(1, dt * 7);
+    if (duskA > 0.01) draw(X.dark, [W / 4, 0, 0, 0, H / 4, 0], 4, 4, 0, { al: bgA * duskA, far: 0.001 });
     return;
   }
   if (k === "lcd") {

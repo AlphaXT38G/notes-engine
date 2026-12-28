@@ -1,7 +1,7 @@
 // ── Each in his own art: what his blows are made of when he wears it ──
 // The second sheet of a fighter (<id>-front34-art.webp) is another way of drawing him; his light and what flies when he hits go
 // with it. wear(id, on) lays these over his own figures (CH[id]), or gives them back.
-Object.assign(SPR, { ink: 16, brush: 17, flake: 18, scrap: 19, px: 24, fern: 25, plate: 26 });
+Object.assign(SPR, { ink: 16, brush: 17, flake: 18, scrap: 19, px: 24, fern: 25, plate: 26, burin: 31 });
 const artSprites = (g, at, r) => {
   at("px", () => {
     g.fillStyle = "#fff";
@@ -81,6 +81,25 @@ const artSprites = (g, at, r) => {
       g.moveTo(x, 0);
       g.lineTo(x + h * 0.6, h * 0.86);
       g.stroke();
+    }
+  });
+  // a burst cut with the burin: rays that swell then taper, long and short by turns, nothing at the heart
+  at("burin", () => {
+    g.fillStyle = "#fff";
+    for (let i = 0; i < 44; i++) {
+      const a = (i / 44) * TAU,
+        a0 = 30 + (i % 2) * 12 + r() * 6,
+        a1 = [122, 74, 98, 66][i % 4] + r() * 6,
+        w = i % 2 ? 1.5 : 2.6,
+        c = Math.cos(a),
+        s = Math.sin(a),
+        m = lerp(a0, a1, 0.3);
+      g.beginPath();
+      g.moveTo(c * a0, s * a0);
+      g.lineTo(c * m - s * w, s * m + c * w);
+      g.lineTo(c * a1, s * a1);
+      g.lineTo(c * m + s * w, s * m - c * w);
+      g.fill();
     }
   });
   // one stroke of a loaded brush, dry at its end
@@ -437,6 +456,80 @@ const ARTS = {
           rgb: ["70,60,48", "48,112,90", "120,58,92"][i % 3]
         });
       }
+    }
+  },
+  // an etching: the paper left bare around the blow, rays cut with the burin, curls of copper, one wash of rose
+  arnaud: {
+    engraved: 1, // (his needles, threads and star: arnaud.js)
+    glow: "226,120,134",
+    core: "250,242,224",
+    lines: "120,84,62",
+    pop(p, x, y, k) {
+      const L = { add: 0, fade: 4 };
+      P_("ink", x, y, 0.5, 300 * k, 470 * k, { ...L, rgb: "248,240,222", al: 0.9, ro: rnd(0, 6), e: 0.25, back: 1 });
+      P_("ink", x + p.f * 60, y + 30, 0.55, 170 * k, 300 * k, { ...L, rgb: "214,96,112", al: 0.5, ro: rnd(0, 6), e: 0.25 });
+      P_("burin", x, y, 0.4, 260 * k, 480 * k, { ...L, rgb: "44,32,26", ro: rnd(0, 6), e: 0.2 });
+      for (let i = 0; i < 9 * k; i++) {
+        const a = rnd(-1.1, 1) + (p.f > 0 ? 0 : Math.PI),
+          v = rnd(700, 2600);
+        P_("flake", x, y, rnd(0.4, 0.9), rnd(12, 34) * k, 10, {
+          ...L,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v - 300,
+          g: 2400,
+          drag: 1.6,
+          ro: rnd(0, 6),
+          vr: rnd(-12, 12),
+          asp: rnd(0.16, 0.4),
+          rgb: ["196,112,62", "236,170,112", "92,52,36"][i % 3]
+        });
+      }
+    }
+  },
+  // a still life in oil: thick dabs laid by the knife, the light of one candle on all of it
+  silverine: {
+    glow: "255,190,104",
+    core: "255,240,206",
+    lines: "214,150,72",
+    pop(p, x, y, k) {
+      const L = { add: 0, fade: 4 };
+      P_("glow", x, y, 0.5, 300 * k, 700 * k, { rgb: "255,170,84", al: 0.7, e: 0.3 });
+      P_("brush", x + p.f * 130 * k, y, 0.22, 90 * k, 190 * k, {
+        ...L,
+        rgb: "255,226,168",
+        ro: (p.f > 0 ? 0 : Math.PI) + rnd(-0.6, 0.3),
+        asp: 1.5,
+        e: 0.2
+      });
+      for (let i = 0; i < 13 * k; i++) {
+        const a = rnd(-1.2, 1) + (p.f > 0 ? 0 : Math.PI),
+          v = rnd(500, 2400);
+        P_(i % 3 ? "flake" : "brush", x, y, rnd(0.4, 1), rnd(16, 40) * k, 14, {
+          ...L,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v - 300,
+          g: 2300,
+          drag: 1.8,
+          ro: rnd(0, 6),
+          vr: rnd(-6, 6),
+          asp: rnd(0.5, 1.2),
+          rgb: ["250,232,196", "214,142,62", "124,40,46", "96,112,150"][i % 4]
+        });
+      }
+      SND.silver(0.7 * k, k > 1.3 ? 0.75 : rnd(0.94, 1.1));
+    }
+  },
+  // an indigo woodblock: the bare paper is his light, his water is cut in three blues (`wet`, fuchi.js), foam flies as claws
+  fuchi: {
+    glow: "150,190,222",
+    core: "255,250,236",
+    lines: "92,148,192",
+    wet: ["250,244,228", "142,184,214", "44,94,154", "16,29,72"],
+    pop(p, x, y, k) {
+      const L = { add: 0, fade: 4 };
+      P_("ink", x, y, 0.5, 330 * k, 500 * k, { ...L, rgb: "243,234,212", al: 0.9, ro: rnd(0, 6), e: 0.22, back: 1 });
+      P_("ink", x + p.f * 40, y + 20, 0.45, 210 * k, 330 * k, { ...L, rgb: "36,80,143", al: 0.85, ro: rnd(0, 6), e: 0.22, back: 1 });
+      drops_(x, y, ((9 + 3 * fuchiKit.left(p)) * k) | 0, 2100 * k, { an: p.f > 0 ? 0 : Math.PI, sp: 1.1, up: 280, s: 1.2 });
     }
   }
 };
