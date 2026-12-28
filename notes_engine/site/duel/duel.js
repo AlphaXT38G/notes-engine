@@ -9723,7 +9723,7 @@ g.globalAlpha = 1;
 // ── Each in his own art: what his blows are made of when he wears it ──
 // The second sheet of a fighter (<id>-front34-art.webp) is another way of drawing him; his light and what flies when he hits go
 // with it. wear(id, on) lays these over his own figures (CH[id]), or gives them back.
-Object.assign(SPR, { ink: 16, brush: 17, flake: 18, scrap: 19, pow: 20, tone: 21, don: 22, gan: 23, px: 24 });
+Object.assign(SPR, { ink: 16, brush: 17, flake: 18, scrap: 19, pow: 20, tone: 21, don: 22, gan: 23, px: 24, fern: 25, plate: 26 });
 const artSprites = (g, at, r) => {
 at("px", () => {
 g.fillStyle = "#fff";
@@ -9751,6 +9751,58 @@ z = 2 + r() * r() * 11;
 g.beginPath();
 g.ellipse(Math.cos(a) * d, Math.sin(a) * d, z * 1.7, z, a, 0, TAU);
 g.fill();
+}
+});
+// a flower of frost: six branches, each with its needles
+at("fern", () => {
+g.strokeStyle = "#fff";
+g.lineCap = "round";
+for (let i = 0; i < 6; i++) {
+g.save();
+g.rotate((i / 6) * TAU);
+g.lineWidth = 5;
+g.beginPath();
+g.moveTo(0, 0);
+g.lineTo(116, 0);
+g.stroke();
+for (let j = 1; j < 8; j++) {
+const x = j * 14,
+l = 40 * Math.sin((j / 8.4) * Math.PI) + 5;
+g.lineWidth = 3.4 - j * 0.24;
+g.beginPath();
+g.moveTo(x + l * 0.62, -l * 0.8);
+g.lineTo(x, 0);
+g.lineTo(x + l * 0.62, l * 0.8);
+g.stroke();
+}
+g.restore();
+}
+});
+// a leaf engraved for a botanical plate: its outline, its veins, no colour of its own
+at("plate", () => {
+g.strokeStyle = "#fff";
+g.fillStyle = "rgba(255,255,255,.2)";
+g.lineWidth = 4;
+g.beginPath();
+g.moveTo(-112, 0);
+g.bezierCurveTo(-50, -66, 46, -56, 114, 0);
+g.bezierCurveTo(46, 56, -50, 66, -112, 0);
+g.fill();
+g.stroke();
+g.beginPath();
+g.moveTo(-122, 0);
+g.lineTo(104, 0);
+g.stroke();
+g.lineWidth = 1.8;
+for (let i = 0; i < 26; i++) {
+const x = -96 + i * 7.6,
+h = 46 * Math.sin(((x + 112) / 226) * Math.PI);
+g.beginPath();
+g.moveTo(x, 0);
+g.lineTo(x + h * 0.6, -h * 0.86);
+g.moveTo(x, 0);
+g.lineTo(x + h * 0.6, h * 0.86);
+g.stroke();
 }
 });
 // one stroke of a loaded brush, dry at its end
@@ -10165,12 +10217,49 @@ rgb: pick(C)
 }
 embers_(x, y, 16 * k, "255,170,80", { w: 200 * k, h: 200 * k });
 }
+},
+// carved ice, lit from inside: the blow opens a flower of frost, splinters catch a warm light
+hyoga: {
+glow: "120,220,255",
+core: "255,238,214",
+pop(p, x, y, k) {
+P_("fern", x, y, 0.5, 300 * k, 460 * k, { ro: rd(0, 1), e: 0.18, rgb: "214,244,255", al: 0.9 });
+P_("fern", x + rd(-160, 160), y + rd(-160, 160), 0.7, 120 * k, 210 * k, { ro: rd(0, 1), e: 0.2, rgb: "150,214,255", al: 0.8 });
+P_("glow", x, y, 0.4, 260 * k, 520 * k, { rgb: "255,170,96", al: 0.5, e: 0.3 });
+chips_(x, y, (16 * k) | 0, 1700 * k);
+}
+},
+// a botanical plate: engraved leaves, a wash of watercolour, gold dust of the paper's edge
+utsubo: {
+glow: "214,170,92",
+core: "250,240,214",
+lines: "160,120,64",
+pop(p, x, y, k) {
+const L = { add: 0, fade: 4 };
+P_("ink", x, y, 0.5, 330 * k, 520 * k, { ...L, rgb: "246,236,208", al: 0.85, ro: rd(0, 6), e: 0.25, back: 1 });
+P_("ink", x + p.f * 90, y + 40, 0.55, 200 * k, 330 * k, { ...L, rgb: "150,84,116", al: 0.6, ro: rd(0, 6), e: 0.25, back: 1 });
+for (let i = 0; i < 10 * k; i++) {
+const a = rd(-1.2, 1) + (p.f > 0 ? 0 : Math.PI),
+v = rd(500, 2200);
+P_("plate", x, y, rd(0.6, 1.3), rd(46, 110) * k, 26, {
+...L,
+vx: Math.cos(a) * v,
+vy: Math.sin(a) * v - 260,
+g: 700,
+drag: 2.2,
+ro: rd(0, 6),
+vr: rd(-7, 7),
+asp: rd(0.6, 1),
+rgb: ["70,60,48", "48,112,90", "120,58,92"][i % 3]
+});
+}
+}
 }
 };
 const wear = (id, on) => {
 const F = CH[id],
 A = ARTS[id];
-if (!A) return;
+if (!A || !F) return;
 if (!F.plain) {
 F.plain = {};
 for (const k in A) F.plain[k] = F[k];
