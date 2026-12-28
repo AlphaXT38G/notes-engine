@@ -274,6 +274,10 @@ const backing = (W, H, gy, t, dt, par) => {
     rgb = bgNow.rgb || "255,170,214",
     s = bgNow.s,
     F = scene_ ? scene_.p.f : 1;
+  if (PLACES[k]) {
+    if (k !== place) drawPlace(k, W, H, gy, par, bgA);
+    return;
+  }
   if (k === "lcd") {
     (CH.tick.px ? pixBack : lcdBack)(W, H, gy, bgA);
     return;

@@ -341,7 +341,7 @@ const pause = on => {
       "Start again",
       () => {
         paused = false;
-        begin4();
+        begin4(place);
       }
     ],
     [
@@ -351,13 +351,14 @@ const pause = on => {
         toPick();
       }
     ],
-    ...(typeof tell === "function" ? [["Leave", () => tell("leave")]] : [])
+    ["Leave", () => tell("leave")]
   ]);
 };
 const toPick = () => {
   turn = 0;
   reset4();
   pose2(0);
+  tidy();
   showPick();
 };
 // what the one we train against does: nothing, a blow now and then (to parry, to dodge), or he guards everything

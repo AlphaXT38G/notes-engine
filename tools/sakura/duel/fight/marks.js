@@ -1,10 +1,11 @@
 // ── What stays: frost on a body, ice and plants standing on the ground ──
 // STAND: things that stand in the room for a while, drawn over the fighters' feet: { x, t, life, draw(g, q, u) } (u: from 1 to 0 as it goes).
 // Extras are the small drawings of a fighter's sheet that are no part of his body (`x_<name>`, anime/pack.py).
+const AMBER_ = "255,184,76"; // the light of the plant
 let STAND = [];
 const stand_ = o => {
   STAND.push({ t: 0, life: 1, seed: rnd(0, 9), ...o });
-  if (STAND.length > 60) STAND.shift();
+  if (STAND.length > 60) STAND[0].t = STAND[0].life; // too many: the oldest ends now
 };
 // an extra of his sheet at x, y (its middle), z times its size
 const extra_ = (id, g, n, x, y, z, ro_ = 0, al = 1, f = 1) => {
@@ -64,16 +65,16 @@ const shard_ = (g, x, y, h, w, a = 0, al = 1) => {
 // chips of ice thrown from a point
 const chips_ = (x, y, n, v, o = {}) => {
   for (let i = 0; i < n; i++) {
-    const a = rd(0, TAU),
-      s = v * rd(0.3, 1.2);
-    P_("leaf", x + rd(-40, 40), y + rd(-60, 60), rd(0.35, 0.9), rd(20, 58), 8, {
+    const a = rnd(0, TAU),
+      s = v * rnd(0.3, 1.2);
+    P_("leaf", x + rnd(-40, 40), y + rnd(-60, 60), rnd(0.35, 0.9), rnd(20, 58), 8, {
       add: 0,
       vx: Math.cos(a) * s,
       vy: Math.sin(a) * s - (o.up || 400),
       g: 3200,
-      ro: rd(0, 6),
-      vr: rd(-16, 16),
-      asp: rd(0.5, 1),
+      ro: rnd(0, 6),
+      vr: rnd(-16, 16),
+      asp: rnd(0.5, 1),
       fade: 5,
       floor: 6,
       rgb: ["232,248,255", "150,210,244", "92,150,214"][i % 3]
@@ -84,8 +85,8 @@ const chips_ = (x, y, n, v, o = {}) => {
 // a bush of crystals coming out of the ground at x, k times the usual; it stands a moment, then crumbles
 const spikes_ = (x, k = 1, life = 0.7) => {
   const L = [-0.52, 0.5, -0.24, 0.27, 0].map((a, i) => ({
-    a: a * rd(0.8, 1.2),
-    h: (i === 4 ? 640 : i > 1 ? 470 : 300) * k * rd(0.88, 1.1),
+    a: a * rnd(0.8, 1.2),
+    h: (i === 4 ? 640 : i > 1 ? 470 : 300) * k * rnd(0.88, 1.1),
     w: (i === 4 ? 170 : 130) * k,
     dx: a * 190 * k
   }));
@@ -145,6 +146,7 @@ const chill = (p, o) => {
   }
   o.frost = 0;
   o.iced = 1.15;
+  o.ts = 0; // ice is enough: slowed as well, he would stand there for five seconds
   o.warmT = 6;
   setSt(o, "hit", "stun", 3);
   o.stunT = 68;
@@ -156,20 +158,19 @@ const chill = (p, o) => {
   chips_(o.x, F0 - 700, 18, 1300);
 };
 const stepMarks = d => {
-  for (let i = STAND.length; i--;) {
-    const q = STAND[i];
+  // (a step may add or take away others)
+  for (const q of STAND.slice()) {
     q.t += d;
     if (q.step) q.step(q, d);
-    if (q.t > q.life) {
-      STAND.splice(i, 1);
-      if (q.end) q.end(q);
-    }
   }
+  const over_ = STAND.filter(q => q.t > q.life);
+  if (over_.length) STAND = STAND.filter(q => q.t <= q.life);
+  for (const q of over_) if (q.end) q.end(q);
   for (const p of [me, him]) {
     if (p.warmT > 0) p.warmT -= d;
     if (p.bound > 0) p.bound = p.st === "hit" ? p.bound - d : 0;
     if (p.iced > 0) {
-      p.iced -= d;
+      p.iced -= d * rate(p); // at his own pace, as the time he stays stunned
       if (p.iced <= 0 || p.st !== "hit") {
         p.iced = 0;
         chips_(p.x, F0 + p.y - 700, 20, 1100);

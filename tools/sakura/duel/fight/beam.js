@@ -82,7 +82,8 @@ const beamLayer = (B, L, W, run, v0, v1, rgb, al, off) => {
 const drawBeam = (view, p, dt) => {
   const B = p.beam;
   if (!B) return;
-  if (!B.hold) B.k -= dt * 7;
+  // (while a blow stops the picture nobody holds it open: it must not close for that)
+  if (!B.hold && hs <= 0) B.k -= dt * 7;
   B.hold = false;
   if (B.k <= 0) {
     p.beam = null;
@@ -122,9 +123,7 @@ const drawBeam = (view, p, dt) => {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
   gl.disableVertexAttribArray(1);
-  gl.useProgram(pr);
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  quads_();
   // at the mouth, and what it tears off on its way
   const c = Math.cos(B.a) * B.f,
     s = -Math.sin(B.a);
@@ -132,14 +131,14 @@ const drawBeam = (view, p, dt) => {
     P_("flare", B.x + c * 60, B.y + s * 60, 0.05, 250 * B.w * k, 290 * B.w * k, { rgb: p.c.core, al: 0.6 });
     P_("glow", B.x + c * 90, B.y + s * 90, 0.06, 300 * B.w * k, 340 * B.w * k, { rgb: p.c.glow, al: 0.5 });
     if (Math.random() < dt * 40)
-      P_("burst", B.x + c * 120, B.y + s * 120, 0.09, 110 * B.w, 230 * B.w, { ro: rd(0, 6), rgb: p.c.core, al: 0.8 });
+      P_("burst", B.x + c * 120, B.y + s * 120, 0.09, 110 * B.w, 230 * B.w, { ro: rnd(0, 6), rgb: p.c.core, al: 0.8 });
   }
   for (let i = 0; i < 3; i++)
     if (Math.random() < dt * 60 * k) {
-      const d = rd(200, 3200),
-        o = rd(-1, 1) * w * 1.4;
-      P_("streak", B.x + c * d - s * o, B.y + s * d + c * o, rd(0.14, 0.34), rd(16, 42), 4, {
-        vx: c * rd(1800, 5200) - s * o * 3,
+      const d = rnd(200, 3200),
+        o = rnd(-1, 1) * w * 1.4;
+      P_("streak", B.x + c * d - s * o, B.y + s * d + c * o, rnd(0.14, 0.34), rnd(16, 42), 4, {
+        vx: c * rnd(1800, 5200) - s * o * 3,
         vy: s * 3000 + c * o * 3,
         run: 0.05,
         rgb: i ? p.c.glow : p.c.core
@@ -149,18 +148,18 @@ const drawBeam = (view, p, dt) => {
   if (s > 0.02) {
     const d = (F0 - B.y) / s;
     if (d < 3600 && Math.random() < dt * 50)
-      P_("flame", B.x + c * d + rd(-120, 120), F0, rd(0.3, 0.7), rd(120, 260), 30, { vy: -rd(900, 2800), rgb: p.c.glow, al: 0.9 });
+      P_("flame", B.x + c * d + rnd(-120, 120), F0, rnd(0.3, 0.7), rnd(120, 260), 30, { vy: -rnd(900, 2800), rgb: p.c.glow, al: 0.9 });
   }
 };
 // the air and the light drawn into the mouth before it
 const inhale_ = (p, n, k = 1) => {
   const M = mouthOf(p);
   for (let i = 0; i < n; i++) {
-    const a = (p.f > 0 ? 0 : Math.PI) + rd(-1.5, 1.5),
-      d = rd(320, 950) * k,
+    const a = (p.f > 0 ? 0 : Math.PI) + rnd(-1.5, 1.5),
+      d = rnd(320, 950) * k,
       x = M[0] + Math.cos(a) * d,
       y = M[1] + Math.sin(a) * d * 0.8;
-    P_("streak", x, y, rd(0.16, 0.34), rd(22, 60), 4, { x0: x, y0: y, to: M, ro: a, asp: 3, rgb: i % 3 ? p.c.glow : p.c.core, in: 0.08 });
+    P_("streak", x, y, rnd(0.16, 0.34), rnd(22, 60), 4, { x0: x, y0: y, to: M, ro: a, asp: 3, rgb: i % 3 ? p.c.glow : p.c.core, in: 0.08 });
   }
   return M;
 };

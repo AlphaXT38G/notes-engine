@@ -395,7 +395,8 @@ const cutHead = (p, o) => {
 // hard edges. So all his pixels are the same size and straight, whatever his arms do. PXV: the view of the moment, and where to paint
 const PXV = { view: [1, 0, 0, 0, 1, 0], fb: null, all: 0 },
   PXN = 440;
-let pxT = null;
+let pxT = null,
+  lit = false; // what is drawn is added to the picture (an aura)
 const pxQ = new Float32Array(16);
 const drawPixels = (s, M_, al, tint, U) => {
   const V = PXV.view,
@@ -423,9 +424,7 @@ const drawPixels = (s, M_, al, tint, U) => {
     pxT = { t, f };
   }
   const C = CLIP,
-    k = 2 / W,
-    sf = gl.getParameter(gl.BLEND_SRC_RGB),
-    df = gl.getParameter(gl.BLEND_DST_RGB);
+    k = 2 / W;
   gl.bindFramebuffer(gl.FRAMEBUFFER, pxT.f);
   gl.viewport(0, 0, PXN, PXN);
   gl.clearColor(0, 0, 0, 0);
@@ -434,7 +433,8 @@ const drawPixels = (s, M_, al, tint, U) => {
   CLIP = [k, 0, -1 - x0 * k, 0, k, -1 - y0 * k];
   drawPieces(s, M, 1, [0, 0, 0, 0]);
   CLIP = C;
-  gl.blendFunc(sf, df);
+  // never ask the card how it blends: it would stop everything until it answers
+  gl.blendFunc(gl.ONE, lit ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
   gl.bindFramebuffer(gl.FRAMEBUFFER, PXV.fb);
   gl.viewport(0, 0, cv.width, cv.height);
   pxQ.set([x0, y0, 0, 0, x0 + W, y0, 1, 0, x0, y0 + W, 0, 1, x0 + W, y0 + W, 1, 1]);
@@ -452,9 +452,7 @@ const drawPixels = (s, M_, al, tint, U) => {
   gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   gl.disableVertexAttribArray(1);
-  gl.useProgram(pr);
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  quads_();
 };
 // a body as it is now, or as it was a moment ago (his ghosts): {look, order, flip, pts}
 // all: in Tick's own world the other one is made of pixels too
@@ -482,7 +480,5 @@ const drawPieces = (s, M_, al, tint) => {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, L.ib);
   gl.drawElements(gl.TRIANGLES, l.n, gl.UNSIGNED_SHORT, l.from * 2);
   gl.disableVertexAttribArray(1);
-  gl.useProgram(pr);
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  quads_();
 };

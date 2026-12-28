@@ -30,12 +30,17 @@ rig = parts(read("../rig/all.js"), [
     "const BW=", "const mk=", "const R=", "const cl=", "const cv=", "const VS=", "const FS=", "const pr=", "gl.bindBuffer(", "const U=",
     "const tex=", "let sam_=", "const mul=", "let CLIP;", "const petals=", "const PET=", "const sm01=", "const ap=",
     "const NX=", "const cr=", "const P2=", "const U2=", "const quadBuf=", "const boughs="])
-common = parts(read("common.js"), ["const rnd=", "let ac=", "const noise=", "const tone=", "const SND=", "const kanji="])
+common = parts(read("common.js"), ["const rnd=", "let ac=", "let hiss=", "const noise=", "const tone=", "const SND=", "const kanji="])
 
 # no antialiasing (the edges are in the pictures) and no WebGL worked out by the processor
 a = "gl=cv.getContext('webgl',{alpha:false,antialias:true})"
 assert rig.count(a) == 1
 rig = rig.replace(a, "gl=cv.getContext('webgl',{alpha:false,antialias:false,failIfMajorPerformanceCaveat:true})")
+
+# the ground is a tile that repeats: past its edge the wind reads the next one, not nothing
+a = "c=tx(u+vec2(g+gust*1.5,abs(g)*.25)*m/sz);"
+assert rig.count(a) == 1
+rig = rig.replace(a, "vec2 q=u+vec2(g+gust*1.5,abs(g)*.25)*m/sz;q.x=fract(q.x);c=tx(q);")
 
 core = """
 // ── The page around the game: its loop, its keys, its loading, what it tells the site ──
@@ -64,9 +69,9 @@ bodies = {k: {who: v for who, v in d.items() if (here / f"fight/{who}.js").exist
 art = [who for who in bodies["rigs"] if (here / f"skins/{who}-front34-art.webp").exists()]  # who also has a drawing of his own
 scene = sorted((here / "scene").glob("*.*"))  # the planes of the night, by ../anime/pack.py
 data = ("const IMG=" + json.dumps({f.stem: "scene/" + f.name for f in scene})
-        + ",SKIN=(id,side)=>id+'-'+side+'.webp',RIGS=" + json.dumps(bodies["rigs"]) + ",SHEETS=" + json.dumps(bodies["sheets"]) + ",WEAPS=" + json.dumps(bodies["weapons"]) + ",ART=" + json.dumps(art) + ",SITE=true;")
+        + ",SKIN=(id,side)=>id+'-'+side+'.webp',RIGS=" + json.dumps(bodies["rigs"]) + ",SHEETS=" + json.dumps(bodies["sheets"]) + ",WEAPS=" + json.dumps(bodies["weapons"]) + ",ART=" + json.dumps(art) + ";")
 head = "// Made by tools/sakura/duel/site.py from tools/sakura/duel/fight/: change it there, not here.\n(()=>{\n'use strict';\n"
-fight = "\n".join(read(f"fight/{n}.js") for n in ("effects", "body", "pose", "chain", "postures", *bodies["rigs"], "brush", "beam", "marks", "arts", "engine", "scenes", "hud", "input", "menus", "backdrops", "view", "main"))
+fight = "\n".join(read(f"fight/{n}.js") for n in ("effects", "body", "pose", "chain", "postures", "marks", *bodies["rigs"], "brush", "beam", "arts", "engine", "scenes", "hud", "input", "menus", "arenas", "backdrops", "view", "main"))
 js = head + "\n".join([data, core, rig, common, "{", fight, "}", boot]) + "})();\n"
 js = re.sub(r"\n +", "\n", js)  # the page does not need the indentation (a text on several lines loses it too)
 (out / "duel.js").write_text(js, encoding="utf-8", newline="\n")
@@ -93,6 +98,9 @@ for who, sides in bodies["sheets"].items():
         shutil.copyfile(here / f"skins/{who}-{side}.webp", out / f"{who}-{side}.webp")
         if who in art:
             shutil.copyfile(here / f"skins/{who}-{side}-art.webp", out / f"{who}-{side}-art.webp")
+if (out / "arenas").exists():
+    shutil.rmtree(out / "arenas")
+shutil.copytree(here / "arenas", out / "arenas")  # the other places, by ../arenas/pack.py
 (out / "scene").mkdir(exist_ok=True)
 for f in (out / "scene").iterdir():
     f.unlink()

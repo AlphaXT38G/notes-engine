@@ -19,7 +19,18 @@ const reset4 = () => {
   press.length = 0;
   hist.length = 0;
 };
-const begin4 = () => {
+const begin4 = async to => {
+  const at = to || nextPlace();
+  if (at !== place) {
+    if (at !== "sakura" && !placeT[at]) pop(big, "Loading…", 1500);
+    const n = ++begun;
+    await goPlace(at);
+    if (n !== begun) return;
+  }
+  start4();
+};
+let begun = 0; // a fight asked for while another one was still loading its pictures
+const start4 = () => {
   reset4();
   tipsF = 0;
   round = 1;
@@ -29,6 +40,10 @@ const begin4 = () => {
   hud.hidden = false;
   pad.hidden = !touch;
   panel.hidden = true;
+  sharpAgain();
+  // a staged move may go to its fighter's own country
+  leavePlaces([place, me.c.place, him.c.place]);
+  for (const p of [me, him]) if (p.c.place) bringPlace(p.c.place);
   LS.name.textContent = me.c.name;
   RS.name.textContent = him.c.name;
   LS.v = {};
@@ -63,7 +78,7 @@ const newRound = first => {
 const result = () => {
   phase = "over";
   const w = me.wins > him.wins;
-  if (w && typeof tell === "function") tell("won");
+  if (w) tell("won");
   const next = () => {
     foe = ladder.shift();
     begin4();
@@ -91,7 +106,6 @@ const result = () => {
 };
 const update = (dt, t) => {
   inT += dt;
-  pollPad();
   for (let i = fx.length; i--;) {
     fx[i].a += dt * (hs > 0 ? 0.35 : slowF > 0 ? slowK : 1);
     if (fx[i].a > fx[i].l) fx.splice(i, 1);
@@ -142,7 +156,15 @@ const update = (dt, t) => {
         if (timer <= 0) {
           timer = 0;
           const k = me.hp / me.max - him.hp / him.max;
-          endRound(k >= 0 ? me : him, k >= 0 ? him : me, {});
+          // level: ten seconds more
+          if (!k) {
+            timer = 10;
+            pop(big, "Ten more seconds", 900);
+          } else {
+            const l = k > 0 ? him : me;
+            endRound(other(l), l, {}, false);
+            if (!l.y) setSt(l, "lose", "lose", 10);
+          }
         }
       } else
         for (const p of [me, him]) {
@@ -175,7 +197,8 @@ const update = (dt, t) => {
       if (!scene_) control(him, b, h * rate(him));
     }
     if (scene_) stepScene(h * 60);
-    for (const p of [me, him]) {
+    // two blows on the same image: neither side always comes first
+    for (const p of Math.random() < 0.5 ? [me, him] : [him, me]) {
       if (p.ts > 0) p.ts -= h;
       stepF(p, h * rate(p), t);
     }
@@ -238,6 +261,13 @@ const use = id => {
     ports[id] = null;
   }
 };
+// a phone shows the drawings small: half the size is a quarter of the memory
+const smaller = i => {
+  if (Math.min(innerWidth, innerHeight) >= 500 || (devicePixelRatio || 1) * Math.max(innerWidth, innerHeight) >= 2700) return i;
+  const c = mk(i.width / 2, i.height / 2);
+  c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+  return c;
+};
 const bring = id => {
   const a = suf(id),
     k = id + a;
@@ -246,19 +276,28 @@ const bring = id => {
     (coming[k] = (async () => {
       const i = new Image();
       i.src = SKIN(id, SIDE0 + a);
-      await i.decode(); // a phone shows them small: half the drawing is a quarter of the memory
+      await i.decode();
       const px = (a && ARTS[id].px) || 0;
-      let pic = i;
-      if (!px && Math.min(innerWidth, innerHeight) < 500 && (devicePixelRatio || 1) * Math.max(innerWidth, innerHeight) < 2700) {
-        pic = mk(i.width / 2, i.height / 2);
-        pic.getContext("2d").drawImage(i, 0, 0, pic.width, pic.height);
-      }
+      const pic = px ? i : smaller(i);
       sets[k] = { img: i, look: { [SIDE0]: makeLook(RIGS[id][SIDE0], SHEETS[id][SIDE0], WEAPS[id], pic, px) } };
       use(id);
     })())
   );
 };
 // the other drawing: the one on screen stays until its own is there, then leaves the graphics card
+// the drawings nobody wears are given back. Not during a fight: its two fighters keep theirs until the next round
+const tidy = () => {
+  if (phase !== "pick") return;
+  for (const id of ART) {
+    const o = id + (art ? "" : "-art");
+    if (!sets[o] || !sets[id + (art ? "-art" : "")]) continue;
+    const l = sets[o].look[SIDE0];
+    delete sets[o];
+    delete coming[o];
+    pose2(turn);
+    freeLook(l);
+  }
+};
 const setArt = async v => {
   art = v;
   try {
@@ -269,14 +308,7 @@ const setArt = async v => {
     await bring(id);
     if (art !== v) return;
     use(id);
-    const o = id + (v ? "" : "-art"); // a fight began meanwhile: its two fighters keep the drawing they have until the next round
-    if (phase === "pick" && sets[o]) {
-      const l = sets[o].look[SIDE0];
-      delete sets[o];
-      delete coming[o];
-      pose2(turn);
-      freeLook(l);
-    }
+    tidy();
   }
   if (phase === "pick") {
     pose2(turn);
@@ -357,18 +389,16 @@ GAMES.profil = {
       toPick();
     });
   },
-  leave() {
-    opened = false;
-    paused = false;
-    phase = "off";
-    root.hidden = true;
-    for (const k in held) held[k] = false;
-    dispatchEvent(new Event("resize"));
-  },
   playing: () => phase !== "pick" && phase !== "over" && !paused,
   esc() {
     if (waitK) {
       waitK.cancel();
+      return true;
+    }
+    // a list opened over the menu or the pause: its own Close button
+    const shut = !panel.hidden && panel.querySelector("[data-shut]");
+    if (shut) {
+      shut.click();
       return true;
     }
     if (phase === "pick") {
@@ -379,7 +409,7 @@ GAMES.profil = {
       }
       return false;
     }
-    if (phase === "off" || (phase === "over" && typeof tell === "function")) return false;
+    if (phase === "off" || phase === "over") return false;
     pause();
     return true;
   },
@@ -388,6 +418,7 @@ GAMES.profil = {
   key(c, d) {
     if (waitK) {
       if (d) waitK.key(c);
+      else if (KEYS[c]) held[KEYS[c]] = false;
       return;
     }
     let a = KEYS[c];
@@ -398,7 +429,7 @@ GAMES.profil = {
     }
     if (!a) return;
     if (phase === "pick" && d) {
-      if (a === "left" || a === "right") {
+      if (panel.hidden && (a === "left" || a === "right")) {
         let i = IDS.indexOf(turn ? foe : mine);
         do i = (i + (a === "left" ? IDS.length - 1 : 1)) % IDS.length;
         while (!looks[IDS[i]]);
@@ -441,8 +472,10 @@ GAMES.profil = {
       foe = b;
       level = l;
       mode = m;
-      begin4();
+      start4();
     },
+    place: goPlace,
+    bringPlace,
     get me() {
       return me;
     },
@@ -497,6 +530,7 @@ GAMES.profil = {
       gl.clear(gl.COLOR_BUFFER_BIT);
       return;
     }
+    pollPad();
     if (paused && still_ && !window.HOLD) return;
     keepUp(tickRaw);
     still_ = paused;
@@ -516,6 +550,5 @@ GAMES.profil = {
     picture(t, go ? dt : 0, d);
     if (phase !== "pick") bars(dt);
     showTips();
-  },
-  frame() {}
+  }
 };

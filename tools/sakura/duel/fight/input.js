@@ -171,7 +171,16 @@ const read = () => {
 const gamepad = () => navigator.getGamepads && [...navigator.getGamepads()].find(q => q && q.connected);
 const pollPad = () => {
   const g = gamepad();
-  if (!g) return;
+  if (!g) {
+    // pulled out, or its battery dead: what it held is let go
+    for (const k in gpOld)
+      if (gpOld[k]) {
+        gpOld[k] = false;
+        if (k !== "pause") onKey(k, false);
+      }
+    return;
+  }
+  if (waitK) return;
   const b = i => g.buttons[i] && g.buttons[i].pressed,
     x = g.axes[0] || 0,
     y = g.axes[1] || 0,
@@ -181,7 +190,7 @@ const pollPad = () => {
     if (s[k] !== !!gpOld[k]) {
       gpOld[k] = s[k];
       if (k === "pause") {
-        if (s[k]) pause();
+        if (s[k]) GAMES.profil.esc();
       } else onKey(k, s[k]);
     }
 };
@@ -210,6 +219,7 @@ const steer = e => {
 sk.addEventListener("pointerdown", e => {
   e.preventDefault();
   e.stopPropagation();
+  if (stick !== null) return;
   stick = e.pointerId;
   try {
     sk.setPointerCapture(stick);
@@ -221,7 +231,8 @@ sk.addEventListener("pointermove", e => {
   if (e.pointerId === stick) steer(e);
 });
 for (const n of ["pointerup", "pointercancel"])
-  sk.addEventListener(n, () => {
+  sk.addEventListener(n, e => {
+    if (e.pointerId !== stick) return;
     stick = null;
     knob.style.transform = "";
     for (const k of ["left", "right", "up", "down"]) onKey(k, false);
@@ -242,5 +253,5 @@ pad.querySelectorAll("button").forEach(b => {
 });
 addEventListener("blur", () => {
   for (const k in held) held[k] = false;
-  if (opened && phase === "fight") pause(true);
+  if (opened) pause(true);
 });

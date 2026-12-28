@@ -46,7 +46,7 @@ Object.assign(SND, {
 const look_ = (who, y = 760, vh = 1900, k = 10, roll = 0) => {
   if (scene_) scene_.look = { who, y, vh, k, roll };
 };
-// behind them: 'void', 'speed' (streaks along the way), 'burst' (streaks from the middle), 'moon', 'lcd'
+// behind them: 'void', 'speed' (streaks along the way), 'burst' (streaks from the middle), 'moon', 'lcd', 'sea', 'garden' (stages.js)
 // lines: the colour of his speed lines and rays, when his own art asks for another
 const stage_ = (k, rgb, a = 1) => {
   if (scene_) scene_.bg = { k, rgb: scene_.p.c.lines && (k === "speed" || k === "burst") ? scene_.p.c.lines : rgb, a, t0: scene_.t };
@@ -102,6 +102,8 @@ const cut_ = (T, key, o = {}) => {
     ]
   ];
 };
+// a towards b, by k of the way at each of the 120 steps of a second, whatever the screen's own pace (f: the step, in images)
+const glide_ = (a, b, k, f) => a + (b - a) * (1 - Math.pow(1 - k, 2 * f));
 const m_ = (p, k) => p.c.mv[k] || {};
 const steps_ = (...L) => [].concat(...L.map(s => (typeof s[0] === "number" ? [s] : s))).sort((a, b) => a[0] - b[0]);
 // ── blows in rhythm: a ring closes, the key pressed on it makes the blow stronger ──
@@ -136,6 +138,7 @@ const press_ = c => {
   scene_.extra += n;
   p.combo++;
   hurt(p, v, n, 1);
+  v.hp = Math.max(0, v.hp); // the scene's end says that he has lost
   UI.combo(p);
 };
 const SCENES = {
@@ -258,11 +261,11 @@ const SCENES = {
         ]
       );
     },
-    each: (p, v, t) => {
+    each: (p, v, t, f) => {
       if (t < 11) {
         const d = Math.max(320, m_(p, ((p.c.rush && p.c.rush.keys) || ["L"])[0]).reach - 190),
           to = v.x - p.f * d;
-        p.x += (to - p.x) * 0.3;
+        p.x = glide_(p.x, to, 0.3, f);
       }
     }
   },
@@ -367,13 +370,13 @@ const SCENES = {
       [206, (p, v) => (p.c.G.heavy || v.c.G.heavy ? look_("mid", 930, 2900, 5) : look_("mid", 700, 2350, 5))],
       [300, () => {}]
     ],
-    each: (p, v, t) => {
+    each: (p, v, t, f) => {
       const Z = p.c.last,
         H = scene_.H;
       if (Z.leap && t > 58 && t < 70) {
         const a = (t - 58) / 12;
         p.y = -Z.leap * Math.sin(a * Math.PI);
-        p.x += (v.x - p.f * (Z.at || 560) - p.x) * 0.25;
+        p.x = glide_(p.x, v.x - p.f * (Z.at || 560), 0.25, f);
       }
       if (!H) return;
       // slow while it hangs before the sun, then it falls, bounces, rolls and stays there
@@ -420,17 +423,22 @@ const startScene = (p, name, o = {}) => {
   const v = other(p),
     D = (p.c.scenes && p.c.scenes[name]) || SCENES[name];
   if (!D) return;
+  // still ice as it begins: it breaks first
+  if (v.iced > 0 && name !== "finish") {
+    shatter(p, v, { rank: 3 });
+    v.hp = Math.max(1, v.hp);
+  }
   scene_ = { p, v, name, D, t: 0, i: 0, f0: p.f, steps: [], each: D.each, o, stars: 0, extra: 0 };
   p.flurry = v.flurry = 0;
   p.ts = v.ts = 0;
   p.st = v.st = "scene";
   p.mv = v.mv = null;
   p.vx = v.vx = p.push = v.push = 0;
-  p.buf = v.buf = null;
+  p.buf = v.buf = p.lock = null;
   p.on = v.on = true;
   if (name === "throw" || name === "finish" || name === "flurry") p.y = 0;
   p.combo = Math.max(p.combo, 1);
-  scene_.steps = D.steps(o, p, v);
+  scene_.steps = D.steps(o, p, v).sort((a, b) => a[0] - b[0]);
   scene_.len = D.len;
   scene_.beats = D.beats ? D.beats.map(t => ({ t, got: 0 })) : null;
   if (o.name) UI.move(p, o.name);
@@ -457,7 +465,7 @@ const stepScene = f => {
     c.steps[c.i][1](p, v, dm);
     c.i++;
   }
-  if (c.each) c.each(p, v, c.t);
+  if (c.each) c.each(p, v, c.t, f);
   if (c.t >= c.len || (c.name !== "finish" && c.i >= c.steps.length && v.fell && c.t > c.steps[c.steps.length - 1][0] + 30)) {
     scene_ = null;
     dimT = 0;
@@ -484,7 +492,7 @@ const stepScene = f => {
       v.po = "lie";
       play_(v, v.c.po.lie, 4);
       v.stT = 0;
-      endRound(p, v, {});
+      endRound(p, v, {}, false);
       return;
     }
     v.st = "down";

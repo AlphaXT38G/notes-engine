@@ -1,24 +1,33 @@
-// rules.js in a browser of its own: node rules.mjs <a fighter's name, or rest (what they share)>; ALL=1 lists what passed
-import { open, sleep } from "../studies/cdp.mjs";
-import { duel } from "./page.mjs";
+// The rules (rules.js) checked through the real keys: node rules.mjs [a fighter's name, or rest (what they share)]...; none: all of them
+//   Without a browser (bare.mjs), a few seconds each. CHROME=1: in a real one, as before a commit. ALL=1 lists what passed
 import { readFileSync } from "node:fs";
-const b = await open({ w: 900, h: 560 });
-await duel(b);
-await b.ev(
-  "window.ER=[];addEventListener('error',e=>ER.push(e.message));window.requestAnimationFrame=()=>0;window.PART=" +
-    JSON.stringify(process.argv[2] || "rest") +
-    ";return 1"
-);
-const r = JSON.parse(
-  await b.ev(
-    "return " +
-      readFileSync("rules.js", "utf8")
-        .replace(/\r/g, "")
-        .replace(/^(\/\/.*\n)+/, "")
-  )
-);
-console.log("OK", r.ok.length, "| KO", r.KO.length, r.KO.join(" ; "), "| errors", r.ER.join(" "));
-if (process.env.ALL) console.log(r.ok.join("\n"));
-console.log(b.logs.join("\n").slice(0, 600));
-await b.close();
-process.exit(0);
+import { bare } from "./bare.mjs";
+const code = readFileSync(new URL("rules.js", import.meta.url), "utf8")
+    .replace(/\r/g, "")
+    .replace(/^(\/\/.*\n)+/, ""),
+  setup = part =>
+    `window.ER=[];addEventListener('error',e=>ER.push(e.message));window.requestAnimationFrame=()=>0;window.PART=${JSON.stringify(part)};`,
+  tell = (part, r, more = "") => {
+    console.log(part.padEnd(7), "OK", r.ok.length, "| KO", r.KO.length, r.KO.join(" ; "), "| errors", r.ER.join(" "), more);
+    if (process.env.ALL) console.log(r.ok.join("\n"));
+    return r.KO.length + r.ER.length;
+  };
+let parts = process.argv.slice(2),
+  bad = 0;
+if (process.env.CHROME) {
+  const { open } = await import("../studies/cdp.mjs"),
+    { duel } = await import("./page.mjs");
+  const b = await open({ w: 900, h: 560 });
+  await duel(b);
+  if (!parts.length) parts = [...(await b.ev("return FIGHT.ids")), "rest"];
+  for (const part of parts) {
+    await b.ev(setup(part) + "return 1");
+    bad += tell(part, JSON.parse(await b.ev("return " + code)), b.logs.join("\n").slice(0, 600));
+  }
+  await b.close();
+} else {
+  const w = await bare();
+  if (!parts.length) parts = [...w.FIGHT.ids, "rest"];
+  for (const part of parts) bad += tell(part, JSON.parse(await w.run(setup(part) + "return " + code)));
+}
+process.exit(bad ? 1 : 0);

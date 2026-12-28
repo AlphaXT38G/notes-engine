@@ -15,8 +15,13 @@ addAct('reel',1.5,[[.07,'x',{rx:120,tA:.24,hA:.16,Lx:20,Rx:190,ry:80,hx:330,hy:4
 addAct('broken',1e6,[[.12,'x',{rx:60,tA:.16,hA:.2,Lx:-90,Rx:170,ry:150,hx:350,hy:700,sw:2.3}],[.9,'s',{ry:175,tA:.08}]]);
 addAct('kneel',1e6,[[.25,'o',{rx:50,tA:.12,ry:120,hx:330,hy:640,sw:2.4}],[.9,'i',{ry:395,tA:-.36,hA:-.22,Lx:-130,Rx:250,hx:210,hy:840,sw:2.35}],[1.3,'o',{tA:-.42,hA:-.3}]]);
 // ── sounds (Web Audio, after the first click) ──
-let ac=null;const audio=()=>{if(!ac&&window.AudioContext){ac=new AudioContext;ac.out=ac.createGain();ac.out.gain.value=.7;ac.out.connect(ac.destination)}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac};
-const noise=(sec,f,type,g,dl=0,q=1,sh=2)=>{if(!ac)return;const n=ac.sampleRate*sec|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,sh);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;fl.type=type;fl.frequency.value=f;fl.Q.value=q;v.gain.value=g;s.connect(fl);fl.connect(v);v.connect(ac.out);s.start(ac.currentTime+dl)};
+let ac=null;const AC_=window.AudioContext||window.webkitAudioContext;const audio=()=>{if(!ac&&AC_){ac=new AC_;ac.out=ac.createGain();ac.out.gain.value=.7;ac.out.connect(ac.destination)}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});return ac};
+// one white noise for all of them, made once: a blow must not cost a computation at the moment it lands
+let hiss=null;
+const noise=(sec,f,type,g,dl=0,q=1,sh=2)=>{if(!ac)return;if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime+dl;s.buffer=hiss;s.loop=true;fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+ v.gain.setValueAtTime(g,t);for(let i=1;i<=12;i++)v.gain.linearRampToValueAtTime(g*Math.pow(1-i/12,sh),t+sec*i/12);
+ s.connect(fl);fl.connect(v);v.connect(ac.out);s.start(t,Math.random()*1.9);s.stop(t+sec+.02)};
 const tone=(f,sec,g,dl=0,to=f,type='sine')=>{if(!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+dl;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+sec);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0005,t+sec);o.connect(v);v.connect(ac.out);o.start(t);o.stop(t+sec)};
 const SND={swish(k=1){noise(.2,2300,'bandpass',.45*k,0,.8,3)},steel(k=1){noise(.05,5200,'highpass',.35*k);for(const [f,g] of[[2093,.09],[3170,.06],[4710,.04]])tone(f*rnd(.97,1.03),.7,g*k)},flesh(){noise(.16,700,'lowpass',.9);tone(150,.2,.4,0,60)},drum(k=1){tone(92,.9,.75*k,0,44);noise(.12,320,'lowpass',.6*k)},wind(){noise(1.6,520,'bandpass',.18,0,.7,1)},step(){noise(.06,420,'lowpass',.12)},bell(){tone(880,1.6,.12);tone(1318,1.3,.07)}};
 Object.assign(EV,(o=>({cut(b){o.cut(b);SND.swish()},hit(b){o.hit(b);SND.steel(.5)},big(b){o.big(b);SND.steel(.6);SND.drum(.5)},slam(b){o.slam(b);SND.drum()},spark(b){o.spark(b);SND.steel()},dash(b){o.dash(b);SND.swish(.6)}}))({...EV}));

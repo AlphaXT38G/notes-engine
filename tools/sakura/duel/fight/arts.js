@@ -323,9 +323,9 @@ const ARTS = {
     pop(p, x, y, k) {
       popLcd("impact", x + rnd(-40, 40), y - 40, 0.95 + 0.75 * k, 0.2, 0);
       for (let i = 0; i < 24 * k; i++) {
-        const a = rd(0, TAU),
-          v = rd(500, 2900);
-        P_("px", x, y, rd(0.3, 0.75), pick([11, 16, 21, 26]) * (k > 1 ? 1.2 : 1), 8, {
+        const a = rnd(0, TAU),
+          v = rnd(500, 2900);
+        P_("px", x, y, rnd(0.3, 0.75), pick([11, 16, 21, 26]) * (k > 1 ? 1.2 : 1), 8, {
           add: 0,
           fade: 9,
           vx: Math.cos(a) * v,
@@ -346,16 +346,16 @@ const ARTS = {
     smear: [0.1, 0.12, 0.32],
     shot: inkShot,
     pop(p, x, y, k) {
-      if (k > 0.9) inkCut(x + p.f * 40, y, -0.75 * p.f + rd(-0.3, 0.3), 760 * k, 0.8 * k, 0.42);
-      if (k > 1.1) blot_(x + p.f * rd(60, 300), rd(60, 110) * k);
+      if (k > 0.9) inkCut(x + p.f * 40, y, -0.75 * p.f + rnd(-0.3, 0.3), 760 * k, 0.8 * k, 0.42);
+      if (k > 1.1) blot_(x + p.f * rnd(60, 300), rnd(60, 110) * k);
       const d = p.f,
         L = { add: 0, fade: 4 };
-      P_("ink", x, y, 0.45, 400 * k, 560 * k, { ...L, rgb: "244,238,222", ro: rd(0, 6), e: 0.3, back: 1 });
-      P_("ink", x + d * 90, y - 60, 0.5, 240 * k, 370 * k, { ...L, rgb: "26,31,78", ro: rd(0, 6), e: 0.3, back: 1 });
+      P_("ink", x, y, 0.45, 400 * k, 560 * k, { ...L, rgb: "244,238,222", ro: rnd(0, 6), e: 0.3, back: 1 });
+      P_("ink", x + d * 90, y - 60, 0.5, 240 * k, 370 * k, { ...L, rgb: "26,31,78", ro: rnd(0, 6), e: 0.3, back: 1 });
       P_("brush", x + d * 40, y + 60, 0.32, 330 * k, 430 * k, {
         ...L,
         rgb: "244,238,222",
-        ro: (d > 0 ? 0 : Math.PI) + rd(-0.8, -0.3),
+        ro: (d > 0 ? 0 : Math.PI) + rnd(-0.8, -0.3),
         asp: 1.6,
         e: 0.2,
         back: 1
@@ -363,16 +363,16 @@ const ARTS = {
       P_("brush", x + d * 60, y + 80, 0.32, 300 * k, 400 * k, {
         ...L,
         rgb: "30,38,92",
-        ro: (d > 0 ? 0 : Math.PI) + rd(-0.7, -0.4),
+        ro: (d > 0 ? 0 : Math.PI) + rnd(-0.7, -0.4),
         asp: 1.5,
         e: 0.2,
         back: 1
       });
       for (let i = 0; i < 12 * k; i++) {
-        const a = rd(-0.9, 0.7) + (d > 0 ? 0 : Math.PI),
-          v = rd(900, 3000),
+        const a = rnd(-0.9, 0.7) + (d > 0 ? 0 : Math.PI),
+          v = rnd(900, 3000),
           w = i % 4 === 0;
-        P_("splash", x, y, rd(0.35, 0.8), rd(9, 30) * k, 4, {
+        P_("splash", x, y, rnd(0.35, 0.8), rnd(9, 30) * k, 4, {
           add: 0,
           vx: Math.cos(a) * v,
           vy: Math.sin(a) * v - 300,
@@ -393,20 +393,20 @@ const ARTS = {
     pop(p, x, y, k) {
       const L = { add: 0, fade: 6 };
       P_("tone", x, y, 0.4, 620 * k, 760 * k, { ...L, rgb: "12,11,16", ro: 0.3, e: 0.3, al: 0.9, back: 1 });
-      P_("pow", x, y, 0.3, 440 * k, 560 * k, { ...L, ro: rd(0, 6), e: 0.3, back: 1 });
+      P_("pow", x, y, 0.3, 440 * k, 560 * k, { ...L, ro: rnd(0, 6), e: 0.3, back: 1 });
       if (!(p.wordT > clk) && (k > 1.15 || Math.random() < 0.35)) {
         p.wordT = clk + 0.5;
-        P_(k > 1.15 ? "don" : "gan", x + p.f * rd(420, 520), y - rd(330, 430), 0.55, 150 * k, 235 * k, {
+        P_(k > 1.15 ? "don" : "gan", x + p.f * rnd(420, 520), y - rnd(330, 430), 0.55, 150 * k, 235 * k, {
           ...L,
           e: 0.12,
           fade: 7,
-          ro: rd(-0.12, 0.12)
+          ro: rnd(-0.12, 0.12)
         });
       }
       for (let i = 0; i < 9 * k; i++) {
-        const a = rd(0, TAU),
-          q = rd(300, 460) * k;
-        P_("leaf", x + Math.cos(a) * q, y + Math.sin(a) * q, 0.2, rd(90, 190) * k, rd(30, 60), {
+        const a = rnd(0, TAU),
+          q = rnd(300, 460) * k;
+        P_("leaf", x + Math.cos(a) * q, y + Math.sin(a) * q, 0.2, rnd(90, 190) * k, rnd(30, 60), {
           add: 0,
           asp: 1.1,
           ro: a,
@@ -417,9 +417,9 @@ const ARTS = {
       }
       if (k > 1.15)
         for (let i = 0; i < 14 * k; i++) {
-          const a = rd(-1, 0.6) + (p.f > 0 ? 0 : Math.PI),
-            v = rd(900, 2800);
-          P_("splash", x, y, rd(0.35, 0.75), rd(10, 30) * k, 4, {
+          const a = rnd(-1, 0.6) + (p.f > 0 ? 0 : Math.PI),
+            v = rnd(900, 2800);
+          P_("splash", x, y, rnd(0.35, 0.75), rnd(10, 30) * k, 4, {
             add: 0,
             vx: Math.cos(a) * v,
             vy: Math.sin(a) * v - 300,
@@ -440,27 +440,27 @@ const ARTS = {
     lines: "226,172,72",
     pop(p, x, y, k) {
       const d = p.f;
-      P_("arc", x, y, 0.26, 200 * k, 360 * k, { rgb: "255,206,110", ro: (d > 0 ? 0 : Math.PI) + rd(-0.6, 0.6), e: 0.25 });
+      P_("arc", x, y, 0.26, 200 * k, 360 * k, { rgb: "255,206,110", ro: (d > 0 ? 0 : Math.PI) + rnd(-0.6, 0.6), e: 0.25 });
       for (let i = 0; i < 13 * k; i++) {
-        const a = rd(-1.2, 1) + (d > 0 ? 0 : Math.PI),
-          v = rd(400, 2100);
-        P_("flake", x, y, rd(0.6, 1.5), rd(12, 38) * k, rd(8, 20), {
+        const a = rnd(-1.2, 1) + (d > 0 ? 0 : Math.PI),
+          v = rnd(400, 2100);
+        P_("flake", x, y, rnd(0.6, 1.5), rnd(12, 38) * k, rnd(8, 20), {
           add: 0,
           vx: Math.cos(a) * v,
           vy: Math.sin(a) * v - 200,
           g: 420,
           drag: 2.6,
-          ro: rd(0, 6),
-          vr: rd(-9, 9),
-          asp: rd(0.4, 1),
+          ro: rnd(0, 6),
+          vr: rnd(-9, 9),
+          asp: rnd(0.4, 1),
           fade: 3,
           rgb: i % 6 === 0 ? "214,58,44" : i % 5 === 0 ? "150,240,236" : i % 5 === 1 ? "255,176,220" : i % 3 ? "242,190,84" : "255,232,160"
         });
       }
       for (let i = 0; i < 22 * k; i++) {
-        const a = rd(0, TAU),
-          v = rd(100, 1300);
-        P_("dot", x, y, rd(0.4, 1.3), rd(3, 7), 1, {
+        const a = rnd(0, TAU),
+          v = rnd(100, 1300);
+        P_("dot", x, y, rnd(0.4, 1.3), rnd(3, 7), 1, {
           vx: Math.cos(a) * v,
           vy: Math.sin(a) * v,
           drag: 3,
@@ -478,17 +478,17 @@ const ARTS = {
       const C = ["255,92,56", "255,206,84", "84,150,255", "120,214,130", "255,112,190"];
       P_("glow", x, y, 0.45, 320 * k, 760 * k, { rgb: "255,176,84", al: 0.8, e: 0.3 });
       for (let i = 0; i < 11 * k; i++) {
-        const a = rd(-1.3, 0.9) + (p.f > 0 ? 0 : Math.PI),
-          v = rd(500, 2300);
-        P_("scrap", x, y, rd(0.7, 1.5), rd(20, 52) * k, rd(14, 30), {
+        const a = rnd(-1.3, 0.9) + (p.f > 0 ? 0 : Math.PI),
+          v = rnd(500, 2300);
+        P_("scrap", x, y, rnd(0.7, 1.5), rnd(20, 52) * k, rnd(14, 30), {
           add: 0,
           vx: Math.cos(a) * v,
           vy: Math.sin(a) * v - 420,
           g: 900,
           drag: 2,
-          ro: rd(0, 6),
-          vr: rd(-8, 8),
-          asp: rd(0.5, 1),
+          ro: rnd(0, 6),
+          vr: rnd(-8, 8),
+          asp: rnd(0.5, 1),
           fade: 3,
           rgb: pick(C)
         });
@@ -501,8 +501,8 @@ const ARTS = {
     glow: "120,220,255",
     core: "255,238,214",
     pop(p, x, y, k) {
-      P_("fern", x, y, 0.5, 300 * k, 460 * k, { ro: rd(0, 1), e: 0.18, rgb: "214,244,255", al: 0.9 });
-      P_("fern", x + rd(-160, 160), y + rd(-160, 160), 0.7, 120 * k, 210 * k, { ro: rd(0, 1), e: 0.2, rgb: "150,214,255", al: 0.8 });
+      P_("fern", x, y, 0.5, 300 * k, 460 * k, { ro: rnd(0, 1), e: 0.18, rgb: "214,244,255", al: 0.9 });
+      P_("fern", x + rnd(-160, 160), y + rnd(-160, 160), 0.7, 120 * k, 210 * k, { ro: rnd(0, 1), e: 0.2, rgb: "150,214,255", al: 0.8 });
       P_("glow", x, y, 0.4, 260 * k, 520 * k, { rgb: "255,170,96", al: 0.5, e: 0.3 });
       chips_(x, y, (16 * k) | 0, 1700 * k);
     }
@@ -514,20 +514,20 @@ const ARTS = {
     lines: "160,120,64",
     pop(p, x, y, k) {
       const L = { add: 0, fade: 4 };
-      P_("ink", x, y, 0.5, 330 * k, 520 * k, { ...L, rgb: "246,236,208", al: 0.85, ro: rd(0, 6), e: 0.25, back: 1 });
-      P_("ink", x + p.f * 90, y + 40, 0.55, 200 * k, 330 * k, { ...L, rgb: "150,84,116", al: 0.6, ro: rd(0, 6), e: 0.25, back: 1 });
+      P_("ink", x, y, 0.5, 330 * k, 520 * k, { ...L, rgb: "246,236,208", al: 0.85, ro: rnd(0, 6), e: 0.25, back: 1 });
+      P_("ink", x + p.f * 90, y + 40, 0.55, 200 * k, 330 * k, { ...L, rgb: "150,84,116", al: 0.6, ro: rnd(0, 6), e: 0.25, back: 1 });
       for (let i = 0; i < 10 * k; i++) {
-        const a = rd(-1.2, 1) + (p.f > 0 ? 0 : Math.PI),
-          v = rd(500, 2200);
-        P_("plate", x, y, rd(0.6, 1.3), rd(46, 110) * k, 26, {
+        const a = rnd(-1.2, 1) + (p.f > 0 ? 0 : Math.PI),
+          v = rnd(500, 2200);
+        P_("plate", x, y, rnd(0.6, 1.3), rnd(46, 110) * k, 26, {
           ...L,
           vx: Math.cos(a) * v,
           vy: Math.sin(a) * v - 260,
           g: 700,
           drag: 2.2,
-          ro: rd(0, 6),
-          vr: rd(-7, 7),
-          asp: rd(0.6, 1),
+          ro: rnd(0, 6),
+          vr: rnd(-7, 7),
+          asp: rnd(0.6, 1),
           rgb: ["70,60,48", "48,112,90", "120,58,92"][i % 3]
         });
       }

@@ -1,7 +1,6 @@
 // ── What every fighter does, from his own stance: steps, jumps, guards, blows taken, falls ──
 // A fighter's file (ronin.js, tetsu.js, kage.js, goriki.js) gives his stance and writes over any of these
 // with `po`. Poses: see pose.js. Times in images (60 a second).
-const feet = (F, x, o) => ({ x, Lx: F.S.Lx + x, Rx: F.S.Rx + x, ...o });
 // ── a blow ──
 // keys: the wind-up, the strike (at st: it can touch from there, for ac images), the follow-through. The way
 // back to the stance is added: one foot after the other, each lifted, never slid.

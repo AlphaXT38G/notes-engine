@@ -103,9 +103,9 @@ CH.tetsu = {
     };
     const comets = (p, n = 3) => {
       for (let i = 0; i < n; i++) {
-        const y = F0 + p.y - 840 + rd(-330, 280),
-          v = rd(4200, 6200);
-        P_("splash", p.x + p.f * rd(180, 380), y, rd(0.09, 0.15), rd(46, 74), 40, {
+        const y = F0 + p.y - 840 + rnd(-330, 280),
+          v = rnd(4200, 6200);
+        P_("splash", p.x + p.f * rnd(180, 380), y, rnd(0.09, 0.15), rnd(46, 74), 40, {
           vx: p.f * v,
           ro: 0,
           run: 0.012,
@@ -421,6 +421,7 @@ CH.tetsu = {
         B({
           name: "Shōtenken",
           hit: "N",
+          reach: 640, // two bodies are never closer than 505
           up: 1,
           st: 5,
           ac: 16,
@@ -470,8 +471,8 @@ CH.tetsu = {
               6,
               p => {
                 for (let i = 0; i < 14; i++)
-                  P_("flame", p.x + rd(-120, 120), F0 - rd(0, 300), rd(0.3, 0.6), rd(90, 170), 20, {
-                    vy: -rd(1500, 3600),
+                  P_("flame", p.x + rnd(-120, 120), F0 - rnd(0, 300), rnd(0.3, 0.6), rnd(90, 170), 20, {
+                    vy: -rnd(1500, 3600),
                     rgb: p.c.glow,
                     al: 0.8
                   });
@@ -540,7 +541,11 @@ CH.tetsu = {
               p => {
                 P_("shock", p.x + p.f * 320, F0 - 840, 0.3, 60, 460, { asp: 0.4, rgb: p.c.glow });
                 for (let i = 0; i < 9; i++)
-                  P_("leaf", p.x + p.f * rd(-300, 300), F0 - rd(300, 1300), 0.22, rd(200, 480), 300, { asp: 1, vx: p.f * 2400, al: 0.7 });
+                  P_("leaf", p.x + p.f * rnd(-300, 300), F0 - rnd(300, 1300), 0.22, rnd(200, 480), 300, {
+                    asp: 1,
+                    vx: p.f * 2400,
+                    al: 0.7
+                  });
               }
             ]
           ]
@@ -688,8 +693,8 @@ CH.tetsu = {
               P_("shock", x, y, 0.2, 40, 190, { rgb: p.c.glow });
               for (let j = 0; j < 4; j++) {
                 const yy = F0 - rnd(380, 1280);
-                P_("splash", p.x + p.f * rd(150, 350), yy, rd(0.08, 0.14), rd(52, 84), 40, {
-                  vx: p.f * rd(4600, 6800),
+                P_("splash", p.x + p.f * rnd(150, 350), yy, rnd(0.08, 0.14), rnd(52, 84), 40, {
+                  vx: p.f * rnd(4600, 6800),
                   run: 0.012,
                   asp: 0.62,
                   rgb: j % 3 ? p.c.glow : "255,255,255"
@@ -763,8 +768,8 @@ CH.tetsu = {
               SND.boom(0.6);
               for (let i = 0; i < 34; i++) {
                 const a = i * 0.7;
-                P_("flame", v.x + Math.cos(a) * 180, F0 - i * 70, rd(0.4, 0.8), rd(110, 200), 20, {
-                  vy: -rd(1200, 3800),
+                P_("flame", v.x + Math.cos(a) * 180, F0 - i * 70, rnd(0.4, 0.8), rnd(110, 200), 20, {
+                  vy: -rnd(1200, 3800),
                   vx: -Math.sin(a) * 900,
                   rgb: p.c.glow,
                   al: 0.85,
@@ -810,17 +815,17 @@ CH.tetsu = {
           ],
           [136, () => stage_("speed", "255,150,60", 0)]
         ),
-      each(p, v, t) {
+      each(p, v, t, f) {
         if (t > 6 && t < 58 && v.y > -7000) v.vy = Math.min(v.vy, -3000);
         if (t >= 58 && t < 112) {
-          p.x += (v.x - p.f * 560 - p.x) * 0.2;
+          p.x = glide_(p.x, v.x - p.f * 560, 0.2, f);
           const u = (112 - t) / 54;
           v.y = -250 - 5200 * u * u - 900 * u;
           v.vy = 0;
           if (p.s > 7 && t < 104) p.s = 7;
           if (t > 84)
             for (let i = 0; i < 2; i++)
-              P_("leaf", v.x + rd(-160, 160), F0 + v.y - rd(700, 1500), 0.2, rd(160, 360), 200, { ro: Math.PI / 2, al: 0.6 });
+              P_("leaf", v.x + rnd(-160, 160), F0 + v.y - rnd(700, 1500), 0.2, rnd(160, 360), 200, { ro: Math.PI / 2, al: 0.6 });
         }
       }
     },
@@ -881,10 +886,10 @@ CH.tetsu = {
                   w8: i * 0.03
                 });
               for (let i = 0; i < 60; i++) {
-                const a = rd(-0.38, 0.38);
-                P_("streak", x, y, rd(0.3, 0.8), rd(10, 26), 2, {
-                  vx: p.f * Math.cos(a) * rd(3000, 9000),
-                  vy: Math.sin(a) * rd(2000, 6000),
+                const a = rnd(-0.38, 0.38);
+                P_("streak", x, y, rnd(0.3, 0.8), rnd(10, 26), 2, {
+                  vx: p.f * Math.cos(a) * rnd(3000, 9000),
+                  vy: Math.sin(a) * rnd(2000, 6000),
                   drag: 2.4,
                   run: 0.03,
                   asp: 0.5,
@@ -1030,8 +1035,8 @@ CH.tetsu = {
               if (i % 3 === 0) act(v, i % 2 ? "hitH" : "hitL", 1);
               P_("shock", x, y, 0.18, 40, i < 12 ? 300 : 170, { rgb: p.c.glow });
               for (let j = 0; j < (i < 12 ? 2 : 4); j++)
-                P_("splash", v.x - p.f * rd(480, 760), F0 - rnd(330, 1300), rd(0.07, 0.13), rd(56, 96), 46, {
-                  vx: p.f * rd(5000, 8000),
+                P_("splash", v.x - p.f * rnd(480, 760), F0 - rnd(330, 1300), rnd(0.07, 0.13), rnd(56, 96), 46, {
+                  vx: p.f * rnd(5000, 8000),
                   run: 0.011,
                   asp: 0.62,
                   rgb: j % 3 ? p.c.glow : "255,255,255"

@@ -4,6 +4,12 @@
 // - the last pass over the whole picture (post): bright things glow, a shock bends what is behind it, colours part, the edges
 //   blur away from the blow. Only while something asks for it: the rest of the time the picture goes straight to the screen;
 // - an impact image (impact): for a few images all is black, white and one colour, as in animated films.
+// back to the pictures drawn by draw(): its program, its square
+const quads_ = () => {
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+};
 const SPR = {
   glow: 0,
   streak: 1,
@@ -349,20 +355,20 @@ const FX_ = (() => {
     un = (p, L) => Object.fromEntries(L.map(n => [n, gl.getUniformLocation(p, n)]));
   const part = mkp(
     "attribute vec2 a,c;attribute vec4 e;varying vec2 v;varying vec4 q;void main(){v=c;q=e;gl_Position=vec4(a,0.,1.);}",
-    "precision mediump float;varying vec2 v;varying vec4 q;uniform sampler2D T;void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(c.rgb*q.rgb,c.a*q.a);}"
+    "precision highp float;varying vec2 v;varying vec4 q;uniform sampler2D T;void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(c.rgb*q.rgb,c.a*q.a);}"
   );
   const full = "attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a*2.-1.,0.,1.);}";
   const thr = mkp(
     full,
-    "precision mediump float;varying vec2 v;uniform sampler2D T;uniform vec2 r;void main(){vec3 o=vec3(0);for(int i=0;i<4;i++){vec2 d=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.);vec3 c=texture2D(T,v+d*r).rgb;float l=max(c.r,max(c.g,c.b));o+=c*smoothstep(.8,1.,l);}gl_FragColor=vec4(o*.25,1.);}"
+    "precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 r;void main(){vec3 o=vec3(0);for(int i=0;i<4;i++){vec2 d=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.);vec3 c=texture2D(T,v+d*r).rgb;float l=max(c.r,max(c.g,c.b));o+=c*smoothstep(.8,1.,l);}gl_FragColor=vec4(o*.25,1.);}"
   );
   const blur = mkp(
     full,
-    "precision mediump float;varying vec2 v;uniform sampler2D T;uniform vec2 r;void main(){vec3 o=texture2D(T,v).rgb*.2;for(int i=1;i<5;i++){float f=float(i),w=.2-.038*f;o+=(texture2D(T,v+r*f*1.6).rgb+texture2D(T,v-r*f*1.6).rgb)*w;}gl_FragColor=vec4(o*.72,1.);}"
+    "precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 r;void main(){vec3 o=texture2D(T,v).rgb*.2;for(int i=1;i<5;i++){float f=float(i),w=.2-.038*f;o+=(texture2D(T,v+r*f*1.6).rgb+texture2D(T,v-r*f*1.6).rgb)*w;}gl_FragColor=vec4(o*.72,1.);}"
   );
   const last = mkp(
     full,
-    `precision mediump float;varying vec2 v;uniform sampler2D T,B;uniform vec2 r,c;uniform float ab,rb,glow,sat,vig;uniform vec4 w[3];
+    `precision highp float;varying vec2 v;uniform sampler2D T,B;uniform vec2 r,c;uniform float ab,rb,glow,sat,vig;uniform vec4 w[3];
 void main(){vec2 u=v,as=vec2(r.x/r.y,1.);for(int i=0;i<3;i++){vec2 d=(u-w[i].xy)*as;float L=length(d)+.0001,q=(L-w[i].z)/(.035+.12*w[i].z);u-=d/L/as*exp(-q*q)*w[i].w;}
  vec2 k=u-c;vec3 o;if(ab+rb<.0004)o=texture2D(T,u).rgb;else{o=vec3(0);for(int i=0;i<8;i++){float f=float(i)/7.;vec2 s=u-k*rb*f,a=k*ab*(.4+f);o+=vec3(texture2D(T,s+a).r,texture2D(T,s).g,texture2D(T,s-a).b);}o/=8.;}
  o+=texture2D(B,u).rgb*glow;o=mix(vec3(dot(o,vec3(.3,.59,.11))),o,sat);vec2 e=(v-.5)*2.;o*=1.-vig*smoothstep(.45,1.5,dot(e,e));gl_FragColor=vec4(o,1.);}`
@@ -512,9 +518,7 @@ const drawFx = (view, back) => {
   gl.drawArrays(gl.TRIANGLES, 0, n);
   gl.disableVertexAttribArray(1);
   gl.disableVertexAttribArray(2);
-  gl.useProgram(pr);
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  quads_();
 };
 const QUAD = [
   [0, 0],
@@ -648,14 +652,13 @@ const postEnd = (W, H, view) => {
   gl.useProgram(pr);
 };
 // ── what the moves ask for ──
-const DUSK = [0.74, 0.68, 0.92],
-  rd = (a, b) => a + Math.random() * (b - a);
+const DUSK = [0.74, 0.68, 0.92];
 // sparks: thin, fast, drawn out by their speed
 const sparks_ = (x, y, n, v, rgb = "255,214,140", o = {}) => {
   for (let i = 0; i < n; i++) {
-    const a = o.an === undefined ? Math.random() * TAU : o.an + rd(-1, 1) * (o.sp || 0.6),
-      s = v * rd(0.25, 1);
-    P_("streak", x, y, rd(0.18, 0.5), rd(5, 13), 2, {
+    const a = o.an === undefined ? Math.random() * TAU : o.an + rnd(-1, 1) * (o.sp || 0.6),
+      s = v * rnd(0.25, 1);
+    P_("streak", x, y, rnd(0.18, 0.5), rnd(5, 13), 2, {
       vx: Math.cos(a) * s,
       vy: Math.sin(a) * s - (o.up || 0),
       g: o.g === undefined ? 1600 : o.g,
@@ -669,28 +672,28 @@ const sparks_ = (x, y, n, v, rgb = "255,214,140", o = {}) => {
 };
 const embers_ = (x, y, n, rgb, o = {}) => {
   for (let i = 0; i < n; i++)
-    P_("dot", x + rd(-1, 1) * (o.w || 260), y + rd(-1, 1) * (o.h || 260), rd(0.5, 1.4), rd(5, 13), 1, {
-      vx: rd(-160, 160),
-      vy: -rd(120, 640),
+    P_("dot", x + rnd(-1, 1) * (o.w || 260), y + rnd(-1, 1) * (o.h || 260), rnd(0.5, 1.4), rnd(5, 13), 1, {
+      vx: rnd(-160, 160),
+      vy: -rnd(120, 640),
       g: -160,
       drag: 1.1,
       rgb,
-      w8: rd(0, o.t || 0.2)
+      w8: rnd(0, o.t || 0.2)
     });
 };
 // smoke rolling out: painted puffs that swell, then thin away
 const smoke_ = (x, y, n, v, o = {}) => {
   for (let i = 0; i < n; i++) {
-    const a = o.flat ? (i % 2 ? 0 : Math.PI) + rd(-0.35, 0.1) * (i % 2 ? 1 : -1) : Math.random() * TAU,
-      s = v * rd(0.3, 1),
-      z = (o.s || 120) * rd(0.6, 1.2);
-    P_("smoke", x + rd(-40, 40), y - rd(0, 60), rd(0.35, 0.85) * (o.l || 1), z * 0.4, z, {
+    const a = o.flat ? (i % 2 ? 0 : Math.PI) + rnd(-0.35, 0.1) * (i % 2 ? 1 : -1) : Math.random() * TAU,
+      s = v * rnd(0.3, 1),
+      z = (o.s || 120) * rnd(0.6, 1.2);
+    P_("smoke", x + rnd(-40, 40), y - rnd(0, 60), rnd(0.35, 0.85) * (o.l || 1), z * 0.4, z, {
       vx: Math.cos(a) * s,
       vy: Math.sin(a) * s - (o.up || 60),
       drag: 3.4,
       g: -120,
       ro: Math.random() * TAU,
-      vr: rd(-1.6, 1.6),
+      vr: rnd(-1.6, 1.6),
       add: 0,
       rgb: o.rgb || DUSK,
       al: o.al || 1,
@@ -703,7 +706,7 @@ const smoke_ = (x, y, n, v, o = {}) => {
 // where a body is struck: a flash of light, a hoop, sparks along the blow
 const fxHit = (x, y, k, rgb, dir = 1) => {
   P_("glow", x, y, 0.22, 190 * k, 330 * k, { rgb, al: 0.9 });
-  P_("flare", x, y, 0.16, 150 * k, 250 * k, { ro: rd(-0.3, 0.3) });
+  P_("flare", x, y, 0.16, 150 * k, 250 * k, { ro: rnd(-0.3, 0.3) });
   P_("shock", x, y, 0.26, 60 * k, 300 * k, { rgb, al: 0.7, e: 0.45 });
   sparks_(x, y, Math.round(9 * k), 2600 * k, rgb, { an: dir > 0 ? 0 : Math.PI, sp: 1.1, up: 300 });
   if (k > 1.3) {
@@ -724,9 +727,9 @@ const fxSlash = (x, y, an, L, rgb, k = 1) => {
   P_("streak", x, y, 0.16 * k, L * 0.1, L * 0.5, { ro: an, rgb, e: 0.2, al: 0.8 });
   P_("glow", x, y, 0.25, 150 * k, 240 * k, { rgb, al: 0.7 });
   for (let i = 0; i < 9 * k; i++) {
-    const u = rd(-0.5, 0.5) * L * 0.8,
-      v = rd(400, 1500) * (i % 2 ? 1 : -1);
-    P_("streak", x + c * u, y + s * u, rd(0.2, 0.5), rd(4, 10), 1, {
+    const u = rnd(-0.5, 0.5) * L * 0.8,
+      v = rnd(400, 1500) * (i % 2 ? 1 : -1);
+    P_("streak", x + c * u, y + s * u, rnd(0.2, 0.5), rnd(4, 10), 1, {
       vx: -s * v + c * 600,
       vy: c * v + s * 600,
       g: 900,
@@ -749,14 +752,14 @@ const fxBoom = (x, y, k, rgb, o = {}) => {
   // its smoke is blown out in a ring, behind the fighters: it never hides the blow
   for (let i = 0, n = Math.round(8 + 6 * k); i < n; i++) {
     const a = ((i + Math.random() * 0.7) / n) * TAU,
-      s = rd(1500, 2900) * k;
-    P_("smoke", x + Math.cos(a) * 300 * k, y + Math.sin(a) * 240 * k, rd(0.35, 0.65), 70 * k, rd(130, 240) * k, {
+      s = rnd(1500, 2900) * k;
+    P_("smoke", x + Math.cos(a) * 300 * k, y + Math.sin(a) * 240 * k, rnd(0.35, 0.65), 70 * k, rnd(130, 240) * k, {
       vx: Math.cos(a) * s,
       vy: Math.sin(a) * s * 0.8 - 80,
       drag: 4.2,
       g: -120,
       ro: Math.random() * TAU,
-      vr: rd(-1.6, 1.6),
+      vr: rnd(-1.6, 1.6),
       add: 0,
       rgb: DUSK,
       al: 0.8,
@@ -778,14 +781,14 @@ const fxGround = (x, k, rgb = "255,150,90") => {
   smoke_(x, F0 - 20, 16 * k, 2700 * k, { flat: 1, s: 150 * k, up: 120 });
   smoke_(x, F0 - 30, 6 * k, 700, { s: 190 * k, up: 420, back: 1 });
   for (let i = 0; i < 13 * k; i++) {
-    const a = -Math.PI / 2 + rd(-0.75, 0.75),
-      v = rd(1100, 2900) * Math.sqrt(k),
-      z = rd(14, 52) * k;
-    P_("rock", x + rd(-200, 200) * k, F0 - 20, rd(0.7, 1.3), z, z * 0.8, {
+    const a = -Math.PI / 2 + rnd(-0.75, 0.75),
+      v = rnd(1100, 2900) * Math.sqrt(k),
+      z = rnd(14, 52) * k;
+    P_("rock", x + rnd(-200, 200) * k, F0 - 20, rnd(0.7, 1.3), z, z * 0.8, {
       vx: Math.cos(a) * v,
       vy: Math.sin(a) * v,
       g: 5200,
-      vr: rd(-14, 14),
+      vr: rnd(-14, 14),
       ro: Math.random() * 6,
       add: 0,
       floor: z * 0.6,
@@ -798,17 +801,17 @@ const fxGround = (x, k, rgb = "255,150,90") => {
 const fxCharge = (x, y, n, rgb, t = 0.5, back) => {
   for (let i = 0; i < n; i++) {
     const a = Math.random() * TAU,
-      d = rd(420, 1100),
+      d = rnd(420, 1100),
       X0 = x + Math.cos(a) * d,
       Y0 = y + Math.sin(a) * d * 0.8;
-    P_("streak", X0, Y0, rd(0.25, t), rd(26, 70), 4, {
+    P_("streak", X0, Y0, rnd(0.25, t), rnd(26, 70), 4, {
       x0: X0,
       y0: Y0,
       to: [x, y],
       ro: a,
       asp: 3,
       rgb: i % 4 ? rgb : "255,255,255",
-      w8: rd(0, t * 0.6),
+      w8: rnd(0, t * 0.6),
       in: 0.1,
       back
     });
@@ -823,10 +826,10 @@ const fxBolt = (x0, y0, x1, y1, rgb = "190,215,255", k = 1) => {
     py = y0;
   for (let i = 1; i <= n; i++) {
     const u = i / n,
-      x = lerp(x0, x1, u) + (i < n ? rd(-90, 90) : 0),
-      y = lerp(y0, y1, u) + (i < n ? rd(-90, 90) : 0),
+      x = lerp(x0, x1, u) + (i < n ? rnd(-90, 90) : 0),
+      y = lerp(y0, y1, u) + (i < n ? rnd(-90, 90) : 0),
       L = Math.hypot(x - px, y - py);
-    P_("bolt", (x + px) / 2, (y + py) / 2, rd(0.1, 0.22), L * 0.52, L * 0.52, { asp: 1, ro: Math.atan2(y - py, x - px), rgb, al: k });
+    P_("bolt", (x + px) / 2, (y + py) / 2, rnd(0.1, 0.22), L * 0.52, L * 0.52, { asp: 1, ro: Math.atan2(y - py, x - px), rgb, al: k });
     P_("glow", x, y, 0.18, 120 * k, 60, { rgb, al: 0.7 });
     px = x;
     py = y;
@@ -838,32 +841,32 @@ const fxAura = (p, dt, rgb, k = 1) => {
   while (auraN > 1) {
     auraN--;
     const w = 300 * p.c.size,
-      x = p.x + rd(-w, w),
+      x = p.x + rnd(-w, w),
       y = F0 + p.y - Math.pow(Math.random(), 1.5) * 900 * p.c.size;
-    P_("flame", x, y, rd(0.25, 0.55), rd(60, 120) * k, 20, {
-      vy: -rd(700, 1700),
+    P_("flame", x, y, rnd(0.25, 0.55), rnd(60, 120) * k, 20, {
+      vy: -rnd(700, 1700),
       vx: (p.x - x) * 0.9,
       rgb,
       al: 0.55,
-      ro: rd(-0.2, 0.2),
+      ro: rnd(-0.2, 0.2),
       back: Math.random() < 0.65
     });
-    if (Math.random() < 0.3) P_("dot", x, y, rd(0.4, 0.9), rd(5, 11), 1, { vy: -rd(600, 1500), vx: rd(-200, 200), rgb });
+    if (Math.random() < 0.3) P_("dot", x, y, rnd(0.4, 0.9), rnd(5, 11), 1, { vy: -rnd(600, 1500), vx: rnd(-200, 200), rgb });
   }
 };
 const petals_ = (x, y, n, v, o = {}) => {
   for (let i = 0; i < n; i++) {
-    const a = o.an === undefined ? Math.random() * TAU : o.an + rd(-1, 1) * (o.sp || 0.5),
-      s = v * rd(0.2, 1);
-    P_("petal", x, y, rd(0.5, 1.3) * (o.l || 1), rd(16, 36) * (o.s || 1), rd(14, 26) * (o.s || 1), {
+    const a = o.an === undefined ? Math.random() * TAU : o.an + rnd(-1, 1) * (o.sp || 0.5),
+      s = v * rnd(0.2, 1);
+    P_("petal", x, y, rnd(0.5, 1.3) * (o.l || 1), rnd(16, 36) * (o.s || 1), rnd(14, 26) * (o.s || 1), {
       vx: Math.cos(a) * s,
       vy: Math.sin(a) * s - (o.up || 0),
       g: o.g === undefined ? 300 : o.g,
       drag: o.drag || 2.2,
       ro: Math.random() * TAU,
-      vr: rd(-9, 9),
+      vr: rnd(-9, 9),
       add: 0,
-      asp: rd(0.6, 1),
+      asp: rnd(0.6, 1),
       fade: 3
     });
   }

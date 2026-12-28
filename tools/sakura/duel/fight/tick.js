@@ -685,8 +685,10 @@ CH.tick = {
               p => {
                 const o = other(p),
                   h = (p.past && p.past[0]) || [0, p.x, 0, p.hp],
-                  x0 = p.x,
+                  // (the stronger form goes back again: from where he was, not from where he has just landed)
+                  x0 = p.again && clk - p.again.t < 0.2 ? p.again.x : p.x,
                   far = Math.abs(h[1] - x0) < 160;
+                p.again = { t: clk, x: x0 };
                 traps = traps.filter(q => q.own !== p);
                 for (let i = 0; i <= (s === 2 ? 2 : 0); i++)
                   traps.push({
@@ -760,7 +762,8 @@ CH.tick = {
                     wave_(q.x, F0 - 500, 0.7, 0.6);
                     const v = other(q.own),
                       h = heights(v);
-                    if (Math.abs(v.x - q.x) < 520 && h && h[0] < 1300 && !(v.st === "block" || v.st === "parry")) {
+                    const safe = scene_ || v.inv > 0 || v.flurry > 0 || v.st === "block" || v.st === "parry";
+                    if (Math.abs(v.x - q.x) < 520 && h && h[0] < 1300 && !safe) {
                       v.ts = q.slow;
                       v.tk = 0.22;
                       say4(q.own, "Slowed", "good");

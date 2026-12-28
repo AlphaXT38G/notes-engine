@@ -131,11 +131,9 @@ const drawStrokes = (view, back) => {
         }
         // it sags a little as it dries
         const sag = age * age * 34;
-        for (const [z, k] of [
-          [0, k0],
-          [1, k1]
-        ]) {
-          const v = (j * 2 + z) * 4;
+        for (let z = 0; z < 2; z++) {
+          const k = z ? k1 : k0,
+            v = (j * 2 + z) * 4;
           inkV[v] = ax + (bx - ax) * k;
           inkV[v + 1] = ay + (by - ay) * k + sag;
           inkV[v + 2] = u;
@@ -152,14 +150,12 @@ const drawStrokes = (view, back) => {
   }
   if (on) {
     gl.disableVertexAttribArray(1);
-    gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    quads_();
   }
 };
 // a drop thrown: ink, now and then paper or vermilion
 const drop_ = (x, y, vx, vy, z, o = {}) =>
-  P_("splash", x, y, rd(0.35, 0.8), z, 3, {
+  P_("splash", x, y, rnd(0.35, 0.8), z, 3, {
     add: 0,
     vx,
     vy,
@@ -172,7 +168,7 @@ const drop_ = (x, y, vx, vy, z, o = {}) =>
   });
 // a blot on the ground, its paper round it
 const blot_ = (x, z, l = 1.5) => {
-  const ro = rd(0, 6),
+  const ro = rnd(0, 6),
     L = { add: 0, flat: 0.2, back: 1, ro, e: 0.12, fade: 3 };
   P_("ink", x, F0 + 8, l, z * 0.7, z * 1.12, { ...L, rgb: "214,206,196", al: 0.5 });
   P_("ink", x, F0 + 8, l, z * 0.6, z, { ...L, rgb: "20,20,42" });
@@ -183,21 +179,21 @@ const inkCut = (x, y, an, L, k = 1, life = 0.55) => {
     n = 16,
     c = Math.cos(an),
     d = Math.sin(an),
-    bow = rd(-0.09, 0.09) * L;
+    bow = rnd(-0.09, 0.09) * L;
   for (let i = 0; i <= n; i++) {
     const u = i / n,
       v = (u - 0.5) * L,
       h = bow * (1 - 4 * (u - 0.5) * (u - 0.5));
     s.P.push({
       a: [x + c * v - d * h, y + d * v + c * h],
-      w: k * rd(24, 31) * (0.3 + 1.15 * Math.sin(Math.pow(u, 0.62) * Math.PI)),
+      w: k * rnd(24, 31) * (0.3 + 1.15 * Math.sin(Math.pow(u, 0.62) * Math.PI)),
       t: clk - (1 - u) * 0.12
     });
   }
   for (let i = 0; i < 7 * k; i++) {
-    const v = rd(-0.45, 0.5) * L,
-      q = rd(300, 1500);
-    drop_(x + c * v, y + d * v, c * q - d * rd(-500, 500), d * q + c * rd(-500, 500) - 250, rd(8, 24) * k);
+    const v = rnd(-0.45, 0.5) * L,
+      q = rnd(300, 1500);
+    drop_(x + c * v, y + d * v, c * q - d * rnd(-500, 500), d * q + c * rnd(-500, 500) - 250, rnd(8, 24) * k);
   }
 };
 // what follows him: his blade first, then his hem, his sleeves and his hair, thicker as they go faster
@@ -231,7 +227,7 @@ const inkFollow = (p, o, d) => {
     if (q.sp >= 2200) {
       if (!S.B) S.B = stroke_("blade", { life: p.st === "scene" ? 0.26 : p.mv && p.mv.rank > 2 ? 0.52 : 0.4 });
       S.B.P.push({ a: q.a, b: q.p, t: q.t });
-      if (Math.random() < 0.3) drop_(q.p[0], q.p[1], (q.p[0] - q.a[0]) * rd(1, 5), (q.p[1] - q.a[1]) * rd(1, 5) - 200, rd(7, 20));
+      if (Math.random() < 0.3) drop_(q.p[0], q.p[1], (q.p[0] - q.a[0]) * rnd(1, 5), (q.p[1] - q.a[1]) * rnd(1, 5) - 200, rnd(7, 20));
     }
     S.T = q.t;
   }
@@ -253,13 +249,13 @@ const inkFollow = (p, o, d) => {
     const P = h.s.P,
       l = P[P.length - 1];
     if (!l || Math.hypot(at[0] - l.a[0], at[1] - l.a[1]) > 12)
-      P.push({ a: at, w: w * (0.42 + 0.58 * cl((v - 260) / 1700)) * rd(0.88, 1.1), t: clk });
-    if (v > 600 && Math.random() < d * 8) drop_(at[0], at[1], rd(-300, 300) - p.vx * 0.2, -rd(100, 700), rd(7, 17), { back: 1 });
+      P.push({ a: at, w: w * (0.42 + 0.58 * cl((v - 260) / 1700)) * rnd(0.88, 1.1), t: clk });
+    if (v > 600 && Math.random() < d * 8) drop_(at[0], at[1], rnd(-300, 300) - p.vx * 0.2, -rnd(100, 700), rnd(7, 17), { back: 1 });
     h.at = at;
   }
   // a drop falls from the point of his sword while he waits
   if ((S.drip -= d) < 0 && p.b.q.vis > 0.5) {
-    S.drip = rd(0.7, 1.5);
+    S.drip = rnd(0.7, 1.5);
     const t = at2(p, p.b, tipOf_(p));
     drop_(t[0], t[1], 0, 60, 13, { rgb: "22,22,44", l: 0.9 });
   }
@@ -333,9 +329,9 @@ const inkShot = (g, s, t, k) => {
   for (const h of s.ink) {
     const l = h.s.P[h.s.P.length - 1];
     if (!l || Math.abs(s.x - l.a[0] - s.f * -150) > 30)
-      h.s.P.push({ a: [s.x - s.f * 150, y0 + h.y + rd(-9, 9)], w: h.w * rd(0.7, 1.1), t: clk });
+      h.s.P.push({ a: [s.x - s.f * 150, y0 + h.y + rnd(-9, 9)], w: h.w * rnd(0.7, 1.1), t: clk });
   }
-  if (Math.random() < 0.5) drop_(s.x - s.f * 120, y0 + rd(-330, 330) * z, -s.f * rd(100, 700), -rd(0, 500), rd(8, 22));
+  if (Math.random() < 0.5) drop_(s.x - s.f * 120, y0 + rnd(-330, 330) * z, -s.f * rnd(100, 700), -rnd(0, 500), rnd(8, 22));
   return true;
 };
 // ── his staged moves happen on paper: washes, a ring in one stroke, brushed streaks ──

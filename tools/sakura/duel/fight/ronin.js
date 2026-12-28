@@ -186,14 +186,14 @@ CH.ronin = {
           ],
           [112, () => {}]
         ),
-      each: (p, v, t) => {
+      each: (p, v, t, f) => {
         const up = t < 17 ? -900 * sm01(0, 17, t) : t < 58 ? -900 - 900 * sm01(17, 58, t) : -1800 - 160 * sm01(58, 69, t);
         if (t <= 69) {
           v.y = up - 120;
-          v.x += p.f * 2;
+          v.x += p.f * 4 * f;
           p.y = Math.min(0, up + 60 + (t > 58 ? -620 * sm01(58, 64, t) + 260 * sm01(66, 69, t) : 0));
-          p.x += (v.x - p.f * (t > 58 ? 300 : 430) - p.x) * 0.2;
-        } else if (t < 96) p.y = Math.min(0, p.y + (p.y < -900 ? 26 : 44));
+          p.x = glide_(p.x, v.x - p.f * (t > 58 ? 300 : 430), 0.2, f);
+        } else if (t < 96) p.y = Math.min(0, p.y + (p.y < -900 ? 52 : 88) * f);
         // petals drawn up in a spiral around them
         if (t < 58)
           for (let i = 0; i < 3; i++) {

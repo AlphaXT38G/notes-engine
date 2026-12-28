@@ -148,7 +148,5 @@ const drawRope = (r, o, M_, al, tint, s) => {
   gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
   gl.drawArrays(gl.TRIANGLES, 0, v.length / 2);
   gl.disableVertexAttribArray(1);
-  gl.useProgram(pr);
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  quads_();
 };

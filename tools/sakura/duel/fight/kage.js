@@ -394,7 +394,7 @@ CH.kage = {
                 SND.chain(1.2);
                 const y = F0 - 900;
                 for (let i = 0; i < 10; i++)
-                  P_("streak", p.x + p.f * rd(300, 1600), y + rd(-50, 50), rd(0.12, 0.3), rd(60, 190), 20, {
+                  P_("streak", p.x + p.f * rnd(300, 1600), y + rnd(-50, 50), rnd(0.12, 0.3), rnd(60, 190), 20, {
                     asp: 3,
                     al: 0.8,
                     rgb: i % 3 ? p.c.glow : "255,255,255"
@@ -754,15 +754,15 @@ CH.kage = {
           ],
           [100, () => stage_("speed", "176,132,255", 0)]
         ),
-      each(p, v, t) {
+      each(p, v, t, f) {
         if (t > 4 && t < 70) {
           const h = at2(p, p.b, p.b.hands.N);
           p.lock = [v.x, F0 + v.y - 880];
         } else p.lock = null;
         if (t >= 48 && t < 82) {
-          v.x += (p.x + p.f * 430 - v.x) * 0.13;
+          v.x = glide_(v.x, p.x + p.f * 430, 0.13, f);
           v.y = -300 * sm01(48, 58, t);
-          P_("leaf", v.x + rd(-200, 200), F0 + v.y - rd(400, 1200), 0.18, rd(200, 460), 200, { al: 0.6 });
+          P_("leaf", v.x + rnd(-200, 200), F0 + v.y - rnd(400, 1200), 0.18, rnd(200, 460), 200, { al: 0.6 });
         }
       }
     },
@@ -849,12 +849,12 @@ CH.kage = {
           ],
           [118, () => {}]
         ),
-      each(p, v, t) {
+      each(p, v, t, f) {
         if (t < 86) {
           v.y = -160 - 1700 * sm01(0, 68, t);
           if (t < 70) p.y = v.y + 120 + Math.sin(t) * 20;
           else p.y = v.y - 560 + 160 * sm01(80, 86, t);
-        } else if (t >= 96 && t < 108) p.y = Math.min(0, p.y + 220);
+        } else if (t >= 96 && t < 108) p.y = Math.min(0, p.y + 440 * f);
       }
     },
     // Kagerō, stronger: there are five of her
@@ -897,7 +897,7 @@ CH.kage = {
               jumpTo(p, m_(p, m).st);
               p.gT = 1;
               k(11);
-              fxSlash(v.x, F0 - 860 + rd(-240, 240), rd(-1.2, 1.2), 1700, i % 2 ? "255,255,255" : p.c.glow, 1.2);
+              fxSlash(v.x, F0 - 860 + rnd(-240, 240), rnd(-1.2, 1.2), 1700, i % 2 ? "255,255,255" : p.c.glow, 1.2);
               hs = Math.max(hs, 4);
               shk = 12;
               SND.steel(0.6);
@@ -980,8 +980,8 @@ CH.kage = {
             (p, v, k) => {
               const a = i * 2.4 + 0.4,
                 r = 2600,
-                x = v.x + rd(-110, 110),
-                y = F0 + v.y - rd(520, 1150);
+                x = v.x + rnd(-110, 110),
+                y = F0 + v.y - rnd(520, 1150);
               scene_.C.push({ a, x, y, X: x + Math.cos(a) * r, Y: y + Math.sin(a) * r * 0.8, t: scene_.t });
               k(7);
               SND.chain(0.8);
@@ -1100,7 +1100,7 @@ const vanish = (p, back) => {
   const y = F0 + p.y - 720;
   smoke_(p.x, y + 300, back ? 6 : 12, 1500, { s: back ? 130 : 190, rgb: "120,92,190", back: 1 });
   for (let i = 0; i < 10; i++)
-    P_("leaf", p.x + rd(-120, 120), y + rd(-500, 500), 0.25, rd(100, 380), 60, { ro: Math.PI / 2, rgb: p.c.glow, al: 0.8 });
+    P_("leaf", p.x + rnd(-120, 120), y + rnd(-500, 500), 0.25, rnd(100, 380), 60, { ro: Math.PI / 2, rgb: p.c.glow, al: 0.8 });
   P_("glow", p.x, y, 0.3, 300, 620, { rgb: p.c.glow, al: 0.8 });
   SND.swish(1);
   noise(0.3, 700, "lowpass", 0.4, 0, 0.8, 0.5);

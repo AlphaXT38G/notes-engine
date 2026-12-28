@@ -1,16 +1,14 @@
 // ── The rules: states, inputs, hits, parries, scenes ──
 const F0 = 1480,
   ARENA = 2100,
-  GRAV = 6400,
-  FR = 1 / 60;
+  GRAV = 6400;
 // a jump: how high, for a fighter whose `jump` is 2400; fast up, a breath at the top, faster down
 const JUMP_H = 1230,
   G_UP = 11800,
   G_TOP = 7200,
   G_DOWN = 13200;
 const airG = p => (p.hop ? GRAV * 1.28 : p.vy < -800 ? G_UP : p.vy < 700 ? G_TOP : G_DOWN);
-const KI_MAX = 300,
-  RANKS = { L: 1, M: 2, H: 3, K: 2 };
+const KI_MAX = 300;
 let me,
   him,
   shots = [],
@@ -102,6 +100,7 @@ const setSt = (p, st, po, bl) => {
   p.st = st;
   p.mv = null;
   p.stT = 0;
+  if (st !== "hit") p.wallT = 0; // a bounce off the wall is owed for this blow only
   if ((po && p.po !== po) || st === "block" || st === "hit") {
     p.po = po;
     play_(p, p.c.po[po], bl);
@@ -166,10 +165,6 @@ const star_ = (x, y, r, rgb, an = 0, l = 0.13) => {
 const line_ = (x, y, an, k, rgb = "255,150,196", l = 0.4) =>
   rgb === SUMI_ ? inkCut(x, y, an, 1150 * k, k, l + 0.15) : fx.push({ x, y, an, k, a: 0, l, c: "line", rgb });
 const ring = (x, y, r, rgb = "255,240,210", l = 0.42, flat = 1) => fx.push({ x, y, r, a: 0, l, c: "ring", rgb, flat });
-const puffs = p => {
-  spk(p.x, p.y + 900, 26, 900, "petal", 200, 300);
-  spk(p.x, p.y + 900, 14, 500, "dust", 100);
-};
 const quake = (p, at, k) => {
   const x = p.x + p.f * at;
   shk = Math.max(shk, k);
@@ -182,11 +177,6 @@ const shoot = (p, o) => {
   shots = shots.filter(q => q.own !== p);
   shots.push({ own: p, x: p.x + p.f * 420, f: p.f, t: 0, life: 1.6, ...o });
   SND.swish(1);
-};
-const trap = (p, d) => {
-  traps = traps.filter(q => q.own !== p);
-  traps.push({ own: p, x: cl(p.x + p.f * d, -ARENA, ARENA), t: 0 });
-  SND.bell();
 };
 const gain = (p, k) => {
   p.ki = Math.min(KI_MAX, p.ki + k);
@@ -349,6 +339,10 @@ const land = (p, o, m, shot) => {
   if (ar && o.s >= ar[0] && o.s <= ar[1] && !m.super && !o.arm) {
     o.arm = true;
     hurt(p, o, m.dmg * 0.7);
+    if (o.hp <= 0) {
+      ko(p, o, m);
+      return true;
+    }
     hs = 6;
     shk = 8;
     spk(cx, cy, 24, 1500, "hot", 100);
@@ -368,6 +362,10 @@ const land = (p, o, m, shot) => {
     SND.steel(big ? 1 : 0.65);
     P_("arc", o.x + o.f * 120, y, 0.24, big ? 330 : 240, big ? 470 : 350, { rgb: o.c.glow, ro: o.f > 0 ? 0 : Math.PI, e: 0.3 });
     if (m.rank > 3 || poor) hurt(p, o, m.dmg * 0.12, 1);
+    if (o.hp <= 0) {
+      ko(p, o, m);
+      return true;
+    }
     gain(p, 6);
     gain(o, 4);
     o.push = dir * (big ? 1150 : 720);
@@ -389,6 +387,7 @@ const land = (p, o, m, shot) => {
   // it hurts
   const counter = p.combo === 0 && (p.duckT > 0 || (o.mv && !o.mv.counter && o.s < o.mv.st + (o.mv.ac || 0) && o.y === 0));
   p.duckT = 0;
+  o.free = 0;
   p.combo++;
   p.cdT = 0;
   const d = hurt(p, o, m.dmg * (counter ? 1.2 : 1));
@@ -415,7 +414,7 @@ const land = (p, o, m, shot) => {
   if (o === me) washIt("190,0,30", 0.16);
   if (
     m.cine &&
-    (shot ? o.y === 0 && !me.ts && !him.ts : p.mv === m) &&
+    (shot ? o.y === 0 && !me.ts && !him.ts : p.mv === (m.of || m)) &&
     (!m.multi || (m.last && m.last.stage)) &&
     p.c.scenes &&
     p.c.scenes[m.cine]
@@ -451,8 +450,8 @@ const land = (p, o, m, shot) => {
   } else {
     setSt(o, "hit", o.low && o.st === "crouch" ? "hitC" : m.low || m.kick ? "hitL" : "hitH", 2);
     o.stunT = st;
+    o.wallT = m.wall ? 1 : 0;
     if (m.wall) {
-      o.wallT = 1;
       o.stunT = Math.max(st, 34);
     }
   }
@@ -538,7 +537,7 @@ const ko = (p, o, m) => {
   if (last && phase === "fight" && !scene_ && mode !== "train") {
     phase = "finish";
     pt = 0;
-    o.y = 0;
+    o.y = o.vy = o.vx = 0;
     setSt(o, "dizzy", "stun", 4);
     hs = 16;
     slowF = 0.6;
@@ -556,7 +555,8 @@ const ko = (p, o, m) => {
   endRound(p, o, m);
 };
 let wonBy = null;
-const endRound = (p, o, m) => {
+// fly: false for one who is already on the ground, or whom nobody touched
+const endRound = (p, o, m, fly = true) => {
   if (phase === "ko") return;
   phase = "ko";
   pt = 0;
@@ -572,7 +572,7 @@ const endRound = (p, o, m) => {
   SND.drum(1.3);
   SND.steel();
   UI.koName(p);
-  if (!scene_) {
+  if (!scene_ && fly) {
     o.vy = -1500;
     o.y = Math.min(o.y, -2);
     o.vx = p.f * 780;
@@ -600,6 +600,7 @@ const evade = p => {
   setSt(p, "evade", "evade", 1);
   p.inv = 0.6;
   p.flurry = 1.9;
+  traps = traps.filter(q => q.own !== o); // the trap he has just dodged will not wait for him
   o.ts = 2.3;
   o.tk = 0.085;
   slowF = 0.34;
@@ -856,7 +857,7 @@ const control = (p, c, d) => {
     if (p.held) {
       p.ki = Math.max(0, p.ki - d * 70);
     }
-    if (p.stT > (p.held && p.ki > 0 ? 60 : 20)) {
+    if (p.stT > (p.held && p.ki > 0 ? 26 : 20)) {
       setSt(p, "idle", "stand", 5);
       p.cd = 0.05;
     }
@@ -1131,11 +1132,14 @@ const stepF = (p, d, t) => {
         p.y = 0;
         p.vy = 0;
         p.vx = 0;
-        p.fell = true;
-        act(p, "fall", 2);
-        p.po = "lie";
-        SND.drum(0.5);
-        spk(p.x, F0, 24, 700, "dust", 160);
+        // (only one who was falling lies down: a scene may hold him in the air for its own reasons)
+        if (p.anim === p.c.po.fly) {
+          p.fell = true;
+          act(p, "fall", 2);
+          p.po = "lie";
+          SND.drum(0.5);
+          spk(p.x, F0, 24, 700, "dust", 160);
+        }
       }
     }
     p.x = cl(p.x, -ARENA - 300, ARENA + 300);
@@ -1296,7 +1300,9 @@ const stepF = (p, d, t) => {
       o.x -= Math.sign(p.x) * Math.abs(p.push) * d * 0.8;
     }
   }
-  p.x = cl(p.x, -ARENA, ARENA);
+  // left outside by a scene, he is brought back over a few images, never in one jump
+  const rim = Math.abs(p.x) - ARENA;
+  if (rim > 0) p.x -= Math.sign(p.x) * (rim > 40 ? Math.min(rim, 2600 * d) : rim);
 };
 const stepMove = (p, m, was, d) => {
   const o = other(p),
@@ -1341,7 +1347,7 @@ const stepMove = (p, m, was, d) => {
       i = p.hits;
     if (i < n && s >= m.st + i * (m.gap || 0) && touches(p, o, m)) {
       let h = m;
-      if (m.multi && i === n - 1 && m.last) h = { ...m, ...m.last };
+      if (m.multi && i === n - 1 && m.last) h = { ...m, ...m.last, of: m };
       else if (m.multi && i < n - 1) h = { ...m, launch: m.launch && -900, kd: 0, big: 0 };
       if (m.super) {
         if (o.ts) o.ts = 0;
@@ -1349,10 +1355,10 @@ const stepMove = (p, m, was, d) => {
           p.hits++;
           p.touched = true;
           if (o.st === "hit" || o.st === "juggle" || phase === "finish") {
-            if (phase === "fight" || phase === "ko") {
-              o.y = 0;
-              o.vy = 0;
-              if (phase === "fight") startScene(p, "super");
+            // (killed by the first blow: he falls as anybody)
+            if (phase === "fight") {
+              o.y = o.vy = 0;
+              startScene(p, "super");
             }
           }
         }

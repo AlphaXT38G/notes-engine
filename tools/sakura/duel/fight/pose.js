@@ -292,10 +292,12 @@ const skel = R => {
       return [555 - q[k + "x"] - px * Math.min(1, Math.abs(r) * 4), 1480 - d - q[k + "y"]];
     };
     const T = { L: foot("L"), R: foot("R") };
-    let drop = 0;
+    let drop = 0,
+      stood = 0;
     for (const k of ["L", "R"]) {
       const g = I[k],
         on = (1 - q[k + "k"]) * cl(1 - q[k + "y"] / 60);
+      stood = Math.max(stood, on);
       if (on > 0) {
         const A = hip(k),
           r = (g.l1 + g.l2) * 0.998,
@@ -364,11 +366,28 @@ const skel = R => {
     ho = armed ? lo - g.r2 + cl(rel, -1.15, 1.15) : want;
     if (q.Sk > 0 && J.saya) ho += wrap(turnOf(b.SAYA) - ho) * q.Sk;
     b.SH = turned(E, g.c, ho, q.Sz);
-    const G = ap(b.SH, ...HG),
-      bl = armed ? tw : J.saya ? turnOf(b.SAYA) + A0 : turnOf(b.SH) + HA;
-    b.HILT = armed ? turned(G, GRIP, tw - A0) : J.saya ? b.SAYA : b.SH;
+    const G = ap(b.SH, ...HG);
+    let bl = armed ? tw : J.saya ? turnOf(b.SAYA) + A0 : turnOf(b.SH) + HA;
     const g0 = armed ? G : J.saya ? ap(b.SAYA, ...GRIP) : G;
-    b.BLADE = b.blade = mul(mul(tr(g0[0], g0[1]), ro(bl)), tr(q.wg, 0));
+    let slip = 0;
+    // a pole longer than he is tall never goes through the ground: it slides in his hand, then it is held flatter
+    if (armed && F.weapon.deep !== undefined && stood > 0) {
+      const { tip, butt, deep, slide } = F.weapon,
+        end = Math.sin(tw) > 0 ? tip[0] : butt,
+        low = G[1] + Math.sin(tw) * (end + q.wg) - 1480 - deep;
+      if (low > 0 && Math.sin(tw)) {
+        slip = cl(-low / Math.sin(tw), -slide, slide);
+        const left = G[1] + Math.sin(tw) * (end + q.wg + slip) - 1480 - deep;
+        if (left > 1) {
+          const s = cl((1480 + deep - G[1]) / Math.abs(end + q.wg + slip), 0, 1) * (end > 0 ? 1 : -1),
+            to = Math.cos(tw) < 0 ? Math.PI - Math.asin(s) : Math.asin(s);
+          bl += wrap(to - bl) * stood;
+        }
+        slip *= stood;
+      }
+    }
+    b.HILT = armed ? turned(G, GRIP, bl - A0) : J.saya ? b.SAYA : b.SH;
+    b.BLADE = b.blade = mul(mul(tr(g0[0], g0[1]), ro(bl)), tr(q.wg + slip, 0));
     // the back arm: free, on the weapon (nearer the other hand if it cannot reach), or on its anchor
     const gn = I.N,
       B = sh("N", -1);

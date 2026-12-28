@@ -160,12 +160,12 @@ CH.goriki = {
       const x = p.x + p.f * at;
       fxGround(x, 0.9);
       for (let i = 0; i < 16; i++)
-        P_("rock", x + rd(-160, 160), F0 - 20, rd(0.5, 1.1), rd(50, 130), 40, {
-          vx: p.f * rd(200, 1800),
-          vy: -rd(1200, 3600),
+        P_("rock", x + rnd(-160, 160), F0 - 20, rnd(0.5, 1.1), rnd(50, 130), 40, {
+          vx: p.f * rnd(200, 1800),
+          vy: -rnd(1200, 3600),
           g: 6200,
           add: 0,
-          vr: rd(-9, 9),
+          vr: rnd(-9, 9),
           floor: 1
         });
       smoke_(x, F0 - 30, 14, 1900, { s: 150, up: 600 });
@@ -965,12 +965,12 @@ CH.goriki = {
               P_("crack", v.x, F0 + 14, 2.4, 240, 760, { flat: 0.2, add: 0, fade: 4, back: 1, e: 0.2 });
               hs = Math.max(hs, 5);
               for (let j = 0; j < 9; j++)
-                P_("rock", v.x + rd(-200, 200), F0 - 30, rd(0.5, 1.2), rd(50, 140), 30, {
-                  vx: rd(-1200, 1200),
-                  vy: -rd(1400, 3800),
+                P_("rock", v.x + rnd(-200, 200), F0 - 30, rnd(0.5, 1.2), rnd(50, 140), 30, {
+                  vx: rnd(-1200, 1200),
+                  vy: -rnd(1400, 3800),
                   g: 6400,
                   add: 0,
-                  vr: rd(-9, 9)
+                  vr: rnd(-9, 9)
                 });
               v.flash = 1;
             }
@@ -1016,7 +1016,7 @@ CH.goriki = {
           [164, () => {}]
         );
       },
-      each(p, v, t) {
+      each(p, v, t, f) {
         const T = [34, 48, 60, 71, 81];
         if (t < 28) {
           const u = sm01(2, 14, t);
@@ -1038,7 +1038,7 @@ CH.goriki = {
         }
         if (t >= 92 && t < 128) {
           const u = (t - 92) / 36;
-          v.x += (p.x + p.f * 820 - v.x) * 0.14;
+          v.x = glide_(v.x, p.x + p.f * 820, 0.14, f);
           v.y = -Math.sin(u * Math.PI * 0.86) * 2100;
           v.vy = 0;
           if (p.s > 18 && t > 100) p.s = 18;
@@ -1084,7 +1084,7 @@ CH.goriki = {
               quake(p, (x - p.x) * p.f, 20 + i * 4);
               SND.fire(0.5);
               for (let j = 0; j < 12; j++)
-                P_("flame", x + rd(-120, 120), F0, rd(0.4, 0.9), rd(120, 230), 30, { vy: -rd(1400, 4200), rgb: "255,130,50", al: 0.9 });
+                P_("flame", x + rnd(-120, 120), F0, rnd(0.4, 0.9), rnd(120, 230), 30, { vy: -rnd(1400, 4200), rgb: "255,130,50", al: 0.9 });
             }
           ]),
           [
@@ -1093,11 +1093,11 @@ CH.goriki = {
               act(v, "fly", 3);
               look_(v, () => -v.y + 640, 2000, 8);
               for (let i = 0; i < 22; i++)
-                P_("rock", v.x + rd(-620, 620), F0 - rd(0, 120), rd(1, 1.6), rd(60, 210), 50, {
-                  vy: -rd(500, 1900),
+                P_("rock", v.x + rnd(-620, 620), F0 - rnd(0, 120), rnd(1, 1.6), rnd(60, 210), 50, {
+                  vy: -rnd(500, 1900),
                   g: 300,
                   add: 0,
-                  vr: rd(-3, 3)
+                  vr: rnd(-3, 3)
                 });
               SND.wind();
               slow_(0.3, 0.6);
@@ -1110,8 +1110,8 @@ CH.goriki = {
               const x = v.x;
               v.ts = 0;
               for (let i = 0; i < 70; i++)
-                P_("flame", x + rd(-260, 260), F0 - rd(0, 2600), rd(0.4, 1), rd(180, 420), 40, {
-                  vy: -rd(1800, 5600),
+                P_("flame", x + rnd(-260, 260), F0 - rnd(0, 2600), rnd(0.4, 1), rnd(180, 420), 40, {
+                  vy: -rnd(1800, 5600),
                   rgb: i % 3 ? "255,110,40" : "255,220,130",
                   al: 0.9
                 });
@@ -1211,7 +1211,7 @@ CH.goriki = {
           [132, () => stage_("speed", "255,84,70", 0)],
           [138, () => {}]
         ),
-      each(p, v, t) {
+      each(p, v, t, f) {
         if (t < 88) {
           const u = t / 88,
             a = t * 0.34 + t * t * 0.0021;
@@ -1220,20 +1220,20 @@ CH.goriki = {
           p.y = 0;
           if (p.s > 42) jumpTo(p, 14);
           for (let i = 0; i < 3; i++) {
-            const h = rd(0, 2300),
+            const h = rnd(0, 2300),
               r = 300 + h * 0.32,
-              b = rd(0, TAU);
-            P_("streak", p.x + Math.cos(b) * r, F0 - h, 0.22, rd(120, 360), 30, {
+              b = rnd(0, TAU);
+            P_("streak", p.x + Math.cos(b) * r, F0 - h, 0.22, rnd(120, 360), 30, {
               asp: 3,
               al: 0.6,
               rgb: i ? "200,205,255" : p.c.glow,
               back: Math.sin(b) < 0
             });
           }
-          if (Math.random() < 0.5) smoke_(p.x + rd(-300, 300), F0 - 10, 1, 1400, { flat: 1, s: 130 });
+          if (Math.random() < 0.5) smoke_(p.x + rnd(-300, 300), F0 - 10, 1, 1400, { flat: 1, s: 130 });
         } else if (t < 104) {
-          v.x += (p.x + p.f * 900 - v.x) * 0.2;
-          v.y += (-620 - v.y) * 0.12;
+          v.x = glide_(v.x, p.x + p.f * 900, 0.2, f);
+          v.y = glide_(v.y, -620, 0.12, f);
           v.vy = 0;
           if (p.s > 18) p.s = 18;
         }
@@ -1334,27 +1334,27 @@ CH.goriki = {
               quake(p, (v.x - p.x) * p.f, 46);
               crash_(p, v.x, F0 - 80, 0.9, { hs: 12, n: 4 });
               for (let i = 0; i < 18; i++)
-                P_("rock", v.x + rd(-260, 260), F0 - 20, rd(0.6, 1.3), rd(50, 150), 30, {
-                  vx: rd(-1700, 1700),
-                  vy: -rd(1600, 4600),
+                P_("rock", v.x + rnd(-260, 260), F0 - 20, rnd(0.6, 1.3), rnd(50, 150), 30, {
+                  vx: rnd(-1700, 1700),
+                  vy: -rnd(1600, 4600),
                   g: 6400,
                   add: 0,
-                  vr: rd(-9, 9)
+                  vr: rnd(-9, 9)
                 });
             }
           ],
           [166, () => {}]
         ),
-      each(p, v, t) {
+      each(p, v, t, f) {
         if (t >= 14 && t < 44) {
           const u = (t - 14) / 30;
-          v.x += p.f * 60 * (1 - u);
+          v.x += p.f * 120 * (1 - u) * f;
           v.y = -200 - 6800 * u;
           scene_.top = v.y;
           v.vy = 0;
           for (let i = 0; i < 2; i++) smoke_(v.x, F0 + v.y - 600, 1, 200, { s: 130 });
         } else if (t >= 44 && t < 78) {
-          v.y -= 26;
+          v.y -= 52 * f;
           v.vy = 0;
           scene_.top = v.y + 400;
           v.q.rot -= 0;
@@ -1441,8 +1441,8 @@ CH.goriki = {
               v.tk = 0.4;
               act(v, i % 2 ? "hitH" : "hitL", 1);
               v.flash = 1;
-              const y = F0 - 760 + rd(-160, 160);
-              star_(v.x - p.f * 60, y, 250 + i * 14, p.c.core, rd(0, 3));
+              const y = F0 - 760 + rnd(-160, 160);
+              star_(v.x - p.f * 60, y, 250 + i * 14, p.c.core, rnd(0, 3));
               sparks_(v.x, y, 12, 4200, p.c.glow, { an: p.f > 0 ? 0 : Math.PI, sp: 0.7 });
               shk = Math.max(shk, 14 + i * 2);
               SND.fire(0.4);
@@ -1493,12 +1493,12 @@ CH.goriki = {
               stage_("burst", "255,84,40");
               look_("mid", 1000, 2900, 14);
               for (let i = 0; i < 24; i++)
-                P_("rock", x + rd(-420, 420), F0 - 20, rd(0.7, 1.5), rd(60, 190), 36, {
-                  vx: rd(-2200, 2200),
-                  vy: -rd(1800, 5400),
+                P_("rock", x + rnd(-420, 420), F0 - 20, rnd(0.7, 1.5), rnd(60, 190), 36, {
+                  vx: rnd(-2200, 2200),
+                  vy: -rnd(1800, 5400),
                   g: 6200,
                   add: 0,
-                  vr: rd(-9, 9)
+                  vr: rnd(-9, 9)
                 });
             }
           ],
@@ -1512,7 +1512,7 @@ CH.goriki = {
           ],
           [168, () => {}]
         ),
-      each(p, v, t) {
+      each(p, v, t, f) {
         const M = mouthOf(p);
         if (t < 40) {
           inhale_(p, 3, 1.25);
@@ -1523,7 +1523,7 @@ CH.goriki = {
             thin = scene_.thin ? 1 - sm01(96, 101, t) : 1;
           openBeam(p, 1, (1.1 + 0.9 * Math.min(1, u)) * Math.max(0.07, thin));
           if (t < 96) {
-            v.x = cl(v.x + p.f * 4.6, -ARENA, ARENA);
+            v.x = cl(v.x + p.f * 9.2 * f, -ARENA, ARENA);
             v.y = 0;
             shk = Math.max(shk, 9);
           }
@@ -1618,7 +1618,7 @@ CH.goriki = {
             (p, v, k) => {
               k(14);
               act(v, "fly", 1);
-              pillar(v.x + rd(-160, 160), 1.2);
+              pillar(v.x + rnd(-160, 160), 1.2);
               SND.fire(0.8);
               shk = Math.max(shk, 14);
             }
@@ -1663,12 +1663,12 @@ CH.goriki = {
               look_("mid", 900, 3000, 14);
               for (let i = -5; i <= 5; i++) if (i) pillar(v.x + i * 340, 1.1, Math.abs(i) * 0.05);
               for (let i = 0; i < 40; i++)
-                P_("rock", v.x + rd(-900, 900), F0 - 20, rd(0.8, 1.7), rd(70, 260), 40, {
-                  vx: rd(-2600, 2600),
-                  vy: -rd(2000, 6400),
+                P_("rock", v.x + rnd(-900, 900), F0 - 20, rnd(0.8, 1.7), rnd(70, 260), 40, {
+                  vx: rnd(-2600, 2600),
+                  vy: -rnd(2000, 6400),
                   g: 6200,
                   add: 0,
-                  vr: rd(-9, 9)
+                  vr: rnd(-9, 9)
                 });
             }
           ],
@@ -1721,12 +1721,12 @@ CH.goriki = {
 // a pillar of fire out of the ground; a crack in the earth, lit from below
 const pillar = (x, k, w8 = 0) => {
   for (let i = 0; i < 38 * k; i++)
-    P_("flame", x + rd(-110, 110) * k, F0 - rd(0, 500), rd(0.45, 0.95), rd(130, 300) * k, 40, {
-      vy: -rd(2600, 6400) * k,
+    P_("flame", x + rnd(-110, 110) * k, F0 - rnd(0, 500), rnd(0.45, 0.95), rnd(130, 300) * k, 40, {
+      vy: -rnd(2600, 6400) * k,
       drag: 1.2,
       rgb: i % 4 ? "255,96,40" : "255,214,120",
       al: 0.9,
-      w8: w8 + rd(0, 0.12)
+      w8: w8 + rnd(0, 0.12)
     });
   P_("shock", x, F0 - 20, 0.45, 80, 620 * k, { flat: 0.24, rgb: "255,130,50", w8 });
   SND.fire(0.6);

@@ -22,9 +22,9 @@ const fit = () => {
 addEventListener("resize", () => fit());
 // slower than the screen for a while: fewer points, never a slower fight. Before the picture is drawn: a new size empties it
 const keepUp = raw => {
-  if (raw > 0.2 || phase === "pick") return;
+  if (phase === "pick") return;
   frN++;
-  frT += raw;
+  frT += Math.min(raw, 0.2);
   if (frN >= 50) {
     const ms = (frT / frN) * 1000;
     // three steps down, then judged once: if they changed nothing (a screen at 30 Hz), sharp again for good
@@ -44,6 +44,14 @@ const keepUp = raw => {
     } else slowN = 0;
     frN = frT = 0;
   }
+};
+// a computer that was busy a while is given its sharpness back at the next fight: three times at most
+let again_ = 3;
+const sharpAgain = () => {
+  if (Qk >= 1 || again_-- <= 0) return;
+  Qk = 1;
+  slowMs = slowN = frN = frT = 0;
+  fit();
 };
 const picture = (t, dt, d) => {
   const W = cv.width,
@@ -111,7 +119,7 @@ const picture = (t, dt, d) => {
   gl.uniform1f(U.wind, wind);
   gl.uniform1f(U.gust, 0);
   gl.uniform1f(U.N, 0);
-  if (!far) backdrop(W, H);
+  if (!far && place === "sakura") backdrop(W, H);
   post.pale = scene_ && scene_.bg && scene_.p.c.brush ? 0.1 : scene_ && scene_.bg && scene_.bg.k === "moon" ? 0.3 : 1;
   post.base = (scene_ && scene_.name !== "throw") || cine ? 0.6 : me.flurry > 0 || him.flurry > 0 ? 0.35 : 0;
   post.to = me.flurry > 0 || him.flurry > 0 ? 0.62 : 1;
@@ -122,7 +130,8 @@ const picture = (t, dt, d) => {
   PXV.fb = through ? FX_.buf.A.f : null;
   gl.viewport(0, 0, W, H);
   // the night, plane after plane (scene/): the clouds, the mountains, the pagoda on its rock before the moon, the great tree
-  if (inkT < 0.99) {
+  if (inkT < 0.99 && place !== "sakura") drawPlace(place, W, H, gy, par, 1);
+  else if (inkT < 0.99) {
     const bs = Math.max(W * 1.12, H * 1.42) / 1536,
       bx = (k, x) => W / 2 - x * bs + par * k,
       by = y => gy - y * bs;
@@ -148,12 +157,16 @@ const picture = (t, dt, d) => {
   const gs = Math.max(1.1 * q, (H - gy) / 205),
     gw = 1536 * gs,
     k0 = Math.floor((-W / 2 - par) / gw) - 1;
-  if (inkT < 0.99)
-    for (let i = k0; i < k0 + Math.ceil(W / gw) + 3; i++)
-      draw(X.ground, [gs, 0, W / 2 + par + i * gw + sx, 0, gs, gy - 90 * gs + sy], 1536, 300, 2, {
-        m: P.ground,
-        al: 1 - Math.max(inkT, dim * 0.55, bgA * (bgNow && bgNow.k === "lcd" ? 1 : 0.86))
-      });
+  if (inkT < 0.99) {
+    // a staged move that goes to another place takes its ground too
+    const to = bgNow && PLACES[bgNow.k] && placeT[bgNow.k] && bgNow.k !== place ? bgNow.k : null,
+      here = bgNow && PLACES[bgNow.k] ? (to ? bgA : 0) : bgA * (bgNow && bgNow.k === "lcd" ? 1 : 0.86);
+    for (let i = k0; i < k0 + Math.ceil(W / gw) + 3; i++) {
+      const m = [gs, 0, W / 2 + par + i * gw + sx, 0, gs, gy - 90 * gs + sy];
+      drawGround(place, m, 1 - Math.max(inkT, dim * 0.55, here));
+      if (to) drawGround(to, m, bgA * (1 - Math.max(inkT, dim * 0.55)));
+    }
+  }
   if (inkT > 0.01) draw(X.dark, [W / 4, 0, 0, 0, H / 4, gy + 6 * q + sy], 4, 4, 0, { al: inkT, far: 0.001 });
   // shadows, then the two of them
   const wh = imp > 0 ? (imp > 3 ? 1 : 2) : 0,
@@ -259,6 +272,7 @@ const picture = (t, dt, d) => {
         if (!wh) {
           fxAura(p, fdt, p.flurry > 0 ? "150,205,255" : p.c.glow, Math.min(1, p.aura * 2));
           gl.blendFunc(gl.ONE, gl.ONE);
+          lit = true;
           const u = Math.min(1, p.aura * 2.5);
           for (let i = 0; i < 3; i++) {
             const z = 1.02 + 0.026 * i + 0.012 * Math.sin(t * 31 + i * 2);
@@ -267,6 +281,7 @@ const picture = (t, dt, d) => {
               1
             ]);
           }
+          lit = false;
           gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         }
       }
@@ -389,7 +404,7 @@ const over = (t, dt, W, H, view, q, wh) => {
         o2.lineTo(b.a[0] * r + b.p[0] * k, b.a[1] * r + b.p[1] * k);
         o2.fill();
       }
-    if ((p.mv && p.mv.counter && p.s > p.mv.counter[0] && p.s < p.mv.counter[1]) || (p.st === "parry" && p.stT < (p.held ? 99 : 11))) {
+    if ((p.mv && p.mv.counter && p.s > p.mv.counter[0] && p.s < p.mv.counter[1]) || (p.st === "parry" && p.stT < (p.held ? 22 : 11))) {
       o2.strokeStyle = `rgba(${p.c.glow},.75)`;
       o2.lineWidth = 9;
       o2.beginPath();
@@ -579,26 +594,8 @@ const over = (t, dt, W, H, view, q, wh) => {
   }
   rhythm(t, on);
   const w2 = ov.width,
-    h2 = ov.height,
-    n = innerWidth < 760 ? 22 : 40;
-  for (let i = 0; i < n; i++) {
-    const s = petals[i];
-    s.x -= (dt * (0.03 + s.v * 0.03) * s.z * 1.6 * H) / W;
-    s.y += dt * (0.03 + s.v * 0.03) * s.z;
-    if (s.x < -0.03 || s.y > 1.03) {
-      s.y = s.y > 1.03 ? -0.03 : Math.random() * 0.7;
-      s.x = s.x < -0.03 ? 1.03 : Math.random() * 1.2;
-    }
-    const z = (((5 + s.z * 6) * h2) / 810) * 0.85,
-      a = t * (0.6 + s.v) + s.p,
-      f = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.5 + s.p)),
-      c = Math.cos(a),
-      n_ = Math.sin(a);
-    o2.setTransform(c, n_, -n_ * f, c * f, s.x * w2, s.y * h2);
-    o2.globalAlpha = 1 - dim * 0.6;
-    o2.drawImage(PET[s.c], -z, -z * 0.75, z * 2, z * 1.5);
-  }
-  o2.globalAlpha = 1;
+    h2 = ov.height;
+  drawAir(o2, t, dt, W, H, w2, h2);
   o2.setTransform(1, 0, 0, 1, 0, 0);
   if (wash_ > 0.012) {
     o2.fillStyle = `rgba(${washRGB},${wash_})`;
