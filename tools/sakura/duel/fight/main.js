@@ -24,7 +24,6 @@ const reset4 = () => {
 const begin4 = async to => {
   const at = to || nextPlace();
   if (at !== place) {
-    if (at !== "sakura" && !placeT[at]) pop(big, "Loading…", 1500);
     const n = ++begun;
     await goPlace(at);
     if (n !== begun) return;
@@ -46,8 +45,7 @@ const start4 = () => {
   // a staged move may go to its fighter's own country
   leavePlaces([place, me.c.place, him.c.place]);
   for (const p of [me, him]) if (p.c.place) bringPlace(p.c.place);
-  LS.name.textContent = me.c.name;
-  RS.name.textContent = him.c.name;
+  openFight();
   LS.v = {};
   RS.v = {};
   LS.show = RS.show = 1;
@@ -75,36 +73,7 @@ const newRound = first => {
     if (!first) setSt(p, "idle", "stand", 1);
   }
   SND.steel(0.4);
-  pop(big, mode === "train" ? "Training" : me.wins && him.wins ? "Final round" : "Round " + round, 1100);
-};
-const result = () => {
-  phase = "over";
-  const w = me.wins > him.wins;
-  if (w) tell("won");
-  const next = () => {
-    foe = ladder.shift();
-    begin4();
-  };
-  if (mode === "tour" && w && ladder.length)
-    menu4("Victory", `${him.c.name} bows. Next: ${CH[ladder[0]].name}.`, [
-      ["Next fight", next],
-      ["Choose another", toPick]
-    ]);
-  else
-    menu4(w ? (mode === "tour" ? "All of them have fallen" : "Victory") : "Defeat", w ? `${him.c.name} bows.` : `${him.c.name} wins.`, [
-      [
-        "Rematch",
-        () => {
-          if (mode === "tour" && w) {
-            ladder = IDS.filter(i => i !== mine);
-            foe = ladder.shift();
-          }
-          begin4();
-        }
-      ],
-      ["Moves", () => moves(mine, result)],
-      ["Choose another", toPick]
-    ]);
+  pop(big, roundName(), 1100);
 };
 const update = (dt, t) => {
   inT += dt;
@@ -118,6 +87,10 @@ const update = (dt, t) => {
   dim += ((cine ? 0.9 : dimT) - dim) * Math.min(1, dt * (cine || dimT > dim ? 14 : 5));
   inkT += (ink - inkT) * Math.min(1, dt * (ink ? 16 : 4));
   const c = phase === "pick" ? { dir: 0 } : read();
+  // the final blow has fallen: any key, any touch goes to its end
+  const any = c.cmd || hurry;
+  hurry = false;
+  if (scene_ && any && scene_.name === "finish" && scene_.t > 212) scene_.t = scene_.len;
   // during a staged move his keys keep the beat
   // a throw can be escaped once it is seen: until he is lifted
   if (scene_ && c.cmd && c.cmd.id === "throw" && scene_.v === me && scene_.name === "throw" && scene_.t <= 12) {
@@ -169,6 +142,7 @@ const update = (dt, t) => {
       else if (window.BOT) a = thinks(me, ai2, h);
       if (mode !== "train") {
         if (!scene_ && !(me.flurry > 0 || him.flurry > 0)) timer -= h;
+        tally.t += h;
         if (timer <= 0) {
           timer = 0;
           const k = me.hp / me.max - him.hp / him.max;
@@ -242,12 +216,15 @@ const update = (dt, t) => {
     if (pt > 1.4 && free(W) && W.y === 0) {
       setSt(W, "win", W.c.saya ? "noto" : "win", 10);
     }
-    if (pt > 3.1) {
+    // the fight is won: its end is not made to wait, and a key brings it at once
+    const last = mode !== "train" && (me.wins > 1 || him.wins > 1);
+    if (pt > (last ? 2.1 : 2.8) || (any && pt > (last ? 1.4 : 1.9))) {
+      rounds.push(W === me);
       if (mode === "train") {
         newRound(true);
         me.wins = him.wins = 0;
         UI.marks();
-      } else if (me.wins > 1 || him.wins > 1) result();
+      } else if (last) result();
       else {
         round++;
         newRound(false);
@@ -399,7 +376,7 @@ GAMES.profil = {
     Qk = 1;
     hud.hidden = pad.hidden = fin.hidden = panel.hidden = tips.hidden = true;
     pickE.hidden = false;
-    pickE.innerHTML = "<h2>Loading…</h2>";
+    pickE.innerHTML = MENUS.loading;
     return prep().then(() => {
       if (!opened) return;
       fit();
@@ -438,25 +415,16 @@ GAMES.profil = {
       else if (KEYS[c]) held[KEYS[c]] = false;
       return;
     }
-    let a = KEYS[c];
-    if (phase === "pick" && /^Arrow(Left|Right)$/.test(c)) a = c.slice(5).toLowerCase();
+    const a = KEYS[c];
+    if (inMenu()) {
+      if (d) menuKey(c, a);
+      return;
+    }
     if (a === "pause") {
       if (d) pause();
       return;
     }
     if (!a) return;
-    if (phase === "pick" && d) {
-      if (panel.hidden && (a === "left" || a === "right")) {
-        let i = IDS.indexOf(turn ? foe : mine);
-        do i = (i + (a === "left" ? IDS.length - 1 : 1)) % IDS.length;
-        while (!looks[IDS[i]]);
-        if (turn) foe = IDS[i];
-        else mine = IDS[i];
-        pose2(turn);
-        showPick();
-      }
-      return;
-    }
     onKey(a, d);
   },
   state: () =>

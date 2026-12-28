@@ -86,6 +86,17 @@ class Element {
   focus() {}
   blur() {}
   remove() {}
+  contains() {
+    return false;
+  }
+  insertBefore(e) {
+    this.append(e);
+    return e;
+  }
+  removeChild(e) {
+    this.children = this.children.filter(c => c !== e);
+    return e;
+  }
   closest() {
     return null;
   }

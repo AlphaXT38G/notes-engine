@@ -158,6 +158,7 @@ Pillow) as `notes_engine/site/duel/`, which is never edited by hand. Its files, 
 | `marks.js` | what stays a while: crystals of frost on a body (three and he is ice), things standing on the ground (`stand_`: ice, plants) |
 | `engine.js` | the rules: blows, guard (stepping back holds it), parry, perfect dodge, combos, shots, traps, the computer's play |
 | `scenes.js` | the staged moves: the camera, the backdrops, the beats on which a key hits harder; the throw, the flurry after a perfect dodge, the final blow |
+| `sheets.js` | the HTML of the menus: choosing, the places, Moves, Keys, Pause, the result |
 | `hud.js` | what is on the screen around the fight: bars, words, the count of blows (`window.UI`, what the rules say to the screen) |
 | `input.js` | keyboard (each key can be changed, menu `Keys`, remembered), gamepad, touch, and `read()`, which turns them into commands |
 | `menus.js` | choosing a fighter, his moves, one's keys, the pause; what the opponent does in training |

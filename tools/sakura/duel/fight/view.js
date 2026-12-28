@@ -72,8 +72,14 @@ const picture = (t, dt, d) => {
   } else if (scene_ && scene_.name !== "finish") z *= hi > 700 ? 1 : 1.1;
   else if (me.flurry > 0 || him.flurry > 0) z *= 1.16;
   if (pick) {
-    v = Math.min(H / 2750, W / (tall ? 2050 : 3400));
-    tx = 0;
+    // he stands on his side of the screen, the menu on the other; on an upright phone, above it
+    const p = turn ? him : me;
+    v = Math.min(H / (tall ? 3250 : 1950), W / (tall ? 1620 : 2700));
+    tx = p.x + (tall ? 0 : p.f * 0.31 * (W / v));
+  } else if (phase === "over" && !tall) {
+    // at the end, the winner beside the result (menus.js: the sheet hangs on the other side)
+    const w = me.wins > him.wins ? me : him;
+    tx -= (Math.sign(w.x - other(w).x) * 0.17 * W) / v;
   }
   // a super opens on his face
   const face_ =
@@ -105,7 +111,7 @@ const picture = (t, dt, d) => {
   const V = cam.v,
     lim = Math.max(0, ARENA + 520 - W / 2 / V);
   if (!L) cam.x = cl(cam.x, -lim, lim);
-  const gy0 = H * (pick ? (tall ? 0.56 : 0.62) : tall ? 0.68 : 0.87) + hi * V * 0.07,
+  const gy0 = H * (pick ? (tall ? 0.45 : 0.93) : tall ? (phase === "over" ? 0.4 : 0.68) : 0.87) + hi * V * 0.07,
     gy = lerp(gy0, H / 2 + cam.ly * V, cam.lk),
     sx = Math.sin(t * 71) * shk * q * 0.8,
     sy = Math.cos(t * 83) * shk * q * 0.8,

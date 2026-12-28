@@ -5376,7 +5376,6 @@ stars: [2, 4, 5],
 weapon: { tip: [160, -332], near: [262, -60] },
 chain: 1,
 spin: 21,
-faceY: 20,
 S: { y: -176, p: 14, l: 20, n: -4, tw: -0.1, Su: -62, Sf: 74, w: 38, Nu: 104, Nf: 14, Lx: 190, Rx: -215, Rr: -34, ca: 0, cr: 225, cs: 1 },
 C: { y: -400, p: 20, l: 34, n: 2, Su: -44, Sf: 60, w: 26, Nu: 110, Nf: 12, Lx: 215, Rx: -190, Rr: -44, cr: 205 },
 AIR: { l: 14, p: 6, Lh: -30, Ln: 88, Rh: -100, Rn: 70, Lr: -24, Rr: -50, cs: 1 },
@@ -6624,8 +6623,6 @@ blunt: 1,
 leg: 0.86,
 lie: -160,
 lieW: -176,
-face: 0.72,
-faceY: 30,
 eye: 20,
 S: { y: -26, p: 2, l: 12, n: -4, tw: 0.05, Su: -38, Sf: 100, w: 151, Nu: -104, Nf: 46, Lx: 150, Rx: -170, Rr: -14 },
 C: { y: -270, p: 12, l: 32, n: -10, Su: -26, Sf: 96, w: 148, Nu: -84, Nf: 60, Lx: 210, Rx: -200, Rr: -34 },
@@ -8523,8 +8520,6 @@ breath: 0,
 step: 3,
 past: 1,
 kit: tickKit,
-face: 0.6,
-faceY: 120,
 lieW: -150,
 weapon: { tip: [600, 0], near: [260, 0], tips: (RIGS.tick && RIGS.tick.front34.tips) || {} },
 pop: (p, x, y, k) => popLcd("impact", x + rnd(-60, 60), y - 60, 0.7 + 0.55 * k, 0.2, rnd(-0.4, 0.4)),
@@ -14078,9 +14073,9 @@ ARENA = 2100,
 GRAV = 6400;
 // a jump: how high, for a fighter whose `jump` is 2400; fast up, a breath at the top, faster down
 const JUMP_H = 1230,
-G_UP = 11800,
-G_TOP = 7200,
-G_DOWN = 13200;
+G_UP = 15600,
+G_TOP = 9500,
+G_DOWN = 17400;
 const airG = p => (p.hop ? GRAV * 1.28 : p.vy < -800 ? G_UP : p.vy < 700 ? G_TOP : G_DOWN);
 const KI_MAX = 300;
 let me,
@@ -14602,6 +14597,7 @@ line_(x, y, 0.5, 1.8, o.c.glow, 0.5);
 line_(x, y, -0.9, 1.6, "255,255,255", 0.5);
 kanji("弾", "#ffe9a8", 420);
 say4(o, "Perfect parry", "good");
+UI.count(o, "parry");
 SND.bell();
 o.free = 10;
 if (!shot) {
@@ -14738,6 +14734,7 @@ P_("flare", p.x, F0 - 1100, 0.4, 500, 700, { rgb: "190,225,255" });
 ring(p.x, F0 - 760, 980, "170,215,255", 0.5);
 kanji("見", "#bfe2ff", 420);
 say4(p, "Perfect dodge", "good");
+UI.count(p, "dodge");
 };
 // ── moves ──
 const startMove = (p, m) => {
@@ -15353,7 +15350,7 @@ const G = p.c.G,
 k = p.c.jump / 2400;
 p.vy = p.hop ? -p.c.jump * 1.47 : -Math.sqrt(2 * G_UP * (JUMP_H - ((G_UP / G_TOP - 1) * 800 * 800) / 2 / G_UP)) * k;
 p.y = -1;
-p.vx = p.jd * (p.hop ? 880 : p.jr ? 1650 : 1080);
+p.vx = p.jd * (p.hop ? 880 : p.jr ? 1900 : 1240);
 setSt(p, "air", p.hop || !p.jd ? "up" : p.jd === p.f ? G.f || "flipF" : G.b || "flipB", 3);
 SND.swish(0.55);
 spk(p.x - p.jd * 90, F0, G.heavy ? 26 : 18, 620, "dust", 120);
@@ -16424,6 +16421,159 @@ jolt_(x, y, 0.7);
 smoke_(x, F0 - 10, 14, 1700, { flat: 1, s: 140 });
 };
 
+// ── What the menus say: the HTML of each screen, from what menus.js knows of the game ──
+// Paper is what one reads, lacquer what one touches, gold what is full or chosen, a red seal what is won (fight.css).
+// Only strings here: menus.js puts them in the page and listens to their `data-do` (an action), `data-f` (a fighter),
+// `data-at` (a place), `data-k` (a key).
+const MENUS = (() => {
+// the keys of a move, side by side; a word between them starts with ~
+const caps = (...L) => L.map(s => (s[0] === "~" ? `<small>${s.slice(1)}</small>` : `<kbd>${s}</kbd>`)).join("");
+const seal = s => `<i class="seal" aria-hidden="true">${s}</i>`;
+const act = (id, text, cls = "") => `<button type="button" data-do="${id}"${cls && ` class="${cls}"`}>${text}</button>`;
+const loading = `<p class="load">${seal("桜")}Loading…</p>`;
+// a sheet of paper between its two rods; what closes it is always at the same place (Escape clicks it: data-shut, main.js)
+const close = `<button type="button" data-do="shut" data-shut class="shut">Close</button>`;
+const sheet = (cls, head, body) => `<div class="sheet ${cls}"><header>${head}</header>${body}</div>`;
+const stars = C =>
+["Strength", "Speed", "Reach"]
+.map((n, i) => `<div><span>${n}</span><em role="img" aria-label="${C.stars[i]} out of 5" class="n${C.stars[i]}"></em></div>`)
+.join("");
+
+// ── choosing: `who` the leaves of the folding screen, [id, name]; `art`: somebody has a drawing of his own; what is chosen is marked by
+// menus.js, which also puts each fighter's picture in his leaf ──
+const about = C =>
+`${seal(C.kanji)}<div class="who"><h3>${C.name}</h3><em>${C.style}</em></div><p>${C.line}</p><div class="st">${stars(C)}</div>`;
+// the places (PLACES, arenas.js), as a scroll painted from one to the next: the chosen one is unrolled wider
+const strip = places =>
+`<div class="places" role="group" aria-label="Where">${Object.keys(places)
+.map(
+id =>
+`<button type="button" data-at="${id}" aria-label="${places[id].name}" title="${places[id].text}" style="background-image:url(arenas/${id}/card.webp)"><b>${places[id].name}</b></button>`
+)
+.join(
+""
+)}<button type="button" data-at="random" class="chance" aria-label="Random" title="Often where the opponent comes from">${Object.keys(
+places
+)
+.map(id => `<i style="background-image:url(arenas/${id}/card.webp)"></i>`)
+.join("")}<b>Random</b></button></div>`;
+// how many leaves in a row: above eight, the folding screen stands on two rows
+const perRow = n => (n > 8 ? Math.ceil(n / 2) : n);
+const pick = ({ turn, who, art, keys, places }) =>
+`<div class="tray"><h2>${turn ? "Against whom?" : "Choose your fighter"}</h2>
+<div class="leaves${perRow(who.length) < who.length ? " many" : ""}" style="grid-template-columns:repeat(${perRow(who.length)},minmax(0,1fr))">${who.map(([id, name]) => `<button type="button" class="leaf" data-f="${id}" aria-label="${name}"><b>${name}</b></button>`).join("")}</div>
+<div class="about"></div>
+${
+turn
+? `${strip(places)}<div class="acts"><div class="lvs" role="group" aria-label="Level">${["Easy", "Normal", "Hard"].map((n, i) => act("lv" + i, n)).join("")}</div>
+${act("fight", "Fight", "main")}${act("back", "Back")}${act("moves", "Moves", "quiet")}</div>`
+: `<div class="more">${act("moves", "Moves", "quiet")}${keys ? act("keys", "Keys", "quiet") : ""}${art ? act("look", "", "quiet") : ""}</div>
+<div class="acts">${act("foe", "Choose the opponent", "main")}${act("tour", "Face them all")}${act("train", "Train")}</div>`
+}</div>`;
+
+// ── the moves, in three pages: his skills, what everyone does, what follows what. k(a): what is written on the key of an action ──
+const PAGES = ["Skills", "Basics", "Combos"];
+// what only he can do (`own` in his file), its keys as the player has them
+const ownKeys = (C, k) => caps(...C.own.keys.map(s => (/^[A-Z]$/.test(s) ? k(s) : s)));
+const own = (C, k) => (C.own ? `<div class="own"><b>${C.own.name}</b><span>${ownKeys(C, k)}</span><p>${C.own.text}</p></div>` : "");
+const skills = (C, k, demo) => {
+const S = k("S"),
+row = (id, name, keys, old) =>
+`<li><${demo && id ? `button type="button" data-demo="${id}"` : "div"} class="row"><b>${name}</b><span>${keys}</span><small>${old}</small></${demo && id ? "button" : "div"}></li>`,
+L = [
+["sp1", [S], "↓ ↘ → + blow"],
+["sp2", ["↓", S], "→ ↓ ↘ + blow"],
+["sp3", ["→", S], "↓ ↙ ← + blow"],
+["sp4", ["←", S], "↓ ↓ + blow"],
+["sp5", ["↓", "→", S], "Heavy, then Heavy again"]
+].filter(([s]) => C.mv[s + "1"]);
+return `${own(C, k)}<ul class="rows skills">${L.map(([s, keys, old]) => row(s, C.mv[s + "1"].name, caps(...keys), old)).join("")}${row("", C.mv.jS.name, caps("↑", "~then", S), "In the air")}${row("", C.superName, caps(k("U")), "Super, 2 bars. ↓ → ↓ → + blow")}</ul>
+<p class="note">${demo ? "Choose one to see it. " : ""}${caps(S, S)} twice in a row: the skill at its strongest, for 1 bar.</p>`;
+};
+const basics = (k, touch) => {
+const dash = touch ? ["→", "→"] : [k("D")],
+row = (name, keys, text) => `<li><div class="row"><b>${name}</b><span>${keys}</span><p>${text}</p></div></li>`;
+return `<ul class="rows wide">${[
+["Strike", caps(k("L"), k("M"), k("H"), k("K")), "Light, medium, heavy, kick. Other blows when crouching and in the air."],
+["Guard", caps("~hold", "←"), "Step back and you are covered. Crouch against low blows, stand against jumps."],
+["Crouch", caps("↓"), "High blows pass over you. Strike back at once: it hits harder."],
+["Over the guard", caps("→", k("H")), "For the one who guards crouching."],
+["Dash", caps(...dash), touch ? "The stick twice. Hold it and he runs." : "Or the arrow twice. Hold it and he runs."],
+[
+"Perfect dodge",
+caps(...(touch ? ["←", "←"] : [k("D")])),
+"At the very last moment: time slows for the other. Strike, a whole flurry is yours."
+],
+["Parry", caps(k("P")), "Right before the impact it is perfect, and leaves the other open."],
+["Throw", caps(k("T")), "For the one who guards everything. The same key escapes it."]
+]
+.map(r => row(...r))
+.join("")}</ul>`;
+};
+const combos = k =>
+`<ul class="rows wide chains">${[
+["The chain", caps(k("L"), k("M"), k("H"), k("S"), k("U")), "Each blow opens the next one."],
+["In the air", caps("↓", k("H"), "~then", "↑", k("L"), k("M"), k("H")), "The low heavy blow sends the other up: follow."],
+["The ring", caps(k("L")), "A ring closes on the other: strike as it meets the circle, that blow hurts more."],
+["Break", caps("→", "→"), "Dash while a blow lands and the combo goes on. 1 bar."],
+["Guard counter", caps("←", k("P")), "Parry while guarding: you push the other away. 1 bar."]
+]
+.map(([n, keys, t]) => `<li><div class="row"><b>${n}</b><span>${keys}</span><p>${t}</p></div></li>`)
+.join("")}</ul>`;
+const moves = ({ C, k, touch, page, demo }) =>
+sheet(
+"moves",
+`${seal(C.kanji)}<h2>${C.name}</h2><nav>${PAGES.map((n, i) => `<button type="button" data-do="page${i}" aria-pressed="${i === page}">${n}</button>`).join("")}</nav>${close}`,
+`<div class="body">${page === 0 ? skills(C, k, demo) : page === 1 ? basics(k, touch) : combos(k)}</div>`
+);
+
+// ── his own keys: `rows` in two columns, each [action, name, key, pad button] ──
+const keys = ({ cols, note, pad }) =>
+sheet(
+"keyset",
+`${seal("鍵")}<h2>Your keys</h2><p role="status">${note}</p>${close}`,
+`<div class="body"><div class="two">${cols
+.map(
+L =>
+`<table><tr><th></th><th>Keyboard</th>${pad ? "<th>Gamepad</th>" : ""}</tr>${L.map(
+([a, name, key, btn]) =>
+`<tr><td>${name}</td><td><button type="button" data-k="k${a}">${key}</button></td>${pad ? `<td>${btn ? `<button type="button" data-k="p${a}">${btn}</button>` : ""}</td>` : ""}</tr>`
+).join("")}</table>`
+)
+.join("")}</div>${act("first", "Back to the first ones")}</div>`
+);
+
+// ── a few choices, one under the other ──
+const list = ({ cls = "", mark, title, text, more = "", acts }) =>
+sheet(
+"small " + cls,
+`${seal(mark)}<h2>${title}</h2><p>${text}</p>`,
+`${more}<div class="acts">${acts.map(([id, t], i) => act(id, t, i ? "" : "main")).join("")}</div>`
+);
+
+// ── the end of a fight: who won each round, and what he did ──
+const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const result = ({ won, title, text, rounds, tally, acts }) =>
+list({
+cls: won ? "end won" : "end",
+mark: won ? "勝" : "敗",
+title,
+text,
+more: `<div class="rounds" role="img" aria-label="Rounds: ${rounds.filter(r => r).length} to ${rounds.filter(r => !r).length}">${rounds.map(r => `<s${r ? ' class="on"' : ""}></s>`).join("")}</div>
+<table>${[
+["Time", time(tally.t)],
+["Best combo", tally.best > 1 ? `${tally.best} hits` : "none"],
+["Most damage at once", tally.dmg],
+["Perfect dodges", tally.dodge],
+["Perfect parries", tally.parry]
+]
+.map(([n, v]) => `<tr><th>${n}</th><td>${v}</td></tr>`)
+.join("")}</table>`,
+acts
+});
+return { caps, ownKeys, perRow, loading, pick, about, moves, keys, list, result };
+})();
+
 // ── What is on the screen around the fight: the bars, the words, the count of blows (elements over the picture; fight.css) ──
 const H_ = (tag, cls, html, at) => {
 const e = document.createElement(tag);
@@ -16442,19 +16592,22 @@ side = cls => {
 const b = H_(
 "div",
 "fs " + cls,
-'<b></b><div class="hp"><i class="lag"></i><i class="now"></i></div><div class="gd"><i></i></div><div class="wins"><s></s><s></s></div><div class="ki"><u><i></i></u><u><i></i></u><u><i></i></u></div><div class="combo"></div><div class="word"></div><div class="mvn"></div>',
+'<i class="seal"></i><b></b><div class="hp"><i class="lag"></i><i class="now"></i></div><div class="gd"><i></i></div><div class="wins"><s></s><s></s></div><div class="combo"></div><div class="word"></div><div class="mvn"></div>',
 hud
 ),
+kiB = H_("div", "ki " + cls, "<u><i></i></u><u><i></i></u><u><i></i></u><span></span>", hud),
 q = s => b.querySelector(s);
 return {
 b,
 name: q("b"),
+seal: q(".seal"),
 lag: q(".lag"),
 now: q(".now"),
 gd: q(".gd i"),
 wins: b.querySelectorAll(".wins s"),
-ki: b.querySelectorAll(".ki i"),
-kiB: q(".ki"),
+ki: kiB.querySelectorAll("i"),
+kiB,
+sup: kiB.querySelector("span"),
 combo: q(".combo"),
 word: q(".word"),
 mvn: q(".mvn"),
@@ -16464,7 +16617,8 @@ show: 1
 };
 const LS = side("l"),
 RS = side("r"),
-clock = H_("div", "clock", "90", hud),
+clock = H_("button", "clock", "<b>90</b><i></i>", hud),
+clockN = clock.firstChild,
 big = H_("div", "bigw", "", root),
 fin = H_("div", "fin", "", root),
 of = p => (p === me ? LS : RS);
@@ -16495,7 +16649,15 @@ super(p) {
 pop(of(p).mvn, p.c.superName, 1700);
 },
 combo(p) {
-if (p.combo > 1) pop(of(p).combo, `<b>${p.combo}</b> hits<small>${p.comboDmg}</small>`, 1500);
+if (p === me) {
+tally.best = Math.max(tally.best, p.combo);
+tally.dmg = Math.max(tally.dmg, p.comboDmg);
+}
+if (p.combo > 1) pop(of(p).combo, `<b>${p.combo}</b> hits<small>${p.comboDmg} damage</small>`, 1500);
+},
+// what the end of the fight tells of him: "dodge", "parry"
+count(p, what) {
+if (p === me) tally[what]++;
 },
 comboEnd(p) {
 if (p.combo >= 4) {
@@ -16508,15 +16670,41 @@ for (const p of [me, him]) of(p).wins.forEach((e, i) => (e.className = i < p.win
 },
 finish(p) {
 fin.hidden = false;
-pop(fin, p === me ? `Finish him<small>${touch ? "Skill" : kb("S")}</small>` : "On your knees…", 3400);
+pop(fin, p === me ? `One last blow ${MENUS.caps(kb("S"))}` : "On your knees…", 3400);
 },
 koName() {
 fin.hidden = true;
 fin.classList.remove("go");
 }
 };
+// ── a fight begins: who they are, and nothing counted yet (its end tells it: result, menus.js) ──
+let tally = {},
+rounds = [];
+const openFight = () => {
+for (const [p, s] of [
+[me, LS],
+[him, RS]
+]) {
+s.name.textContent = p.c.name;
+s.seal.textContent = p.c.kanji;
+}
+LS.sup.innerHTML = (touch ? "" : MENUS.caps(kb("U"))) + "Super";
+RS.sup.textContent = "Super";
+tally = { t: 0, best: 0, dmg: 0, dodge: 0, parry: 0 };
+rounds = [];
+tried = {};
+root.classList.toggle("training", mode === "train");
+backB.hidden = true;
+if (document.activeElement) document.activeElement.blur();
+};
+const BOUTS = ["一本目", "二本目", "三本目"],
+roundName = () =>
+mode === "train"
+? "<small>稽古</small>Training"
+: `<small>${BOUTS[round - 1] || ""}</small>${me.wins && him.wins ? "Final round" : `Round <b>${round}</b>`}`;
 // ── the bars, only when they change ──
-let lastClock = "";
+let lastClock = "",
+wasFinal = false;
 const bars = dt => {
 for (const [p, s] of [
 [me, LS],
@@ -16533,10 +16721,19 @@ const f = p.ki >= 200;
 if (s.v.f !== f) {
 s.v.f = f;
 s.kiB.classList.toggle("full", f);
+if (p === me) pad.querySelector('[data-a="U"]').classList.toggle("ready", f);
+}
+const low = k < 0.25;
+if (s.v.low !== low) {
+s.v.low = low;
+s.b.classList.toggle("low", low);
 }
 }
+// the picture in two tones of the final blow: the bars step back
+const final = inkT > 0.3 && phase !== "fight";
+if (final !== wasFinal) root.classList.toggle("final", (wasFinal = final));
 const c = mode === "train" ? "∞" : String(Math.ceil(timer));
-if (c !== lastClock) clock.textContent = lastClock = c;
+if (c !== lastClock) clockN.textContent = lastClock = c;
 };
 
 // ── What the player does: keyboard, gamepad, touch, turned into commands (read) ──
@@ -16727,9 +16924,13 @@ x = g.axes[0] || 0,
 y = g.axes[1] || 0,
 s = { left: b(14) || x < -0.5, right: b(15) || x > 0.5, up: b(12) || y < -0.6, down: b(13) || y > 0.5 };
 for (const a in mineP) s[a] = b(mineP[a]);
+// in a menu A chooses and B goes back, whatever they do in the fight
+s.yes = b(0);
+s.no = b(1);
 for (const k in s)
 if (s[k] !== !!gpOld[k]) {
 gpOld[k] = s[k];
+if (menuPad(k, s[k])) continue;
 if (k === "pause") {
 if (s[k]) GAMES.profil.esc();
 } else onKey(k, s[k]);
@@ -16801,88 +17002,193 @@ if (opened) pause(true);
 const IDS = Object.keys(SHEETS),
 pickE = H_("div", "pick", "", root),
 panel = H_("div", "panel", "", root);
+// leaving, at the corner while choosing: in the same layer as the sheets, under them (in a fight the clock stops it, and the pause leaves)
+const backB = document.getElementById("back");
+root.append(backB);
+// ── what is open: what its buttons do (by their data-do), and a moment of deafness when it comes in the middle of the blows ──
+let hurry = false,
+acts4 = {},
+deaf = 0;
+addEventListener("pointerdown", () => (hurry = true));
+for (const box of [pickE, panel])
+box.addEventListener("click", e => {
+const b = e.target.closest("[data-do],[data-f],[data-at]");
+if (!b || performance.now() < deaf) return;
+if (b.dataset.f) choose(b.dataset.f);
+else if (b.dataset.at) {
+choosePlace(b.dataset.at);
+showPick();
+} else if (acts4[b.dataset.do]) {
+audio();
+const n = begun;
+acts4[b.dataset.do]();
+// the fight waits for the pictures of its place (begin4): the button says so
+if (begun !== n) b.textContent = "Loading…";
+}
+});
+panel.setAttribute("role", "dialog");
+panel.setAttribute("aria-modal", "true");
+// The focus goes on the sheet, not on its first button: a player still striking would click it. When the sheet is only made again, it
+// stays on the button it was on
+const sheet_ = (html, cls, acts) => {
+const at = panel.contains(document.activeElement) && document.activeElement.dataset.do;
+panel.hidden = false;
+panel.className = "panel " + cls;
+panel.innerHTML = html;
+acts4 = acts;
+const box = panel.firstChild,
+again = at && box.querySelector(`[data-do="${at}"]`);
+panel.setAttribute("aria-label", box.querySelector("h2").textContent);
+box.tabIndex = -1;
+(again || box).focus();
+};
+// ── the arrows and the gamepad in the menus ──
+const layer = () => (panel.hidden ? pickE : panel),
+inMenu = () => phase === "pick" || !panel.hidden;
+// to the nearest button that way
+const go_ = (x, y) => {
+const L = [...layer().querySelectorAll("button:not(:disabled)")].concat(panel.hidden ? backB : []).filter(e => e.getClientRects().length),
+a = document.activeElement,
+on = L.indexOf(a) >= 0;
+// on the leaves of the screen: the next fighter, or the one above or under him
+if (panel.hidden && (!on || a.dataset.f)) {
+if (x) return nextOne(x);
+if (nextRow(y)) return;
+if (y > 0) return pickE.querySelector(".main").focus();
+}
+if (!on) {
+if (L[0]) L[0].focus();
+return;
+}
+const mid = e => {
+const r = e.getBoundingClientRect();
+return [r.left + r.width / 2, r.top + r.height / 2];
+},
+[ax, ay] = mid(a);
+let best = null,
+bs = 1e9;
+for (const e of L) {
+const [ex, ey] = mid(e),
+along = x ? (ex - ax) * x : (ey - ay) * y,
+off = Math.abs(x ? ey - ay : ex - ax),
+s = along + off * (x ? 4 : 0.6);
+if (e !== a && along > 6 && !(x && off > 40) && s < bs) {
+bs = s;
+best = e;
+}
+}
+if (best) (best.dataset.f ? pickE.querySelector(".sel") : best).focus();
+else if (y) {
+// nothing to choose further: a long page goes on
+const body = panel.querySelector(".body");
+if (body) body.scrollTop += y * 70;
+}
+};
+const enter_ = () => {
+const a = document.activeElement,
+b = a && a.tagName === "BUTTON" ? a : layer().querySelector(".main");
+if (b) b.click();
+};
+// a key while a menu is open (main.js); a is what it does in a fight. A button that has the focus is pressed by the browser itself
+const menuKey = (c, a) => {
+const w = (/^Arrow(.+)$/.exec(c) || [])[1],
+to = WAY[w ? w.toLowerCase() : a];
+if (to) go_(...to);
+else if (c === "Enter") {
+if (document.activeElement.tagName !== "BUTTON") enter_();
+} else if (a === "pause") GAMES.profil.esc();
+};
+// a button of the gamepad that changed (input.js): true when a menu took it. "yes" and "no" are its A and B, whatever they do in a fight
+const WAY = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+const menuPad = (k, on) => {
+const own = k === "yes" || k === "no";
+if (!own && (!on || k === "pause" || !inMenu())) return false;
+if (on && inMenu()) {
+if (WAY[k]) go_(...WAY[k]);
+else if (k === "yes") enter_();
+else if (k === "no") GAMES.profil.esc();
+}
+return true;
+};
 let mine = "ronin",
 foe = IDS[1] || IDS[0],
 turn = 0,
 ladder = [],
 ports = {};
 const portrait = id => {
-const c = mk(300, 260),
+// wide enough for a low leaf (two rows): a narrow one shows its middle only
+const c = mk(440, 560),
 g = c.getContext("2d"),
 I = IMGS[id],
 D = SHEETS[id][SIDE0],
 R = RIGS[id][SIDE0],
 k = I.width / D.size[0],
-Z = 0.62 * (CH[id].face || 1),
 alt = {};
 for (const w of Object.values(R.swaps || {}))
 Object.values(w).forEach((n, i) => {
 if (i) alt[n] = 1;
 });
+const L = (R.order.sheathed || Object.values(R.order)[0]).filter(n => D.places[n] && !alt[n] && R.pieces[n]),
+on = n => R.pieces[n].b || (R.chains[R.pieces[n].chain] || {}).on,
+// his head, without what floats from it: it fills the top of the leaf, whoever he is
+H = L.filter(n => R.pieces[n].b && /^(HEAD|HAT)$/.test(on(n))).map(n => D.places[n]),
+top = Math.min(...H.map(r => r[5])),
+Z = Math.min(0.62, 240 / (Math.max(...H.map(r => r[5] + r[7])) - top));
 g.scale(Z, Z);
-g.translate(150 / Z - R.joints.neck[0], 93 / Z - R.joints.neck[1] + (CH[id].faceY || 0));
-for (const n of R.order.sheathed || Object.values(R.order)[0]) {
+g.translate(220 / Z - R.joints.neck[0], 24 / Z - top);
+for (const n of L) {
 const r = D.places[n];
-if (r && !alt[n] && /^(BELLY|CHEST|HEAD|HAT|S1|N1|S2|N2)$/.test(R.pieces[n] && (R.pieces[n].b || R.chains[R.pieces[n].chain].on)))
-g.drawImage(I, r[0] * k, r[1] * k, r[2] * k, r[3] * k, ...r.slice(4));
+// his weapon would be cut by the edge
+if (on(n) && on(n) !== "BLADE") g.drawImage(I, r[0] * k, r[1] * k, r[2] * k, r[3] * k, ...r.slice(4));
 }
 return c;
 };
-// while training: what each key does, lit as it comes out
+// while training: what each key does, lit as it comes out, ticked once done; a phone shows the next one only
 const tips = H_("div", "tips", "", root);
 let tipsF = 0,
-tipsK = "";
+tipsK = "",
+tried = {};
 const TIPS = () => {
 const f = me.f > 0 ? ["→", "←"] : ["←", "→"],
 V = me.c.mv,
 s = kb("S");
 return [
-["sp1", s, V.sp10.name],
-["sp2", "↓ + " + s, V.sp20.name],
-["sp3", f[0] + " + " + s, V.sp30.name],
-["sp4", f[1] + " + " + s, V.sp40.name],
-...(V.sp50 ? [["sp5", "↓" + f[0] + " + " + s, V.sp50.name]] : []),
-["jS", "↑ then " + s, V.jS.name],
-["super", kb("U"), "Super"]
+["sp1", [s], V.sp10.name],
+["sp2", ["↓", s], V.sp20.name],
+["sp3", [f[0], s], V.sp30.name],
+["sp4", [f[1], s], V.sp40.name],
+...(V.sp50 ? [["sp5", ["↓", f[0], s], V.sp50.name]] : []),
+["jS", ["↑", "~then", s], V.jS.name],
+["super", [kb("U")], me.c.superName]
 ];
 };
 const showTips = () => {
-tips.hidden = mode !== "train" || phase === "pick" || phase === "off";
+tips.hidden = mode !== "train" || phase === "pick" || phase === "off" || paused;
 if (tips.hidden) return;
-if (tipsF !== me.f) {
+const k = me.st === "move" && me.mv ? me.mv.key.replace(/^(sp\d)\d$/, "$1") : "",
+moved = tipsF !== me.f;
+if (moved) {
 tipsF = me.f;
-tipsK = "";
-tips.innerHTML = TIPS()
-.map(([k, c, n]) => `<span data-k="${k}"><kbd>${c}</kbd>${n}</span>`)
+tips.innerHTML =
+(me.c.own ? `<div><span data-k="own">${MENUS.ownKeys(me.c, kb)}<b>${me.c.own.name}</b><em>${me.c.own.text}</em></span></div>` : "") +
+TIPS()
+.map(([k, c, n]) => `<span data-k="${k}">${MENUS.caps(...c)}<b>${n}</b></span>`)
 .join("");
 }
-const k = me.st === "move" && me.mv ? me.mv.key.replace(/^(sp\d)\d$/, "$1") : "";
-if (k !== tipsK) {
+// his own: once it has counted (did(), engine.js; own.did when only one of its names is it), or a skill when it is in all of them
+const own = me.c.own,
+owned = own && !tried.own && (own.did ? me.kitN[own.did] : Object.keys(me.kitN).length || (own.keys[0] === "S" && /^sp/.test(k)));
+if (owned) tried.own = 1;
+if (k !== tipsK || moved || owned) {
+const L = [...tips.querySelectorAll("span")],
+was = tipsK;
 tipsK = k;
-for (const e of tips.children) e.className = e.dataset.k === k ? "on" : "";
+if (was) tried[was] = 1;
+const next = L.find(e => e.dataset.k === k) || L.find(e => !tried[e.dataset.k]);
+for (const e of L) e.className = (e.dataset.k === k ? "on " : "") + (tried[e.dataset.k] ? "did " : "") + (e === next ? "next" : "");
 }
 };
-const stars = C =>
-["Strength", "Speed", "Reach"]
-.map((n, i) => `<span>${n}<em>${"●".repeat(C.stars[i])}<i>${"●".repeat(5 - C.stars[i])}</i></em></span>`)
-.join("");
-const showPick = () => {
-pickE.hidden = false;
-pickE.innerHTML = "";
-hud.hidden = true;
-pad.hidden = true;
-fin.hidden = true;
-panel.hidden = true;
-H_("h2", "", turn ? "Against whom?" : "Choose your fighter", pickE);
-const row = H_("div", "cards", "", pickE);
-for (const id of IDS) {
-const C = CH[id],
-b = H_("button", "card" + ((turn ? foe : mine) === id ? " sel" : ""), "", row);
-b.append(IMGS[id] ? ports[id] || (ports[id] = portrait(id)) : mk(300, 260));
-if (!looks[id]) b.disabled = true;
-H_("b", "", C.name, b);
-H_("span", "", C.style, b);
-b.onclick = () => {
+const choose = id => {
 audio();
 SND.swish(0.6);
 if (turn) foe = id;
@@ -16893,104 +17199,136 @@ if (foe === id) foe = IDS[(IDS.indexOf(id) + 1) % IDS.length];
 pose2(turn);
 showPick();
 };
+// the next fighter whose drawing is there
+const nextOne = d => {
+let i = IDS.indexOf(turn ? foe : mine);
+do i = (i + d + IDS.length) % IDS.length;
+while (!looks[IDS[i]]);
+choose(IDS[i]);
+pickE.querySelector(".sel").focus();
+};
+// the one above or under him, when they stand on two rows: false when there is none
+const nextRow = y => {
+const n = MENUS.perRow(IDS.length),
+id = IDS[IDS.indexOf(turn ? foe : mine) + y * n];
+if (n === IDS.length || !id || !looks[id]) return false;
+choose(id);
+pickE.querySelector(".sel").focus();
+return true;
+};
+// ── the choice. Made when it opens, then only what changes is changed: a click or the focus on a button is never lost ──
+const showPick = () => {
+const now = turn ? foe : mine,
+keys = !touch || !!gamepad(),
+kind = turn + " " + keys;
+pickE.hidden = false;
+hud.hidden = pad.hidden = fin.hidden = panel.hidden = true;
+backB.hidden = !!turn;
+let tray = pickE.firstChild;
+if (!tray || tray.dataset.kind !== kind) {
+pickE.className = "pick " + (turn ? "two" : "one");
+pickE.innerHTML = MENUS.pick({ turn, who: IDS.map(id => [id, CH[id].name]), art: ART.length > 0, keys, places: PLACES });
+tray = pickE.firstChild;
+tray.dataset.kind = kind;
 }
-const C = CH[turn ? foe : mine];
-H_("div", "about", `<p>${C.line}</p><div class="st">${stars(C)}</div>`, pickE);
-const a = H_("div", "acts", "", pickE),
-bt = (s, f, cls) => {
-const b = H_("button", cls || "", s, a);
-b.onclick = () => {
-audio();
-f();
+acts4 = PICK;
+tray.querySelectorAll(".leaf").forEach(b => {
+const id = b.dataset.f,
+c = IMGS[id] && (ports[id] || (ports[id] = portrait(id))),
+was = b.querySelector("canvas");
+b.classList.toggle("sel", id === now);
+b.setAttribute("aria-pressed", id === now);
+b.disabled = !looks[id];
+if (c && c !== was) {
+if (was) b.removeChild(was);
+b.insertBefore(c, b.firstChild);
+}
+});
+const about = tray.querySelector(".about");
+if (about.dataset.of !== now) {
+about.dataset.of = now;
+about.innerHTML = MENUS.about(CH[now]);
+}
+tray.querySelectorAll(".lvs button").forEach((b, i) => b.setAttribute("aria-pressed", i === level));
+tray.querySelectorAll(".places button").forEach(b => b.setAttribute("aria-pressed", b.dataset.at === placeSel));
+const look = tray.querySelector("[data-do=look]");
+if (look) look.textContent = art ? "Look: each his own" : "Look: one film";
 };
-return b;
-};
-if (!turn) {
-bt(
-"Choose the opponent",
-() => {
-turn = 1;
-pose2(1);
+const step = n => {
+turn = n;
+pose2(n);
 showPick();
+pickE.querySelector(".sel").focus();
 },
-"main"
-);
-bt("Face them all", async () => {
+fight = m => {
+mode = m;
+begin4();
+};
+const PICK = {
+foe: () => step(1),
+back: () => step(0),
+async tour() {
 await rest;
-mode = "tour";
 ladder = IDS.filter(i => i !== mine);
 foe = ladder.shift();
-begin4();
-});
-bt("Train", () => {
-mode = "train";
-begin4();
-});
-bt("Moves", () => moves(mine, showPick));
-if (!touch || gamepad()) bt("Keys", () => keysPanel(showPick));
-if (ART.length)
-bt(art ? "Look: each his own" : "Look: one film", () => {
+fight("tour");
+},
+train: () => fight("train"),
+fight: () => fight("vs"),
+moves: () => moves(turn ? foe : mine, showPick),
+keys: () => keysPanel(showPick),
+look() {
 setArt(art ? 0 : 1);
 showPick();
-});
-} else {
-["Easy", "Normal", "Hard"].forEach((n, i) =>
-bt(
-n,
-() => {
-level = i;
-b2();
-},
-level === i ? "lv on" : "lv"
-)
-);
-const b2 = () => showPick();
-bt(
-"Fight",
-() => {
-mode = "vs";
-begin4();
-},
-"main"
-);
-bt("Back", () => {
-turn = 0;
-showPick();
-});
 }
 };
+[0, 1, 2].forEach(
+i =>
+(PICK["lv" + i] = () => {
+level = i;
+showPick();
+})
+);
 const pose2 = t => {
 round = 1;
-me = makeFighter(mine, -560, 1);
-him = makeFighter(foe, 560, -1);
+me = makeFighter(mine, -1700, 1);
+him = makeFighter(foe, 1700, -1);
 const p = t ? him : me;
 setSt(p, "win", "intro", 1);
 phase = "pick";
 kanji(p.c.kanji, "rgb(" + p.c.glow + ")", 420);
 };
-const NUM = { sp1: "↓ ↘ → + blow", sp2: "→ ↓ ↘ + blow", sp3: "↓ ↙ ← + blow", sp4: "↓ ↓ + blow", sp5: "heavy, then heavy again" },
-SH = { sp1: "", sp2: "↓ ", sp3: "→ ", sp4: "← ", sp5: "↓ → " };
+// his moves: read anywhere, shown by him while choosing (there is room for him beside the sheet)
+let page = 0;
 const moves = (id, back) => {
-const C = buildFighter(id),
-k = kb;
-panel.hidden = false;
-const sp = ["sp1", "sp2", "sp3", "sp4", "sp5"]
-.filter(s => C.mv[s + "1"])
-.map(s => `<tr><td>${C.mv[s + "1"].name}</td><td>${NUM[s]}</td><td><kbd>${SH[s]}${k("S")}</kbd></td></tr>`)
-.join("");
-panel.innerHTML = `<div><h2>${C.name}</h2><table><tr><th>Skill</th><th>The old way</th><th>Shortcut</th></tr>${sp}<tr><td>${C.mv.jS.name}</td><td>in the air, skill</td><td><kbd>↑ then ${k("S")}</kbd></td></tr><tr><td>Super (2 bars)</td><td>↓ → ↓ → + blow</td><td><kbd>${k("U")}</kbd></td></tr></table>
-<h3>The basics</h3><ul><li><kbd>${k("L")}</kbd> light, <kbd>${k("M")}</kbd> medium, <kbd>${k("H")}</kbd> heavy, <kbd>${k("K")}</kbd> kick. They change when crouching (↓) and in the air (↑).</li><li><b>Crouch</b> (↓): high blows and high shots go over your head. Strike back at once, it hits harder. Low blows, throws and <b>→ + heavy</b> still reach you.</li><li><b>Guard</b>: hold back. As long as you step back you are behind your guard. Crouch against low blows, or it wears out twice as fast; stand against jumps and <b>→ + heavy</b>.</li><li><b>Perfect dodge</b>: ${touch ? "the stick twice backwards" : "<kbd>Space</kbd>, or back twice,"} at the very last moment before a blow. Time slows for him: strike, and a whole flurry is yours.</li><li><kbd>${k("P")}</kbd> parry: right before the impact it is perfect, and leaves him open.</li><li><kbd>${k("T")}</kbd> throw, against one who guards everything. The same key escapes it.</li><li>${touch ? "The stick twice" : "<kbd>Space</kbd> or the arrow twice"} : dash. Hold the arrow and he runs.</li></ul>
-<h3>Combos</h3><ul><li>light → medium → heavy → skill → super</li><li><kbd>${k("S")}</kbd> twice: the skill at its strongest (1 bar), with its own scene if it lands</li><li>When a ring closes on the opponent, strike as it meets the circle: that blow hurts more</li><li>↓ heavy sends him up, then ↑ and light, medium, heavy</li><li>Dash forward during a blow that lands: <b>Break</b> (1 bar), the combo goes on</li><li>Parry while guarding: <b>Guard counter</b> (1 bar)</li></ul></div>`;
-const b = H_("button", "main", "Close", panel.firstChild);
-b.onclick = () => {
+const demo = phase === "pick" && innerWidth > innerHeight,
+turnTo = i => () => {
+page = i;
+moves(id, back);
+};
+sheet_(MENUS.moves({ C: buildFighter(id), k: kb, touch, page, demo }), demo ? (turn ? "beside left" : "beside") : "", {
+page0: turnTo(0),
+page1: turnTo(1),
+page2: turnTo(2),
+shut() {
 panel.hidden = true;
 back();
-};
+}
+});
+panel.querySelectorAll("[data-demo]").forEach(
+b =>
+(b.onclick = () => {
+const p = turn ? him : me;
+audio();
+if (p.st === "move") return;
+setSt(p, "idle", "stand", 4);
+p.buf = { id: b.dataset.demo, s: 1, k: 1, t: 0.4 };
+})
+);
 };
 // ── his own keys: a click on one, then the new one. A key already taken changes places with it ──
 let waitK = null;
 const keysPanel = back => {
-panel.hidden = false;
 const g = gamepad();
 let poll = 0,
 note = touch ? "" : "Click a key, then press the new one.";
@@ -17044,6 +17382,8 @@ for (let i = 0; i < Math.min(12, n.buttons.length); i++) {
 if (n.buttons[i].pressed && !old[i]) {
 gpOld[Object.keys(mineP).find(k => mineP[k] === i)] = true;
 put(mineP, a, i, v => PADN[v]);
+// the button is still down: it must not choose anything now
+gpOld[a] = gpOld.yes = gpOld.no = true;
 return;
 }
 old[i] = n.buttons[i].pressed;
@@ -17052,23 +17392,20 @@ old[i] = n.buttons[i].pressed;
 }
 };
 const show = (at, atPad) => {
-const row = a =>
-`<tr><td>${ACTS[a]}${a === "pause" ? " <small>(Esc too)</small>" : ""}</td><td><button type="button" data-k="k${a}">${keyName(mineK[a])}</button></td>${g ? `<td>${mineP[a] === undefined ? "" : `<button type="button" data-k="p${a}">${PADN[mineP[a]]}</button>`}</td>` : ""}</tr>`,
-A = Object.keys(ACTS),
-tb = L => `<table><tr><th></th><th>Keyboard</th>${g ? "<th>Gamepad</th>" : ""}</tr>${L.map(row).join("")}</table>`;
-panel.innerHTML = `<div class="keyset"><h2>Your keys</h2><p role="status">${note}</p><div class="two">${tb(A.slice(0, 5).concat("pause"))}${tb(A.slice(5, -1))}</div></div>`;
-const box = panel.firstChild;
-box.querySelectorAll("[data-k]").forEach(b => (b.onclick = () => wait(b.dataset.k.slice(1), b.dataset.k[0] === "p")));
-const c = H_("button", "main", "Close", box),
-r = H_("button", "", "Back to the first ones", box);
-c.onclick = end;
-r.onclick = () => {
+const A = Object.keys(ACTS),
+row = a => [a, ACTS[a] + (a === "pause" ? " <small>(Esc too)</small>" : ""), keyName(mineK[a]), PADN[mineP[a]]];
+sheet_(MENUS.keys({ cols: [A.slice(0, 5).concat("pause").map(row), A.slice(5, -1).map(row)], note, pad: !!g }), "", {
+shut: end,
+first() {
 mineK = { ...KEYS0 };
 mineP = { ...PADS0 };
 saveKeys();
 note = "The first keys are back.";
 show();
-};
+}
+});
+const box = panel.firstChild;
+box.querySelectorAll("[data-k]").forEach(b => (b.onclick = () => wait(b.dataset.k.slice(1), b.dataset.k[0] === "p")));
 if (at) {
 const b = box.querySelector(`[data-k="${atPad ? "p" : "k"}${at}"]`);
 if (b) b.focus();
@@ -17076,82 +17413,99 @@ if (b) b.focus();
 };
 show();
 };
-const menu4 = (title, txt, btns) => {
-panel.hidden = false;
-panel.innerHTML = `<div class="small"><h2>${title}</h2><p>${txt}</p></div>`;
-btns.forEach(([t, f], i) => {
-const b = H_("button", i ? "" : "main", t, panel.firstChild);
-b.onclick = () => {
-audio();
-panel.hidden = true;
-f();
-};
-});
-};
 const pause = on => {
 if (phase === "pick" || phase === "over" || phase === "off") return;
-if (paused && !on) {
+const resume = () => {
 paused = false;
 panel.hidden = true;
+if (document.activeElement) document.activeElement.blur();
+},
+again = () => {
+paused = false;
+pause();
+};
+if (paused) {
+if (!on) resume();
 return;
 }
-if (paused) return;
 paused = true;
-menu4("Pause", `${me.c.name} against ${him.c.name}`, [
-[
-"Resume",
-() => {
-paused = false;
-}
-],
-...(mode === "train"
-? [
-[
-"The opponent " + DRILLS[drill],
-() => {
+sheet_(
+MENUS.list({
+mark: "待",
+title: "Pause",
+text: `${me.c.name} against ${him.c.name}`,
+acts: [
+["resume", "Resume"],
+...(mode === "train" ? [["drill", "The opponent " + DRILLS[drill]]] : []),
+["moves", "Moves"],
+...(!touch || gamepad() ? [["keys", "Keys"]] : []),
+["again", "Start again"],
+["other", "Change fighter"],
+["leave", "Leave"]
+]
+}),
+"",
+{
+resume,
+drill() {
 drill = (drill + 1) % 3;
-paused = false;
-pause();
-}
-]
-]
-: []),
-[
-"Moves",
-() =>
-moves(me.id, () => {
-paused = false;
-pause();
-})
-],
-...(!touch || gamepad()
-? [
-[
-"Keys",
-() =>
-keysPanel(() => {
-paused = false;
-pause();
-})
-]
-]
-: []),
-[
-"Start again",
-() => {
+again();
+},
+moves: () => moves(me.id, again),
+keys: () => keysPanel(again),
+again() {
 paused = false;
 begin4(place);
-}
-],
-[
-"Change fighter",
-() => {
+},
+other() {
 paused = false;
 toPick();
+},
+leave: () => tell("leave")
 }
-],
-["Leave", () => tell("leave")]
-]);
+);
+};
+// ── the end of a fight: the sheet hangs beside the winner (the camera leaves the place: view.js) ──
+const result = () => {
+phase = "over";
+if (me.wins > him.wins) tell("won");
+hud.hidden = pad.hidden = true;
+showResult();
+// it comes while he may still be striking
+deaf = performance.now() + 450;
+};
+const showResult = () => {
+const w = me.wins > him.wins,
+k = me.hp / me.max,
+more = mode === "tour" && w && ladder.length > 0,
+won = k > 0.99 ? "Untouched." : k > 0.6 ? "Never in doubt." : k > 0.15 ? "Well fought." : "By a thread.";
+sheet_(
+MENUS.result({
+won: w,
+title: w ? (mode === "tour" && !more ? "All of them have fallen" : "Victory") : "Defeat",
+text: more ? `Next: ${CH[ladder[0]].name}.` : w ? won : me.wins ? "So close." : "Get up. Again.",
+rounds,
+tally,
+acts: [more ? ["next", "Next fight"] : ["again", "Rematch"], ["other", "Choose another"], ["moves", "Moves"], ["leave", "Leave"]]
+}),
+"over " + ((w ? me : him).x > (w ? him : me).x ? "left" : "right"),
+{
+next() {
+foe = ladder.shift();
+begin4();
+},
+again() {
+if (mode === "tour" && w) {
+ladder = IDS.filter(i => i !== mine);
+foe = ladder.shift();
+}
+begin4();
+},
+moves: () => moves(mine, showResult),
+other: toPick,
+leave: () => tell("leave")
+}
+);
 };
 const toPick = () => {
 turn = 0;
@@ -17175,7 +17529,6 @@ drT = clk + 1.3 + Math.random() * 1.1;
 return { dir: 0, cmd: { id: pick(["M", "H", "K"]) } };
 };
 // the clock stops the fight: a phone has no Escape
-clock.setAttribute("role", "button");
 clock.setAttribute("aria-label", "Pause");
 clock.onclick = () => pause();
 
@@ -17757,8 +18110,14 @@ tx = cine.p.x + cine.p.f * 160;
 } else if (scene_ && scene_.name !== "finish") z *= hi > 700 ? 1 : 1.1;
 else if (me.flurry > 0 || him.flurry > 0) z *= 1.16;
 if (pick) {
-v = Math.min(H / 2750, W / (tall ? 2050 : 3400));
-tx = 0;
+// he stands on his side of the screen, the menu on the other; on an upright phone, above it
+const p = turn ? him : me;
+v = Math.min(H / (tall ? 3250 : 1950), W / (tall ? 1620 : 2700));
+tx = p.x + (tall ? 0 : p.f * 0.31 * (W / v));
+} else if (phase === "over" && !tall) {
+// at the end, the winner beside the result (menus.js: the sheet hangs on the other side)
+const w = me.wins > him.wins ? me : him;
+tx -= (Math.sign(w.x - other(w).x) * 0.17 * W) / v;
 }
 // a super opens on his face
 const face_ =
@@ -17790,7 +18149,7 @@ cam.ro = (cam.ro || 0) + ((L ? L.roll || 0 : 0) - (cam.ro || 0)) * Math.min(1, k
 const V = cam.v,
 lim = Math.max(0, ARENA + 520 - W / 2 / V);
 if (!L) cam.x = cl(cam.x, -lim, lim);
-const gy0 = H * (pick ? (tall ? 0.56 : 0.62) : tall ? 0.68 : 0.87) + hi * V * 0.07,
+const gy0 = H * (pick ? (tall ? 0.45 : 0.93) : tall ? (phase === "over" ? 0.4 : 0.68) : 0.87) + hi * V * 0.07,
 gy = lerp(gy0, H / 2 + cam.ly * V, cam.lk),
 sx = Math.sin(t * 71) * shk * q * 0.8,
 sy = Math.cos(t * 83) * shk * q * 0.8,
@@ -18342,7 +18701,6 @@ hist.length = 0;
 const begin4 = async to => {
 const at = to || nextPlace();
 if (at !== place) {
-if (at !== "sakura" && !placeT[at]) pop(big, "Loading…", 1500);
 const n = ++begun;
 await goPlace(at);
 if (n !== begun) return;
@@ -18364,8 +18722,7 @@ sharpAgain();
 // a staged move may go to its fighter's own country
 leavePlaces([place, me.c.place, him.c.place]);
 for (const p of [me, him]) if (p.c.place) bringPlace(p.c.place);
-LS.name.textContent = me.c.name;
-RS.name.textContent = him.c.name;
+openFight();
 LS.v = {};
 RS.v = {};
 LS.show = RS.show = 1;
@@ -18393,36 +18750,7 @@ setSt(p, "intro", first ? "intro" : "stand", 1);
 if (!first) setSt(p, "idle", "stand", 1);
 }
 SND.steel(0.4);
-pop(big, mode === "train" ? "Training" : me.wins && him.wins ? "Final round" : "Round " + round, 1100);
-};
-const result = () => {
-phase = "over";
-const w = me.wins > him.wins;
-if (w) tell("won");
-const next = () => {
-foe = ladder.shift();
-begin4();
-};
-if (mode === "tour" && w && ladder.length)
-menu4("Victory", `${him.c.name} bows. Next: ${CH[ladder[0]].name}.`, [
-["Next fight", next],
-["Choose another", toPick]
-]);
-else
-menu4(w ? (mode === "tour" ? "All of them have fallen" : "Victory") : "Defeat", w ? `${him.c.name} bows.` : `${him.c.name} wins.`, [
-[
-"Rematch",
-() => {
-if (mode === "tour" && w) {
-ladder = IDS.filter(i => i !== mine);
-foe = ladder.shift();
-}
-begin4();
-}
-],
-["Moves", () => moves(mine, result)],
-["Choose another", toPick]
-]);
+pop(big, roundName(), 1100);
 };
 const update = (dt, t) => {
 inT += dt;
@@ -18436,6 +18764,10 @@ wash_ *= Math.exp(-dt * 7);
 dim += ((cine ? 0.9 : dimT) - dim) * Math.min(1, dt * (cine || dimT > dim ? 14 : 5));
 inkT += (ink - inkT) * Math.min(1, dt * (ink ? 16 : 4));
 const c = phase === "pick" ? { dir: 0 } : read();
+// the final blow has fallen: any key, any touch goes to its end
+const any = c.cmd || hurry;
+hurry = false;
+if (scene_ && any && scene_.name === "finish" && scene_.t > 212) scene_.t = scene_.len;
 // during a staged move his keys keep the beat
 // a throw can be escaped once it is seen: until he is lifted
 if (scene_ && c.cmd && c.cmd.id === "throw" && scene_.v === me && scene_.name === "throw" && scene_.t <= 12) {
@@ -18487,6 +18819,7 @@ if (window.BOT1) a = window.BOT1(me);
 else if (window.BOT) a = thinks(me, ai2, h);
 if (mode !== "train") {
 if (!scene_ && !(me.flurry > 0 || him.flurry > 0)) timer -= h;
+tally.t += h;
 if (timer <= 0) {
 timer = 0;
 const k = me.hp / me.max - him.hp / him.max;
@@ -18560,12 +18893,15 @@ const W = me.hp <= 0 ? him : him.hp <= 0 ? me : wonBy;
 if (pt > 1.4 && free(W) && W.y === 0) {
 setSt(W, "win", W.c.saya ? "noto" : "win", 10);
 }
-if (pt > 3.1) {
+// the fight is won: its end is not made to wait, and a key brings it at once
+const last = mode !== "train" && (me.wins > 1 || him.wins > 1);
+if (pt > (last ? 2.1 : 2.8) || (any && pt > (last ? 1.4 : 1.9))) {
+rounds.push(W === me);
 if (mode === "train") {
 newRound(true);
 me.wins = him.wins = 0;
 UI.marks();
-} else if (me.wins > 1 || him.wins > 1) result();
+} else if (last) result();
 else {
 round++;
 newRound(false);
@@ -18717,7 +19053,7 @@ opened = true;
 Qk = 1;
 hud.hidden = pad.hidden = fin.hidden = panel.hidden = tips.hidden = true;
 pickE.hidden = false;
-pickE.innerHTML = "<h2>Loading…</h2>";
+pickE.innerHTML = MENUS.loading;
 return prep().then(() => {
 if (!opened) return;
 fit();
@@ -18756,25 +19092,16 @@ if (d) waitK.key(c);
 else if (KEYS[c]) held[KEYS[c]] = false;
 return;
 }
-let a = KEYS[c];
-if (phase === "pick" && /^Arrow(Left|Right)$/.test(c)) a = c.slice(5).toLowerCase();
+const a = KEYS[c];
+if (inMenu()) {
+if (d) menuKey(c, a);
+return;
+}
 if (a === "pause") {
 if (d) pause();
 return;
 }
 if (!a) return;
-if (phase === "pick" && d) {
-if (panel.hidden && (a === "left" || a === "right")) {
-let i = IDS.indexOf(turn ? foe : mine);
-do i = (i + (a === "left" ? IDS.length - 1 : 1)) % IDS.length;
-while (!looks[IDS[i]]);
-if (turn) foe = IDS[i];
-else mine = IDS[i];
-pose2(turn);
-showPick();
-}
-return;
-}
 onKey(a, d);
 },
 state: () =>

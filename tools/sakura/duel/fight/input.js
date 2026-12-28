@@ -186,9 +186,13 @@ const pollPad = () => {
     y = g.axes[1] || 0,
     s = { left: b(14) || x < -0.5, right: b(15) || x > 0.5, up: b(12) || y < -0.6, down: b(13) || y > 0.5 };
   for (const a in mineP) s[a] = b(mineP[a]);
+  // in a menu A chooses and B goes back, whatever they do in the fight
+  s.yes = b(0);
+  s.no = b(1);
   for (const k in s)
     if (s[k] !== !!gpOld[k]) {
       gpOld[k] = s[k];
+      if (menuPad(k, s[k])) continue;
       if (k === "pause") {
         if (s[k]) GAMES.profil.esc();
       } else onKey(k, s[k]);

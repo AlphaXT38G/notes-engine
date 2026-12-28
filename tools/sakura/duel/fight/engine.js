@@ -4,9 +4,9 @@ const F0 = 1480,
   GRAV = 6400;
 // a jump: how high, for a fighter whose `jump` is 2400; fast up, a breath at the top, faster down
 const JUMP_H = 1230,
-  G_UP = 11800,
-  G_TOP = 7200,
-  G_DOWN = 13200;
+  G_UP = 15600,
+  G_TOP = 9500,
+  G_DOWN = 17400;
 const airG = p => (p.hop ? GRAV * 1.28 : p.vy < -800 ? G_UP : p.vy < 700 ? G_TOP : G_DOWN);
 const KI_MAX = 300;
 let me,
@@ -528,6 +528,7 @@ const beat = (o, p, m, cx, cy, shot) => {
     line_(x, y, -0.9, 1.6, "255,255,255", 0.5);
     kanji("弾", "#ffe9a8", 420);
     say4(o, "Perfect parry", "good");
+    UI.count(o, "parry");
     SND.bell();
     o.free = 10;
     if (!shot) {
@@ -664,6 +665,7 @@ const evade = p => {
   ring(p.x, F0 - 760, 980, "170,215,255", 0.5);
   kanji("見", "#bfe2ff", 420);
   say4(p, "Perfect dodge", "good");
+  UI.count(p, "dodge");
 };
 // ── moves ──
 const startMove = (p, m) => {
@@ -1279,7 +1281,7 @@ const stepF = (p, d, t) => {
         k = p.c.jump / 2400;
       p.vy = p.hop ? -p.c.jump * 1.47 : -Math.sqrt(2 * G_UP * (JUMP_H - ((G_UP / G_TOP - 1) * 800 * 800) / 2 / G_UP)) * k;
       p.y = -1;
-      p.vx = p.jd * (p.hop ? 880 : p.jr ? 1650 : 1080);
+      p.vx = p.jd * (p.hop ? 880 : p.jr ? 1900 : 1240);
       setSt(p, "air", p.hop || !p.jd ? "up" : p.jd === p.f ? G.f || "flipF" : G.b || "flipB", 3);
       SND.swish(0.55);
       spk(p.x - p.jd * 90, F0, G.heavy ? 26 : 18, 620, "dust", 120);

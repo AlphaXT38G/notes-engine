@@ -164,8 +164,6 @@ CH.tick = {
   step: 3,
   past: 1,
   kit: tickKit,
-  face: 0.6,
-  faceY: 120,
   lieW: -150,
   weapon: { tip: [600, 0], near: [260, 0], tips: (RIGS.tick && RIGS.tick.front34.tips) || {} },
   pop: (p, x, y, k) => popLcd("impact", x + rnd(-60, 60), y - 60, 0.7 + 0.55 * k, 0.2, rnd(-0.4, 0.4)),
