@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), req = createRequire(import.meta.url), art = process.argv.includes('--art'), args = process.argv.slice(2).filter(a => a !== '--art');
-const { sheet } = req('./sheet.js'), IDS = ['ronin', 'tetsu', 'kage', 'goriki', 'tick'], SIDES = ['front34', 'back34', 'side', 'front', 'back'];
+const { sheet } = req('./sheet.js'), IDS = ['ronin', 'tetsu', 'kage', 'goriki', 'tick', 'utsubo', 'hyoga'], SIDES = ['front34', 'back34', 'side', 'front', 'back'];
 const ids = IDS.filter(i => !args.some(a => IDS.includes(a)) || args.includes(i)), sides = SIDES.filter(s => !args.some(a => SIDES.includes(a)) || args.includes(s));
 const dir = resolve(here, 'o/bodies'), file = resolve(dir, 'bodies.json');
 mkdirSync(dir, { recursive: true });
