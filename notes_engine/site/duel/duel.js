@@ -184,7 +184,7 @@ const potTex=c=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.t
  const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameteri(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,2);return x};
 // ── what never changes for a side of a fighter: his pieces, their bones, the order, the picture ──
 // R: its rig; D: {size, places} of its sheet (places: x, y, w, h in the sheet, then in the drawing); blade: the weapon's place from the hand
-const makeLook=(R,D,blade,image)=>{const alt={},pos=[],uv=[],car=[],at={},idx=[],lists={},chains=[],ci={};
+const makeLook=(R,D,blade,image,px=0)=>{const alt={},pos=[],uv=[],car=[],at={},idx=[],lists={},chains=[],ci={};
  for(const n in R.chains){const c=R.chains[n],p=c.pts,m=p.length-1,rest=[],len=[];for(let i=0;i<m;i++){const x=p[i+1][0]-p[i][0],y=p[i+1][1]-p[i][1];rest.push(Math.atan2(y,x));len.push(Math.hypot(x,y))}
   const k=c.k===undefined?.4:c.k,K=c.legs===undefined?lerp(42,360,k*k):lerp(240,420,k);
   ci[n]=chains.length;chains.push({n,on:BI[c.on]*6,p,rest,len,m,legs:c.legs,k,K,C:2*(c.legs===undefined?.30:.46)*Math.sqrt(K),lim:c.legs===undefined?lerp(1.5,.5,k):.5,ph:chains.length*1.7,
@@ -197,7 +197,8 @@ const makeLook=(R,D,blade,image)=>{const alt={},pos=[],uv=[],car=[],at={},idx=[]
  // the orders of drawing: an arm before or behind the body, a sword out or in its scabbard...
  for(const k in R.order){const from=idx.length,parts=R.order[k].filter(n=>at[n]).map(n=>at[n]);for(const p of parts){const [mx,my]=p.m;for(let j=0;j<my;j++)for(let i=0;i<mx;i++){const a=p.v[0]+j*(mx+1)+i;idx.push(a,a+1,a+mx+1,a+1,a+mx+2,a+mx+1)}}lists[k]={from,n:idx.length-from,parts}}
  const ub=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ub);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);
- return{R,D,fk:skel(R),swaps:R.swaps||{},chains,tex:potTex(image),ub,ib,nv:pos.length/2,car:new Float32Array(car),lists,pool:[]}};
+ const T_=potTex(image);if(px)for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
+ return{R,D,px,fk:skel(R),swaps:R.swaps||{},chains,tex:T_,ub,ib,nv:pos.length/2,car:new Float32Array(car),lists,pool:[]}};
 const freeLook=L=>{gl.deleteTexture(L.tex);gl.deleteBuffer(L.ub);gl.deleteBuffer(L.ib)};
 // ── one fighter's moving part: his bones, his cloth, his points ──
 // sides: his looks by side; the first one that has come stands in for those still on their way
@@ -241,8 +242,20 @@ const skinBody=o=>{const L=o.look,B=o.B,O=o.out,V=L.car;
 const headAt=o=>{const J=o.look.R.joints.neck,h=BI.HEAD*6,B=o.B,x=J[0]-20,y=J[1]-90;return[B[h]*x+B[h+1]*y+B[h+2],B[h+3]*x+B[h+4]*y+B[h+5],Math.atan2(B[h+3],B[h])]};
 const cutHead=(p,o)=>{const K=o.cutAt,[cx,cy,an]=headAt(o),z=p.c.size,r=-K.a*p.f-(an-K.a0),c=Math.cos(r),s=Math.sin(r),X=555-(K.x-p.x)*p.f/z,Y=(K.y-p.y-F0)/z+F0,h=BI.HEAD*6,L=o.look,O=o.out;
  for(const q of L.lists[o.order].parts){if(q.c<0?q.b!==h&&q.b!==BI.HAT*6:L.chains[q.c].on!==h)continue;for(let v=q.v[0];v<q.v[1];v++){const x=O[2*v],y=O[2*v+1];if(!x&&!y)continue;O[2*v]=X+c*(x-cx)-s*(y-cy);O[2*v+1]=Y+s*(x-cx)+c*(y-cy)}}};
+// Pixel art (a look whose `px` says how many units of the drawing one of its pixels is): he is first painted, as he is, in a small
+// picture where one point is one of his pixels, laid on a grid that never moves in the room; then that picture is enlarged with
+// hard edges. So all his pixels are the same size and straight, whatever his arms do. PXV: the view of the moment, and where to paint
+const PXV={view:[1,0,0,0,1,0],fb:null,all:0},PXN=440;let pxT=null;const pxQ=new Float32Array(16);
+const drawPixels=(s,M_,al,tint,U)=>{const V=PXV.view,D=V[0]*V[4]-V[1]*V[3],I=[V[4]/D,-V[1]/D,(V[1]*V[5]-V[4]*V[2])/D,-V[3]/D,V[0]/D,(V[3]*V[2]-V[0]*V[5])/D],M=mul(I,M_),c=ap(M,555,820),W=PXN*U,x0=Math.floor((c[0]-W/2)/U)*U,y0=Math.floor((c[1]-W*.54)/U)*U;
+ if(!pxT){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,PXN,PXN,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);pxT={t,f}}
+ const C=CLIP,k=2/W,sf=gl.getParameter(gl.BLEND_SRC_RGB),df=gl.getParameter(gl.BLEND_DST_RGB);gl.bindFramebuffer(gl.FRAMEBUFFER,pxT.f);gl.viewport(0,0,PXN,PXN);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);CLIP=[k,0,-1-x0*k,0,k,-1-y0*k];drawPieces(s,M,1,[0,0,0,0]);
+ CLIP=C;gl.blendFunc(sf,df);gl.bindFramebuffer(gl.FRAMEBUFFER,PXV.fb);gl.viewport(0,0,cv.width,cv.height);pxQ.set([x0,y0,0,0,x0+W,y0,1,0,x0,y0+W,0,1,x0+W,y0+W,1,1]);
+ const m=mul(CLIP,V);gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.al,al);gl.bindTexture(gl.TEXTURE_2D,pxT.t);gl.bindBuffer(gl.ARRAY_BUFFER,s.vb);gl.bufferData(gl.ARRAY_BUFFER,pxQ,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,16,8);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ gl.disableVertexAttribArray(1);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)};
 // a body as it is now, or as it was a moment ago (his ghosts): {look, order, flip, pts}
-const drawBody=(s,M_,al,tint)=>{const m=mul(CLIP,mul(M_,s.flip)),L=s.look,l=L.lists[s.order];gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.N,0);gl.uniform1i(U2.T,0);gl.uniform1f(U2.al,al);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.tex);
+// all: in Tick's own world the other one is made of pixels too
+const drawBody=(s,M_,al,tint)=>s.look.px||PXV.all?drawPixels(s,M_,al,tint,s.look.px||PXV.all):drawPieces(s,M_,al,tint);
+const drawPieces=(s,M_,al,tint)=>{const m=mul(CLIP,mul(M_,s.flip)),L=s.look,l=L.lists[s.order];gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.N,0);gl.uniform1i(U2.T,0);gl.uniform1f(U2.al,al);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.tex);
  gl.bindBuffer(gl.ARRAY_BUFFER,s.vb);gl.bufferData(gl.ARRAY_BUFFER,s.pts||s.out,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,L.ub);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,L.ib);gl.drawElements(gl.TRIANGLES,l.n,gl.UNSIGNED_SHORT,l.from*2);
  gl.disableVertexAttribArray(1);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)};
 
@@ -882,7 +895,7 @@ const crackLight=(g,x0,x1,k,t)=>{if(k<=.01)return;const n=26,P=[],r=R(77);for(le
 // stays on the glass a moment. His weapon is what he holds: `prop` in a pose.
 const PALE_='220,233,190',INK_='#171a1f';
 // a small picture of his sheet (an egg, a digit, his hammer...), centred on x, y
-const lcdPic=(g,n,x,y,z=1,ro=0,al=1,f=1)=>{const S=SHEETS.tick&&SHEETS.tick.front34,b=S&&(S.places['x_'+n]||S.places[n]);if(!b||!IMGS.tick)return;const k=IMGS.tick.width/S.size[0];g.save();g.translate(x,y);if(ro)g.rotate(ro);if(f<0)g.scale(-1,1);g.globalAlpha=al;g.drawImage(IMGS.tick,b[0]*k,b[1]*k,b[2]*k,b[3]*k,-b[6]*z/2,-b[7]*z/2,b[6]*z,b[7]*z);g.restore()};
+const lcdPic=(g,n,x,y,z=1,ro=0,al=1,f=1)=>{const S=SHEETS.tick&&SHEETS.tick.front34,b=S&&(S.places['x_'+n]||S.places[n]);if(!b||!IMGS.tick)return;const k=IMGS.tick.width/S.size[0];g.save();if(CH.tick.px){g.imageSmoothingEnabled=false;ro=Math.round(ro/TAU*16)*TAU/16}g.translate(x,y);if(ro)g.rotate(ro);if(f<0)g.scale(-1,1);g.globalAlpha=al;g.drawImage(IMGS.tick,b[0]*k,b[1]*k,b[2]*k,b[3]*k,-b[6]*z/2,-b[7]*z/2,b[6]*z,b[7]*z);g.restore()};
 const lcdNum=(g,s,x,y,z,al=1)=>{s=String(s);for(let i=0;i<s.length;i++)lcdPic(g,'digit'+s[i],x+(i-(s.length-1)/2)*150*z,y,z,0,al)};
 const popLcd=(sp,x,y,z=1,l=.22,ro=0)=>fx.push({c:'lcd',sp,x,y,z,ro,a:0,l});
 CH.tick={name:'TICK',kanji:'時',style:'Tricks and time',line:'A dandy off an old pocket game: an umbrella, a hammer, a frying pan, and one second he can always take back.',superName:'Time up',
@@ -989,7 +1002,7 @@ CH.tick={name:'TICK',kanji:'時',style:'Tricks and time',line:'A dandy off an ol
     if(t<176)for(const a of[-1,0,1]){g.globalAlpha=.09;g.fillStyle=INK_;g.beginPath();g.ellipse(x+a*760,F0-700,190,620,0,0,TAU);g.fill();g.globalAlpha=1}
     if(scene_.clock){const n=Math.min(5,Math.floor(q*6)),z=2.6;lcdPic(g,'clockFace',x-p.f*160,F0-1650,z);lcdPic2(g,'clockHour',x-p.f*160,F0-1650,z,-.09+n*.016);lcdPic2(g,'clockMinute',x-p.f*160,F0-1650,z,-Math.PI/6+n*Math.PI/30)}}}}};
 // a hand of the clock turns round the point its drawing is told from
-const lcdPic2=(g,n,x,y,z,ro)=>{const S=SHEETS.tick&&SHEETS.tick.front34,b=S&&S.places['x_'+n];if(!b||!IMGS.tick)return;const k=IMGS.tick.width/S.size[0];g.save();g.translate(x,y);g.rotate(ro);g.drawImage(IMGS.tick,b[0]*k,b[1]*k,b[2]*k,b[3]*k,b[4]*z,b[5]*z,b[6]*z,b[7]*z);g.restore()};
+const lcdPic2=(g,n,x,y,z,ro)=>{const S=SHEETS.tick&&SHEETS.tick.front34,b=S&&S.places['x_'+n];if(!b||!IMGS.tick)return;const k=IMGS.tick.width/S.size[0];g.save();if(CH.tick.px)g.imageSmoothingEnabled=false;g.translate(x,y);g.rotate(ro);g.drawImage(IMGS.tick,b[0]*k,b[1]*k,b[2]*k,b[3]*k,b[4]*z,b[5]*z,b[6]*z,b[7]*z);g.restore()};
 
 // ── Ink: strokes of a loaded brush, left in the air where he and his blade went ──
 // For who is painted in ink (`brush` in his art, arts.js). A stroke is a ribbon: points left one after the other, each with the time it was
@@ -1106,8 +1119,8 @@ const stepBeam=(p,o,s,d,m)=>{const M=mouthOf(p),ty=m.hi&&o.y===0?1190:-o.y+(o.st
 // ── Each in his own art: what his blows are made of when he wears it ──
 // The second sheet of a fighter (<id>-front34-art.webp) is another way of drawing him; his light and what flies when he hits go
 // with it. wear(id, on) lays these over his own figures (CH[id]), or gives them back.
-Object.assign(SPR,{ink:16,brush:17,flake:18,scrap:19,pow:20,tone:21,don:22,gan:23});
-const artSprites=(g,at,r)=>{const blot=(n,a,b,w)=>{g.beginPath();for(let i=0;i<=n;i++){const t=i/n*TAU,q=a+b*Math.pow(r(),w);i?g.quadraticCurveTo(Math.cos(t-Math.PI/n)*a*.86,Math.sin(t-Math.PI/n)*a*.86,Math.cos(t)*q,Math.sin(t)*q):g.moveTo(Math.cos(t)*q,Math.sin(t)*q)}g.fill()};
+Object.assign(SPR,{ink:16,brush:17,flake:18,scrap:19,pow:20,tone:21,don:22,gan:23,px:24});
+const artSprites=(g,at,r)=>{at('px',()=>{g.fillStyle='#fff';g.fillRect(-90,-90,180,180)});const blot=(n,a,b,w)=>{g.beginPath();for(let i=0;i<=n;i++){const t=i/n*TAU,q=a+b*Math.pow(r(),w);i?g.quadraticCurveTo(Math.cos(t-Math.PI/n)*a*.86,Math.sin(t-Math.PI/n)*a*.86,Math.cos(t)*q,Math.sin(t)*q):g.moveTo(Math.cos(t)*q,Math.sin(t)*q)}g.fill()};
  // a blot of ink: its heart, the points it threw, drops around
  at('ink',()=>{g.fillStyle='#fff';blot(17,50,46,2.4);for(let i=0;i<26;i++){const a=r()*TAU,d=70+r()*50,z=2+r()*r()*11;g.beginPath();g.ellipse(Math.cos(a)*d,Math.sin(a)*d,z*1.7,z,a,0,TAU);g.fill()}});
  // one stroke of a loaded brush, dry at its end
@@ -1122,7 +1135,21 @@ const artSprites=(g,at,r)=>{const blot=(n,a,b,w)=>{g.beginPath();for(let i=0;i<=
  at('tone',()=>{g.fillStyle='#fff';for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++){const x=(i+j)*9.6,y=(i-j)*9.6,d=Math.hypot(x,y)/122;if(d>1)continue;g.beginPath();g.arc(x,y,7.2*Math.sqrt(1-d),0,TAU);g.fill()}});
  // what a blow sounds like, in big brushed kana
  for(const [n,s,z] of[['don','ドン',118],['gan','ガッ',118]])at(n,()=>{g.rotate(-.14);g.font=`900 ${z}px "Yu Gothic UI","Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=26;g.strokeStyle='#fff';g.strokeText(s,0,0);g.lineWidth=9;g.strokeStyle='#0c0b10';g.strokeText(s,0,0);g.fillStyle='#0c0b10';g.fillText(s,0,0)})};
+// ── Tick's world when he is made of pixels: a clockwork evening of 320 by 180 points, its ground, and nothing smooth ──
+let pixT=null;const pixBack=(W,H,gy,al)=>{if(!pixT){const near=c=>{const t=tex(c);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);return t},C=['#120c2c','#1f1b58','#2f2f86','#5a3a94','#93408c','#cc4a74','#ee7a5c','#f8b45c'],B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],w=320,h=180,c=mk(w,h),g=c.getContext('2d'),r=R(64),P=(x,y,cc,a=1,b=1)=>{g.fillStyle=cc;g.fillRect(Math.round(x),Math.round(y),a,b)};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=Math.pow(y/h,1.35)*7.4+(B[(y&3)*4+(x&3)]/16-.5)*.95;P(x,y,C[Math.max(0,Math.min(7,Math.round(v)))])}
+  for(let i=0;i<70;i++){const y=r()*r()*110,x=r()*w;P(x,y,i%5?'#8fa0ee':'#fffbea');if(i%11===0){P(x-1,y,'#8fa0ee',3);P(x,y-1,'#8fa0ee',1,3);P(x,y,'#fffbea')}}
+  // the moon, its seas in flat tones: his great clock comes to stand before it
+  const disc=(X,Y,q,cc)=>{g.fillStyle=cc;for(let y=-q;y<=q;y++){const a=Math.floor(Math.sqrt(q*q+q*.8-y*y));if(a>=0)g.fillRect(X-a,Y+y,2*a+1,1)}},X=160,Y=74;disc(X,Y,52,'#b0508a');disc(X,Y,50,'#f6c98c');disc(X-3,Y+3,46,'#fff2cc');disc(X-7,Y+6,38,'#fffbea');for(const [a,b,q] of[[-18,-14,9],[-6,-21,6],[12,8,11],[24,-6,5],[-14,20,6],[2,-2,4],[20,26,4]]){disc(X+a,Y+b,q,'#f3d9b4');disc(X+a-1,Y+b+1,q-2,'#f9e6c4')}
+  // wheels behind the roofs
+  const gear=(X,Y,q,n,a,b)=>{for(let i=0;i<n;i++){const t=(i+.5)/n*TAU;disc(X+Math.round(Math.cos(t)*(q+2)),Y+Math.round(Math.sin(t)*(q+2)),Math.max(2,q>>3),a)}disc(X,Y,q,a);disc(X,Y,q-3,b);disc(X,Y,q>>1,a);disc(X,Y,q>>2,b)};gear(30,146,34,16,'#5a2a6c','#7a3580');gear(84,164,22,12,'#74306c','#93408c');gear(286,142,38,18,'#5a2a6c','#7a3580');gear(236,166,20,12,'#74306c','#93408c');
+  for(let x=0;x<w;){const a=10+(r()*20|0),b=8+(r()*26|0);P(x,h-b,'#1a1140',a,b);for(let i=0;i<a+4;i++)P(x-2+i,h-b-1-Math.min(i,a+3-i)/3,'#120c2c',1,3);if(r()<.7)P(x+3,h-b+5,'#f8b45c',3,3);if(r()<.4)P(x+a-6,h-b+5,'#f0ae3c',3,3);x+=a}
+  const f=mk(320,40),q=f.getContext('2d');for(let y=0;y<40;y++)for(let x=0;x<320;x++){const z=40/(y+7),u=Math.floor((x-160)*z/13+400),v=Math.floor(z*2.6);q.fillStyle=y<1?'#fff2cc':y<2?'#93408c':(u+v)&1?'#2a2470':'#1a1548';q.fillRect(x,y,1,1)}pixT={s:near(c),f:near(f)}}
+ const z=Math.max(1,Math.ceil(Math.max(W/320,gy/180))),w=320*z,x=Math.round((W-w)/2);draw(pixT.s,[z,0,x,0,z,Math.round(gy-180*z)],320,180,0,{al,far:.001});const b=Math.max(1,Math.ceil((H-gy)/40));draw(pixT.f,[Math.max(b,z),0,Math.round((W-320*Math.max(b,z))/2),0,b,Math.round(gy)],320,40,0,{al,far:.001})};
 const ARTS={
+ // pixels: square sparks of brass that fall in steps, a star, a wheel
+ tick:{px:10,glow:'240,174,60',core:'255,251,234',pop(p,x,y,k){popLcd('impact',x+rnd(-40,40),y-40,.95+.75*k,.2,0);for(let i=0;i<24*k;i++){const a=rd(0,TAU),v=rd(500,2900);P_('px',x,y,rd(.3,.75),pick([11,16,21,26])*(k>1?1.2:1),8,{add:0,fade:9,vx:Math.cos(a)*v,vy:Math.sin(a)*v-500,g:3000,rgb:pick(['255,234,138','240,174,60','216,60,72','255,251,234']),floor:1})}
+  if(k>1)for(let i=0;i<5;i++)popLcd(i%2?'star':'note',x+rnd(-420,420),y-rnd(60,620),.8,.3+i*.05)}},
  // ink: the paper shows for an instant, the brush crosses it, drops run along the blow
  ronin:{glow:'150,178,255',core:'246,240,226',brush:1,smear:[.10,.12,.32],shot:inkShot,pop(p,x,y,k){if(k>.9)inkCut(x+p.f*40,y,-.75*p.f+rd(-.3,.3),760*k,.8*k,.42);if(k>1.1)blot_(x+p.f*rd(60,300),rd(60,110)*k);const d=p.f,L={add:0,fade:4};P_('ink',x,y,.45,400*k,560*k,{...L,rgb:'244,238,222',ro:rd(0,6),e:.3,back:1});P_('ink',x+d*90,y-60,.5,240*k,370*k,{...L,rgb:'26,31,78',ro:rd(0,6),e:.3,back:1});P_('brush',x+d*40,y+60,.32,330*k,430*k,{...L,rgb:'244,238,222',ro:(d>0?0:Math.PI)+rd(-.8,-.3),asp:1.6,e:.2,back:1});P_('brush',x+d*60,y+80,.32,300*k,400*k,{...L,rgb:'30,38,92',ro:(d>0?0:Math.PI)+rd(-.7,-.4),asp:1.5,e:.2,back:1});
   for(let i=0;i<12*k;i++){const a=rd(-.9,.7)+(d>0?0:Math.PI),v=rd(900,3000),w=i%4===0;P_('splash',x,y,rd(.35,.8),rd(9,30)*k,4,{add:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-300,g:3400,run:.03,asp:.7,rgb:w?'214,52,38':i%2?'244,238,222':'34,42,104',floor:6})}}},
@@ -1627,7 +1654,7 @@ GAMES.profil=(()=>{
   const k=Math.min(1,dt*(L?L.k:phase==='fight'&&!scene_&&hi<200?7:13));cam.v+=(v*z-cam.v)*k;cam.x+=(tx-cam.x)*k;cam.ly=(cam.ly||0)+((L?ly:760)-(cam.ly||0))*k;cam.lk=(cam.lk||0)+((L?1:0)-(cam.lk||0))*Math.min(1,dt*(L?L.k:9));cam.ro=(cam.ro||0)+((L?L.roll||0:0)-(cam.ro||0))*Math.min(1,k*1.4);const V=cam.v,lim=Math.max(0,ARENA+520-W/2/V);if(!L)cam.x=cl(cam.x,-lim,lim);
   const gy0=H*(pick?(tall?.56:.62):tall?.68:.87)+hi*V*.07,gy=lerp(gy0,H/2+cam.ly*V,cam.lk),sx=Math.sin(t*71)*shk*q*.8,sy=Math.cos(t*83)*shk*q*.8,flat=[V,0,W/2-cam.x*V+sx,0,V,gy-F0*V+sy],view=Math.abs(cam.ro)>.002?mul(mul(mul(tr(W/2,H/2),ro(cam.ro)),tr(-W/2,-H/2)),flat):flat,par=-cam.x*V;cam.gy=gy/H;
   CLIP=[2/W,0,-1,0,-2/H,1];gl.useProgram(pr);gl.uniform1f(U.t,t%3000);gl.uniform1f(U.wind,wind);gl.uniform1f(U.gust,0);gl.uniform1f(U.N,0);if(!far)backdrop(W,H);
-  post.pale=scene_&&scene_.bg&&scene_.p.c.brush?.1:scene_&&scene_.bg&&scene_.bg.k==='moon'?.3:1;post.base=scene_&&scene_.name!=='throw'||cine?.6:me.flurry>0||him.flurry>0?.35:0;post.to=me.flurry>0||him.flurry>0?.62:1;post.vig+=((scene_||cine||me.flurry>0||him.flurry>0?.55:0)-post.vig)*Math.min(1,dt*6);const through=postStart(W,H);gl.viewport(0,0,W,H);
+  post.pale=scene_&&scene_.bg&&scene_.p.c.brush?.1:scene_&&scene_.bg&&scene_.bg.k==='moon'?.3:1;post.base=scene_&&scene_.name!=='throw'||cine?.6:me.flurry>0||him.flurry>0?.35:0;post.to=me.flurry>0||him.flurry>0?.62:1;post.vig+=((scene_||cine||me.flurry>0||him.flurry>0?.55:0)-post.vig)*Math.min(1,dt*6);const through=postStart(W,H);PXV.view=view;PXV.all=CH.tick.px&&bgNow&&bgNow.k==='lcd'&&bgA>.4?CH.tick.px:0;PXV.fb=through?FX_.buf.A.f:null;gl.viewport(0,0,W,H);
   // the night, plane after plane (scene/): the clouds, the mountains, the pagoda on its rock before the moon, the great tree
   if(inkT<.99){const bs=Math.max(W*1.12,H*1.42)/1536,bx=(k,x)=>W/2-x*bs+par*k,by=y=>gy-(y)*bs;
    draw(far.t,[1.06,0,-W*.03+par*.03,0,1.03,-H*.015],W,H);draw(X.clouds,[bs,0,bx(.05,768),0,bs,by(880)],1536,700);
@@ -1655,7 +1682,7 @@ GAMES.profil=(()=>{
    while(p.ghosts.length&&clk-p.ghosts[0].t>.2){const g=p.ghosts.shift();g.look.pool.push(g.pts)}
    const rgb=p.c.glow.split(',').map(n=>n/255),sm=p.c.smear;for(const g of p.ghosts)drawBody(g,mul(view,g.M),(sm?scene_?.16:.42:.34)*(1-(clk-g.t)/.2),inkT>.5?[.78,.07,.17,1]:sm?[...sm,.92]:[...rgb,.7]);
    // struck, he shakes while everything is stopped
-   if(p.on){const f=p.flash||0,jolt=hs>0&&!cine&&(p.st==='hit'||p.st==='juggle'||p.st==='block')?Math.sin(t*150)*(p.st==='block'?7:15)*Math.min(1,hs/6):0,V_=jolt?mul(view,tr(jolt,0)):view,tint=wh?(wh===1?(p===front?[.02,.01,.05,1]:[...impRGB,1]):(p===front?[...rgb,1]:[1,1,1,1])):inkT>.05?[.045,.03,.06,inkT]:bgNow&&bgNow.k==='lcd'&&bgA>.05&&p.c.id!=='tick'?[.09,.1,.122,.93*bgA]:f>.02?[1,.94,.96,f*.75]:p.inv>0&&p.st==='rise'?[1,1,1,.18+.12*Math.sin(t*40)]:cine?(cine.p===p?[...rgb,.08]:[.05,.03,.1,.86]):[0,0,0,0];
+   if(p.on){const f=p.flash||0,jolt=hs>0&&!cine&&(p.st==='hit'||p.st==='juggle'||p.st==='block')?Math.sin(t*150)*(p.st==='block'?7:15)*Math.min(1,hs/6):0,V_=jolt?mul(view,tr(jolt,0)):view,tint=wh?(wh===1?(p===front?[.02,.01,.05,1]:[...impRGB,1]):(p===front?[...rgb,1]:[1,1,1,1])):inkT>.05?[.045,.03,.06,inkT]:!PXV.all&&bgNow&&bgNow.k==='lcd'&&bgA>.05&&p.c.id!=='tick'?[.09,.1,.122,.93*bgA]:f>.02?[1,.94,.96,f*.75]:p.inv>0&&p.st==='rise'?[1,1,1,.18+.12*Math.sin(t*40)]:cine?(cine.p===p?[...rgb,.08]:[.05,.03,.1,.86]):[0,0,0,0];
     // charged: his own shape, larger, burning behind him
     if(p.aura>0){p.aura-=fdt;if(!wh){fxAura(p,fdt,p.flurry>0?'150,205,255':p.c.glow,Math.min(1,p.aura*2));gl.blendFunc(gl.ONE,gl.ONE);const u=Math.min(1,p.aura*2.5);for(let i=0;i<3;i++){const z=1.02+.026*i+.012*Math.sin(t*31+i*2);drawBody(o,mul(V_,mul(Mf,mul(mul(tr(555,1000+i*14),sc(z,z*1.015)),tr(-555,-1000)))),.30*u/(1+i*.6),[...(p.flurry>0?[.58,.8,1]:rgb),1])}gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}}
     drawBody(o,mul(V_,Mf),1,tint);if(p.rope)drawRope(p.rope,o,V_,1,tint,S1_)}}
@@ -1685,7 +1712,7 @@ GAMES.profil=(()=>{
    lcdT=tex(c)}
   const s=Math.max(W/w,H/h);draw(lcdT,[s,0,(W-w*s)/2,0,s,(H-h*s)/2],w,h,0,{al,far:.001});draw(X.dark,[W/4,0,0,0,H*.006/4,gy+4],4,4,0,{al:al*.8,far:.001})};
  const backing=(W,H,gy,t,dt,par)=>{const b=scene_&&scene_.bg;if(b&&(!bgNow||bgNow.k!==b.k||bgNow.rgb!==b.rgb))bgNow={...b,s:0,paper:scene_.p.c.brush};bgA+=((b?b.a:0)-bgA)*Math.min(1,dt*(b?16:7));if(bgA<.01||!bgNow)return;bgNow.s+=dt;const k=bgNow.k,rgb=bgNow.rgb||'255,170,214',s=bgNow.s,F=scene_?scene_.p.f:1;
-  if(k==='lcd'){lcdBack(W,H,gy,bgA);return}
+  if(k==='lcd'){(CH.tick.px?pixBack:lcdBack)(W,H,gy,bgA);return}
   if(bgNow.paper){inkStage(W,H,gy,t,s,k,F,bgA,par);return}
   draw(X.dark,[W/4,0,0,0,H/4,0],4,4,0,{al:bgA*(k==='moon'?.8:.93),far:.001});if(k==='void')return;const T=back_(k,rgb);
   if(k==='speed'){const w=Math.max(W,H*1.6),x=-F*s*w*3.1%w;for(const i of[-1,0,1])draw(T,[w/1024,0,x+i*w,0,H/512,0],1024,512,0,{al:bgA,far:.001});return}
@@ -1728,8 +1755,8 @@ GAMES.profil=(()=>{
  const suf=id=>art&&ART.indexOf(id)>=0?'-art':'';
  const use=id=>{const s=sets[id+suf(id)];if(s){wear(id,!!suf(id));looks[id]=s.look;IMGS[id]=s.img;ports[id]=null}};
  const bring=id=>{const a=suf(id),k=id+a;return coming[k]||(coming[k]=(async()=>{const i=new Image;i.src=SKIN(id,SIDE0+a);await i.decode();// a phone shows them small: half the drawing is a quarter of the memory
-  let pic=i;if(Math.min(innerWidth,innerHeight)<500&&(devicePixelRatio||1)*Math.max(innerWidth,innerHeight)<2700){pic=mk(i.width/2,i.height/2);pic.getContext('2d').drawImage(i,0,0,pic.width,pic.height)}
-  sets[k]={img:i,look:{[SIDE0]:makeLook(RIGS[id][SIDE0],SHEETS[id][SIDE0],WEAPS[id],pic)}};use(id)})())};
+  const px=a&&ARTS[id].px||0;let pic=i;if(!px&&Math.min(innerWidth,innerHeight)<500&&(devicePixelRatio||1)*Math.max(innerWidth,innerHeight)<2700){pic=mk(i.width/2,i.height/2);pic.getContext('2d').drawImage(i,0,0,pic.width,pic.height)}
+  sets[k]={img:i,look:{[SIDE0]:makeLook(RIGS[id][SIDE0],SHEETS[id][SIDE0],WEAPS[id],pic,px)}};use(id)})())};
  // the other drawing: the one on screen stays until its own is there, then leaves the graphics card
  const setArt=async v=>{art=v;try{localStorage.setItem('duel-art',v)}catch(e){}await rest;for(const id of ART){await bring(id);if(art!==v)return;use(id);const o=id+(v?'':'-art');// a fight began meanwhile: its two fighters keep the drawing they have until the next round
   if(phase==='pick'&&sets[o]){const l=sets[o].look[SIDE0];delete sets[o];delete coming[o];pose2(turn);freeLook(l)}}if(phase==='pick'){pose2(turn);if(panel.hidden)showPick()}};

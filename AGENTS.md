@@ -150,10 +150,12 @@ Pillow) as `notes_engine/site/duel/`, which is never edited by hand. Its files, 
 | `body.js` | a fighter: his pieces on their bones, hair and cloth on springs, one draw call |
 | `pose.js` | what a pose is (angles in degrees, 0 towards the opponent) and how an animation goes from one to the next; `chain.js`: Kage's chain; `postures.js`: what all of them share (walk, run, jumps, falls...) |
 | `ronin.js` `tetsu.js` `kage.js` `goriki.js` `tick.js` | one fighter each: his stance, his blows (images at 60 a second: `st` before it strikes, `ac` while it does, `rc` after), his skills, his staged moves (`scenes`) |
-| `arts.js` | each in his own art: a second drawing of the same pieces (ink, printed manga, lacquer and gold, festival lantern; Tick has only his), chosen in the menu (`Look`, remembered as `duel-art`): the light and what flies when he hits |
-| `engine.js` | the rules: blows, guard, parry, perfect dodge, combos, shots, traps, the computer's play |
+| `arts.js` | each in his own art: a second drawing of the same pieces (ink, printed manga, lacquer and gold, festival lantern, pixel art for Tick), chosen in the menu (`Look`, remembered as `duel-art`): the light and what flies when he hits |
+| `brush.js` | the rōnin in ink: strokes of a brush that stay in the air a moment and dry (the trail of his blade and hems, his cuts, the paper of his scenes) |
+| `beam.js` | a beam out of a mouth: how it gathers, aims, is drawn, what it touches |
+| `engine.js` | the rules: blows, guard (stepping back holds it), parry, perfect dodge, combos, shots, traps, the computer's play |
 | `scenes.js` | the staged moves: the camera, the backdrops, the beats on which a key hits harder; the throw, the flurry after a perfect dodge, the final blow |
-| `main.js` | keys, gamepad, touch, menus, rounds, the picture |
+| `main.js` | keys (each one can be changed, menu `Keys`, remembered), gamepad, touch, menus, rounds, the picture |
 
 A new fighter is a drawing in `anime/` (its README), then a file in `fight/`: `site.py` takes every fighter
 who has both. `ART=1` before any of these tools shows the fighters in their own art. Check a change without playing, each tool in a Chrome of its own (two at a time at most, they are heavy):

@@ -3,7 +3,7 @@
 // stays on the glass a moment. His weapon is what he holds: `prop` in a pose.
 const PALE_='220,233,190',INK_='#171a1f';
 // a small picture of his sheet (an egg, a digit, his hammer...), centred on x, y
-const lcdPic=(g,n,x,y,z=1,ro=0,al=1,f=1)=>{const S=SHEETS.tick&&SHEETS.tick.front34,b=S&&(S.places['x_'+n]||S.places[n]);if(!b||!IMGS.tick)return;const k=IMGS.tick.width/S.size[0];g.save();g.translate(x,y);if(ro)g.rotate(ro);if(f<0)g.scale(-1,1);g.globalAlpha=al;g.drawImage(IMGS.tick,b[0]*k,b[1]*k,b[2]*k,b[3]*k,-b[6]*z/2,-b[7]*z/2,b[6]*z,b[7]*z);g.restore()};
+const lcdPic=(g,n,x,y,z=1,ro=0,al=1,f=1)=>{const S=SHEETS.tick&&SHEETS.tick.front34,b=S&&(S.places['x_'+n]||S.places[n]);if(!b||!IMGS.tick)return;const k=IMGS.tick.width/S.size[0];g.save();if(CH.tick.px){g.imageSmoothingEnabled=false;ro=Math.round(ro/TAU*16)*TAU/16}g.translate(x,y);if(ro)g.rotate(ro);if(f<0)g.scale(-1,1);g.globalAlpha=al;g.drawImage(IMGS.tick,b[0]*k,b[1]*k,b[2]*k,b[3]*k,-b[6]*z/2,-b[7]*z/2,b[6]*z,b[7]*z);g.restore()};
 const lcdNum=(g,s,x,y,z,al=1)=>{s=String(s);for(let i=0;i<s.length;i++)lcdPic(g,'digit'+s[i],x+(i-(s.length-1)/2)*150*z,y,z,0,al)};
 const popLcd=(sp,x,y,z=1,l=.22,ro=0)=>fx.push({c:'lcd',sp,x,y,z,ro,a:0,l});
 CH.tick={name:'TICK',kanji:'時',style:'Tricks and time',line:'A dandy off an old pocket game: an umbrella, a hammer, a frying pan, and one second he can always take back.',superName:'Time up',
@@ -110,4 +110,4 @@ CH.tick={name:'TICK',kanji:'時',style:'Tricks and time',line:'A dandy off an ol
     if(t<176)for(const a of[-1,0,1]){g.globalAlpha=.09;g.fillStyle=INK_;g.beginPath();g.ellipse(x+a*760,F0-700,190,620,0,0,TAU);g.fill();g.globalAlpha=1}
     if(scene_.clock){const n=Math.min(5,Math.floor(q*6)),z=2.6;lcdPic(g,'clockFace',x-p.f*160,F0-1650,z);lcdPic2(g,'clockHour',x-p.f*160,F0-1650,z,-.09+n*.016);lcdPic2(g,'clockMinute',x-p.f*160,F0-1650,z,-Math.PI/6+n*Math.PI/30)}}}}};
 // a hand of the clock turns round the point its drawing is told from
-const lcdPic2=(g,n,x,y,z,ro)=>{const S=SHEETS.tick&&SHEETS.tick.front34,b=S&&S.places['x_'+n];if(!b||!IMGS.tick)return;const k=IMGS.tick.width/S.size[0];g.save();g.translate(x,y);g.rotate(ro);g.drawImage(IMGS.tick,b[0]*k,b[1]*k,b[2]*k,b[3]*k,b[4]*z,b[5]*z,b[6]*z,b[7]*z);g.restore()};
+const lcdPic2=(g,n,x,y,z,ro)=>{const S=SHEETS.tick&&SHEETS.tick.front34,b=S&&S.places['x_'+n];if(!b||!IMGS.tick)return;const k=IMGS.tick.width/S.size[0];g.save();if(CH.tick.px)g.imageSmoothingEnabled=false;g.translate(x,y);g.rotate(ro);g.drawImage(IMGS.tick,b[0]*k,b[1]*k,b[2]*k,b[3]*k,b[4]*z,b[5]*z,b[6]*z,b[7]*z);g.restore()};

@@ -140,7 +140,7 @@ GAMES.profil=(()=>{
   const k=Math.min(1,dt*(L?L.k:phase==='fight'&&!scene_&&hi<200?7:13));cam.v+=(v*z-cam.v)*k;cam.x+=(tx-cam.x)*k;cam.ly=(cam.ly||0)+((L?ly:760)-(cam.ly||0))*k;cam.lk=(cam.lk||0)+((L?1:0)-(cam.lk||0))*Math.min(1,dt*(L?L.k:9));cam.ro=(cam.ro||0)+((L?L.roll||0:0)-(cam.ro||0))*Math.min(1,k*1.4);const V=cam.v,lim=Math.max(0,ARENA+520-W/2/V);if(!L)cam.x=cl(cam.x,-lim,lim);
   const gy0=H*(pick?(tall?.56:.62):tall?.68:.87)+hi*V*.07,gy=lerp(gy0,H/2+cam.ly*V,cam.lk),sx=Math.sin(t*71)*shk*q*.8,sy=Math.cos(t*83)*shk*q*.8,flat=[V,0,W/2-cam.x*V+sx,0,V,gy-F0*V+sy],view=Math.abs(cam.ro)>.002?mul(mul(mul(tr(W/2,H/2),ro(cam.ro)),tr(-W/2,-H/2)),flat):flat,par=-cam.x*V;cam.gy=gy/H;
   CLIP=[2/W,0,-1,0,-2/H,1];gl.useProgram(pr);gl.uniform1f(U.t,t%3000);gl.uniform1f(U.wind,wind);gl.uniform1f(U.gust,0);gl.uniform1f(U.N,0);if(!far)backdrop(W,H);
-  post.pale=scene_&&scene_.bg&&scene_.p.c.brush?.1:scene_&&scene_.bg&&scene_.bg.k==='moon'?.3:1;post.base=scene_&&scene_.name!=='throw'||cine?.6:me.flurry>0||him.flurry>0?.35:0;post.to=me.flurry>0||him.flurry>0?.62:1;post.vig+=((scene_||cine||me.flurry>0||him.flurry>0?.55:0)-post.vig)*Math.min(1,dt*6);const through=postStart(W,H);gl.viewport(0,0,W,H);
+  post.pale=scene_&&scene_.bg&&scene_.p.c.brush?.1:scene_&&scene_.bg&&scene_.bg.k==='moon'?.3:1;post.base=scene_&&scene_.name!=='throw'||cine?.6:me.flurry>0||him.flurry>0?.35:0;post.to=me.flurry>0||him.flurry>0?.62:1;post.vig+=((scene_||cine||me.flurry>0||him.flurry>0?.55:0)-post.vig)*Math.min(1,dt*6);const through=postStart(W,H);PXV.view=view;PXV.all=CH.tick.px&&bgNow&&bgNow.k==='lcd'&&bgA>.4?CH.tick.px:0;PXV.fb=through?FX_.buf.A.f:null;gl.viewport(0,0,W,H);
   // the night, plane after plane (scene/): the clouds, the mountains, the pagoda on its rock before the moon, the great tree
   if(inkT<.99){const bs=Math.max(W*1.12,H*1.42)/1536,bx=(k,x)=>W/2-x*bs+par*k,by=y=>gy-(y)*bs;
    draw(far.t,[1.06,0,-W*.03+par*.03,0,1.03,-H*.015],W,H);draw(X.clouds,[bs,0,bx(.05,768),0,bs,by(880)],1536,700);
@@ -168,7 +168,7 @@ GAMES.profil=(()=>{
    while(p.ghosts.length&&clk-p.ghosts[0].t>.2){const g=p.ghosts.shift();g.look.pool.push(g.pts)}
    const rgb=p.c.glow.split(',').map(n=>n/255),sm=p.c.smear;for(const g of p.ghosts)drawBody(g,mul(view,g.M),(sm?scene_?.16:.42:.34)*(1-(clk-g.t)/.2),inkT>.5?[.78,.07,.17,1]:sm?[...sm,.92]:[...rgb,.7]);
    // struck, he shakes while everything is stopped
-   if(p.on){const f=p.flash||0,jolt=hs>0&&!cine&&(p.st==='hit'||p.st==='juggle'||p.st==='block')?Math.sin(t*150)*(p.st==='block'?7:15)*Math.min(1,hs/6):0,V_=jolt?mul(view,tr(jolt,0)):view,tint=wh?(wh===1?(p===front?[.02,.01,.05,1]:[...impRGB,1]):(p===front?[...rgb,1]:[1,1,1,1])):inkT>.05?[.045,.03,.06,inkT]:bgNow&&bgNow.k==='lcd'&&bgA>.05&&p.c.id!=='tick'?[.09,.1,.122,.93*bgA]:f>.02?[1,.94,.96,f*.75]:p.inv>0&&p.st==='rise'?[1,1,1,.18+.12*Math.sin(t*40)]:cine?(cine.p===p?[...rgb,.08]:[.05,.03,.1,.86]):[0,0,0,0];
+   if(p.on){const f=p.flash||0,jolt=hs>0&&!cine&&(p.st==='hit'||p.st==='juggle'||p.st==='block')?Math.sin(t*150)*(p.st==='block'?7:15)*Math.min(1,hs/6):0,V_=jolt?mul(view,tr(jolt,0)):view,tint=wh?(wh===1?(p===front?[.02,.01,.05,1]:[...impRGB,1]):(p===front?[...rgb,1]:[1,1,1,1])):inkT>.05?[.045,.03,.06,inkT]:!PXV.all&&bgNow&&bgNow.k==='lcd'&&bgA>.05&&p.c.id!=='tick'?[.09,.1,.122,.93*bgA]:f>.02?[1,.94,.96,f*.75]:p.inv>0&&p.st==='rise'?[1,1,1,.18+.12*Math.sin(t*40)]:cine?(cine.p===p?[...rgb,.08]:[.05,.03,.1,.86]):[0,0,0,0];
     // charged: his own shape, larger, burning behind him
     if(p.aura>0){p.aura-=fdt;if(!wh){fxAura(p,fdt,p.flurry>0?'150,205,255':p.c.glow,Math.min(1,p.aura*2));gl.blendFunc(gl.ONE,gl.ONE);const u=Math.min(1,p.aura*2.5);for(let i=0;i<3;i++){const z=1.02+.026*i+.012*Math.sin(t*31+i*2);drawBody(o,mul(V_,mul(Mf,mul(mul(tr(555,1000+i*14),sc(z,z*1.015)),tr(-555,-1000)))),.30*u/(1+i*.6),[...(p.flurry>0?[.58,.8,1]:rgb),1])}gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}}
     drawBody(o,mul(V_,Mf),1,tint);if(p.rope)drawRope(p.rope,o,V_,1,tint,S1_)}}
@@ -198,7 +198,7 @@ GAMES.profil=(()=>{
    lcdT=tex(c)}
   const s=Math.max(W/w,H/h);draw(lcdT,[s,0,(W-w*s)/2,0,s,(H-h*s)/2],w,h,0,{al,far:.001});draw(X.dark,[W/4,0,0,0,H*.006/4,gy+4],4,4,0,{al:al*.8,far:.001})};
  const backing=(W,H,gy,t,dt,par)=>{const b=scene_&&scene_.bg;if(b&&(!bgNow||bgNow.k!==b.k||bgNow.rgb!==b.rgb))bgNow={...b,s:0,paper:scene_.p.c.brush};bgA+=((b?b.a:0)-bgA)*Math.min(1,dt*(b?16:7));if(bgA<.01||!bgNow)return;bgNow.s+=dt;const k=bgNow.k,rgb=bgNow.rgb||'255,170,214',s=bgNow.s,F=scene_?scene_.p.f:1;
-  if(k==='lcd'){lcdBack(W,H,gy,bgA);return}
+  if(k==='lcd'){(CH.tick.px?pixBack:lcdBack)(W,H,gy,bgA);return}
   if(bgNow.paper){inkStage(W,H,gy,t,s,k,F,bgA,par);return}
   draw(X.dark,[W/4,0,0,0,H/4,0],4,4,0,{al:bgA*(k==='moon'?.8:.93),far:.001});if(k==='void')return;const T=back_(k,rgb);
   if(k==='speed'){const w=Math.max(W,H*1.6),x=-F*s*w*3.1%w;for(const i of[-1,0,1])draw(T,[w/1024,0,x+i*w,0,H/512,0],1024,512,0,{al:bgA,far:.001});return}
@@ -241,8 +241,8 @@ GAMES.profil=(()=>{
  const suf=id=>art&&ART.indexOf(id)>=0?'-art':'';
  const use=id=>{const s=sets[id+suf(id)];if(s){wear(id,!!suf(id));looks[id]=s.look;IMGS[id]=s.img;ports[id]=null}};
  const bring=id=>{const a=suf(id),k=id+a;return coming[k]||(coming[k]=(async()=>{const i=new Image;i.src=SKIN(id,SIDE0+a);await i.decode();// a phone shows them small: half the drawing is a quarter of the memory
-  let pic=i;if(Math.min(innerWidth,innerHeight)<500&&(devicePixelRatio||1)*Math.max(innerWidth,innerHeight)<2700){pic=mk(i.width/2,i.height/2);pic.getContext('2d').drawImage(i,0,0,pic.width,pic.height)}
-  sets[k]={img:i,look:{[SIDE0]:makeLook(RIGS[id][SIDE0],SHEETS[id][SIDE0],WEAPS[id],pic)}};use(id)})())};
+  const px=a&&ARTS[id].px||0;let pic=i;if(!px&&Math.min(innerWidth,innerHeight)<500&&(devicePixelRatio||1)*Math.max(innerWidth,innerHeight)<2700){pic=mk(i.width/2,i.height/2);pic.getContext('2d').drawImage(i,0,0,pic.width,pic.height)}
+  sets[k]={img:i,look:{[SIDE0]:makeLook(RIGS[id][SIDE0],SHEETS[id][SIDE0],WEAPS[id],pic,px)}};use(id)})())};
  // the other drawing: the one on screen stays until its own is there, then leaves the graphics card
  const setArt=async v=>{art=v;try{localStorage.setItem('duel-art',v)}catch(e){}await rest;for(const id of ART){await bring(id);if(art!==v)return;use(id);const o=id+(v?'':'-art');// a fight began meanwhile: its two fighters keep the drawing they have until the next round
   if(phase==='pick'&&sets[o]){const l=sets[o].look[SIDE0];delete sets[o];delete coming[o];pose2(turn);freeLook(l)}}if(phase==='pick'){pose2(turn);if(panel.hidden)showPick()}};

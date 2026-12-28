@@ -49,6 +49,10 @@ python ../duel/site.py         # -> the site
 of black and white manga, Kage in black lacquer and gold, Goriki as a lit paper float of the Nebuta festival. Same names, same
 rectangles as in `<fighter>-front34.js`, so the game moves both alike and nothing is measured again.
 
+Tick, already an LCD figure, has pixel art: 28 colours, one pixel for ten units of the drawing (`PX`, `tick-art.js`), saved without
+loss. The game first paints him small, one point for one pixel, then enlarges that picture with hard edges (`drawPixels` in
+`../duel/fight/body.js`), so that his pixels stay square and of one size whatever he does.
+
 ```bash
 node bodies.mjs <fighter> --art      # must say "same places"
 python pack.py bodies <fighter> art  # -> ../duel/skins/<fighter>-front34-art.webp, and into the site at once

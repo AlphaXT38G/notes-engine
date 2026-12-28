@@ -20,6 +20,12 @@ def save(im, to, quality=82):
     im.save(to, quality=quality, alpha_quality=92, method=6)
     print(to.name, im.size, to.stat().st_size // 1024, "KB")
 
+# pixel art (Tick's own: tick-art.js) keeps its pixels: nothing lost, and each opaque or empty
+def save_pixels(im, to):
+    im.putalpha(im.getchannel("A").point(lambda v: 255 * (v > 127)))
+    im.save(to, lossless=True, quality=100, method=6)
+    print(to.name, im.size, to.stat().st_size // 1024, "KB, lossless")
+
 if not only or "scene" in only:
     scene = here / "../duel/scene"
     scene.mkdir(exist_ok=True)
@@ -53,7 +59,10 @@ if bodies.exists() and (not only or "bodies" in only):
             own = here / f"o/bodies/{who}-{side}-art.png"
             if own.exists():
                 to = skins / f"{who}-{side}-art.webp"
-                save(Image.open(own).convert("RGBA"), to, 86)
+                if who == "tick":
+                    save_pixels(Image.open(own).convert("RGBA"), to)
+                else:
+                    save(Image.open(own).convert("RGBA"), to, 86)
                 if "art" in only:  # straight into the game, to try it
                     (site / to.name).write_bytes(to.read_bytes())
     if "art" not in only:

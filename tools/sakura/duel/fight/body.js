@@ -11,7 +11,7 @@ const potTex=c=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.t
  const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameteri(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,2);return x};
 // ── what never changes for a side of a fighter: his pieces, their bones, the order, the picture ──
 // R: its rig; D: {size, places} of its sheet (places: x, y, w, h in the sheet, then in the drawing); blade: the weapon's place from the hand
-const makeLook=(R,D,blade,image)=>{const alt={},pos=[],uv=[],car=[],at={},idx=[],lists={},chains=[],ci={};
+const makeLook=(R,D,blade,image,px=0)=>{const alt={},pos=[],uv=[],car=[],at={},idx=[],lists={},chains=[],ci={};
  for(const n in R.chains){const c=R.chains[n],p=c.pts,m=p.length-1,rest=[],len=[];for(let i=0;i<m;i++){const x=p[i+1][0]-p[i][0],y=p[i+1][1]-p[i][1];rest.push(Math.atan2(y,x));len.push(Math.hypot(x,y))}
   const k=c.k===undefined?.4:c.k,K=c.legs===undefined?lerp(42,360,k*k):lerp(240,420,k);
   ci[n]=chains.length;chains.push({n,on:BI[c.on]*6,p,rest,len,m,legs:c.legs,k,K,C:2*(c.legs===undefined?.30:.46)*Math.sqrt(K),lim:c.legs===undefined?lerp(1.5,.5,k):.5,ph:chains.length*1.7,
@@ -24,7 +24,8 @@ const makeLook=(R,D,blade,image)=>{const alt={},pos=[],uv=[],car=[],at={},idx=[]
  // the orders of drawing: an arm before or behind the body, a sword out or in its scabbard...
  for(const k in R.order){const from=idx.length,parts=R.order[k].filter(n=>at[n]).map(n=>at[n]);for(const p of parts){const [mx,my]=p.m;for(let j=0;j<my;j++)for(let i=0;i<mx;i++){const a=p.v[0]+j*(mx+1)+i;idx.push(a,a+1,a+mx+1,a+1,a+mx+2,a+mx+1)}}lists[k]={from,n:idx.length-from,parts}}
  const ub=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ub);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);
- return{R,D,fk:skel(R),swaps:R.swaps||{},chains,tex:potTex(image),ub,ib,nv:pos.length/2,car:new Float32Array(car),lists,pool:[]}};
+ const T_=potTex(image);if(px)for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
+ return{R,D,px,fk:skel(R),swaps:R.swaps||{},chains,tex:T_,ub,ib,nv:pos.length/2,car:new Float32Array(car),lists,pool:[]}};
 const freeLook=L=>{gl.deleteTexture(L.tex);gl.deleteBuffer(L.ub);gl.deleteBuffer(L.ib)};
 // ── one fighter's moving part: his bones, his cloth, his points ──
 // sides: his looks by side; the first one that has come stands in for those still on their way
@@ -68,7 +69,19 @@ const skinBody=o=>{const L=o.look,B=o.B,O=o.out,V=L.car;
 const headAt=o=>{const J=o.look.R.joints.neck,h=BI.HEAD*6,B=o.B,x=J[0]-20,y=J[1]-90;return[B[h]*x+B[h+1]*y+B[h+2],B[h+3]*x+B[h+4]*y+B[h+5],Math.atan2(B[h+3],B[h])]};
 const cutHead=(p,o)=>{const K=o.cutAt,[cx,cy,an]=headAt(o),z=p.c.size,r=-K.a*p.f-(an-K.a0),c=Math.cos(r),s=Math.sin(r),X=555-(K.x-p.x)*p.f/z,Y=(K.y-p.y-F0)/z+F0,h=BI.HEAD*6,L=o.look,O=o.out;
  for(const q of L.lists[o.order].parts){if(q.c<0?q.b!==h&&q.b!==BI.HAT*6:L.chains[q.c].on!==h)continue;for(let v=q.v[0];v<q.v[1];v++){const x=O[2*v],y=O[2*v+1];if(!x&&!y)continue;O[2*v]=X+c*(x-cx)-s*(y-cy);O[2*v+1]=Y+s*(x-cx)+c*(y-cy)}}};
+// Pixel art (a look whose `px` says how many units of the drawing one of its pixels is): he is first painted, as he is, in a small
+// picture where one point is one of his pixels, laid on a grid that never moves in the room; then that picture is enlarged with
+// hard edges. So all his pixels are the same size and straight, whatever his arms do. PXV: the view of the moment, and where to paint
+const PXV={view:[1,0,0,0,1,0],fb:null,all:0},PXN=440;let pxT=null;const pxQ=new Float32Array(16);
+const drawPixels=(s,M_,al,tint,U)=>{const V=PXV.view,D=V[0]*V[4]-V[1]*V[3],I=[V[4]/D,-V[1]/D,(V[1]*V[5]-V[4]*V[2])/D,-V[3]/D,V[0]/D,(V[3]*V[2]-V[0]*V[5])/D],M=mul(I,M_),c=ap(M,555,820),W=PXN*U,x0=Math.floor((c[0]-W/2)/U)*U,y0=Math.floor((c[1]-W*.54)/U)*U;
+ if(!pxT){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,PXN,PXN,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);pxT={t,f}}
+ const C=CLIP,k=2/W,sf=gl.getParameter(gl.BLEND_SRC_RGB),df=gl.getParameter(gl.BLEND_DST_RGB);gl.bindFramebuffer(gl.FRAMEBUFFER,pxT.f);gl.viewport(0,0,PXN,PXN);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);CLIP=[k,0,-1-x0*k,0,k,-1-y0*k];drawPieces(s,M,1,[0,0,0,0]);
+ CLIP=C;gl.blendFunc(sf,df);gl.bindFramebuffer(gl.FRAMEBUFFER,PXV.fb);gl.viewport(0,0,cv.width,cv.height);pxQ.set([x0,y0,0,0,x0+W,y0,1,0,x0,y0+W,0,1,x0+W,y0+W,1,1]);
+ const m=mul(CLIP,V);gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.al,al);gl.bindTexture(gl.TEXTURE_2D,pxT.t);gl.bindBuffer(gl.ARRAY_BUFFER,s.vb);gl.bufferData(gl.ARRAY_BUFFER,pxQ,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,16,8);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ gl.disableVertexAttribArray(1);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)};
 // a body as it is now, or as it was a moment ago (his ghosts): {look, order, flip, pts}
-const drawBody=(s,M_,al,tint)=>{const m=mul(CLIP,mul(M_,s.flip)),L=s.look,l=L.lists[s.order];gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.N,0);gl.uniform1i(U2.T,0);gl.uniform1f(U2.al,al);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.tex);
+// all: in Tick's own world the other one is made of pixels too
+const drawBody=(s,M_,al,tint)=>s.look.px||PXV.all?drawPixels(s,M_,al,tint,s.look.px||PXV.all):drawPieces(s,M_,al,tint);
+const drawPieces=(s,M_,al,tint)=>{const m=mul(CLIP,mul(M_,s.flip)),L=s.look,l=L.lists[s.order];gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.N,0);gl.uniform1i(U2.T,0);gl.uniform1f(U2.al,al);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.tex);
  gl.bindBuffer(gl.ARRAY_BUFFER,s.vb);gl.bufferData(gl.ARRAY_BUFFER,s.pts||s.out,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,L.ub);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,L.ib);gl.drawElements(gl.TRIANGLES,l.n,gl.UNSIGNED_SHORT,l.from*2);
  gl.disableVertexAttribArray(1);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)};

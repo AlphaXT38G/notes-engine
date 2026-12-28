@@ -1,8 +1,8 @@
 // ── Each in his own art: what his blows are made of when he wears it ──
 // The second sheet of a fighter (<id>-front34-art.webp) is another way of drawing him; his light and what flies when he hits go
 // with it. wear(id, on) lays these over his own figures (CH[id]), or gives them back.
-Object.assign(SPR,{ink:16,brush:17,flake:18,scrap:19,pow:20,tone:21,don:22,gan:23});
-const artSprites=(g,at,r)=>{const blot=(n,a,b,w)=>{g.beginPath();for(let i=0;i<=n;i++){const t=i/n*TAU,q=a+b*Math.pow(r(),w);i?g.quadraticCurveTo(Math.cos(t-Math.PI/n)*a*.86,Math.sin(t-Math.PI/n)*a*.86,Math.cos(t)*q,Math.sin(t)*q):g.moveTo(Math.cos(t)*q,Math.sin(t)*q)}g.fill()};
+Object.assign(SPR,{ink:16,brush:17,flake:18,scrap:19,pow:20,tone:21,don:22,gan:23,px:24});
+const artSprites=(g,at,r)=>{at('px',()=>{g.fillStyle='#fff';g.fillRect(-90,-90,180,180)});const blot=(n,a,b,w)=>{g.beginPath();for(let i=0;i<=n;i++){const t=i/n*TAU,q=a+b*Math.pow(r(),w);i?g.quadraticCurveTo(Math.cos(t-Math.PI/n)*a*.86,Math.sin(t-Math.PI/n)*a*.86,Math.cos(t)*q,Math.sin(t)*q):g.moveTo(Math.cos(t)*q,Math.sin(t)*q)}g.fill()};
  // a blot of ink: its heart, the points it threw, drops around
  at('ink',()=>{g.fillStyle='#fff';blot(17,50,46,2.4);for(let i=0;i<26;i++){const a=r()*TAU,d=70+r()*50,z=2+r()*r()*11;g.beginPath();g.ellipse(Math.cos(a)*d,Math.sin(a)*d,z*1.7,z,a,0,TAU);g.fill()}});
  // one stroke of a loaded brush, dry at its end
@@ -17,7 +17,21 @@ const artSprites=(g,at,r)=>{const blot=(n,a,b,w)=>{g.beginPath();for(let i=0;i<=
  at('tone',()=>{g.fillStyle='#fff';for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++){const x=(i+j)*9.6,y=(i-j)*9.6,d=Math.hypot(x,y)/122;if(d>1)continue;g.beginPath();g.arc(x,y,7.2*Math.sqrt(1-d),0,TAU);g.fill()}});
  // what a blow sounds like, in big brushed kana
  for(const [n,s,z] of[['don','ドン',118],['gan','ガッ',118]])at(n,()=>{g.rotate(-.14);g.font=`900 ${z}px "Yu Gothic UI","Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=26;g.strokeStyle='#fff';g.strokeText(s,0,0);g.lineWidth=9;g.strokeStyle='#0c0b10';g.strokeText(s,0,0);g.fillStyle='#0c0b10';g.fillText(s,0,0)})};
+// ── Tick's world when he is made of pixels: a clockwork evening of 320 by 180 points, its ground, and nothing smooth ──
+let pixT=null;const pixBack=(W,H,gy,al)=>{if(!pixT){const near=c=>{const t=tex(c);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);return t},C=['#120c2c','#1f1b58','#2f2f86','#5a3a94','#93408c','#cc4a74','#ee7a5c','#f8b45c'],B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],w=320,h=180,c=mk(w,h),g=c.getContext('2d'),r=R(64),P=(x,y,cc,a=1,b=1)=>{g.fillStyle=cc;g.fillRect(Math.round(x),Math.round(y),a,b)};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=Math.pow(y/h,1.35)*7.4+(B[(y&3)*4+(x&3)]/16-.5)*.95;P(x,y,C[Math.max(0,Math.min(7,Math.round(v)))])}
+  for(let i=0;i<70;i++){const y=r()*r()*110,x=r()*w;P(x,y,i%5?'#8fa0ee':'#fffbea');if(i%11===0){P(x-1,y,'#8fa0ee',3);P(x,y-1,'#8fa0ee',1,3);P(x,y,'#fffbea')}}
+  // the moon, its seas in flat tones: his great clock comes to stand before it
+  const disc=(X,Y,q,cc)=>{g.fillStyle=cc;for(let y=-q;y<=q;y++){const a=Math.floor(Math.sqrt(q*q+q*.8-y*y));if(a>=0)g.fillRect(X-a,Y+y,2*a+1,1)}},X=160,Y=74;disc(X,Y,52,'#b0508a');disc(X,Y,50,'#f6c98c');disc(X-3,Y+3,46,'#fff2cc');disc(X-7,Y+6,38,'#fffbea');for(const [a,b,q] of[[-18,-14,9],[-6,-21,6],[12,8,11],[24,-6,5],[-14,20,6],[2,-2,4],[20,26,4]]){disc(X+a,Y+b,q,'#f3d9b4');disc(X+a-1,Y+b+1,q-2,'#f9e6c4')}
+  // wheels behind the roofs
+  const gear=(X,Y,q,n,a,b)=>{for(let i=0;i<n;i++){const t=(i+.5)/n*TAU;disc(X+Math.round(Math.cos(t)*(q+2)),Y+Math.round(Math.sin(t)*(q+2)),Math.max(2,q>>3),a)}disc(X,Y,q,a);disc(X,Y,q-3,b);disc(X,Y,q>>1,a);disc(X,Y,q>>2,b)};gear(30,146,34,16,'#5a2a6c','#7a3580');gear(84,164,22,12,'#74306c','#93408c');gear(286,142,38,18,'#5a2a6c','#7a3580');gear(236,166,20,12,'#74306c','#93408c');
+  for(let x=0;x<w;){const a=10+(r()*20|0),b=8+(r()*26|0);P(x,h-b,'#1a1140',a,b);for(let i=0;i<a+4;i++)P(x-2+i,h-b-1-Math.min(i,a+3-i)/3,'#120c2c',1,3);if(r()<.7)P(x+3,h-b+5,'#f8b45c',3,3);if(r()<.4)P(x+a-6,h-b+5,'#f0ae3c',3,3);x+=a}
+  const f=mk(320,40),q=f.getContext('2d');for(let y=0;y<40;y++)for(let x=0;x<320;x++){const z=40/(y+7),u=Math.floor((x-160)*z/13+400),v=Math.floor(z*2.6);q.fillStyle=y<1?'#fff2cc':y<2?'#93408c':(u+v)&1?'#2a2470':'#1a1548';q.fillRect(x,y,1,1)}pixT={s:near(c),f:near(f)}}
+ const z=Math.max(1,Math.ceil(Math.max(W/320,gy/180))),w=320*z,x=Math.round((W-w)/2);draw(pixT.s,[z,0,x,0,z,Math.round(gy-180*z)],320,180,0,{al,far:.001});const b=Math.max(1,Math.ceil((H-gy)/40));draw(pixT.f,[Math.max(b,z),0,Math.round((W-320*Math.max(b,z))/2),0,b,Math.round(gy)],320,40,0,{al,far:.001})};
 const ARTS={
+ // pixels: square sparks of brass that fall in steps, a star, a wheel
+ tick:{px:10,glow:'240,174,60',core:'255,251,234',pop(p,x,y,k){popLcd('impact',x+rnd(-40,40),y-40,.95+.75*k,.2,0);for(let i=0;i<24*k;i++){const a=rd(0,TAU),v=rd(500,2900);P_('px',x,y,rd(.3,.75),pick([11,16,21,26])*(k>1?1.2:1),8,{add:0,fade:9,vx:Math.cos(a)*v,vy:Math.sin(a)*v-500,g:3000,rgb:pick(['255,234,138','240,174,60','216,60,72','255,251,234']),floor:1})}
+  if(k>1)for(let i=0;i<5;i++)popLcd(i%2?'star':'note',x+rnd(-420,420),y-rnd(60,620),.8,.3+i*.05)}},
  // ink: the paper shows for an instant, the brush crosses it, drops run along the blow
  ronin:{glow:'150,178,255',core:'246,240,226',brush:1,smear:[.10,.12,.32],shot:inkShot,pop(p,x,y,k){if(k>.9)inkCut(x+p.f*40,y,-.75*p.f+rd(-.3,.3),760*k,.8*k,.42);if(k>1.1)blot_(x+p.f*rd(60,300),rd(60,110)*k);const d=p.f,L={add:0,fade:4};P_('ink',x,y,.45,400*k,560*k,{...L,rgb:'244,238,222',ro:rd(0,6),e:.3,back:1});P_('ink',x+d*90,y-60,.5,240*k,370*k,{...L,rgb:'26,31,78',ro:rd(0,6),e:.3,back:1});P_('brush',x+d*40,y+60,.32,330*k,430*k,{...L,rgb:'244,238,222',ro:(d>0?0:Math.PI)+rd(-.8,-.3),asp:1.6,e:.2,back:1});P_('brush',x+d*60,y+80,.32,300*k,400*k,{...L,rgb:'30,38,92',ro:(d>0?0:Math.PI)+rd(-.7,-.4),asp:1.5,e:.2,back:1});
   for(let i=0;i<12*k;i++){const a=rd(-.9,.7)+(d>0?0:Math.PI),v=rd(900,3000),w=i%4===0;P_('splash',x,y,rd(.35,.8),rd(9,30)*k,4,{add:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-300,g:3400,run:.03,asp:.7,rgb:w?'214,52,38':i%2?'244,238,222':'34,42,104',floor:6})}}},
