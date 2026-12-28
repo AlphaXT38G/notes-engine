@@ -1,0 +1,129 @@
+// ── 鬼 Goriki: the giant and his iron club. Slow, armoured, and nothing under his blows stays where it was ──
+CH.goriki={name:'GORIKI',kanji:'鬼',style:'Giant iron club',line:'One blow of his is worth three of yours: he walks through hits, shakes the ground, throws you like a rag.',superName:'Jigoku-mon',
+ size:1.07,hp:1320,walk:560,back:460,jump:2260,w:740,tall:1640,hurt:240,glow:'255,84,70',core:'255,214,170',stars:[5,1,3],weapon:{tip:[1070,0],near:[470,0]},blunt:1,leg:.86,lie:-160,lieW:-176,face:.72,faceY:30,eye:20,
+ S:{y:-26,p:2,l:12,n:-4,tw:.05,Su:-38,Sf:100,w:151,Nu:-104,Nf:46,Lx:150,Rx:-170,Rr:-14},
+ C:{y:-270,p:12,l:32,n:-10,Su:-26,Sf:96,w:148,Nu:-84,Nf:60,Lx:210,Rx:-200,Rr:-34},
+ AIR:{l:14,p:4,Lh:-46,Ln:70,Rh:-98,Rn:66,Lr:-16,Rr:-40,Nu:-20,Nf:40},TUCK:{Lh:-16,Ln:96,Rh:-44,Rn:100,l:22},BALL:{Lh:0,Ln:112,Rh:-20,Rn:116,l:40,n:26,Nu:-40,Nf:90},DROP:{Lh:-68,Ln:30,Rh:-98,Rn:36,Lr:-20,Rr:-32,l:8},
+ // the club stands between him and you
+ GUARD:{y:-86,l:12,p:6,n:6,tw:.5,Su:4,Sf:76,w:-84,Nu:-40,Nf:86,N:'open',Lx:160,Rx:-200,Rr:-20,wg:200,o:'front'},CGUARD:{y:-280,l:26,p:12,n:0,Su:14,Sf:78,w:-80,Nu:-40,Nf:90,N:'open',wg:330,o:'front'},JOLT:{Su:-6,Sf:90,w:-92},
+ PARRY:{y:-90,l:0,tw:-.4,Su:-30,Sf:116,w:128,Nu:-70,Nf:104,N:'open',o:'main'},
+ BEAT:[[{Nu:40},{y:-110,l:22,tw:.9,Nu:-6,Nf:18,N:'open',x:40},{Nu:-30}],[{Nu:-60},{y:-40,l:-6,tw:.6,Nu:58,Nf:20,N:'open',x:30},{Nu:80}],[{w:120},{y:-150,l:28,tw:-.2,Su:-16,Sf:14,w:-20,x:36,o:'front'},{w:-30}]],
+ G:{s:118,up:38,run:205,runUp:92,heavy:1},gait:{bob:16,sway:3,a:{Nu:-112},b:{Nu:-94}},
+ RUN:{y:-70,l:30,p:12,n:-14,w:158},stride:{bob:44,tw:.16,a:{Nu:-140,Nf:60},b:{Nu:-60,Nf:80}},
+ last:{move:'H',from:1500,line:-1.1,quake:900},ai:{far:['sp1','sp1','sp3']},
+ rush:{keys:['L','K','L','M','cL','H'],gap:21,end:'cH',wait:32},
+ po(S,C,c,back){return{
+  // a mountain that breathes
+  stand:cycle(S,[[0,{y:S.y,l:S.l,Su:S.Su,Nu:S.Nu}],[.5,{y:S.y-15,l:S.l+3.4,n:S.n-4,Su:S.Su-5,w:S.w-3,Nu:S.Nu+7,Nf:S.Nf+6}]],168),
+  // the club falls, the ground answers, up it goes on the shoulder
+  intro:c([[10,{}],[18,{Su:-60,w:-52,f:'closed',o:'front'},'x'],[34,{}],[44,{Su:-50,w:-50,l:26,y:-120}],[54,{Su:40,Sf:40,w:96,l:-10,y:-20,f:'shout',o:'front'}],[62,{o:'main',Su:-30,Sf:104,w:156,l:14,y:-110,f:'calm'}],[78,S,'s']],80,{...S,y:-10,l:2,n:-8,Su:-20,Sf:70,w:80,Lx:120,Rx:-130,o:'front'}),
+  // both arms wide, he roars
+  win:c([[12,{y:-140,l:36,n:-14,Nu:-60,Nf:100}],[26,{y:-20,l:-16,p:-6,n:22,tw:0,Su:14,Sf:50,w:112,Nu:24,Nf:60,N:'fist',Lx:190,Rx:-190,Rr:0,f:'shout',o:'main'},'x'],[70,{l:-12,n:18}],[96,{...S,f:'calm'},'s']],1e6),
+  hitH:c([[2.4,{f:'hurt',y:S.y-14,l:-16,p:-8,n:26,tw:-.3,Nu:-60,Nf:70,Rx:S.Rx-60,Lr:8},'x'],[10,{l:-8}],[20,{Rx:S.Rx-60,Lr:0}],[24,{Ry:18,f:'calm'}],[29,back,'s']],29),
+  heavy:c([[0,{y:S.y-60}],[2.4,{y:-300,l:44,p:14,n:-14,Lx:S.Lx+50,Rx:S.Rx-60,Nu:-60,Nf:30,N:'fist'}],[9,{y:-280}],[23,back,'s']],23)}},
+ blows(S,C){const F=this,B=o=>blow(F,o),D=o=>blow(F,o,C),J=o=>blow(F,{air:1,...o});
+ const ground=(at,k)=>[p=>{quake(p,at*p.c.size,k)}][0];
+ // earth and stones torn out along the way of the club
+ const dig=(p,at)=>{const x=p.x+p.f*at;fxGround(x,.9);for(let i=0;i<16;i++)P_('rock',x+rd(-160,160),F0-20,rd(.5,1.1),rd(50,130),40,{vx:p.f*rd(200,1800),vy:-rd(1200,3600),g:6200,add:0,vr:rd(-9,9),floor:1});smoke_(x,F0-30,14,1900,{s:150,up:600})};
+ return{
+ // the open hand, as wide as a door
+ L:B({hit:'N',st:6,ac:4,rc:11,dmg:42,hs:17,bs:13,push:700,keys:[[3.4,{x:-10,tw:-.2,l:4,Nu:-130,Nf:110,N:'open'}],[6.8,{x:96,Lx:S.Lx+90,l:26,p:10,tw:.9,n:8,Nu:-14,Nf:6,Nz:1.12,y:-70,Rr:-30,N:'open',f:'shout'},'x'],[11,{l:24}]]}),
+ // straight ahead, from the shoulder
+ M:B({st:13,ac:4,rc:20,dmg:80,hs:22,bs:16,push:900,big:1,keys:[[8,{x:-20,y:-90,l:-4,p:-4,tw:.4,Su:-6,Sf:112,w:138,Nu:-60,Nf:70}],[11,{Lx:S.Lx+70,Ly:44}],[14,{x:130,Lx:S.Lx+170,Ly:0,y:-130,l:28,p:10,tw:-.4,Su:-6,Sf:10,w:6,Nu:-140,Nf:40,Rr:-36,o:'front',f:'shout'}],[17.5,{l:34,Su:-22,w:-24}],[24,{w:-30}],[30,{Su:0,Sf:70,w:60}],[33,{o:'main'}]]}),
+ // both hands, over the head, into the ground
+ H:B({st:19,ac:4,rc:29,dmg:142,hs:30,bs:20,push:1100,big:1,kd:1,armor:[9,20],keys:[[7,{y:-150,l:18,p:8,tw:.2,Su:-20,Sf:104,w:146}],[13,{x:0,y:6,l:-20,p:-8,n:14,tw:0,Su:72,Sf:54,w:128,Nk:1,Ng:-260,Lr:14,f:'shout'}],[16,{Lx:S.Lx+90,Ly:90,w:134}],[20,{x:180,Lx:S.Lx+230,Ly:0,Lr:0,y:-240,l:40,p:14,n:-10,Su:-12,Sf:10,w:-8,Rr:-44,o:'front'}],[22.4,{x:190,y:-300,l:54,Su:-34,w:-37},'x'],[34,{y:-280,l:50}],[42,{Nk:0,Su:-10,Sf:80,w:70,l:20}],[45,{o:'main'}]],ev:[[22,p=>{quake(p,1330,34);dig(p,1330)}]]}),
+ // a foot like a ram
+ K:B({kick:1,hit:'R',st:10,ac:4,rc:19,dmg:74,hs:22,bs:16,push:1500,keys:[[6,{x:20,y:-20,l:-2,p:-4,Rk:1,Rh:0,Rn:104,Rr:0,Lx:S.Lx+30,o:'kick'}],[10.8,{x:210,y:0,l:-20,p:-16,n:10,Rh:14,Rn:2,Rr:84,Rz:1.3,Nu:-140,Nf:50,f:'shout'},'x'],[15,{Rh:0}],[21,{Rh:-46,Rn:90,Rr:10,l:16}],[27,{o:'main'}]]}),
+ cL:D({hit:'N',low:1,st:6,ac:4,rc:11,dmg:36,hs:15,bs:12,keys:[[3.4,{Nu:-150,Nf:100,N:'open',tw:-.2}],[6.8,{x:70,l:50,p:18,tw:1,Nu:-32,Nf:4,N:'open',Nz:1.1,Lx:C.Lx+70},'x'],[11,{l:48}]]}),
+ // the end of the club, along the ground
+ cM:D({low:1,st:13,ac:4,rc:21,dmg:72,hs:22,bs:15,push:900,big:1,keys:[[7,{x:-40,l:22,tw:-.3,Su:-76,Sf:92,w:-9,Nk:1,Ng:-230,o:'front',y:-300}],[13.6,{x:150,l:44,p:18,tw:.4,Su:-26,Sf:6,w:-17,Lx:C.Lx+160,Rr:-50,f:'shout'},'x'],[19,{l:42}],[29,{Nk:0,Su:-10,Sf:80,w:70}],[32,{o:'main'}]],ev:[[13,p=>{smoke_(p.x+p.f*900,F0-10,10,1500,{flat:1})}]]}),
+ // torn out of the earth, up to the sky
+ cH:D({up:1,st:14,ac:5,rc:31,dmg:126,hs:30,bs:18,launch:-2700,big:1,armor:[6,15],keys:[[6,{y:-330,l:48,p:16,tw:-.2,Su:-54,Sf:18,w:-32,o:'front',Nk:1,Ng:-240}],[11,{y:-360,l:54,w:-37,Su:-60}],[15,{x:70,y:-120,l:14,p:0,Su:10,Sf:10,w:24,Lx:C.Lx+60,f:'shout'}],[19,{x:90,y:20,l:-22,p:-10,n:18,Su:82,Sf:14,w:116,Lr:-14,Rr:-30}],[28,{w:132,Su:88}],[38,{Nk:0,Su:20,Sf:80,w:140,y:-120,l:10}],[41,{o:'main'}]],ev:[[12.6,p=>dig(p,1150)]]}),
+ cK:D({kick:1,hit:'L',low:1,kd:1,st:12,ac:4,rc:21,dmg:76,hs:22,bs:14,keys:[[7,{y:-60,l:-10,p:-6,Lk:1,Lh:20,Ln:76,Lr:0,o:'main',f:'shout'}],[12.4,{x:90,y:-230,l:30,p:12,Lk:0,Lx:S.Lx+250,Ly:0,Lr:0,Lz:1.12,Rr:-44},'x'],[20,{l:34}]],ev:[[12.4,p=>quake(p,430,16)]]}),
+ // a whole giant leaves the ground, and comes back
+ fH:B({over:1,st:25,ac:4,rc:26,dmg:122,hs:28,bs:17,big:1,kd:1,leap:[8,24.5,-420],keys:[[6,{y:-260,l:34,p:14,w:150,Su:-30}],[11,{x:80,y:-20,Lk:1,Rk:1,Lh:-40,Ln:80,Rh:-90,Rn:80,l:-16,p:-6,n:12,Su:76,Sf:50,w:126,Nk:1,Ng:-260,f:'shout'}],[20,{x:300,l:-20,w:138}],[25.4,{x:420,Lk:0,Rk:0,Lx:S.Lx+440,Rx:S.Rx+380,y:-330,l:52,p:16,Su:-30,Sf:10,w:-36,o:'front',Rr:-40},'x'],[38,{y:-310}],[46,{Nk:0,Su:-10,Sf:80,w:80,l:20}],[49,{o:'main'}]],ev:[[8,p=>{smoke_(p.x,F0-10,12,1300,{flat:1});SND.drum(.4)}],[25,p=>{quake(p,1300,38);dig(p,1300)}]]}),
+ jL:J({hit:'N',st:6,ac:7,rc:9,dmg:42,hs:18,bs:12,keys:[[3.4,{Nu:60,Nf:80,N:'open',tw:-.2}],[7,{Nu:-26,Nf:8,N:'open',l:28,tw:1,Nz:1.1},'x'],[14,{Nu:-34}]]}),
+ jM:J({st:11,ac:6,rc:13,dmg:72,hs:21,bs:14,keys:[[7,{Su:30,Sf:90,w:130,l:-4}],[12,{Su:-16,Sf:10,w:-10,l:30,tw:-.3,o:'front',f:'shout'}],[17,{Su:-34,w:-40}],[24,{Sf:70,w:60}],[28,{o:'main'}]]}),
+ jH:J({st:15,ac:7,rc:15,dmg:118,hs:26,bs:17,spike:1,big:1,keys:[[9,{Su:84,Sf:54,w:132,Nk:1,Ng:-260,l:-22,p:-8,n:14,Lh:-66,Ln:96,Rh:-118,Rn:86,f:'shout'}],[16,{Su:-10,Sf:10,w:-4,l:40,p:14,o:'front',Lh:-6,Ln:86,Rh:-66,Rn:76}],[20,{Su:-46,w:-58,l:54}]]}),
+ // seated on you
+ jK:J({kick:1,hit:'L',st:7,ac:12,rc:9,dmg:70,hs:21,bs:14,keys:[[4,{Lh:10,Ln:110,Rh:4,Rn:114,l:10}],[8,{Lh:-24,Ln:4,Lr:50,Lz:1.1,Rh:-32,Rn:8,Rr:50,l:-10,p:-10,f:'shout'},'x'],[19,{Lh:-26}]]}),
+ // Jinari: the ground growls, and runs at him
+ ...three('sp1',s=>B({name:'Jinari',st:21-2*s,ac:4,rc:27,dmg:86+10*s,hs:26,bs:17,big:1,kd:1,armor:[8,21-2*s],push:800,cine:s===2?'earth':0,keys:[[7,{y:-170,l:26,p:10,w:148}],[14-2*s,{y:16,l:-22,p:-10,n:16,Su:84,Sf:46,w:124,Nk:1,Ng:-260,f:'shout',Lr:16}],[18-2*s,{Lx:S.Lx+60,Ly:100}],[22-2*s,{x:130,Lx:S.Lx+190,Ly:0,Lr:0,y:-330,l:56,p:16,Su:-36,Sf:8,w:-38,o:'front',Rr:-48},'x'],[36,{y:-310}],[44,{Nk:0,Su:-10,Sf:80,w:80,l:20}],[47,{o:'main'}]],
+   ev:[[22-2*s,p=>{quake(p,1300,36);dig(p,1300);shoot(p,{kind:'quake',v:1250+420*s,dmg:62+8*s,hs:24,bs:17,low:1,kd:1,x:p.x+p.f*1250,cine:s===2?'earth':0})}]]})),
+ // Daisharin: the great wheel. Shots break on it
+ ...three('sp2',s=>B({name:'Daisharin',st:13-s,ac:26+4*s,rc:26,gap:8,multi:3+s,dmg:38,push:300,last:{dmg:70+10*s,hs:30,big:1,kd:1,push:1900,stage:1},hs:22,bs:15,wheel:1,armor:[4,39+4*s],big:1,cine:s===2?'typhoon':0,
+   keys:[[6,{y:-190,l:20,p:8,tw:-.6,Su:-20,Sf:30,w:168,Nu:-150,Nf:20}],[12-s,{x:60,y:-140,Su:0,Sf:8,w:8,l:10,p:4,Nu:178,Nf:10,N:'open',f:'shout',o:'front',Lx:S.Lx+60}],
+    ...[...Array(7+s)].map((_,i)=>[16-s+i*4,{flip:i%2?1:-1,x:110+i*70,Lx:S.Lx+110+i*70,Rx:S.Rx+90+i*70,Ly:i%2?0:26,Ry:i%2?26:0,y:-140-(i%2)*20,w:i%2?6:-4},'l']),[46+3*s,{flip:1,y:-190,l:26,w:-26,Su:-24,Ly:0,Ry:0}],[54+3*s,{Sf:80,w:70,Nu:-80,Nf:60}],[58+3*s,{o:'main'}]],
+   ev:[...Array(4+s)].map((_,i)=>[13-s+i*8,p=>{SND.swish(1.4);smoke_(p.x,F0-16,8,1700,{flat:1});P_('shock',p.x,F0-720,.34,300,1500,{flat:.3,rgb:p.c.glow,al:.8})}])})),
+ // Kattobashi: three steps nothing stops, then a home run
+ ...three('sp3',s=>B({name:'Kattobashi',st:25-2*s,ac:5,rc:31,dmg:138+14*s,hs:32,bs:19,launch:-2500,push:2300,big:1,wall:1,armor:[2,29],cine:s===2?'moon':0,
+   keys:[[6,{y:-150,l:26,p:14,n:-10,tw:-.5,Su:-150,Sf:36,w:-166,o:'back',Lx:S.Lx+150,Ly:50,x:80}],[9,{Lx:S.Lx+260,Ly:0,x:170,Rx:S.Rx+40}],[13,{Rx:S.Rx+330,Ry:70,x:300}],[16-s,{Rx:S.Rx+440,Ry:0,x:400,y:-210,l:34,tw:-.8,Su:-164,w:-172}],[20-s,{Lx:S.Lx+640,Ly:60,x:520}],[23-2*s,{Su:-110,Sf:14,w:-96,o:'front',Lx:S.Lx+720,Ly:0,x:600,l:20,tw:-.2,Nk:1,Ng:-220}],[26-2*s,{x:650,y:-120,l:0,p:-2,tw:.6,Su:-2,Sf:8,w:20,f:'shout',Rr:-50}],[30-2*s,{x:670,y:-40,l:-18,p:-8,n:16,tw:1,Su:86,Sf:26,w:124}],[40,{w:140,Su:90,Sf:40}],[50,{Nk:0,Su:10,Sf:90,w:146,l:8}],[53,{o:'main'}]],
+   ev:[[9,p=>quake(p,250,10)],[16-s,p=>quake(p,60,12)],[23.4-2*s,p=>dig(p,60)]]})),
+ // Onitsukami: no guard holds against that hand
+ ...three('sp4',s=>B({name:'Onitsukami',hit:'N',st:9-s,ac:5,rc:29,dmg:0,noHit:1,trace:'N',grab:{range:1020+90*s,dmg:150+22*s,scene:s===2?'oni':'slam'},armor:s?[2,12]:0,keys:[[5,{x:-20,tw:-.4,l:0,Nu:-150,Nf:70,N:'open'}],[9.4-s,{x:210,Lx:S.Lx+230,l:34,p:16,tw:1.1,Nu:-4,Nf:4,N:'open',Nz:1.2,y:-170,Rr:-46,f:'shout'},'x'],[14,{N:'fist',l:36}],[24,{l:30}]]})),
+ super:B({name:'',rank:5,super:1,st:12,ac:6,rc:40,dmg:70,hs:44,bs:26,big:1,inv:[0,16],armor:[0,18],keys:[[6,{y:20,l:-22,p:-10,n:16,Su:84,Sf:46,w:124,Nk:1,Ng:-260,f:'shout'}],[9,{x:200,Lx:S.Lx+240,Ly:60}],[12.8,{x:420,Lx:S.Lx+470,Ly:0,Rx:S.Rx+240,y:-320,l:54,p:16,Su:-32,Sf:8,w:-34,o:'front',Rr:-48},'x'],[24,{}],[40,{Nk:0,Su:-10,Sf:80,w:80}],[44,{o:'main'}]],ev:[[12.6,p=>{quake(p,1300,40);dig(p,1300)}]]}),
+ jS:J({name:'Ōiwa',hit:['W','L'],trace:'W',rank:4,dive:1,ghost:1,st:12,ac:34,rc:14,dmg:112,hs:28,bs:17,big:1,kd:1,ev:DIVE,keys:[[7,{Su:84,Sf:50,w:128,Nk:1,Ng:-260,l:-20,p:-8,Lh:-10,Ln:100,Rh:-30,Rn:104,f:'shout'}],[13,{Su:-44,Sf:6,w:-72,l:34,p:12,o:'front',Lh:-30,Ln:70,Rh:-60,Rn:80},'x'],[46,{}]]}),
+ // for his scenes: arms up with someone in them, the club planted in the earth, the roar
+ lift:B({noHit:1,st:10,ac:3,rc:90,dmg:0,keys:[[4,{y:-160,l:30,tw:.9,Nu:-6,Nf:6,N:'fist',o:'main'}],[12,{y:-10,l:-12,p:-6,n:18,tw:.6,Nu:78,Nf:8,N:'fist',f:'shout'}],[100,{l:-8}]]}),
+ dash_:B({noHit:1,st:6,ac:3,rc:40,dmg:0,keys:[[6,{y:-330,l:62,p:20,tw:.7,Nu:-58,Nf:4,N:'fist',o:'main',f:'shout',Lx:S.Lx+80},'x'],[40,{}]]}),
+ plant:B({noHit:1,st:12,ac:3,rc:200,dmg:0,keys:[[7,{y:20,l:-16,p:-8,n:16,Su:80,Sf:50,w:96,Nk:1,Ng:-240,o:'front',f:'shout'}],[12.6,{y:-190,l:30,p:8,n:-8,Su:0,Sf:62,w:-90,wg:-60,o:'front'},'x'],[60,{y:-180,l:28}],[210,{}]]}),
+ roar:B({noHit:1,st:10,ac:3,rc:60,dmg:0,keys:[[6,{y:-170,l:38,n:-20,Nu:-60,Nf:100,N:'fist'}],[13,{y:-10,l:-18,p:-8,n:26,tw:0,Su:14,Sf:50,w:112,Nu:24,Nf:60,N:'open',f:'shout'},'x'],[60,{l:-14}]]})}},
+ scenes:{
+ // the plain grab: over his head, then into the ground
+ slam:{len:78,steps:o=>[[0,(p,v)=>{act(p,'lift',2);act(v,'held',2);v.f=-p.f;look_('mid',900,2100,10);SND.fist()}],[12,()=>{SND.wind();shk=8}],[26,(p,v)=>{act(p,'dash_',2);act(v,'fly',3);SND.swish(1.4)}],[33,(p,v,k)=>{v.y=0;act(v,'fall',1);v.s=3;k(o.dmg);quake(p,(v.x-p.x)*p.f,44);crash_(p,v.x,F0-120,.8,{hs:14,n:5})}],[56,()=>{}]],
+  each(p,v,t){if(t<=26){const u=sm01(3,14,t);v.x=p.x+p.f*lerp(560,150,u);v.y=-900*u;v.q.rot=0}else if(t<33){const u=(t-26)/7;v.x=p.x+p.f*(150+Math.sin(u*Math.PI*.5)*560);v.y=-1000*(1-u*u)}}},
+ // Onitsukami, stronger: a rag doll. Left, right, left, right, then the club
+ oni:{len:196,beats:[128],k:2,steps:o=>{const T=[34,48,60,71,81];return steps_([0,(p,v)=>{act(p,'lift',2);act(v,'held',2);v.f=-p.f;stage_('void');look_('mid',1080,1250,14,.05*p.f);SND.fist();post.to=.5}],
+   [10,p=>{P_('flare',p.x+p.f*150,F0-1350,.4,60,420,{rgb:'255,170,60'});SND.boom(.6);shk=14;wave_(p.x,F0-1300,.6,.6);fxAura(p,1,p.c.glow,2);say4(p,'Onitsukami')}],[24,()=>{look_('mid',820,2300,12);stage_('burst','160,20,30',.8)}],
+   ...T.map((t,i)=>[t-7,p=>{act(p,'dash_',1);p.f=(i%2?-1:1)*scene_.f0;SND.swish(1.5)}]),
+   ...T.map((t,i)=>[t,(p,v,k)=>{k(o.dmg*.13);act(v,'fall',1);v.s=3;shk=34+i*4;SND.drum(1);SND.boom(.8);jolt_(v.x,F0-200,.8);P_('shock',v.x,F0-10,.45,160,1300,{flat:.22,rgb:p.c.glow});P_('burst',v.x,F0-260,.16,300,900,{rgb:p.c.glow});P_('crack',v.x,F0+14,2.4,240,760,{flat:.2,add:0,fade:4,back:1,e:.2});hs=Math.max(hs,5);for(let j=0;j<9;j++)P_('rock',v.x+rd(-200,200),F0-30,rd(.5,1.2),rd(50,140),30,{vx:rd(-1200,1200),vy:-rd(1400,3800),g:6400,add:0,vr:rd(-9,9)});v.flash=1}]),
+   [92,(p,v)=>{p.f=scene_.f0;act(p,'lift',2);act(v,'fly',2);SND.swish(1.4);look_(v,()=>-v.y+700,2500,10)}],[100,p=>{act(p,'sp31',4);jumpTo(p,15);stage_('void');SND.wind();slow_(.4,.45)}],
+   [128,(p,v,k)=>{jumpTo(p,24.6);const x=v.x,y=F0+v.y-700;k(o.dmg*.6);kanji('鬼','#ff5a46',900);crash_(p,x,y,1.4,{hs:22,n:9});v.ts=0;act(v,'fly',1);v.vy=-1600;v.vx=p.f*3800;stage_('speed','255,84,70');look_('mid',1000,2600,12)}],[156,()=>stage_('speed','255,84,70',0)],[164,()=>{}])},
+   each(p,v,t){const T=[34,48,60,71,81];if(t<28){const u=sm01(2,14,t);v.x=p.x+p.f*lerp(620,470,u);v.y=-560*u;return}
+    if(t<81){let i=0;while(T[i]<t)i++;const a=i?T[i-1]:28,u=(t-a)/(T[i]-a),s=(i%2?-1:1)*scene_.f0,x0=(i?-s*620:s*470),y0=i?0:-560;v.x=p.x+lerp(x0,s*620,u);v.y=-Math.sin(u*Math.PI)*1350+y0*(1-u);return}
+    if(t>=92&&t<128){const u=(t-92)/36;v.x+=(p.x+p.f*820-v.x)*.14;v.y=-Math.sin(u*Math.PI*.86)*2100;v.vy=0;if(p.s>18&&t>100)p.s=18}}},
+ // Jinari, stronger: the earth opens under him, stones rise, the fire below comes up
+ earth:{len:152,beats:[92],k:1.6,steps:()=>steps_([0,(p,v)=>{act(p,'plant',2);stage_('void');act(v,'stun',2);v.ts=9;v.tk=.2;look_('mid',760,2300,10);p.x=v.x-p.f*1500;if(Math.abs(p.x)>ARENA){const e=p.x-Math.sign(p.x)*ARENA;p.x-=e;v.x-=e}}],
+   [12,p=>{quake(p,260,40);scene_.open=12}],...[20,30,39,47,54].map((t,i)=>[t,(p,v)=>{const x=lerp(p.x+p.f*300,v.x,(i+1)/5);fxGround(x,.9+i*.12,'255,120,50');quake(p,(x-p.x)*p.f,20+i*4);SND.fire(.5);for(let j=0;j<12;j++)P_('flame',x+rd(-120,120),F0,rd(.4,.9),rd(120,230),30,{vy:-rd(1400,4200),rgb:'255,130,50',al:.9})}]),
+   [58,(p,v)=>{act(v,'fly',3);look_(v,()=>-v.y+640,2000,8);for(let i=0;i<22;i++)P_('rock',v.x+rd(-620,620),F0-rd(0,120),rd(1,1.6),rd(60,210),50,{vy:-rd(500,1900),g:300,add:0,vr:rd(-3,3)});SND.wind();slow_(.3,.6)}],
+   [92,(p,v,k)=>{k(74);const x=v.x;v.ts=0;for(let i=0;i<70;i++)P_('flame',x+rd(-260,260),F0-rd(0,2600),rd(.4,1),rd(180,420),40,{vy:-rd(1800,5600),rgb:i%3?'255,110,40':'255,220,130',al:.9});for(let i=0;i<4;i++)P_('shock',x,F0-300-i*600,.6,120,900,{flat:.34,rgb:'255,150,60',w8:i*.05});crash_(p,x,F0+v.y-700,1.3,{hs:20,n:8,rgb:'255,84,40',glow:'255,130,50'});SND.fire(1.4);v.vy=-3000;v.vx=0;stage_('burst','255,84,40');scene_.shut=92}],[120,()=>stage_('burst','255,84,40',0)],[128,()=>{}]),
+   each(p,v,t){if(t>58&&t<92){v.y=-620*sm01(58,92,t);if(Math.random()<.8)embers_(v.x,F0-10,2,'255,150,60',{w:300,h:20})}},
+   // the crack of light on the ground, from his club to the other one's feet
+   back(g,p,v,t){crackLight(g,p.x+p.f*300,v.x+p.f*260,sm01(12,54,t)*(1-sm01(110,140,t)),t)}},
+ // Daisharin, stronger: he turns so fast the air turns with him
+ typhoon:{len:160,beats:[104],k:1.6,steps:()=>steps_([0,(p,v)=>{act(p,'sp22',2);jumpTo(p,12);stage_('void');act(v,'fly',2);v.y=-60;look_('mid',900,2300,9);SND.wind();v.ts=9;v.tk=.5}],
+   ...[8,17,26,34,42,49,56,62,68,74,80].map((t,i)=>[t,(p,v,k)=>{k(6);act(p,'sp22',1);jumpTo(p,12);SND.swish(1.5);act(v,i%2?'fly':'hitH',1);const x=v.x,y=F0+v.y-640;star_(x,y,260,p.c.glow,rnd(-1,1));shk=Math.max(shk,10);for(let j=0;j<3;j++)P_('shock',p.x,F0-300-j*560-i*30,.42,240,1100+i*70+j*200,{flat:.26,rgb:j%2?'255,255,255':p.c.glow,al:.8,w8:j*.03});jolt_(x,y,.3)}]),
+   [88,(p,v)=>{act(p,'sp31',2);jumpTo(p,15);stage_('burst','160,30,40',.7);slow_(.35,.4);look_(v,()=>-v.y+600,1900,9)}],
+   [104,(p,v,k)=>{jumpTo(p,24.6);k(66);const x=v.x,y=F0+v.y-700;crash_(p,x,y,1.2,{hs:18,n:7});v.ts=0;act(v,'fly',1);v.vy=-700;v.vx=p.f*4600;stage_('speed','255,84,70');look_('mid',900,2500,12)}],[132,()=>stage_('speed','255,84,70',0)],[138,()=>{}]),
+   each(p,v,t){if(t<88){const u=t/88,a=t*.34+t*t*.0021;v.x=p.x+Math.cos(a)*(760-180*u);v.y=-260-1300*u-Math.sin(a)*90;p.y=0;if(p.s>42)jumpTo(p,14);for(let i=0;i<3;i++){const h=rd(0,2300),r=300+h*.32,b=rd(0,TAU);P_('streak',p.x+Math.cos(b)*r,F0-h,.22,rd(120,360),30,{asp:3,al:.6,rgb:i?'200,205,255':p.c.glow,back:Math.sin(b)<0})}if(Math.random()<.5)smoke_(p.x+rd(-300,300),F0-10,1,1400,{flat:1,s:130})}
+    else if(t<104){v.x+=(p.x+p.f*900-v.x)*.2;v.y+=(-620-v.y)*.12;v.vy=0;if(p.s>18)p.s=18}}},
+ // Kattobashi, stronger: out of the park
+ moon:{len:196,beats:[14],k:2.4,steps:()=>steps_([0,(p,v)=>{act(p,'sp32',2);jumpTo(p,17);p.x=v.x-p.f*960;stage_('void');v.ts=9;v.tk=.05;act(v,'hitH',2);look_('mid',820,1900,20,-.05*p.f);slow_(.5,.3);SND.wind();fxCharge(p.x-p.f*600,F0-600,26,p.c.glow,.3)}],
+   [14,(p,v,k)=>{const x=v.x,y=F0-820;k(84);jumpTo(p,22);kanji('本塁打','#ffd27a',900);SND.gong();SND.steel(1.4);crash_(p,x,y,1.5,{hs:26,n:11});v.ts=0;act(v,'fly',1);v.y=-200;scene_.fly=1;stage_('speed','255,84,70')}],
+   [24,(p,v)=>{look_(v,()=>-v.y+700,2600,20,.18*p.f)}],[44,(p,v)=>{stage_('moon','255,170,190');look_(v,()=>-scene_.top+700,2700,9)}],
+   // a star, far away
+   [78,(p,v)=>{const x=v.x,y=F0+v.y-700;v.on=false;P_('flare',x,y,.7,80,900,{e:.4});P_('leaf',x,y,.6,200,1700,{ro:0});P_('leaf',x,y,.6,200,1100,{ro:Math.PI/2});for(let i=0;i<5;i++)setTimeout(()=>SND.star(i*2),i*45);SND.bell()}],
+   [104,p=>{look_(p,860,1700,40);stage_('void','',0);act(p,'win',6);p.s=20}],[122,p=>{SND.wind();look_('mid',760,2300,8)}],
+   [136,(p,v,k)=>{v.on=true;v.y=0;act(v,'fall',1);v.s=3;k(40);quake(p,(v.x-p.x)*p.f,46);crash_(p,v.x,F0-80,.9,{hs:12,n:4});for(let i=0;i<18;i++)P_('rock',v.x+rd(-260,260),F0-20,rd(.6,1.3),rd(50,150),30,{vx:rd(-1700,1700),vy:-rd(1600,4600),g:6400,add:0,vr:rd(-9,9)})}],[166,()=>{}]),
+   each(p,v,t){if(t>=14&&t<44){const u=(t-14)/30;v.x+=p.f*60*(1-u);v.y=-200-6800*u;scene_.top=v.y;v.vy=0;for(let i=0;i<2;i++)smoke_(v.x,F0+v.y-600,1,200,{s:130})}else if(t>=44&&t<78){v.y-=26;v.vy=0;scene_.top=v.y+400;v.q.rot-=0}
+    else if(t>=104&&t<136){v.x=cl(p.x+p.f*1050,-ARENA,ARENA);v.y=-60*Math.pow(136-t,1.45);v.vy=0;if(t>124){v.on=true;P_('leaf',v.x,F0+v.y-900,.16,500,300,{ro:Math.PI/2,rgb:p.c.glow})}}}},
+ // Jigoku-mon: the gate of hell. The earth opens, the fire climbs, and a club the size of the pagoda comes down from the sky
+ super:{len:330,beats:[246],k:3,steps:()=>steps_([0,(p,v)=>{stage_('void');act(v,'fall',2);v.ts=0;act(p,'roar',3);look_(p,1050,1500,14);SND.boom();SND.wind();p.x=v.x-p.f*1500;if(Math.abs(p.x)>ARENA){const e=p.x-Math.sign(p.x)*ARENA;p.x-=e;v.x-=e}}],
+   [12,p=>{wave_(p.x,F0-1250,1.2,.9);jolt_(p.x,F0-1250,1);shk=26;SND.fire(1);for(let i=0;i<5;i++)P_('ring',p.x+p.f*150,F0-1300,.5,120,1200+i*260,{rgb:p.c.glow,w8:i*.05,al:.6})}],
+   [44,p=>{act(p,'plant',4);look_('mid',800,2500,12)}],[57,p=>{quake(p,250,50);scene_.open=57;impact(5,'255,60,40');SND.gong()}],
+   ...[66,74,81,88,94,100,106,112].map((t,i)=>[t,(p,v)=>{const x=v.x+(i%2?1:-1)*(1500-i*170);pillar(x,.8+i*.05);quake(p,(x-p.x)*p.f,18+i*2)}]),
+   [70,(p,v)=>{act(v,'stun',4);v.ts=9;v.tk=.4}],
+   [118,(p,v,k)=>{k(60);v.ts=0;act(v,'fly',2);pillar(v.x,1.6);crash_(p,v.x,F0-500,1,{hs:12,n:5,rgb:'255,84,40',glow:'255,130,50'});stage_('burst','255,70,30',.8);look_(v,()=>-v.y+500,2600,12)}],
+   ...[128,137,146,155].map(t=>[t,(p,v,k)=>{k(14);act(v,'fly',1);pillar(v.x+rd(-160,160),1.2);SND.fire(.8);shk=Math.max(shk,14)}]),
+   [170,(p,v)=>{stage_('void');act(v,'stun',4);v.y=0;v.vy=0;v.ts=9;v.tk=.12;look_('mid',1450,3700,7);act(p,'roar',5);SND.wind();SND.bell()}],[186,()=>{scene_.fall=186;kanji('地獄門','#ff5a46',1500);SND.gong()}],
+   [246,(p,v,k)=>{scene_.hitT=246;k(136);v.ts=0;act(v,'fall',1);v.s=4;shk=70;SND.boom(1.8);SND.gong();crash_(p,v.x,F0-260,2,{hs:32,n:13,rgb:'255,60,40',glow:'255,110,50'});quake(p,(v.x-p.x)*p.f,64);stage_('burst','255,84,40');look_('mid',900,3000,14);
+     for(let i=-5;i<=5;i++)if(i)pillar(v.x+i*340,1.1,Math.abs(i)*.05);for(let i=0;i<40;i++)P_('rock',v.x+rd(-900,900),F0-20,rd(.8,1.7),rd(70,260),40,{vx:rd(-2600,2600),vy:-rd(2000,6400),g:6200,add:0,vr:rd(-9,9)})}],[282,()=>stage_('burst','255,84,40',0)],[290,()=>{}]),
+   each(p,v,t){if(t>118&&t<170){v.y=-1500*Math.sin((t-118)/52*Math.PI);v.vy=0}if(t>57&&t<246){if(Math.random()<.9)embers_(v.x,F0-10,2,'255,140,60',{w:1500,h:20});shk=Math.max(shk,2.5)}if(t>=246&&p.shown&&p.shown.key==='roar'&&p.s>40)p.s=40},
+   back(g,p,v,t){crackLight(g,v.x-p.f*1900,v.x+p.f*1700,sm01(57,92,t)*(1-sm01(292,318,t)),t)},
+   // the club: his own, seven times as big
+   over(g,p,v,t){if(!scene_.fall)return;const a=t-scene_.fall,h=scene_.hitT?0:1-.42*sm01(0,34,a)-.58*Math.pow(cl(a/60),7),q=scene_.hitT?cl((t-scene_.hitT-26)/22):0;if(q>=1)return;const S_=SHEETS.goriki&&SHEETS.goriki.front34,b=S_&&S_.places.blade;if(!b)return;const Z=2.7,k=IMGS.goriki.width/S_.size[0];
+    // its shadow grows on the ground
+    g.save();g.globalAlpha=.55*(1-h*.8)*(1-q);g.fillStyle='#0b0620';g.beginPath();g.ellipse(v.x,F0+6,760-260*h,90-40*h,0,0,TAU);g.fill();g.globalAlpha=1-q;g.translate(v.x+p.f*-120,F0+60-h*3300-q*500);g.scale(p.f,1);g.rotate(Math.PI/2+.12);g.drawImage(IMGS.goriki,b[0]*k,b[1]*k,b[2]*k,b[3]*k,(b[4]-1080)*Z,b[5]*Z,b[6]*Z,b[7]*Z);g.restore()}}}};
+// a pillar of fire out of the ground; a crack in the earth, lit from below
+const pillar=(x,k,w8=0)=>{for(let i=0;i<38*k;i++)P_('flame',x+rd(-110,110)*k,F0-rd(0,500),rd(.45,.95),rd(130,300)*k,40,{vy:-rd(2600,6400)*k,drag:1.2,rgb:i%4?'255,96,40':'255,214,120',al:.9,w8:w8+rd(0,.12)});P_('shock',x,F0-20,.45,80,620*k,{flat:.24,rgb:'255,130,50',w8});SND.fire(.6)};
+const crackLight=(g,x0,x1,k,t)=>{if(k<=.01)return;const n=26,P=[],r=R(77);for(let i=0;i<=n;i++)P.push([lerp(x0,x1,i/n*k),(r()-.5)*66]);const w=i=>(16+34*Math.sin(i/n*Math.PI))*(.85+.15*Math.sin(t*.5+i));g.save();g.lineJoin='round';for(const [s,c] of[[2.7,'rgba(20,8,34,.95)'],[1.7,'#c22a1c'],[1.1,'#ff7a2e'],[.5,'#ffe49a']]){g.fillStyle=c;g.beginPath();P.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,F0+22+y*.5-w(i)*s*.5));for(let i=n;i>=0;i--)g.lineTo(P[i][0],F0+22+P[i][1]*.5+w(i)*s*.5);g.closePath();g.fill()}g.restore()};

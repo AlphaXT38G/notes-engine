@@ -1,73 +1,69 @@
-// ── A fighter's body: the painted parts in one picture, drawn in one call ──
-// Same skeleton (fkSam) and same places as sam.js, but every point of the cloth is a weighted sum of
-// bones worked out once: nothing is allocated from one image to the next, and two fighters keep their
-// own cloth. `sheet` = {places, image}: see skins.py.
-const BONES=['ROOT','TOR','HEAD','HAT','FAR','SAYA','SW','LU','LL','LF','RU','RL','RF','NU','NL','SU','SL','BLADE'],BI=Object.fromEntries(BONES.map((n,i)=>[n,i]));
-const HEMS={N:['NL',440,700,190,110],S:['SL',440,700,150,110],F:['FAR',760,680,170,110],H:['HEAD',660,205,120,70]},HK=Object.keys(HEMS);
-const wMix=(a,b,k)=>{const o={};for(const n in a)o[n]=(o[n]||0)+a[n]*(1-k);for(const n in b)o[n]=(o[n]||0)+b[n]*k;return o};
-const wTrunk=(x,y)=>wMix({ROOT:1},{TOR:1},1-sm01(520,665,y));
-const wLeg=(k,x,y)=>{const [h,kn]=LEG[k];return wMix({ROOT:1},wMix({[k+'U']:1},{[k+'L']:1},sm01(kn[1]-110,kn[1]+110,y)),y<h[1]?0:sm01(h[1],h[1]+130,y))};
-const wHakama=(x,y)=>y<665?wTrunk(x,y):wMix(wMix(wLeg('L',x,y),wLeg('R',x,y),sm01(430,690,x)),{ROOT:1},sm01(700,900,x)*.55);
-const wSleeve=k=>(x,y)=>wMix({[k+'U']:1},{[k+'L']:1},sm01(395,520,y)),hSleeve=(x,y)=>Math.pow(sm01(430,740,y),1.5)*(.45+.55*sm01(330,470,x));
-const wFoot=k=>(x,y)=>wMix(wMix({[k+'L']:1},{[k+'U']:1},1-sm01(1035,1155,y)),{[k+'F']:1},sm01(1395,1450,y)),one=n=>()=>({[n]:1});
-// from back to front: place in the picture, mesh, bones, spring; `when`: only with the sword drawn (1) or sheathed (0)
-const LAYERS=[
- {n:'blade',m:[1,1],w:one('BLADE')},{n:'hilt',m:[2,2],w:one('SW'),when:1},{n:'handN',m:[2,6],w:one('SL'),when:1},{n:'sleeveN',m:[8,16],w:wSleeve('S'),hem:['S',hSleeve],when:1},
- {n:'sleeveR',m:[8,14],w:one('FAR'),hem:['F',(x,y)=>Math.pow(sm01(400,710,y),1.5)]},{n:'hatU',m:[6,2],w:one('HAT')},{n:'head',m:[3,3],w:(x,y)=>wMix({HEAD:1},{TOR:1},sm01(200,262,y))},
- {n:'skirtIn',m:[14,4],w:wHakama,net:1},{n:'legR',m:[2,18],w:wFoot('R')},{n:'legL',m:[3,18],w:wFoot('L')},{n:'skirt',m:[24,26],w:wHakama,net:1},{n:'torso',m:[8,14],w:wTrunk},{n:'obi',m:[5,4],w:wTrunk},
- {n:'pony',m:[10,6],w:one('HEAD'),hem:['H',(x,y,b)=>Math.pow(sm01(b[0]+8,b[0]+b[2],x),1.4)]},{n:'saya',m:[2,2],w:one('SAYA')},{n:'hilt',m:[2,2],w:one('SAYA'),when:0},{n:'handN',m:[2,8],w:one('NL')},
- {n:'sleeveN',m:[8,16],w:wSleeve('N'),hem:['N',hSleeve]},{n:'hatF',m:[8,3],w:one('HAT')}];
-const NN=NX*NY,netL=net.map(q=>{const w=wHakama(q.x,q.y);return Object.keys(w).filter(n=>w[n]>.001).map(n=>[BI[n]*6,w[n]*q.x,w[n]*q.y,w[n]])});
+// ── A fighter's body: a cut-out puppet of some forty pieces, drawn in one call ──
+// Each fighter is drawn from one or more sides (../../anime/<fighter>-<side>.js), cut into pieces. Nothing is ever stretched:
+// - a rigid piece (an arm's half, a shin, a hand, the chest...) turns with ONE bone, round its joint (pose.js);
+// - a piece of cloth, of hair, a cord is a chain of two to four links hung from a bone: each link turns, with
+//   its own weight and swing, and keeps its length;
+// - faces, hands and feet are changed for another drawing of them (RIG.swaps), as cartoons do.
+// RIGS (made by ../../anime/bodies.mjs) says, for each side of each fighter, the joints, the pieces, the chains and the order of drawing.
+// the pictures of the sheets, for what is drawn on the flat canvas too
+const IMGS={};
 const potTex=c=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);for(const [k,v] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameteri(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,2);return x};
-// what never changes for a fighter: mesh, weights, picture. o: {places, image, meta, blade:{x,y,w,h}, hat, mane, saya, weapon(ctx,x,y,w,h)}
-const makeLook=o=>{const W=1024,H=2048,c=mk(W,H),g=c.getContext('2d'),pos=[],uv=[],idx=[],inf=[],start=[0],nw=[],hw=[],hk=[],ranges=[];
- g.drawImage(o.image,0,0);const WR=[4,1872,1016,164];g.clearRect(0,1860,W,188);o.weapon(g,...WR);
- for(const L of LAYERS){let n=L.n;if((n==='hatU'||n==='hatF')&&!o.hat||n==='saya'&&!o.saya||n==='hilt'&&(o.noHilt||!L.when&&!o.saya))continue;
-  let r,b,f=L.w;if(n==='blade'){r=WR;b=[o.blade.x,o.blade.y,o.blade.w,o.blade.h]}else{const m=o.meta[n];r=o.places[n==='pony'&&o.mane?'mane':n];b=n==='pony'&&o.mane?[m[0]-10,m[1]-34,r[2],r[3]]:m}
-  if(o.hat>1&&(n==='hatU'||n==='hatF')){const k=o.hat,cx=488,cy=150;b=[cx+(b[0]-cx)*k,cy+(b[1]-cy)*k,b[2]*k,b[3]*k]}
-  const [mx,my]=L.m,i0=pos.length/2,v0=idx.length;
-  for(let j=0;j<=my;j++)for(let i=0;i<=mx;i++){const x=b[0]+b[2]*i/mx,y=b[1]+b[3]*j/my;pos.push(x,y);uv.push((r[0]+r[2]*i/mx)/W,(r[1]+r[3]*j/my)/H);
-   const w=f(x,y);for(const k in w)if(w[k]>.002)inf.push(BI[k]*6,w[k]*x,w[k]*y,w[k]);start.push(inf.length);
-   if(L.net){const s=sm01(610,780,y);for(const [q,k] of netW(x,y))nw.push(q*2,k*s)}else for(let q=0;q<16;q++)nw.push(0,0);
-   hk.push(L.hem?HK.indexOf(L.hem[0])*2:-1);hw.push(L.hem?L.hem[1](x,y,b):0)}
-  for(let j=0;j<my;j++)for(let i=0;i<mx;i++){const a=i0+j*(mx+1)+i;idx.push(a,a+1,a+mx+1,a+1,a+mx+2,a+mx+1)}
-  ranges.push({n,when:L.when,net:L.net,v:[i0,pos.length/2],i:[v0,idx.length]})}
+// ── what never changes for a side of a fighter: his pieces, their bones, the order, the picture ──
+// R: its rig; D: {size, places} of its sheet (places: x, y, w, h in the sheet, then in the drawing); blade: the weapon's place from the hand
+const makeLook=(R,D,blade,image)=>{const alt={},pos=[],uv=[],car=[],at={},idx=[],lists={},chains=[],ci={};
+ for(const n in R.chains){const c=R.chains[n],p=c.pts,m=p.length-1,rest=[],len=[];for(let i=0;i<m;i++){const x=p[i+1][0]-p[i][0],y=p[i+1][1]-p[i][1];rest.push(Math.atan2(y,x));len.push(Math.hypot(x,y))}
+  const k=c.k===undefined?.4:c.k,K=c.legs===undefined?lerp(42,360,k*k):lerp(240,420,k);
+  ci[n]=chains.length;chains.push({n,on:BI[c.on]*6,p,rest,len,m,legs:c.legs,k,K,C:2*(c.legs===undefined?.30:.46)*Math.sqrt(K),lim:c.legs===undefined?lerp(1.5,.5,k):.5,ph:chains.length*1.7,
+   // where a point of the cloth is: near a joint it turns between its two links (a piece that names its `link` is stiff)
+   spot(x,y){let j=0,w=1,best=1e9;for(let i=1;i<m;i++){const tx=Math.cos(rest[i-1])+Math.cos(rest[i]),ty=Math.sin(rest[i-1])+Math.sin(rest[i]),u=((x-p[i][0])*tx+(y-p[i][1])*ty)/Math.hypot(tx,ty),z=.42*Math.min(len[i-1],len[i]);if(Math.abs(u)<best){best=Math.abs(u);j=i;w=sm01(-z,z,u)}}return[j,w,x-p[j][0],y-p[j][1]]}})}
+ for(const g in R.swaps||{})for(const k in R.swaps[g])alt[R.swaps[g][k]]=g;
+ for(const n in D.places){const P=R.pieces[n]||(n==='blade'?{b:'BLADE'}:null);if(!P)continue;const r=D.places[n],c=P.chain!==undefined?chains[ci[P.chain]]:null,b=n==='blade'?blade:r.slice(4),mx=c?Math.max(2,Math.min(12,Math.round(b[2]/42))):1,my=c?Math.max(2,Math.min(18,Math.round(b[3]/36))):1,i0=pos.length/2;
+  for(let j=0;j<=my;j++)for(let i=0;i<=mx;i++){const x=b[0]+b[2]*i/mx,y=b[1]+b[3]*j/my;pos.push(x,y);uv.push((r[0]+r[2]*i/mx)/D.size[0],(r[1]+r[3]*j/my)/D.size[1]);if(c&&P.link!==undefined){const o=c.p[P.link];car.push(P.link,1,x-o[0],y-o[1])}else if(c)car.push(...c.spot(x,y));else car.push(0,0,x,y)}
+  at[n]={n,g:alt[n]||'',c:c?ci[P.chain]:-1,b:c?0:BI[P.b]*6,v:[i0,pos.length/2],m:[mx,my]}}
+ // the orders of drawing: an arm before or behind the body, a sword out or in its scabbard...
+ for(const k in R.order){const from=idx.length,parts=R.order[k].filter(n=>at[n]).map(n=>at[n]);for(const p of parts){const [mx,my]=p.m;for(let j=0;j<my;j++)for(let i=0;i<mx;i++){const a=p.v[0]+j*(mx+1)+i;idx.push(a,a+1,a+mx+1,a+1,a+mx+2,a+mx+1)}}lists[k]={from,n:idx.length-from,parts}}
  const ub=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ub);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);
- return{tex:potTex(c),ub,ib,count:idx.length,nv:pos.length/2,inf:new Float32Array(inf),start:new Uint32Array(start),nw:new Float32Array(nw),hk:new Int8Array(hk),hw:new Float32Array(hw),ranges,mane:!!o.mane}};
-// one fighter's moving part: his bones, cloth and points
-const makeBody=look=>({look,B:new Float32Array(BONES.length*6),np:new Float32Array(NN*2),nv:new Float32Array(NN*2),nt:new Float32Array(NN*2),no:new Float32Array(NN*2),nf:new Float32Array(NN*2),hp:new Float32Array(8),hv:new Float32Array(8),ho:new Float32Array(8),on:false,rx:0,ry:0,out:new Float32Array(look.nv*2),vb:gl.createBuffer(),flip:[1,0,0,0,1,0]});
-const setBones=(o,b)=>{const B=o.B,p=(n,m)=>B.set(m,BI[n]*6);p('ROOT',b.ROOT);p('TOR',b.TOR);p('HEAD',b.HEAD);p('HAT',b.HAT);p('FAR',b.FAR);p('SAYA',b.SAYA);p('SW',b.SW);p('BLADE',b.blade);
- p('LU',b.L.U);p('LL',b.L.L);p('LF',b.L.F);p('RU',b.R.U);p('RL',b.R.L);p('RF',b.R.F);p('NU',b.N.U);p('NL',b.N.L);p('SU',b.S.U);p('SL',b.S.L);o.flip=b.FLIP;o.vis=b.q.vis>.5;o.arm=b.q.arm>.02};
-// cloth and hair on springs. dx, dy: how far he moved since the last time (the cloth stays behind)
-const simBody=(o,b,t,dt,wind,dx,dy=0)=>{const B=o.B,T=o.nt,P=o.np,V=o.nv,F=o.nf,hp=o.hp,hv=o.hv;
- for(let i=0;i<NN;i++){let x=0,y=0;for(const [m,wx,wy,w] of netL[i]){x+=B[m]*wx+B[m+1]*wy+B[m+2]*w;y+=B[m+3]*wx+B[m+4]*wy+B[m+5]*w}T[2*i]=x;T[2*i+1]=y}
- const ht=o.ht||(o.ht=new Float32Array(8));HK.forEach((k,i)=>{const h=HEMS[k],m=BI[h[0]]*6;ht[2*i]=B[m]*h[1]+B[m+1]*h[2]+B[m+2];ht[2*i+1]=B[m+3]*h[1]+B[m+4]*h[2]+B[m+5]});
- const rx=B[0]*555+B[1]*900+B[2],ry=B[3]*555+B[4]*900+B[5];
- if(!o.on){o.on=true;P.set(T);V.fill(0);hp.set(ht);hv.fill(0)}else{const cx=(rx-o.rx)*.8+Math.max(-160,Math.min(160,dx))*.22,cy=(ry-o.ry)*.8-Math.max(-130,Math.min(130,dy))*.34;for(let i=0;i<NN;i++){P[2*i]+=cx;P[2*i+1]+=cy}for(let i=0;i<4;i++){hp[2*i]+=cx;hp[2*i+1]+=cy}}
- o.rx=rx;o.ry=ry;
- for(let i=0;i<NN;i++){const q=net[i],ph=t*3.3-q.x*.010-q.y*.0065,W=wind*q.w*q.k;F[2*i]=W*(9*Math.sin(ph)+5*Math.sin(ph*.57+2)+5);F[2*i+1]=W*(13*Math.sin(ph*1.05+.9)+6*Math.sin(ph*1.7)-3)}
- const n=Math.max(1,Math.ceil(dt/.0085)),h=dt/n;
- for(let s=0;s<n;s++){for(let i=0;i<NN;i++){const q=net[i],k=q.k,c=.72*Math.sqrt(k);for(let a=2*i;a<2*i+2;a++){V[a]+=h*((T[a]-P[a])*k-V[a]*c+F[a]);P[a]+=h*V[a];const d=P[a]-T[a];if(d>q.l||d<-q.l){P[a]=T[a]+(d>0?q.l:-q.l);V[a]*=.5}}}
-  for(let i=0;i<4;i++){const e=HEMS[HK[i]],mane=i===3&&o.look.mane,k=mane?62:e[3],c=.6*Math.sqrt(k),ph=t*3.1+HK[i].charCodeAt(0),W=wind*k*(i===3?1.5:1),lim=mane?190:e[4];for(let a=0;a<2;a++){const j=2*i+a;hv[j]+=h*((ht[j]-hp[j])*k-hv[j]*c+W*(a?6*Math.cos(ph*1.1):5*Math.sin(ph)+4));hp[j]+=h*hv[j];const d=hp[j]-ht[j];if(d>lim||d<-lim){hp[j]=ht[j]+(d>0?lim:-lim);hv[j]*=.5}}}}
- for(let i=0;i<NN*2;i++)o.no[i]=P[i]-T[i];for(let i=0;i<8;i++)o.ho[i]=hp[i]-ht[i]};
-// every point of the body where the bones and the springs put it
-const skinBody=o=>{const L=o.look,B=o.B,I=L.inf,S_=L.start,O=o.out,N=o.no,Hh=o.ho,W=L.nw;
- for(const r of L.ranges){const [a,z]=r.v;if(r.n==='blade'&&!o.vis||r.when===1&&!o.arm||r.when===0&&o.arm){O.fill(0,2*a,2*z);continue}
-  for(let v=a;v<z;v++){let x=0,y=0;for(let i=S_[v];i<S_[v+1];i+=4){const m=I[i],wx=I[i+1],wy=I[i+2],w=I[i+3];x+=B[m]*wx+B[m+1]*wy+B[m+2]*w;y+=B[m+3]*wx+B[m+4]*wy+B[m+5]*w}
-   if(r.net)for(let i=v*32;i<v*32+32;i+=2){const q=W[i],k=W[i+1];x+=N[q]*k;y+=N[q+1]*k}else if(L.hk[v]>=0){x+=Hh[L.hk[v]]*L.hw[v];y+=Hh[L.hk[v]+1]*L.hw[v]}
-   O[2*v]=x;O[2*v+1]=y}}};
-let bodyOn=false;
-const drawBody=(o,M_,pts,al,tint)=>{const m=mul(CLIP,mul(M_,o.flip)),L=o.look;gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.N,nT);gl.uniform1i(U2.T,0);gl.uniform1f(U2.al,al);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.tex);
- gl.bindBuffer(gl.ARRAY_BUFFER,o.vb);gl.bufferData(gl.ARRAY_BUFFER,pts,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,L.ub);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,L.ib);gl.drawElements(gl.TRIANGLES,L.count,gl.UNSIGNED_SHORT,0);
+ return{R,D,fk:skel(R),swaps:R.swaps||{},chains,tex:potTex(image),ub,ib,nv:pos.length/2,car:new Float32Array(car),lists,pool:[]}};
+const freeLook=L=>{gl.deleteTexture(L.tex);gl.deleteBuffer(L.ub);gl.deleteBuffer(L.ib)};
+// ── one fighter's moving part: his bones, his cloth, his points ──
+// sides: his looks by side; the first one that has come stands in for those still on their way
+const makeBody=sides=>({sides,side:'',look:null,dir:1,was:1,B:new Float32Array(BONES.length*6),ch:{},on:false,outs:{},out:null,vb:gl.createBuffer(),flip:[1,0,0,0,1,0]});
+// the side to show: the one of his move, or, while he turns, his front then his back
+const face=(o,side,flip)=>{if(flip!==o.was)o.dir=flip<o.was?1:-1;o.was=flip;let s=Math.abs(flip)<.5?(o.dir>0?'front':'back'):side;if(!o.sides[s])s=o.sides[side]?side:Object.keys(o.sides)[0];
+ if(s!==o.side){o.side=s;o.look=o.sides[s];o.out=o.outs[s]&&o.outs[s].length===o.look.nv*2?o.outs[s]:o.outs[s]=new Float32Array(o.look.nv*2);o.moved=o.on}return o.look};
+// the drawings chosen: the pose says so, or the hand that holds, the foot that leaves the ground say it for it
+const setBones=(o,b,F)=>{for(let i=0;i<BONES.length;i++)o.B.set(b[BONES[i]],i*6);const q=b.q,L=o.look,W=L.swaps,armed=!!F.weapon&&q.vis>.5,K=o.pick=o.pick||{},held=armed&&(!W.prop||!!q.prop),put=(g,k)=>{const w=W[g];if(w)K[g]=w[k]||w[Object.keys(w)[0]]};
+ o.flip=b.FLIP;o.vis=q.vis>.5;put('face',q.f);put('handS',q.S||(held||q.Sk>.5?'grip':'fist'));put('handN',q.N||(q.Nk>.5?'grip':'rest'));
+ for(const k of['L','R'])put('foot'+k,q[k+'k']<.5&&q[k+'r']<-24&&q[k+'y']<40?'toe':'flat');
+ // what he holds, and the key in his back, that turns
+ if(W.prop)K.prop=W.prop[q.prop]||'';if(W.wind)put('wind',q.wind||'abcb'[Math.floor(clk*5)&3]);
+ o.order=L.lists[q.o]?q.o:L.lists.drawn?(o.vis?'drawn':'sheathed'):Object.keys(L.lists)[0]};
+// The cloth: every link is a pendulum drawn back to where its bone wants it. dx, dy: how far he moved
+// since the last time (the air holds the cloth back); ground: the height of the ground in his drawing.
+// e: how far a link is from its place, kept from one side to the next by the chain's name
+const simBody=(o,b,t,dt,wind,dx,dy=0,ground=1480)=>{const B=o.B,still=dt<.002,r=n=>Math.atan2(B[BI[n]*6+3],B[BI[n]*6]),L1=r('L1'),R1=r('R1'),L2=r('L2'),R2=r('R2'),n=still?0:Math.max(1,Math.ceil(dt/.009)),h=n?dt/n:0;
+ for(const c of o.look.chains){let s=o.ch[c.n];const m=c.on,X=B[m]*c.p[0][0]+B[m+1]*c.p[0][1]+B[m+2],Y=B[m+3]*c.p[0][0]+B[m+4]*c.p[0][1]+B[m+5];if(!s||s.a.length!==c.m)s=o.ch[c.n]={a:new Float64Array(c.m),w:new Float64Array(c.m),T:new Float64Array(c.m),x:[],y:[],vx:0,vy:0,on:false};
+  // where its bones want each link: a pleat follows the thigh, then the shin; the rest hangs from its bone
+  const on=Math.atan2(B[m+3],B[m]);let up=0;for(let i=0;i<c.m;i++){let d;if(c.legs===undefined)d=on*(.3+.7*c.k);else{const th=lerp(L1,R1,c.legs),sh=lerp(L2,R2,c.legs);d=i?.35*up+.65*sh:th}up=i?up:d;const T=c.rest[i]+d;if(!s.on||o.moved)s.a[i]=T+(s.on?wrap(s.a[i]-s.T[i]):0);else s.a[i]=T+wrap(s.a[i]-T);s.T[i]=T}
+  if(!s.on){s.on=true;s.vx=s.vy=0}else if(n&&!o.moved){const lim=v=>Math.max(-3200,Math.min(3200,v)),vx=lim((X-s.x0+dx)/dt),vy=lim((Y-s.y0+dy)/dt),ax=Math.max(-900,Math.min(900,vx-s.vx)),ay=Math.max(-900,Math.min(900,vy-s.vy));s.vx=vx;s.vy=vy;
+   const air=(c.legs===undefined?7:5)*(1.15-.6*c.k);
+   for(let i=0;i<c.m;i++){const nx=-Math.sin(s.a[i]),ny=Math.cos(s.a[i]);s.w[i]-=(ax*nx+ay*ny)/c.len[i]*.42}
+   for(let j=0;j<n;j++)for(let i=0;i<c.m;i++){const nx=-Math.sin(s.a[i]),ny=Math.cos(s.a[i]),ph=t*2.9-i*.9-c.ph,blow=wind*(1.1-.8*c.k)*(c.legs===undefined?1:.35);
+    // what the link above does is handed down, a little later: the cloth waves
+    const want=s.T[i]+(i?.7*(s.a[i-1]-s.T[i-1]):0),push=-(vx*nx+vy*ny)*air/c.len[i]+blow*(4.2*Math.sin(ph)+2.4*Math.sin(ph*.57+1.3)+2);
+    s.w[i]+=h*((want-s.a[i])*c.K-s.w[i]*c.C+push);s.a[i]+=h*s.w[i];const e=s.a[i]-s.T[i];if(e>c.lim||e<-c.lim){s.a[i]=s.T[i]+(e>0?c.lim:-c.lim);s.w[i]*=.4}}}
+  s.x0=X;s.y0=Y;
+  // the joints; on the ground, the cloth lies down
+  let x=X,y=Y;for(let i=0;i<c.m;i++){s.x[i]=x;s.y[i]=y;let a=s.a[i];const l=c.len[i],lo=ground-8;if(y+l*Math.sin(a)>lo){const v=Math.asin(cl((lo-y)/l,-1,1)),side=Math.cos(a)>=0;a=side?v:Math.PI-v;s.a[i]=s.T[i]+wrap(a-s.T[i]);s.w[i]*=.6}x+=l*Math.cos(a);y+=l*Math.sin(a)}}
+ o.moved=false;o.on=true};
+// every point of the body where the bones and the cloth put it
+const skinBody=o=>{const L=o.look,B=o.B,O=o.out,V=L.car;
+ for(const r of L.lists[o.order].parts){const [a,z]=r.v;if(r.n==='blade'&&!o.vis||r.g&&o.pick[r.g]!==r.n){O.fill(0,2*a,2*z);continue}
+  if(r.c<0){const m=r.b,m0=B[m],m1=B[m+1],m2=B[m+2],m3=B[m+3],m4=B[m+4],m5=B[m+5];for(let v=a;v<z;v++){const x=V[4*v+2],y=V[4*v+3];O[2*v]=m0*x+m1*y+m2;O[2*v+1]=m3*x+m4*y+m5}continue}
+  const c=L.chains[r.c],s=o.ch[c.n];
+  for(let v=a;v<z;v++){const j=V[4*v],w=V[4*v+1],x=V[4*v+2],y=V[4*v+3],d1=s.a[j]-c.rest[j],d0=j?s.a[j-1]-c.rest[j-1]:d1,q=d0+wrap(d1-d0)*w,C=Math.cos(q),S=Math.sin(q);O[2*v]=s.x[j]+C*x-S*y;O[2*v+1]=s.y[j]+S*x+C*y}}};
+// a body as it is now, or as it was a moment ago (his ghosts): {look, order, flip, pts}
+const drawBody=(s,M_,al,tint)=>{const m=mul(CLIP,mul(M_,s.flip)),L=s.look,l=L.lists[s.order];gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.N,0);gl.uniform1i(U2.T,0);gl.uniform1f(U2.al,al);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.tex);
+ gl.bindBuffer(gl.ARRAY_BUFFER,s.vb);gl.bufferData(gl.ARRAY_BUFFER,s.pts||s.out,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,L.ub);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,L.ib);gl.drawElements(gl.TRIANGLES,l.n,gl.UNSIGNED_SHORT,l.from*2);
  gl.disableVertexAttribArray(1);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)};
-// ── the weapons, in the bottom strip of the picture (x0,y0,w,h) ──
-const steel=(g,len,h,curve)=>{const top=x=>h*.52-Math.sin(x/len*1.5)*h*.36*curve,sh=()=>{g.beginPath();g.moveTo(0,top(0)-h*.10);for(let x=0;x<=len*.96;x+=len/60)g.lineTo(x,top(x)-h*.12+x/len*h*.03);g.lineTo(len,top(len)+h*.03);for(let x=len*.955;x>=0;x-=len/60)g.lineTo(x,top(x)+h*.13-x/len*h*.02);g.closePath()};
- sh();const G=g.createLinearGradient(0,h*.1,0,h*.72);G.addColorStop(0,'#59627f');G.addColorStop(.45,'#a9b4cc');G.addColorStop(1,'#eef3fb');g.fillStyle=G;g.fill();g.save();g.clip();g.strokeStyle='#fbfdff';g.lineWidth=h*.1;g.beginPath();for(let x=0;x<=len;x+=len/110)g.lineTo(x,top(x)+h*.105+Math.sin(x*.12)*h*.014+Math.sin(x*.05)*h*.016);g.stroke();g.strokeStyle='rgba(50,56,88,.8)';g.lineWidth=h*.022;g.beginPath();for(let x=0;x<=len;x+=len/60)g.lineTo(x,top(x)-h*.03);g.stroke();g.restore();sh();g.strokeStyle='rgba(28,24,48,.8)';g.lineWidth=h*.03;g.stroke()};
-const WEAPONS={
- katana:{blade:{x:0,y:-29,w:452,h:64},tip:[430,-12],near:[150,2],draw(g,x,y,w,h){g.save();g.translate(x,y+h*.18);steel(g,w,h*.62,1);g.fillStyle='#b98548';g.fillRect(-1,h*.2,w*.03,h*.26);g.restore()}},
- // a great blade, the edge red as if heated
- nodachi:{blade:{x:0,y:-46,w:690,h:98},tip:[672,-20],near:[220,2],draw(g,x,y,w,h){g.save();g.translate(x,y+h*.14);steel(g,w,h*.7,1);g.globalCompositeOperation='source-atop';const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,'rgba(120,10,20,.1)');G.addColorStop(1,'rgba(255,60,40,.42)');g.fillStyle=G;g.fillRect(0,0,w,h*.7);g.globalCompositeOperation='source-over';g.fillStyle='#d8a24c';g.fillRect(-1,h*.2,w*.022,h*.32);g.restore()}},
- // the shaft: the scabbard's own lacquer and flowers, stretched; the blade at its end
- naginata:{blade:{x:-470,y:-41,w:1180,h:84},tip:[700,-26],near:[400,0],draw(g,x,y,w,h){const a=w*.70,c=g.createLinearGradient(0,y+h*.42,0,y+h*.60);c.addColorStop(0,'#5d3a5c');c.addColorStop(.35,'#c98aa8');c.addColorStop(.6,'#6a2c4e');c.addColorStop(1,'#1c0a1a');g.fillStyle=c;g.fillRect(x,y+h*.42,a,h*.18);for(const q of[0,.06,.36,.42,.62,.94]){g.fillStyle='#e8bf6a';g.fillRect(x+a*q,y+h*.40,a*.014,h*.22)}g.fillStyle='rgba(20,6,18,.55)';for(let q=.12;q<.34;q+=.02)g.fillRect(x+a*q,y+h*.42,a*.006,h*.18);
-  g.save();g.translate(x+a,y+h*.06);steel(g,w-a,h*.86,1.05);g.restore();g.fillStyle='#d8a24c';g.fillRect(x+a-w*.012,y+h*.34,w*.022,h*.34)}}};

@@ -1,13 +1,12 @@
-"""Makes the site's page of the samurai's duel: python site.py (Pillow) -> notes_engine/site/duel/.
+"""Makes the site's page of the samurai's duel: python site.py -> notes_engine/site/duel/.
 
 Only the fighting game of fight/, without the three other tries: the pieces it needs of the animated
 samurai's page (../rig/all.js, made by ../rig/mk.py), the sounds of common.js, then fight/*.js, in one
-duel.js; the fighters and the ground as files, the landscape read from the site's own img/sakura/.
+duel.js; the fighters (skins/) and the landscape (scene/), both drawn by ../anime/, as files.
 js/skduel.js opens the page in a frame over the sakura screen. Never edit site/duel/ by hand.
 """
-import io, json, re, shutil
+import json, re, shutil
 from pathlib import Path
-from PIL import Image
 
 here = Path(__file__).parent
 site = here / "../../../notes_engine/site"
@@ -29,8 +28,8 @@ def parts(text, starts):
 
 rig = parts(read("../rig/all.js"), [
     "const BW=", "const mk=", "const R=", "const cl=", "const cv=", "const VS=", "const FS=", "const pr=", "gl.bindBuffer(", "const U=",
-    "const tex=", "let sam_=", "const mask=", "const mul=", "let CLIP;", "const petals=", "const PET=", "const sm01=", "const ap=", "const REST=", "const EZ=", "const ik=",
-    "const SH=", "const fkSam=", "const NX=", "const cr=", "const netW=", "const P2=", "const U2=", "const quadBuf=", "const PUFF=", "const boughs="])
+    "const tex=", "let sam_=", "const mul=", "let CLIP;", "const petals=", "const PET=", "const sm01=", "const ap=", "const REST=", "const EZ=", "const ik=",
+    "const NX=", "const cr=", "const netW=", "const P2=", "const U2=", "const quadBuf=", "const PUFF=", "const boughs="])
 common = parts(read("common.js"), ["const rnd=", "const S=", "let ac=", "const noise=", "const tone=", "const SND=", "const kanji="])
 
 # no antialiasing (the edges are in the pictures) and no WebGL worked out by the processor
@@ -56,15 +55,17 @@ addEventListener('pointerdown',audio);
 cv.addEventListener('webglcontextlost',()=>tell('fail'));
 window.FIGHT=G.api;window.DUEL=()=>G.state();
 (async()=>{const I={};await Promise.all(Object.keys(IMG).map(async k=>{const i=new Image();i.src=IMG[k];await i.decode();I[k]=i;X[k]=tex(i)}));
- const pk=(r,g,b)=>cl((r-g-40)/70)*cl((b-g+10)/40),gr=(r,g,b)=>cl((g-b-12)/40)*cl((g-r+34)/30);
- P.tree=mask(I.tree,pk);P.ground=mask(I.ground,gr);await G.enter();requestAnimationFrame(tick);up=true;tell('ready')})().catch(e=>{console.error(e);tell('fail')});
+ // the ground's grass moves, less and less towards its foot
+ {const c=mk(4,64),g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,64);q.addColorStop(0,'#fff');q.addColorStop(.3,'#fff');q.addColorStop(.55,'#000');g.fillStyle=q;g.fillRect(0,0,4,64);P.ground=tex(c)}
+ await G.enter();requestAnimationFrame(tick);up=true;tell('ready')})().catch(e=>{console.error(e);tell('fail')});
 """
-IDS = ("ronin", "shiro", "akai", "tsuki")
-data = ("const IMG=" + json.dumps({"sky": "../img/sakura/sky.webp", "mountains": "../img/sakura/mountains.webp", "tree": "../img/sakura/tree.webp", "ground": "ground.webp"})
-        + ",SKINS=" + json.dumps({n: f"{n}.webp" for n in IDS})
-        + ",SHEET_P=" + read("skins/places.json").strip() + ",PMETA=" + json.dumps(json.loads(read("../rig/parts/parts.json"))) + ",SITE=true;")
+bodies = json.loads(read("skins/bodies.json"))
+bodies = {k: {who: v for who, v in d.items() if (here / f"fight/{who}.js").exists()} for k, d in bodies.items()}
+scene = sorted((here / "scene").glob("*.*"))  # the planes of the night, by ../anime/pack.py
+data = ("const IMG=" + json.dumps({f.stem: "scene/" + f.name for f in scene})
+        + ",SKIN=(id,side)=>id+'-'+side+'.webp',RIGS=" + json.dumps(bodies["rigs"]) + ",SHEETS=" + json.dumps(bodies["sheets"]) + ",WEAPS=" + json.dumps(bodies["weapons"]) + ",SITE=true;")
 head = "// Made by tools/sakura/duel/site.py from tools/sakura/duel/fight/: change it there, not here.\n(()=>{\n'use strict';\n"
-fight = "\n".join(read(f"fight/{n}.js") for n in ("body", "moves", "engine", "main"))
+fight = "\n".join(read(f"fight/{n}.js") for n in ("effects", "body", "pose", "chain", "postures", *bodies["rigs"], "engine", "scenes", "main"))
 js = head + "\n".join([data, core, rig, common, "{", fight, "}", boot]) + "})();\n"
 (out / "duel.js").write_text(js, encoding="utf-8", newline="\n")
 
@@ -83,9 +84,13 @@ assert "inset:" not in css, css[css.index("inset:") - 80:][:120]
 <script src="duel.js"></script></body></html>
 """, encoding="utf-8", newline="\n")
 
-# the knoll turned flat, its deepest part
-k = Image.open(site / "img/sakura/knoll.webp").convert("RGBA").rotate(-23, expand=True, resample=Image.BICUBIC)
-k.crop(k.getbbox()).crop((300, 0, 1290, 235)).save(out / "ground.webp", quality=88, method=4)
-for n in IDS:
-    shutil.copyfile(here / f"skins/{n}.webp", out / f"{n}.webp")
-print("site/duel:", sum(f.stat().st_size for f in out.iterdir()) // 1024, "KB, duel.js", (out / "duel.js").stat().st_size // 1024, "KB")
+for f in list(out.glob("*.webp")):
+    f.unlink()
+for who, sides in bodies["sheets"].items():
+    for side in sides:
+        shutil.copyfile(here / f"skins/{who}-{side}.webp", out / f"{who}-{side}.webp")
+(out / "scene").mkdir(exist_ok=True)
+for f in (out / "scene").iterdir():
+    f.unlink()
+for f in scene:
+    shutil.copyfile(f, out / "scene" / f.name)

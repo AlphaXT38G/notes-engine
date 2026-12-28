@@ -53,5 +53,5 @@ let lastN=0,tickRaw=0;const tick=n=>{requestAnimationFrame(tick);const t=n/1000,
  if(G&&G.scene)G.scene(t,dt);else scene(t,dt);
  u.clearRect(0,0,vw(),vh());if(G)G.frame(card.hidden?dt:0,t);drawSparks(dt);
  if(washA>.01){u.fillStyle=`rgba(${washC},${washA})`;u.fillRect(0,0,vw(),vh());washA*=Math.exp(-dt*7)}};
-const boot=()=>{for(const id of['faceaface','parades','lames','profil']){const g=GAMES[id],b=document.createElement('button');b.innerHTML=`<b>${g.k}</b><span>${g.title}</span><i>${g.short}</i>`;b.onclick=()=>open_(id);$('.list').append(b)}
- zoom=0;$('#hint').textContent='Choisis-en un.';requestAnimationFrame(tick);window.READY=1;window.FIGHT=GAMES.profil.api;window.DUEL=()=>G&&G.state?{done,...G.state()}:null;const h=location.hash.slice(1);if(GAMES[h])open_(h)};
+const boot=()=>{for(const id of['faceaface','parades','lames']){const g=GAMES[id],b=document.createElement('button');b.innerHTML=`<b>${g.k}</b><span>${g.title}</span><i>${g.short}</i>`;b.onclick=()=>open_(id);$('.list').append(b)}
+ zoom=0;$('#hint').textContent='Choisis-en un.';requestAnimationFrame(tick);window.READY=1;window.DUEL=()=>G&&G.state?{done,...G.state()}:null;const h=location.hash.slice(1);if(GAMES[h])open_(h)};
