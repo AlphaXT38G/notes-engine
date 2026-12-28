@@ -4,6 +4,7 @@ let ai = brain(),
 const reset4 = () => {
   shots = [];
   traps = [];
+  STAND = [];
   fx = [];
   STK = [];
   scene_ = cine = null;
@@ -179,6 +180,7 @@ const update = (dt, t) => {
       stepF(p, h * rate(p), t);
     }
     stepShots(h);
+    stepMarks(h);
     const gap = him.x - me.x,
       thr = p => (p.mv && (p.mv.through || p.mv.gone)) || down_(p) || p.st === "scene" || p.st === "bdash";
     if (Math.abs(gap) < gapOf() && me.y > -560 && him.y > -560 && !thr(me) && !thr(him)) {
@@ -429,6 +431,7 @@ GAMES.profil = {
       Qk
     },
   api: {
+    ids: IDS,
     get loaded() {
       return IDS.every(i => looks[i]);
     },

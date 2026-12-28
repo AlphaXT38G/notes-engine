@@ -398,10 +398,11 @@ const skel = R => {
     const En = place(b, "N", "N1", "N2", B, un, ln_);
     b.NH = turned(En, gn.c, hn, q.Nz);
     b.hands = { S: ap(b.SH, ...HG), N: ap(b.NH, ...(J.gripN || gn.c)) };
-    // the weight of the chain
+    // the weight of the chain, thrown by the back hand; or the end of a whip (F.whip), from the tip of what he holds
     {
-      const a = Math.PI + q.ca * DEG + rot;
-      b.weight = [b.hands.N[0] + Math.cos(a) * q.cr, Math.min(1452, b.hands.N[1] + Math.sin(a) * q.cr)];
+      const a = Math.PI + q.ca * DEG + rot,
+        H = F && F.whip ? ap(b.blade, ...F.weapon.tip) : b.hands.N;
+      b.weight = [H[0] + Math.cos(a) * q.cr, Math.min(1452, H[1] + Math.sin(a) * q.cr)];
     }
     if (S0) for (const n of BONES) if (b[n]) b[n] = mul(S0, b[n]);
     const a = Math.abs(q.flip);

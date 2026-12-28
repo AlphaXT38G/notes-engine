@@ -82,6 +82,8 @@ const picture = (t, dt, d) => {
   let ly = 0;
   if (L) {
     v = Math.min(H / L.vh, W / (L.vh * (tall ? 0.8 : 0.95)));
+    // on an upright phone, a scene that looks at both of them keeps both in the picture
+    if (tall && L.who === "mid") v = Math.min(v, W / (Math.min(gap, 2600) + 900));
     z = 1 + cam.punch * 0.05;
     tx = typeof L.who === "number" ? L.who : L.who === "mid" ? (me.x + him.x) / 2 : L.who.x + (face_ ? L.who.f * 60 : 0);
     ly = typeof L.y === "function" ? L.y() : L.y;
@@ -195,11 +197,12 @@ const picture = (t, dt, d) => {
     if (p.rope)
       stepRope(
         p.rope,
-        at2(p, p.b, ap(p.b.blade, ...o.look.R.joints.butt)),
-        at2(p, p.b, p.b.hands.N),
+        p.c.whip ? null : at2(p, p.b, ap(p.b.blade, ...o.look.R.joints.butt)),
+        p.c.whip ? at2(p, p.b, ap(p.b.blade, ...p.c.weapon.tip)) : at2(p, p.b, p.b.hands.N),
         p.lock && scene_ ? p.lock : at2(p, p.b, p.b.weight),
         d,
-        F0
+        F0,
+        p.c.whip
       );
     const last = p.ghosts[p.ghosts.length - 1];
     if (p.gT > 0 && d && (!last || clk - last.t > 0.022)) {
@@ -394,6 +397,7 @@ const over = (t, dt, W, H, view, q, wh) => {
       o2.stroke();
     }
   }
+  drawMarks(o2);
   for (const s of shots)
     if (s.t < 9) {
       const c = s.own.c.glow,

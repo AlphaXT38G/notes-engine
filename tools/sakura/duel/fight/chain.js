@@ -58,24 +58,25 @@ const hang = (r, p, q, len, dt, g, ground) => {
   x[2 * n - 2] = q[0];
   x[2 * n - 1] = q[1];
 };
-// butt, hand, weight: points of the room; dt 0 while everything is stopped
-const stepRope = (r, butt, hand, weight, dt, ground) => {
-  const d1 = Math.hypot(butt[0] - hand[0], butt[1] - hand[1]),
+// butt (none: a whip, which starts at the hand), hand, weight: points of the room; dt 0 while everything is stopped.
+// rest: how long it is when nothing pulls on it (a whip hangs in curves)
+const stepRope = (r, butt, hand, weight, dt, ground, rest = 0) => {
+  const d1 = butt ? Math.hypot(butt[0] - hand[0], butt[1] - hand[1]) : 0,
     d2 = Math.hypot(weight[0] - hand[0], weight[1] - hand[1]);
-  if (!r.A) {
-    r.A = line3(ROPE.a, butt, hand);
+  if (!r.B) {
+    r.A = butt && line3(ROPE.a, butt, hand);
     r.B = line3(ROPE.b, hand, weight);
     r.len = d2;
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; butt && i < 30; i++) {
       hang(r.A, butt, hand, Math.max(d1 * 1.02, ROPE.slack), 0.016, 5200, ground);
     }
   }
-  r.len = Math.max(d2 * 1.005 + 6, r.len - dt * 3400);
+  r.len = Math.max(d2 * 1.005 + 6, rest, r.len - dt * 3400);
   r.w = weight;
   if (dt <= 0) dt = 1e-4;
   const n = Math.max(1, Math.ceil(dt / 0.009));
   for (let i = 0; i < n; i++) {
-    hang(r.A, butt, hand, Math.max(d1 * 1.02, ROPE.slack - r.len * 0.12), dt / n, 5200, ground);
+    if (butt) hang(r.A, butt, hand, Math.max(d1 * 1.02, ROPE.slack - r.len * 0.12), dt / n, 5200, ground);
     hang(r.B, hand, weight, r.len, dt / n, 3600, ground);
   }
 };
@@ -83,7 +84,7 @@ const stepRope = (r, butt, hand, weight, dt, ground) => {
 const drawRope = (r, o, M_, al, tint, s) => {
   const L = o.look,
     D = L.D.places;
-  if (!r.A || !D.link) return;
+  if (!r.B || !D.link) return;
   const v = [],
     uv = [],
     quad = (n, x, y, a, k) => {
@@ -107,6 +108,7 @@ const drawRope = (r, o, M_, al, tint, s) => {
     };
   let q = 0;
   for (const R of [r.A, r.B]) {
+    if (!R) continue;
     let left = 0;
     for (let i = 0; i < R.n - 1; i++) {
       const x = R.x[2 * i],
@@ -116,7 +118,9 @@ const drawRope = (r, o, M_, al, tint, s) => {
         d = Math.hypot(dx, dy) || 1,
         a = Math.atan2(dy, dx);
       let u = left;
-      for (; u < d; u += ROPE.step * s) quad(q++ & 1 ? "linkSide" : "link", x + (dx * u) / d, y + (dy * u) / d, a, s);
+      for (; u < d; u += ROPE.step * s)
+        // a whip is thick in the hand and thin at its end
+        quad(q++ & 1 ? "linkSide" : "link", x + (dx * u) / d, y + (dy * u) / d, a, r.A ? s : s * (1.25 - (0.55 * i) / R.n));
       left = u - d;
     }
   }

@@ -153,6 +153,7 @@ Pillow) as `notes_engine/site/duel/`, which is never edited by hand. Its files, 
 | `arts.js` | each in his own art: a second drawing of the same pieces (ink, printed manga, lacquer and gold, festival lantern, pixel art for Tick), chosen in the menu (`Look`, remembered as `duel-art`): the light and what flies when he hits |
 | `brush.js` | the rōnin in ink: strokes of a brush that stay in the air a moment and dry (the trail of his blade and hems, his cuts, the paper of his scenes) |
 | `beam.js` | a beam out of a mouth: how it gathers, aims, is drawn, what it touches |
+| `marks.js` | what stays a while: crystals of frost on a body (three and he is ice), things standing on the ground (`stand_`: ice, plants) |
 | `engine.js` | the rules: blows, guard (stepping back holds it), parry, perfect dodge, combos, shots, traps, the computer's play |
 | `scenes.js` | the staged moves: the camera, the backdrops, the beats on which a key hits harder; the throw, the flurry after a perfect dodge, the final blow |
 | `hud.js` | what is on the screen around the fight: bars, words, the count of blows (`window.UI`, what the rules say to the screen) |
@@ -169,7 +170,7 @@ the others wait for their turn, `studies/cdp.mjs`):
 
 ```bash
 cd tools/sakura/duel
-node rules.mjs 0                                      # the rules through the real keys: 0 to 4 one fighter each, 5 the rest
+node rules.mjs ronin ; node rules.mjs rest            # the rules through the real keys: a fighter's own, or what they all share
 node sim.mjs 0/2 4 1 ; node sim.mjs 1/2 4 1           # the computer against itself, every pair: who wins, errors (ONLY=goriki DMG=1: his pairs, blow by blow)
 node tour.mjs o/t desk ; node tour.mjs o/t up          # every screen of the interface (desk, phone lying or upright), on one sheet
 node match.mjs o/m ronin tetsu 20                     # a fight in real time, with pictures and the time of an image

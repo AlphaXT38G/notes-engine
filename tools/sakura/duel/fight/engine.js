@@ -394,6 +394,7 @@ const land = (p, o, m, shot) => {
   const d = hurt(p, o, m.dmg * (counter ? 1.2 : 1));
   gain(p, m.rank > 3 ? 9 : 7 + m.rank * 3);
   gain(o, 5 + m.rank * 2);
+  if (p.c.struck) p.c.struck(p, o, m, d);
   UI.combo(p);
   const big = m.big || m.super || m.rank > 3;
   hs = big ? 11 : m.rank > 1 ? 8 : 6;
@@ -433,6 +434,7 @@ const land = (p, o, m, shot) => {
     o.push = k;
     o.pulled = 1;
   }
+  if (o.iced > 0) shatter(p, o, m);
   const lift = m.launch || ((o.y < 0 || m.kd) && -(m.kd && o.y === 0 ? 1050 : 1150));
   if (o.hp <= 0) {
     ko(p, o, m);
@@ -454,6 +456,7 @@ const land = (p, o, m, shot) => {
       o.stunT = Math.max(st, 34);
     }
   }
+  if (m.frost) chill(p, o);
   return true;
 };
 // ── the parry: his blade beaten aside, everything stops ──
@@ -1443,6 +1446,7 @@ const stepShots = d0 => {
               push: 900,
               launch: q.launch,
               hit: q.hit,
+              frost: q.frost,
               cine: q.cine
             },
             q
@@ -1485,6 +1489,7 @@ const stepShots = d0 => {
             launch: q.kind === "web" ? 0 : -2000,
             big: 1,
             push: 1,
+            frost: q.frost,
             hit: q.hit
           },
           { x: q.x + q.own.f * -1, f: q.own.f }
@@ -1496,7 +1501,7 @@ const stepShots = d0 => {
         o.stunT = 52;
       }
     }
-    if (q.t > 1.1) traps.splice(i, 1);
+    if (q.t > (q.stay || 1.1)) traps.splice(i, 1);
   }
 };
 // ── the one who plays against you ──
@@ -1659,5 +1664,20 @@ const think = (p, a, d) => {
     } else a.dir = -p.f;
   }
   if (!c.dir && !c.down) c.dir = D < 680 && a.dir === p.f ? 0 : a.dir;
+  // something of the other one's stands in his way: he cuts it, jumps over it, or did not see it
+  if (c.dir === p.f && !c.cmd) {
+    const q = STAND.find(q => q.bites && q.own === o && (q.x - p.x) * p.f > 0 && Math.abs(q.x - p.x) < 620);
+    if (q && !q.known) q.known = Math.random() < 0.35 + level * 0.3 ? 1 : 2;
+    if (q && q.known === 1) {
+      if (Math.random() < 0.6) {
+        c.down = true;
+        c.dir = 0;
+        cmd("M");
+      } else {
+        cmd("jump");
+        c.cmd.dir = p.f;
+      }
+    }
+  }
   return c;
 };

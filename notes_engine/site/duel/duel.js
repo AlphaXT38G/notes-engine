@@ -1830,10 +1830,11 @@ hold(ap(b.SAYA, C_[0], C_[1]), q.Na, turnOf(b.SAYA));
 const En = place(b, "N", "N1", "N2", B, un, ln_);
 b.NH = turned(En, gn.c, hn, q.Nz);
 b.hands = { S: ap(b.SH, ...HG), N: ap(b.NH, ...(J.gripN || gn.c)) };
-// the weight of the chain
+// the weight of the chain, thrown by the back hand; or the end of a whip (F.whip), from the tip of what he holds
 {
-const a = Math.PI + q.ca * DEG + rot;
-b.weight = [b.hands.N[0] + Math.cos(a) * q.cr, Math.min(1452, b.hands.N[1] + Math.sin(a) * q.cr)];
+const a = Math.PI + q.ca * DEG + rot,
+H = F && F.whip ? ap(b.blade, ...F.weapon.tip) : b.hands.N;
+b.weight = [H[0] + Math.cos(a) * q.cr, Math.min(1452, H[1] + Math.sin(a) * q.cr)];
 }
 if (S0) for (const n of BONES) if (b[n]) b[n] = mul(S0, b[n]);
 const a = Math.abs(q.flip);
@@ -1919,24 +1920,25 @@ x[1] = p[1];
 x[2 * n - 2] = q[0];
 x[2 * n - 1] = q[1];
 };
-// butt, hand, weight: points of the room; dt 0 while everything is stopped
-const stepRope = (r, butt, hand, weight, dt, ground) => {
-const d1 = Math.hypot(butt[0] - hand[0], butt[1] - hand[1]),
+// butt (none: a whip, which starts at the hand), hand, weight: points of the room; dt 0 while everything is stopped.
+// rest: how long it is when nothing pulls on it (a whip hangs in curves)
+const stepRope = (r, butt, hand, weight, dt, ground, rest = 0) => {
+const d1 = butt ? Math.hypot(butt[0] - hand[0], butt[1] - hand[1]) : 0,
 d2 = Math.hypot(weight[0] - hand[0], weight[1] - hand[1]);
-if (!r.A) {
-r.A = line3(ROPE.a, butt, hand);
+if (!r.B) {
+r.A = butt && line3(ROPE.a, butt, hand);
 r.B = line3(ROPE.b, hand, weight);
 r.len = d2;
-for (let i = 0; i < 30; i++) {
+for (let i = 0; butt && i < 30; i++) {
 hang(r.A, butt, hand, Math.max(d1 * 1.02, ROPE.slack), 0.016, 5200, ground);
 }
 }
-r.len = Math.max(d2 * 1.005 + 6, r.len - dt * 3400);
+r.len = Math.max(d2 * 1.005 + 6, rest, r.len - dt * 3400);
 r.w = weight;
 if (dt <= 0) dt = 1e-4;
 const n = Math.max(1, Math.ceil(dt / 0.009));
 for (let i = 0; i < n; i++) {
-hang(r.A, butt, hand, Math.max(d1 * 1.02, ROPE.slack - r.len * 0.12), dt / n, 5200, ground);
+if (butt) hang(r.A, butt, hand, Math.max(d1 * 1.02, ROPE.slack - r.len * 0.12), dt / n, 5200, ground);
 hang(r.B, hand, weight, r.len, dt / n, 3600, ground);
 }
 };
@@ -1944,7 +1946,7 @@ hang(r.B, hand, weight, r.len, dt / n, 3600, ground);
 const drawRope = (r, o, M_, al, tint, s) => {
 const L = o.look,
 D = L.D.places;
-if (!r.A || !D.link) return;
+if (!r.B || !D.link) return;
 const v = [],
 uv = [],
 quad = (n, x, y, a, k) => {
@@ -1968,6 +1970,7 @@ uv.push((p[0] + (i - X)) / W2[0], (p[1] + (j - Y)) / W2[1]);
 };
 let q = 0;
 for (const R of [r.A, r.B]) {
+if (!R) continue;
 let left = 0;
 for (let i = 0; i < R.n - 1; i++) {
 const x = R.x[2 * i],
@@ -1977,7 +1980,9 @@ dy = R.x[2 * i + 3] - y,
 d = Math.hypot(dx, dy) || 1,
 a = Math.atan2(dy, dx);
 let u = left;
-for (; u < d; u += ROPE.step * s) quad(q++ & 1 ? "linkSide" : "link", x + (dx * u) / d, y + (dy * u) / d, a, s);
+for (; u < d; u += ROPE.step * s)
+// a whip is thick in the hand and thin at its end
+quad(q++ & 1 ? "linkSide" : "link", x + (dx * u) / d, y + (dy * u) / d, a, r.A ? s : s * (1.25 - (0.55 * i) / R.n));
 left = u - d;
 }
 }
@@ -9495,6 +9500,226 @@ clash(q.x, F0 - 760, 1);
 }
 };
 
+// ── What stays: frost on a body, ice and plants standing on the ground ──
+// STAND: things that stand in the room for a while, drawn over the fighters' feet: { x, t, life, draw(g, q, u) } (u: from 1 to 0 as it goes).
+// Extras are the small drawings of a fighter's sheet that are no part of his body (`x_<name>`, anime/pack.py).
+let STAND = [];
+const stand_ = o => {
+STAND.push({ t: 0, life: 1, seed: rnd(0, 9), ...o });
+if (STAND.length > 60) STAND.shift();
+};
+// an extra of his sheet at x, y (its middle), z times its size
+const extra_ = (id, g, n, x, y, z, ro_ = 0, al = 1, f = 1) => {
+const I = IMGS[id],
+D = SHEETS[id] && SHEETS[id][SIDE0],
+r = D && D.places["x_" + n];
+if (!I || !r || al < 0.01) return false;
+const k = I.width / D.size[0];
+g.save();
+g.translate(x, y);
+g.rotate(ro_);
+g.scale(z * f, z);
+g.globalAlpha = al;
+g.drawImage(I, r[0] * k, r[1] * k, r[2] * k, r[3] * k, -r[6] / 2, -r[7] / 2, r[6], r[7]);
+g.restore();
+return true;
+};
+// ── ice ──
+// a crystal standing at x, y: h high, w wide, leaning by a; three faces and the ink line of the drawings
+const shard_ = (g, x, y, h, w, a = 0, al = 1) => {
+if (h < 4 || al < 0.01) return;
+g.save();
+g.translate(x, y);
+g.rotate(a);
+g.globalAlpha = al;
+const P = [
+[-w * 0.42, 0],
+[-w * 0.55, -h * 0.4],
+[-w * 0.08, -h],
+[w * 0.5, -h * 0.34],
+[w * 0.4, 0]
+],
+face_ = (c, L) => {
+g.fillStyle = c;
+g.beginPath();
+L.forEach(p => g.lineTo(p[0], p[1]));
+g.fill();
+},
+M = [w * 0.06, -h * 0.3];
+face_("#8fd0f2", P);
+face_("#e6f7ff", [P[0], P[1], P[2], M, [0, 0]]);
+face_("#4f86c9", [P[2], P[3], P[4], [w * 0.16, 0], M]);
+face_("rgba(255,255,255,.95)", [
+[-w * 0.34, -h * 0.34],
+[-w * 0.1, -h * 0.86],
+[-w * 0.2, -h * 0.36]
+]);
+g.strokeStyle = "#1a1138";
+g.lineWidth = 7;
+g.lineJoin = "round";
+g.beginPath();
+P.forEach(p => g.lineTo(p[0], p[1]));
+g.closePath();
+g.stroke();
+g.restore();
+};
+// chips of ice thrown from a point
+const chips_ = (x, y, n, v, o = {}) => {
+for (let i = 0; i < n; i++) {
+const a = rd(0, TAU),
+s = v * rd(0.3, 1.2);
+P_("leaf", x + rd(-40, 40), y + rd(-60, 60), rd(0.35, 0.9), rd(20, 58), 8, {
+add: 0,
+vx: Math.cos(a) * s,
+vy: Math.sin(a) * s - (o.up || 400),
+g: 3200,
+ro: rd(0, 6),
+vr: rd(-16, 16),
+asp: rd(0.5, 1),
+fade: 5,
+floor: 6,
+rgb: ["232,248,255", "150,210,244", "92,150,214"][i % 3]
+});
+}
+P_("glow", x, y, 0.3, 200, 460, { rgb: "130,205,255", al: 0.6 });
+};
+// a bush of crystals coming out of the ground at x, k times the usual; it stands a moment, then crumbles
+const spikes_ = (x, k = 1, life = 0.7) => {
+const L = [-0.52, 0.5, -0.24, 0.27, 0].map((a, i) => ({
+a: a * rd(0.8, 1.2),
+h: (i === 4 ? 640 : i > 1 ? 470 : 300) * k * rd(0.88, 1.1),
+w: (i === 4 ? 170 : 130) * k,
+dx: a * 190 * k
+}));
+stand_({
+x,
+life,
+draw(g, q, u) {
+const up = 1 - Math.pow(1 - cl(q.t / 0.07), 3),
+al = cl(u * 5);
+for (const s of L) shard_(g, q.x + s.dx, F0 + 26, s.h * up * (0.86 + 0.14 * al), s.w, s.a, al);
+},
+end: q => chips_(q.x, F0 - 160 * k, (9 * k) | 0, 900)
+});
+chips_(x, F0 - 120, (12 * k) | 0, 1700, { up: 900 });
+smoke_(x, F0 - 20, (4 * k) | 0, 900, { flat: 1, rgb: [0.78, 0.9, 1], s: 100 });
+SND.ice(k);
+};
+Object.assign(SND, {
+ice(k = 1) {
+noise(0.09, 5200, "highpass", 0.35 * k, 0, 1, 2);
+tone(1900, 0.22, 0.1 * k, 0, 900);
+tone(2700, 0.3, 0.06 * k, 0.03, 1500);
+noise(0.25, 900, "bandpass", 0.25 * k, 0.02, 0.8, 1.6);
+},
+leaf(k = 1) {
+for (let i = 0; i < 4; i++) noise(0.06, 1500 + i * 700, "bandpass", 0.2 * k, i * 0.035, 2, 1.5);
+}
+});
+// ── frost ──
+// Three blows of ice and he is ice himself for a moment. The marks are crystals growing on him; they melt when he is left alone.
+// After it, the cold cannot take him again for a while: it opens one chance, never a loop.
+const FROST_AT = [
+["CHEST", 0.25, 0.2, -0.5],
+["HIPS", 0.6, 0.4, 0.45],
+["CHEST", 0.7, 0.7, 0.7]
+];
+// struck while he is ice: it breaks, and the harder the blow the more it costs him
+const shatter = (p, o, m) => {
+const k = m.rank > 2 || m.big ? 1 : m.rank > 1 ? 0.7 : 0.4;
+o.iced = 0;
+hurt(p, o, 40 * k, 1);
+chips_(o.x, F0 + o.y - 760, (46 * k) | 0, 2600, { up: 700 });
+shk = Math.max(shk, 20 * k);
+hs = Math.max(hs, 12 * k);
+SND.ice(1.6 * k);
+ring(o.x, F0 + o.y - 760, 760, "190,232,255", 0.4);
+say4(p, "Shattered", "good");
+};
+const chill = (p, o) => {
+if (o.iced > 0 || o.warmT > 0) return;
+o.frost = (o.frost || 0) + 1;
+o.frostT = 5;
+SND.ice(0.5 + 0.2 * o.frost);
+if (o.frost < 3 || o.y < 0 || o.st !== "hit") {
+o.frost = Math.min(o.frost, 2);
+return;
+}
+o.frost = 0;
+o.iced = 1.15;
+o.warmT = 6;
+setSt(o, "hit", "stun", 3);
+o.stunT = 68;
+o.push = 0;
+hs = 14;
+SND.ice(1.5);
+kanji("凍", "#d9f2ff", 420);
+say4(o, "Frozen", "bad");
+chips_(o.x, F0 - 700, 18, 1300);
+};
+const stepMarks = d => {
+for (let i = STAND.length; i--;) {
+const q = STAND[i];
+q.t += d;
+if (q.step) q.step(q, d);
+if (q.t > q.life) {
+STAND.splice(i, 1);
+if (q.end) q.end(q);
+}
+}
+for (const p of [me, him]) {
+if (p.warmT > 0) p.warmT -= d;
+if (p.bound > 0) p.bound = p.st === "hit" ? p.bound - d : 0;
+if (p.iced > 0) {
+p.iced -= d;
+if (p.iced <= 0 || p.st !== "hit") {
+p.iced = 0;
+chips_(p.x, F0 + p.y - 700, 20, 1100);
+}
+}
+if (p.frost > 0 && (p.frostT -= d) <= 0) {
+p.frost--;
+p.frostT = 2.5;
+}
+}
+};
+const drawMarks = g => {
+for (const q of STAND) q.draw(g, q, 1 - q.t / q.life);
+for (const p of [me, him])
+if (p.b && p.on) {
+const n = p.frost || 0,
+R = p.body.look.R;
+for (let i = 0; i < n; i++) {
+const [b, u, v, a] = FROST_AT[i],
+J = R.joints,
+s = J.sword[0],
+m = J.L[0],
+at = at2(p, p.b, ap(p.b[b], s[0] + (m[0] - s[0]) * u, s[1] + (m[1] - s[1]) * v)),
+k = 1 - 0.3 * cl(1 - p.frostT);
+for (const [da, h] of [
+[-0.5, 120],
+[0.45, 130],
+[0, 190]
+])
+shard_(g, at[0], at[1], h * k, 56, a + da);
+}
+if (p.iced > 0) {
+const T = (p.c.tall || 1420) * p.c.size,
+al = 0.62 * cl(p.iced * 6),
+z = p.iced < 0.35 ? rnd(-6, 6) : 0;
+for (const [dx, h, w, a] of [
+[-260, 0.62, 230, -0.2],
+[250, 0.7, 240, 0.18],
+[-90, 1.02, 300, -0.05],
+[110, 0.94, 290, 0.07],
+[0, 0.5, 330, 0]
+])
+shard_(g, p.x + dx * p.c.size + z, F0 + p.y + 24, T * h, w * p.c.size, a, al);
+}
+g.globalAlpha = 1;
+}
+};
+
 // ── Each in his own art: what his blows are made of when he wears it ──
 // The second sheet of a fighter (<id>-front34-art.webp) is another way of drawing him; his light and what flies when he hits go
 // with it. wear(id, on) lays these over his own figures (CH[id]), or gives them back.
@@ -10349,6 +10574,7 @@ p.cdT = 0;
 const d = hurt(p, o, m.dmg * (counter ? 1.2 : 1));
 gain(p, m.rank > 3 ? 9 : 7 + m.rank * 3);
 gain(o, 5 + m.rank * 2);
+if (p.c.struck) p.c.struck(p, o, m, d);
 UI.combo(p);
 const big = m.big || m.super || m.rank > 3;
 hs = big ? 11 : m.rank > 1 ? 8 : 6;
@@ -10388,6 +10614,7 @@ k = (to - o.x) * 8.6;
 o.push = k;
 o.pulled = 1;
 }
+if (o.iced > 0) shatter(p, o, m);
 const lift = m.launch || ((o.y < 0 || m.kd) && -(m.kd && o.y === 0 ? 1050 : 1150));
 if (o.hp <= 0) {
 ko(p, o, m);
@@ -10409,6 +10636,7 @@ o.wallT = 1;
 o.stunT = Math.max(st, 34);
 }
 }
+if (m.frost) chill(p, o);
 return true;
 };
 // ── the parry: his blade beaten aside, everything stops ──
@@ -11398,6 +11626,7 @@ big: 1,
 push: 900,
 launch: q.launch,
 hit: q.hit,
+frost: q.frost,
 cine: q.cine
 },
 q
@@ -11440,6 +11669,7 @@ rank: 4,
 launch: q.kind === "web" ? 0 : -2000,
 big: 1,
 push: 1,
+frost: q.frost,
 hit: q.hit
 },
 { x: q.x + q.own.f * -1, f: q.own.f }
@@ -11451,7 +11681,7 @@ setSt(o, "hit", "held", 2);
 o.stunT = 52;
 }
 }
-if (q.t > 1.1) traps.splice(i, 1);
+if (q.t > (q.stay || 1.1)) traps.splice(i, 1);
 }
 };
 // ── the one who plays against you ──
@@ -11614,6 +11844,21 @@ a.lowG = Math.random() < 0.5;
 } else a.dir = -p.f;
 }
 if (!c.dir && !c.down) c.dir = D < 680 && a.dir === p.f ? 0 : a.dir;
+// something of the other one's stands in his way: he cuts it, jumps over it, or did not see it
+if (c.dir === p.f && !c.cmd) {
+const q = STAND.find(q => q.bites && q.own === o && (q.x - p.x) * p.f > 0 && Math.abs(q.x - p.x) < 620);
+if (q && !q.known) q.known = Math.random() < 0.35 + level * 0.3 ? 1 : 2;
+if (q && q.known === 1) {
+if (Math.random() < 0.6) {
+c.down = true;
+c.dir = 0;
+cmd("M");
+} else {
+cmd("jump");
+c.cmd.dir = p.f;
+}
+}
+}
 return c;
 };
 
@@ -13276,6 +13521,8 @@ L = face_ || L_;
 let ly = 0;
 if (L) {
 v = Math.min(H / L.vh, W / (L.vh * (tall ? 0.8 : 0.95)));
+// on an upright phone, a scene that looks at both of them keeps both in the picture
+if (tall && L.who === "mid") v = Math.min(v, W / (Math.min(gap, 2600) + 900));
 z = 1 + cam.punch * 0.05;
 tx = typeof L.who === "number" ? L.who : L.who === "mid" ? (me.x + him.x) / 2 : L.who.x + (face_ ? L.who.f * 60 : 0);
 ly = typeof L.y === "function" ? L.y() : L.y;
@@ -13389,11 +13636,12 @@ inkFollow(p, o, d);
 if (p.rope)
 stepRope(
 p.rope,
-at2(p, p.b, ap(p.b.blade, ...o.look.R.joints.butt)),
-at2(p, p.b, p.b.hands.N),
+p.c.whip ? null : at2(p, p.b, ap(p.b.blade, ...o.look.R.joints.butt)),
+p.c.whip ? at2(p, p.b, ap(p.b.blade, ...p.c.weapon.tip)) : at2(p, p.b, p.b.hands.N),
 p.lock && scene_ ? p.lock : at2(p, p.b, p.b.weight),
 d,
-F0
+F0,
+p.c.whip
 );
 const last = p.ghosts[p.ghosts.length - 1];
 if (p.gT > 0 && d && (!last || clk - last.t > 0.022)) {
@@ -13588,6 +13836,7 @@ o2.arc(p.x + p.f * 70, F0 - 780, 560 + 16 * Math.sin(t * 22), p.f > 0 ? -0.95 : 
 o2.stroke();
 }
 }
+drawMarks(o2);
 for (const s of shots)
 if (s.t < 9) {
 const c = s.own.c.glow,
@@ -13814,6 +14063,7 @@ ai2 = brain();
 const reset4 = () => {
 shots = [];
 traps = [];
+STAND = [];
 fx = [];
 STK = [];
 scene_ = cine = null;
@@ -13989,6 +14239,7 @@ if (p.ts > 0) p.ts -= h;
 stepF(p, h * rate(p), t);
 }
 stepShots(h);
+stepMarks(h);
 const gap = him.x - me.x,
 thr = p => (p.mv && (p.mv.through || p.mv.gone)) || down_(p) || p.st === "scene" || p.st === "bdash";
 if (Math.abs(gap) < gapOf() && me.y > -560 && him.y > -560 && !thr(me) && !thr(him)) {
@@ -14239,6 +14490,7 @@ scene: scene_ && scene_.name,
 Qk
 },
 api: {
+ids: IDS,
 get loaded() {
 return IDS.every(i => looks[i]);
 },
