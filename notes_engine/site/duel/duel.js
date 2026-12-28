@@ -1,7 +1,7 @@
 // Made by tools/sakura/duel/site.py from tools/sakura/duel/fight/: change it there, not here.
 (()=>{
 'use strict';
-const IMG={"sky": "../img/sakura/sky.webp", "mountains": "../img/sakura/mountains.webp", "tree": "../img/sakura/tree.webp", "ground": "ground.webp"},SKINS={"ronin": "ronin.webp", "shiro": "shiro.webp", "akai": "akai.webp", "tsuki": "tsuki.webp"},SHEET_P={"skirt": [0, 0, 715, 806], "torso": [0, 824, 299, 458], "saya": [320, 824, 435, 286], "sleeveN": [736, 0, 185, 470], "sleeveR": [776, 488, 202, 429], "skirtIn": [320, 1128, 525, 165], "legL": [0, 1296, 196, 382], "hatF": [216, 1312, 436, 153], "mane": [672, 1312, 278, 229], "legR": [864, 936, 132, 353], "hatU": [216, 1480, 435, 88], "head": [672, 1560, 184, 205], "handN": [872, 1560, 89, 264], "obi": [216, 1584, 162, 135], "hilt": [392, 1584, 120, 115], "pony": [528, 1584, 107, 88]},PMETA={"hatF": [271, 20, 436, 153], "head": [408, 60, 184, 205], "pony": [555, 157, 107, 88], "hatU": [271, 103, 435, 88], "hilt": [234, 562, 120, 115], "handN": [324, 558, 89, 264], "saya": [263, 664, 435, 286], "sleeveN": [298, 267, 185, 470], "obi": [471, 496, 162, 135], "sleeveR": [598, 289, 202, 429], "legL": [309, 1128, 196, 382], "legR": [593, 1148, 132, 353], "skirtIn": [268, 1178, 525, 165], "torso": [394, 185, 299, 458], "skirt": [268, 595, 715, 806]},SITE=true;
+const IMG={"clouds": "scene/clouds.webp", "far": "scene/far.webp", "ground": "scene/ground.webp", "peak": "scene/peak.webp", "tree": "scene/tree.webp", "wind": "scene/wind.png"},SKIN=(id,side)=>id+'-'+side+'.webp',RIGS={"ronin": {"front34": {"joints": {"waist": [552, 640], "chest": [552, 545], "neck": [512, 225], "hat": [492, 130], "L": [[500, 760], [470, 1095], [452, 1440]], "R": [[612, 760], [636, 1095], [652, 1446]], "knees": [1, 1], "sword": [[430, 300], [400, 525], [368, 778]], "near": [[655, 300], [710, 500], [592, 660]], "hold": 2.75, "holdN": -2.443, "saya": [600, 668], "grip": [514.6, 595.3], "angle": 0.698}, "pieces": {"neck": {"rect": [468, 196, 104, 196], "b": "CHEST"}, "chest": {"rect": [398, 200, 308, 384], "b": "CHEST"}, "capS": {"rect": [398, 250, 92, 100], "b": "CHEST"}, "belly": {"rect": [446, 480, 216, 180], "b": "BELLY"}, "obi": {"rect": [438, 492, 236, 152], "b": "BELLY"}, "band": {"rect": [436, 600, 240, 156], "b": "BELLY"}, "yoke": {"rect": [404, 600, 304, 152], "b": "HIPS"}, "head": {"rect": [420, 92, 160, 204], "b": "HEAD"}, "headShout": {"rect": [420, 92, 160, 208], "b": "HEAD"}, "headHurt": {"rect": [420, 92, 160, 204], "b": "HEAD"}, "headClosed": {"rect": [420, 92, 160, 204], "b": "HEAD"}, "hatU": {"rect": [256, 114, 468, 88], "b": "HAT"}, "hatF": {"rect": [258, 14, 464, 160], "b": "HAT"}, "upperS": {"rect": [330, 254, 144, 336], "b": "S1"}, "foreS": {"rect": [338, 486, 104, 284], "b": "S2"}, "handS": {"rect": [330, 742, 88, 88], "b": "SH"}, "handSOpen": {"rect": [326, 732, 84, 132], "b": "SH"}, "handSFist": {"rect": [330, 742, 88, 88], "b": "SH"}, "upperN": {"rect": [616, 252, 144, 300], "b": "N1"}, "foreN": {"rect": [582, 464, 164, 200], "b": "N2"}, "handN": {"rect": [544, 616, 104, 88], "b": "NH"}, "handNOpen": {"rect": [532, 616, 104, 116], "b": "NH"}, "handNGrip": {"rect": [542, 626, 96, 84], "b": "NH"}, "thighL": {"rect": [414, 692, 160, 456], "b": "L1"}, "shinL": {"rect": [402, 1048, 120, 432], "b": "L2"}, "footL": {"rect": [310, 1402, 204, 132], "b": "LF"}, "footLToe": {"rect": [322, 1402, 196, 160], "b": "LF"}, "thighR": {"rect": [538, 692, 156, 456], "b": "R1"}, "shinR": {"rect": [588, 1048, 116, 440], "b": "R2"}, "footR": {"rect": [522, 1408, 196, 132], "b": "RF"}, "footRToe": {"rect": [522, 1408, 200, 160], "b": "RF"}, "saya": {"rect": [544, 616, 472, 400], "b": "SAYA"}, "waki": {"rect": [450, 622, 336, 340], "b": "SAYA"}, "knot": {"rect": [684, 724, 56, 52], "b": "SAYA"}, "hilt": {"rect": [410, 502, 172, 160], "b": "HILT"}, "pony": {"rect": [544, 146, 132, 108], "chain": "pony"}, "bangs": {"rect": [426, 104, 128, 116], "chain": "bangs"}, "bagS": {"rect": [288, 458, 188, 284], "chain": "bagS"}, "bagN": {"rect": [600, 448, 212, 336], "chain": "bagN"}, "cordA": {"rect": [694, 750, 64, 184], "chain": "cordA"}, "cordB": {"rect": [698, 748, 132, 132], "chain": "cordB"}, "gore1": {"rect": [290, 718, 164, 600], "chain": "gore1"}, "gore2": {"rect": [300, 712, 196, 632], "chain": "gore2"}, "gore3": {"rect": [332, 706, 244, 640], "chain": "gore3"}, "gore4": {"rect": [438, 706, 196, 628], "chain": "gore4"}, "gore5": {"rect": [534, 712, 132, 620], "chain": "gore5"}, "gore6": {"rect": [520, 706, 228, 600], "chain": "gore6"}, "gore7": {"rect": [564, 700, 264, 588], "chain": "gore7"}, "backL": {"rect": [324, 684, 264, 676], "chain": "backL"}, "backM": {"rect": [464, 684, 224, 676], "chain": "backM"}, "backR": {"rect": [554, 684, 256, 668], "chain": "backR"}, "backU": {"rect": [584, 974, 272, 372], "chain": "backU"}, "pan1": {"rect": [564, 644, 436, 312], "chain": "pan1"}, "pan2": {"rect": [564, 714, 432, 416], "chain": "pan2"}, "pan3": {"rect": [614, 920, 360, 312], "chain": "pan3"}}, "chains": {"pony": {"on": "HEAD", "pts": [[562, 166], [596, 178], [632, 194], [664, 214]], "k": 0.35}, "bangs": {"on": "HEAD", "pts": [[490, 116], [486, 152], [480, 200]], "k": 0.9}, "bagS": {"on": "S2", "pts": [[400, 525], [388, 625], [376, 725]], "k": 0.35}, "bagN": {"on": "N2", "pts": [[710, 500], [712, 630], [716, 765]], "k": 0.3}, "cordA": {"on": "SAYA", "pts": [[707, 757], [708, 826], [722, 884], [738, 940]], "k": 0.15}, "cordB": {"on": "SAYA", "pts": [[707, 757], [752, 818], [786, 846], [826, 880]], "k": 0.15}, "gore1": {"on": "HIPS", "pts": [[428, 745], [388, 1040], [350, 1320]], "k": 0.8, "legs": 0}, "gore2": {"on": "HIPS", "pts": [[462, 745], [434, 1050], [404, 1325]], "k": 0.8, "legs": 0.1}, "gore3": {"on": "HIPS", "pts": [[508, 745], [508, 1055], [510, 1325]], "k": 0.8, "legs": 0.3}, "gore4": {"on": "HIPS", "pts": [[556, 745], [576, 1055], [594, 1315]], "k": 0.8, "legs": 0.48}, "gore5": {"on": "HIPS", "pts": [[566, 745], [612, 1050], [638, 1300]], "k": 0.8, "legs": 0.55}, "gore6": {"on": "HIPS", "pts": [[610, 745], [664, 1040], [698, 1275]], "k": 0.8, "legs": 0.8}, "gore7": {"on": "HIPS", "pts": [[662, 745], [716, 1030], [778, 1260]], "k": 0.8, "legs": 1}, "backL": {"on": "HIPS", "pts": [[492, 745], [464, 1050], [448, 1330]], "k": 0.8, "legs": 0.15}, "backM": {"on": "HIPS", "pts": [[560, 745], [568, 1050], [578, 1330]], "k": 0.8, "legs": 0.5}, "backR": {"on": "HIPS", "pts": [[622, 745], [674, 1040], [716, 1290]], "k": 0.8, "legs": 0.85}, "backU": {"on": "HIPS", "pts": [[650, 745], [716, 1040], [770, 1290]], "k": 0.7, "legs": 0.95}, "pan1": {"on": "R1", "pts": [[772, 830], [846, 842], [918, 858], [986, 850]], "k": 0.3}, "pan2": {"on": "R1", "pts": [[790, 960], [858, 976], [918, 992], [974, 1000]], "k": 0.3}, "pan3": {"on": "R1", "pts": [[640, 960], [724, 1078], [820, 1142], [950, 1190]], "k": 0.35}}, "order": {"sheathed": ["pony", "hatU", "handSOpen", "foreS", "bagS", "upperS", "backL", "backM", "backR", "footL", "shinL", "thighL", "footR", "shinR", "thighR", "backU", "pan3", "pan1", "pan2", "gore4", "gore3", "gore2", "gore1", "gore7", "gore6", "gore5", "yoke", "neck", "belly", "chest", "obi", "band", "waki", "saya", "cordA", "cordB", "knot", "hilt", "handN", "foreN", "bagN", "upperN", "head", "bangs", "hatF"], "drawn": ["pony", "hatU", "backL", "backM", "backR", "footL", "shinL", "thighL", "footR", "shinR", "thighR", "backU", "pan3", "pan1", "pan2", "gore4", "gore3", "gore2", "gore1", "gore7", "gore6", "gore5", "yoke", "neck", "belly", "chest", "obi", "band", "blade", "hilt", "handS", "foreS", "bagS", "upperS", "capS", "waki", "saya", "cordA", "cordB", "knot", "handN", "foreN", "bagN", "upperN", "head", "bangs", "hatF"]}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"grip": "handS", "open": "handSOpen", "fist": "handSFist"}, "handN": {"rest": "handN", "open": "handNOpen", "grip": "handNGrip"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}}}}, "tetsu": {"front34": {"joints": {"waist": [555, 736], "chest": [555, 610], "neck": [530, 330], "hat": [592, 246], "L": [[486, 828], [448, 1118], [422, 1390]], "R": [[630, 828], [676, 1118], [704, 1392]], "sword": [[394, 434], [328, 676], [206, 860]], "near": [[724, 434], [784, 676], [716, 892]], "grip": [175.05, 906.67], "gripN": [699.18, 945.42], "angle": 0, "sole": {"L": [92, 56, 88], "R": [94, 60, 86]}}, "pieces": {"back": {"rect": [340, 344, 444, 368], "b": "CHEST"}, "neck": {"rect": [488, 240, 148, 232], "b": "CHEST"}, "chest": {"rect": [336, 274, 448, 284], "b": "CHEST"}, "belly": {"rect": [404, 374, 292, 504], "b": "BELLY"}, "sash": {"rect": [390, 758, 336, 96], "b": "HIPS"}, "tie": {"rect": [476, 782, 88, 72], "b": "HIPS"}, "belt": {"rect": [398, 724, 320, 92], "b": "HIPS"}, "head": {"rect": [428, 156, 160, 260], "b": "HEAD"}, "headShout": {"rect": [428, 156, 160, 288], "b": "HEAD"}, "headHurt": {"rect": [428, 156, 160, 264], "b": "HEAD"}, "headClosed": {"rect": [428, 156, 160, 260], "b": "HEAD"}, "headband": {"rect": [434, 206, 160, 60], "b": "HEAD"}, "knot": {"rect": [574, 224, 40, 44], "b": "HEAD"}, "hairTop": {"rect": [426, 92, 268, 156], "b": "HEAD"}, "armS": {"rect": [276, 354, 200, 376], "b": "S1"}, "foreS": {"rect": [158, 618, 220, 292], "b": "S2"}, "fistS": {"rect": [104, 818, 144, 152], "b": "SH"}, "openS": {"rect": [84, 818, 164, 188], "b": "SH"}, "gripS": {"rect": [104, 818, 144, 152], "b": "SH"}, "armN": {"rect": [644, 354, 196, 376], "b": "N1"}, "foreN": {"rect": [666, 626, 172, 316], "b": "N2"}, "fistN": {"rect": [626, 848, 136, 160], "b": "NH"}, "openN": {"rect": [598, 848, 164, 196], "b": "NH"}, "gripN": {"rect": [626, 848, 136, 160], "b": "NH"}, "thighL": {"rect": [352, 744, 236, 464], "b": "L1"}, "shinL": {"rect": [366, 1238, 128, 200], "b": "L2"}, "bagL": {"rect": [318, 1024, 244, 292], "b": "L2"}, "footL": {"rect": [318, 1348, 176, 140], "b": "LF"}, "footLToe": {"rect": [318, 1348, 176, 140], "b": "LF"}, "thighR": {"rect": [538, 744, 244, 464], "b": "R1"}, "shinR": {"rect": [636, 1240, 124, 200], "b": "R2"}, "bagR": {"rect": [570, 1024, 244, 292], "b": "R2"}, "footR": {"rect": [590, 1350, 184, 140], "b": "RF"}, "footRToe": {"rect": [590, 1350, 184, 140], "b": "RF"}, "tailA": {"rect": [584, 220, 260, 64], "chain": "tailA"}, "tailB": {"rect": [578, 238, 220, 132], "chain": "tailB"}, "maneA": {"rect": [540, 142, 216, 128], "chain": "maneA"}, "maneB": {"rect": [556, 206, 176, 192], "chain": "maneB"}, "maneC": {"rect": [522, 258, 112, 168], "chain": "maneC"}, "bangs": {"rect": [434, 188, 136, 96], "chain": "bangs"}, "beads": {"rect": [436, 336, 208, 252], "chain": "beads"}, "panA": {"rect": [600, 766, 416, 276], "chain": "panA"}, "panB": {"rect": [574, 770, 360, 508], "chain": "panB"}, "panC": {"rect": [464, 774, 268, 484], "chain": "panC"}, "skirtN": {"rect": [590, 764, 192, 364], "chain": "skirtN"}, "skirtS": {"rect": [366, 762, 128, 288], "chain": "skirtS"}, "sleeveA": {"rect": [440, 800, 92, 200], "chain": "sleeveA"}, "sleeveB": {"rect": [506, 800, 104, 240], "chain": "sleeveB"}, "paperA": {"rect": [414, 782, 56, 148], "chain": "paperA"}, "paperB": {"rect": [578, 790, 64, 160], "chain": "paperB"}, "paperC": {"rect": [680, 774, 60, 144], "chain": "paperC"}, "ropeA": {"rect": [618, 792, 56, 176], "chain": "ropeA"}, "ropeB": {"rect": [640, 790, 76, 164], "chain": "ropeB"}}, "chains": {"tailA": {"on": "HEAD", "pts": [[594, 246], [676, 250], [756, 257], [834, 251]], "k": 0.12}, "tailB": {"on": "HEAD", "pts": [[592, 252], [648, 292], [716, 322], [780, 356]], "k": 0.12}, "maneA": {"on": "HEAD", "pts": [[556, 208], [624, 194], [690, 200], [748, 240]], "k": 0.45}, "maneB": {"on": "HEAD", "pts": [[560, 244], [620, 266], [668, 312], [704, 376]], "k": 0.4}, "maneC": {"on": "HEAD", "pts": [[548, 276], [582, 322], [602, 374], [606, 424]], "k": 0.4}, "bangs": {"on": "HEAD", "pts": [[500, 198], [496, 226], [490, 268]], "k": 0.92}, "beads": {"on": "CHEST", "pts": [[536, 352], [535, 428], [534, 506], [535, 582]], "k": 0.9}, "panA": {"on": "HIPS", "pts": [[636, 806], [742, 872], [852, 896], [960, 956]], "k": 0.22}, "panB": {"on": "HIPS", "pts": [[628, 806], [704, 948], [782, 1068], [862, 1200]], "k": 0.22}, "panC": {"on": "HIPS", "pts": [[566, 800], [590, 940], [614, 1080], [640, 1214]], "k": 0.4}, "skirtN": {"on": "HIPS", "pts": [[656, 790], [676, 890], [688, 980], [700, 1070]], "k": 0.6, "legs": 1}, "skirtS": {"on": "HIPS", "pts": [[444, 788], [438, 862], [429, 938], [418, 1010]], "k": 0.6, "legs": 0}, "sleeveA": {"on": "HIPS", "pts": [[506, 818], [496, 870], [484, 924], [470, 980]], "k": 0.4}, "sleeveB": {"on": "HIPS", "pts": [[534, 818], [549, 882], [562, 948], [574, 1016]], "k": 0.4}, "paperA": {"on": "HIPS", "pts": [[436, 792], [442, 856], [448, 918]], "k": 0.25}, "paperB": {"on": "HIPS", "pts": [[596, 800], [606, 868], [614, 940]], "k": 0.25}, "paperC": {"on": "HIPS", "pts": [[694, 784], [704, 848], [716, 910]], "k": 0.25}, "ropeA": {"on": "HIPS", "pts": [[640, 800], [636, 876], [652, 956]], "k": 0.25}, "ropeB": {"on": "HIPS", "pts": [[656, 798], [672, 872], [694, 944]], "k": 0.25}}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"fist": "fistS", "open": "openS", "grip": "gripS"}, "handN": {"fist": "fistN", "open": "openN", "grip": "gripN"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}}, "order": {"main": ["tailB", "tailA", "maneA", "maneB", "maneC", "panC", "panB", "panA", "back", "neck", "belly", "chest", "beads", "footL", "footLToe", "shinL", "bagL", "thighL", "footR", "footRToe", "shinR", "bagR", "thighR", "skirtS", "skirtN", "sash", "sleeveA", "sleeveB", "tie", "paperA", "paperB", "paperC", "ropeA", "ropeB", "belt", "head", "headShout", "headHurt", "headClosed", "headband", "knot", "hairTop", "bangs", "armS", "foreS", "fistS", "openS", "gripS", "armN", "foreN", "fistN", "openN", "gripN"], "far": ["armS", "foreS", "fistS", "openS", "gripS", "tailB", "tailA", "maneA", "maneB", "maneC", "panC", "panB", "panA", "back", "neck", "belly", "chest", "beads", "footL", "footLToe", "shinL", "bagL", "thighL", "footR", "footRToe", "shinR", "bagR", "thighR", "skirtS", "skirtN", "sash", "sleeveA", "sleeveB", "tie", "paperA", "paperB", "paperC", "ropeA", "ropeB", "belt", "head", "headShout", "headHurt", "headClosed", "headband", "knot", "hairTop", "bangs", "armN", "foreN", "fistN", "openN", "gripN"], "face": ["tailB", "tailA", "maneA", "maneB", "maneC", "panC", "panB", "panA", "back", "neck", "belly", "chest", "beads", "footL", "footLToe", "shinL", "bagL", "thighL", "footR", "footRToe", "shinR", "bagR", "thighR", "skirtS", "skirtN", "sash", "sleeveA", "sleeveB", "tie", "paperA", "paperB", "paperC", "ropeA", "ropeB", "belt", "armS", "foreS", "fistS", "openS", "gripS", "head", "headShout", "headHurt", "headClosed", "headband", "knot", "hairTop", "bangs", "armN", "foreN", "fistN", "openN", "gripN"], "back": ["armN", "foreN", "fistN", "openN", "gripN", "tailB", "tailA", "maneA", "maneB", "maneC", "panC", "panB", "panA", "back", "neck", "belly", "chest", "beads", "footL", "footLToe", "shinL", "bagL", "thighL", "footR", "footRToe", "shinR", "bagR", "thighR", "skirtS", "skirtN", "sash", "sleeveA", "sleeveB", "tie", "paperA", "paperB", "paperC", "ropeA", "ropeB", "belt", "head", "headShout", "headHurt", "headClosed", "headband", "knot", "hairTop", "bangs", "armS", "foreS", "fistS", "openS", "gripS"]}}}, "kage": {"front34": {"joints": {"waist": [552, 738], "chest": [550, 640], "neck": [540, 452], "hat": [596, 296], "L": [[506, 815], [446, 1095], [431, 1400]], "R": [[592, 818], [622, 1104], [690, 1402]], "sword": [[456, 507], [393, 704], [314, 870]], "near": [[632, 510], [706, 702], [672, 884]], "grip": [289.08, 922.37], "gripN": [661.35, 941.01], "angle": 3.5858, "butt": [-132, 0], "sole": {"L": [114, 36, 86], "R": [114, 36, 84]}}, "pieces": {"head": {"rect": [442, 257, 189, 199], "b": "HEAD"}, "headShout": {"rect": [442, 257, 189, 209], "b": "HEAD"}, "headHurt": {"rect": [442, 257, 189, 201], "b": "HEAD"}, "headClosed": {"rect": [442, 257, 189, 199], "b": "HEAD"}, "tie": {"rect": [563, 231, 140, 108], "b": "HAT"}, "neck": {"rect": [497, 394, 113, 121], "b": "CHEST"}, "chest": {"rect": [409, 435, 271, 292], "b": "CHEST"}, "scarf": {"rect": [465, 403, 180, 131], "b": "CHEST"}, "belly": {"rect": [454, 625, 191, 186], "b": "BELLY"}, "hips": {"rect": [446, 729, 210, 179], "b": "HIPS"}, "obi": {"rect": [459, 711, 184, 97], "b": "HIPS"}, "upperS": {"rect": [356, 452, 155, 291], "b": "S1"}, "foreS": {"rect": [281, 664, 153, 237], "b": "S2"}, "handS": {"rect": [243, 843, 98, 114], "b": "SH"}, "handSFist": {"rect": [245, 843, 96, 110], "b": "SH"}, "handSOpen": {"rect": [213, 843, 127, 146], "b": "SH"}, "upperN": {"rect": [584, 462, 159, 280], "b": "N1"}, "shoulderN": {"rect": [563, 442, 161, 207], "b": "N1"}, "foreN": {"rect": [636, 655, 142, 260], "b": "N2"}, "handN": {"rect": [607, 858, 96, 116], "b": "NH"}, "handNFist": {"rect": [607, 858, 96, 113], "b": "NH"}, "handNOpen": {"rect": [585, 858, 121, 153], "b": "NH"}, "thighL": {"rect": [404, 756, 162, 383], "b": "L1"}, "shinL": {"rect": [395, 1046, 101, 385], "b": "L2"}, "footL": {"rect": [305, 1361, 173, 139], "b": "LF"}, "footLToe": {"rect": [302, 1361, 171, 160], "b": "LF"}, "thighR": {"rect": [532, 760, 137, 388], "b": "R1"}, "shinR": {"rect": [571, 1057, 148, 375], "b": "R2"}, "footR": {"rect": [564, 1363, 173, 139], "b": "RF"}, "footRToe": {"rect": [561, 1363, 171, 160], "b": "RF"}, "bangs": {"rect": [452, 261, 144, 194], "chain": "bangs"}, "pony": {"rect": [579, 253, 301, 491], "chain": "pony"}, "scarf1": {"rect": [595, 428, 593, 211], "chain": "scarf1"}, "scarf2": {"rect": [581, 456, 443, 404], "chain": "scarf2"}, "panL": {"rect": [375, 747, 170, 256], "chain": "panL"}, "panC": {"rect": [461, 751, 130, 354], "chain": "panC"}, "panR": {"rect": [557, 743, 168, 204], "chain": "panR"}, "panB": {"rect": [527, 758, 284, 478], "chain": "panB"}, "panA": {"rect": [571, 749, 331, 398], "chain": "panA"}}, "chains": {"bangs": {"on": "HEAD", "pts": [[540, 276], [528, 332], [520, 400]], "k": 0.92}, "pony": {"on": "HAT", "pts": [[598, 297], [700, 296], [784, 386], [812, 524], [788, 668]], "k": 0.3}, "scarf1": {"on": "CHEST", "pts": [[604, 462], [744, 480], [884, 548], [1022, 584], [1166, 548]], "k": 0.18}, "scarf2": {"on": "CHEST", "pts": [[600, 474], [690, 574], [772, 686], [874, 774], [1004, 806]], "k": 0.15}, "panL": {"on": "HIPS", "pts": [[494, 772], [468, 872], [438, 968]], "k": 0.7, "legs": 0}, "panC": {"on": "HIPS", "pts": [[540, 776], [528, 912], [510, 1052]], "k": 0.6, "legs": 0.35}, "panR": {"on": "HIPS", "pts": [[610, 772], [634, 842], [660, 916]], "k": 0.7, "legs": 1}, "panB": {"on": "HIPS", "pts": [[574, 776], [612, 932], [672, 1076], [756, 1196]], "k": 0.35}, "panA": {"on": "HIPS", "pts": [[610, 772], [674, 904], [756, 1016], [862, 1100]], "k": 0.3}}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"grip": "handS", "fist": "handSFist", "open": "handSOpen"}, "handN": {"rest": "handN", "grip": "handN", "fist": "handNFist", "open": "handNOpen"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}}, "order": {"main": ["panA", "panB", "pony", "scarf2", "scarf1", "thighL", "shinL", "footL", "footLToe", "hips", "thighR", "shinR", "footR", "footRToe", "panL", "panC", "panR", "neck", "chest", "belly", "obi", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "tie", "head", "headShout", "headHurt", "headClosed", "bangs", "scarf", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"], "face": ["panA", "panB", "pony", "scarf2", "scarf1", "thighL", "shinL", "footL", "footLToe", "hips", "thighR", "shinR", "footR", "footRToe", "panL", "panC", "panR", "neck", "chest", "belly", "obi", "tie", "head", "headShout", "headHurt", "headClosed", "bangs", "scarf", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"], "back": ["panA", "panB", "pony", "scarf2", "scarf1", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN", "thighL", "shinL", "footL", "footLToe", "hips", "thighR", "shinR", "footR", "footRToe", "panL", "panC", "panR", "neck", "chest", "belly", "obi", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "tie", "head", "headShout", "headHurt", "headClosed", "bangs", "scarf"], "far": ["panA", "panB", "pony", "scarf2", "scarf1", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "thighL", "shinL", "footL", "footLToe", "hips", "thighR", "shinR", "footR", "footRToe", "panL", "panC", "panR", "neck", "chest", "belly", "obi", "tie", "head", "headShout", "headHurt", "headClosed", "bangs", "scarf", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"]}}}, "goriki": {"front34": {"joints": {"waist": [560, 800], "chest": [570, 540], "neck": [470, 130], "L": [[440, 985], [404, 1215], [404, 1402]], "R": [[690, 985], [738, 1215], [748, 1402]], "sole": {"L": [150, 88, 80], "R": [150, 88, 80]}, "sword": [[222, 268], [138, 600], [156, 904]], "near": [[842, 246], [964, 580], [932, 892]], "grip": [160, 1022], "gripN": [928, 1010], "angle": 3, "two": -300}, "chains": {"maneA": {"on": "HEAD", "pts": [[470, -70], [590, -150], [730, -150], [850, -90], [960, 0]], "k": 0.3}, "maneB": {"on": "HEAD", "pts": [[500, -40], [660, -80], [800, -10], [900, 120], [1010, 240]], "k": 0.22}, "maneC": {"on": "CHEST", "pts": [[640, -40], [840, 50], [990, 200], [1090, 380], [1210, 500]], "k": 0.2}, "maneD": {"on": "CHEST", "pts": [[660, 40], [850, 220], [970, 420], [1060, 620], [1170, 780]], "k": 0.2}, "maneN": {"on": "HEAD", "pts": [[488, -40], [560, 90], [570, 240], [540, 390]], "k": 0.35}, "maneF": {"on": "HEAD", "pts": [[288, -60], [226, 30], [206, 150], [226, 290]], "k": 0.35}, "beard": {"on": "HEAD", "pts": [[366, 170], [372, 290], [410, 410]], "k": 0.4}, "peltL": {"on": "HIPS", "pts": [[318, 985], [306, 1100], [296, 1216]], "k": 0.8, "legs": 0}, "peltM": {"on": "HIPS", "pts": [[510, 1000], [500, 1130], [486, 1262]], "k": 0.7, "legs": 0.4}, "peltR": {"on": "HIPS", "pts": [[760, 985], [786, 1100], [806, 1212]], "k": 0.8, "legs": 1}, "peltB": {"on": "HIPS", "pts": [[560, 970], [560, 1080], [560, 1200]], "k": 0.8, "legs": 0.5}, "tail": {"on": "HIPS", "pts": [[850, 980], [950, 1050], [1020, 1150], [1090, 1230], [1180, 1250]], "k": 0.2}, "rope": {"on": "HIPS", "pts": [[640, 1036], [646, 1130], [662, 1230]], "k": 0.1}, "bellA": {"on": "HIPS", "pts": [[268, 1010], [262, 1050], [258, 1106]], "k": -0.4286}, "bellB": {"on": "HIPS", "pts": [[430, 1054], [430, 1094], [428, 1152]], "k": -0.4286}, "bellC": {"on": "HIPS", "pts": [[800, 1000], [808, 1040], [814, 1098]], "k": -0.4286}, "sode": {"on": "N1", "pts": [[852, 196], [890, 310], [930, 432]], "k": 0.86}, "linkS": {"on": "S2", "pts": [[170, 884], [168, 960], [166, 1032]], "k": -0.4286}, "linkN": {"on": "N2", "pts": [[944, 884], [944, 990], [944, 1100], [944, 1190]], "k": -0.4286}, "cord": {"on": "BLADE", "pts": [[-466, 20], [-466, 110], [-466, 210], [-466, 300]], "k": -0.4286}}, "pieces": {"chest": {"rect": [115, -135, 832, 704], "b": "CHEST"}, "belly": {"rect": [151, 305, 760, 736], "b": "BELLY"}, "pelt": {"rect": [199, 883, 704, 236], "b": "HIPS"}, "belt": {"rect": [151, 871, 772, 216], "b": "HIPS"}, "knot": {"rect": [557, 961, 168, 136], "b": "HIPS"}, "head": {"rect": [229, -113, 328, 380], "b": "HEAD"}, "headShout": {"rect": [201, -131, 384, 488], "b": "HEAD"}, "headHurt": {"rect": [233, -119, 324, 424], "b": "HEAD"}, "headClosed": {"rect": [231, -115, 324, 396], "b": "HEAD"}, "horns": {"rect": [217, -249, 352, 212], "b": "HEAD"}, "crest": {"rect": [315, -201, 172, 184], "b": "HEAD"}, "upperS": {"rect": [53, 131, 308, 556], "b": "S1"}, "foreS": {"rect": [23, 511, 248, 420], "b": "S2"}, "handS": {"rect": [31, 859, 264, 292], "b": "SH"}, "handSOpen": {"rect": [-47, 859, 376, 432], "b": "SH"}, "upperN": {"rect": [703, 111, 352, 556], "b": "N1"}, "cap": {"rect": [677, 89, 340, 256], "b": "N1"}, "foreN": {"rect": [831, 489, 248, 432], "b": "N2"}, "handN": {"rect": [777, 847, 280, 304], "b": "NH"}, "handNOpen": {"rect": [721, 847, 376, 432], "b": "NH"}, "handNRest": {"rect": [749, 847, 308, 380], "b": "NH"}, "thighL": {"rect": [297, 849, 280, 464], "b": "L1"}, "shinL": {"rect": [291, 1117, 236, 368], "b": "L2"}, "footL": {"rect": [179, 1337, 332, 156], "b": "LF"}, "footLToe": {"rect": [195, 1337, 316, 156], "b": "LF"}, "thighR": {"rect": [557, 847, 288, 468], "b": "R1"}, "shinR": {"rect": [629, 1117, 236, 368], "b": "R2"}, "footR": {"rect": [523, 1337, 332, 156], "b": "RF"}, "footRToe": {"rect": [539, 1337, 316, 156], "b": "RF"}, "maneA": {"rect": [431, -253, 516, 240], "chain": "maneA"}, "maneB": {"rect": [475, -179, 504, 388], "chain": "maneB"}, "maneC": {"rect": [605, -121, 612, 620], "chain": "maneC"}, "maneD": {"rect": [615, -23, 532, 776], "chain": "maneD"}, "maneN": {"rect": [449, -69, 188, 460], "chain": "maneN"}, "maneF": {"rect": [155, -85, 168, 328], "chain": "maneF"}, "beard": {"rect": [295, 163, 148, 248], "chain": "beard"}, "peltL": {"rect": [183, 943, 264, 308], "chain": "peltL"}, "peltM": {"rect": [365, 973, 296, 332], "chain": "peltM"}, "peltR": {"rect": [601, 927, 344, 332], "chain": "peltR"}, "peltB": {"rect": [209, 953, 704, 256], "chain": "peltB"}, "tail": {"rect": [827, 943, 420, 356], "chain": "tail"}, "rope": {"rect": [613, 1027, 100, 300], "chain": "rope"}, "bellA": {"rect": [215, 1003, 92, 148], "chain": "bellA"}, "bellB": {"rect": [381, 1049, 96, 152], "chain": "bellB"}, "bellC": {"rect": [769, 993, 96, 148], "chain": "bellC"}, "sode": {"rect": [719, 161, 372, 372], "chain": "sode"}, "linkS": {"rect": [141, 875, 56, 172], "chain": "linkS"}, "linkN": {"rect": [919, 875, 52, 328], "chain": "linkN"}, "cord": {"rect": [-503, 13, 80, 388], "chain": "cord"}}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"grip": "handS", "fist": "handS", "open": "handSOpen"}, "handN": {"rest": "handNRest", "grip": "handN", "fist": "handN", "open": "handNOpen"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}}, "order": {"main": ["maneC", "maneD", "tail", "peltB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belt", "bellC", "bellA", "bellB", "belly", "rope", "knot", "chest", "cord", "blade", "linkS", "handS", "handSOpen", "foreS", "upperS", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"], "front": ["maneC", "maneD", "tail", "peltB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belt", "bellC", "bellA", "bellB", "belly", "rope", "knot", "chest", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "cord", "blade", "linkS", "handS", "handSOpen", "foreS", "upperS", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"], "back": ["maneC", "maneD", "tail", "peltB", "cord", "blade", "linkS", "handS", "handSOpen", "foreS", "upperS", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belt", "bellC", "bellA", "bellB", "belly", "rope", "knot", "chest", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"], "bare": ["maneC", "maneD", "tail", "peltB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belt", "bellC", "bellA", "bellB", "belly", "rope", "knot", "chest", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "linkS", "handS", "handSOpen", "foreS", "upperS", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"], "kick": ["maneC", "maneD", "tail", "peltB", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belly", "chest", "footR", "footRToe", "shinR", "thighR", "belt", "bellC", "bellA", "bellB", "rope", "knot", "cord", "blade", "linkS", "handS", "handSOpen", "foreS", "upperS", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"], "kickBare": ["maneC", "maneD", "tail", "peltB", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belly", "chest", "footR", "footRToe", "shinR", "thighR", "belt", "bellC", "bellA", "bellB", "rope", "knot", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "linkS", "handS", "handSOpen", "foreS", "upperS", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"]}}}, "tick": {"front34": {"joints": {"waist": [558, 784], "chest": [556, 716], "neck": [554, 566], "hat": [556, 362], "L": [[519, 904], [480, 1166], [486, 1428]], "R": [[593, 906], [604, 1168], [662, 1428]], "sole": {"L": [86, 34, 52], "R": [86, 34, 52]}, "sword": [[446, 652], [394, 830], [326, 996]], "near": [[668, 648], [722, 822], [698, 1002]], "grip": [302.16, 1048.91], "gripN": [688.35, 1059.23], "angle": -3.0146}, "pieces": {"hat": {"rect": [425, 126, 256, 255], "b": "HAT"}, "feather": {"rect": [571, 137, 155, 212], "b": "HAT"}, "brim": {"rect": [361, 282, 380, 137], "b": "HAT"}, "head": {"rect": [320, 366, 386, 247], "b": "HEAD"}, "headShout": {"rect": [344, 366, 362, 278], "b": "HEAD"}, "headHurt": {"rect": [336, 366, 370, 268], "b": "HEAD"}, "headClosed": {"rect": [321, 366, 385, 247], "b": "HEAD"}, "chest": {"rect": [436, 570, 266, 218], "b": "CHEST"}, "belly": {"rect": [490, 716, 136, 136], "b": "BELLY"}, "hips": {"rect": [456, 790, 202, 116], "b": "HIPS"}, "thighL": {"rect": [448, 859, 116, 321], "b": "L1"}, "shinL": {"rect": [445, 1132, 77, 307], "b": "L2"}, "thighR": {"rect": [549, 863, 94, 316], "b": "R1"}, "shinR": {"rect": [570, 1134, 128, 311], "b": "R2"}, "footL": {"rect": [314, 1395, 216, 95], "b": "LF"}, "footLToe": {"rect": [339, 1387, 191, 103], "b": "LF"}, "footR": {"rect": [490, 1395, 216, 95], "b": "RF"}, "footRToe": {"rect": [515, 1387, 191, 103], "b": "RF"}, "upperS": {"rect": [363, 608, 127, 238], "b": "S1"}, "foreS": {"rect": [285, 798, 141, 220], "b": "S2"}, "upperN": {"rect": [618, 598, 135, 241], "b": "N1"}, "foreN": {"rect": [654, 790, 100, 227], "b": "N2"}, "handSOpen": {"rect": [185, 961, 176, 219], "b": "SH"}, "handSFist": {"rect": [226, 961, 141, 159], "b": "SH"}, "handSGrip": {"rect": [214, 961, 153, 162], "b": "SH"}, "handSPoint": {"rect": [194, 961, 173, 201], "b": "SH"}, "handNOpen": {"rect": [567, 967, 178, 228], "b": "NH"}, "handNFist": {"rect": [611, 967, 140, 162], "b": "NH"}, "handNGrip": {"rect": [601, 967, 150, 162], "b": "NH"}, "handNPoint": {"rect": [592, 967, 159, 226], "b": "NH"}, "tailA1": {"rect": [618, 814, 163, 160], "chain": "tailA", "link": 0}, "tailA2": {"rect": [706, 898, 171, 158], "chain": "tailA", "link": 1}, "tailA3": {"rect": [815, 991, 175, 131], "chain": "tailA", "link": 2}, "tailB1": {"rect": [590, 836, 137, 173], "chain": "tailB", "link": 0}, "tailB2": {"rect": [650, 944, 133, 183], "chain": "tailB", "link": 1}, "tailB3": {"rect": [719, 1073, 121, 177], "chain": "tailB", "link": 2}, "wind0": {"rect": [662, 531, 244, 243], "b": "CHEST"}, "wind1": {"rect": [662, 575, 229, 168], "b": "CHEST"}, "wind2": {"rect": [662, 615, 214, 128], "b": "CHEST"}, "windOff": {"rect": [661, 682, 58, 55], "b": "CHEST"}, "propHammer": {"rect": [-179, -194, 769, 362], "b": "BLADE"}, "propUmbrella": {"rect": [-162, -53, 812, 146], "b": "BLADE"}, "propOpen": {"rect": [-162, -326, 762, 652], "b": "BLADE"}, "propAlarm": {"rect": [72, -163, 403, 326], "b": "BLADE"}, "propPan": {"rect": [-130, -152, 612, 304], "b": "BLADE"}, "propFan": {"rect": [-88, -348, 464, 696], "b": "BLADE"}, "propWeight": {"rect": [-442, -146, 912, 292], "b": "BLADE"}, "propCane": {"rect": [-129, -37, 785, 74], "b": "BLADE"}, "propBell": {"rect": [-121, -153, 524, 306], "b": "BLADE"}, "propBomb": {"rect": [76, -136, 442, 272], "b": "BLADE"}, "propKey": {"rect": [-144, -216, 610, 432], "b": "BLADE"}}, "chains": {"tailA": {"on": "HIPS", "pts": [[656, 852], [748, 940], [850, 1026], [980, 1112]], "k": 0.42}, "tailB": {"on": "HIPS", "pts": [[626, 872], [690, 984], [752, 1106], [830, 1240]], "k": 0.36}}, "tips": {"hammer": [476, -184], "umbrella": [640, 0], "open": [532, 0], "alarm": [452, 0], "pan": [472, 0], "fan": [366, 0], "weight": [460, 0], "cane": [646, 0], "bell": [340, -120], "bomb": [338, 0], "key": [456, -118]}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"open": "handSOpen", "fist": "handSFist", "grip": "handSGrip", "point": "handSPoint"}, "handN": {"open": "handNOpen", "fist": "handNFist", "grip": "handNGrip", "point": "handNPoint"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}, "wind": {"a": "wind0", "b": "wind1", "c": "wind2", "off": "windOff"}, "prop": {"hammer": "propHammer", "umbrella": "propUmbrella", "open": "propOpen", "alarm": "propAlarm", "pan": "propPan", "fan": "propFan", "weight": "propWeight", "cane": "propCane", "bell": "propBell", "bomb": "propBomb", "key": "propKey"}}, "order": {"main": ["tailB3", "tailB2", "tailB1", "tailA3", "tailA2", "tailA1", "wind0", "wind1", "wind2", "windOff", "upperN", "foreN", "handNOpen", "handNFist", "handNGrip", "handNPoint", "thighR", "shinR", "footR", "footRToe", "thighL", "shinL", "footL", "footLToe", "hips", "belly", "chest", "head", "headShout", "headHurt", "headClosed", "hat", "feather", "brim", "upperS", "foreS", "propHammer", "propUmbrella", "propOpen", "propAlarm", "propPan", "propFan", "propWeight", "propCane", "propBell", "propBomb", "propKey", "handSOpen", "handSFist", "handSGrip", "handSPoint"], "front": ["tailB3", "tailB2", "tailB1", "tailA3", "tailA2", "tailA1", "wind0", "wind1", "wind2", "windOff", "thighR", "shinR", "footR", "footRToe", "thighL", "shinL", "footL", "footLToe", "hips", "belly", "chest", "head", "headShout", "headHurt", "headClosed", "hat", "feather", "brim", "upperN", "foreN", "handNOpen", "handNFist", "handNGrip", "handNPoint", "upperS", "foreS", "propHammer", "propUmbrella", "propOpen", "propAlarm", "propPan", "propFan", "propWeight", "propCane", "propBell", "propBomb", "propKey", "handSOpen", "handSFist", "handSGrip", "handSPoint"], "up": ["tailB3", "tailB2", "tailB1", "tailA3", "tailA2", "tailA1", "wind0", "wind1", "wind2", "windOff", "upperN", "foreN", "handNOpen", "handNFist", "handNGrip", "handNPoint", "thighR", "shinR", "footR", "footRToe", "thighL", "shinL", "footL", "footLToe", "hips", "belly", "chest", "upperS", "foreS", "propHammer", "propUmbrella", "propOpen", "propAlarm", "propPan", "propFan", "propWeight", "propCane", "propBell", "propBomb", "propKey", "handSOpen", "handSFist", "handSGrip", "handSPoint", "head", "headShout", "headHurt", "headClosed", "hat", "feather", "brim"], "back": ["tailB3", "tailB2", "tailB1", "tailA3", "tailA2", "tailA1", "wind0", "wind1", "wind2", "windOff", "upperN", "foreN", "handNOpen", "handNFist", "handNGrip", "handNPoint", "upperS", "foreS", "propHammer", "propUmbrella", "propOpen", "propAlarm", "propPan", "propFan", "propWeight", "propCane", "propBell", "propBomb", "propKey", "handSOpen", "handSFist", "handSGrip", "handSPoint", "thighR", "shinR", "footR", "footRToe", "thighL", "shinL", "footL", "footLToe", "hips", "belly", "chest", "head", "headShout", "headHurt", "headClosed", "hat", "feather", "brim"]}}}},SHEETS={"ronin": {"front34": {"size": [2088, 2088], "places": {"neck": [526, 1466, 104, 196, 468, 196, 104, 196], "chest": [6, 1106, 308, 384, 398, 200, 308, 384], "capS": [214, 1646, 92, 100, 398, 250, 92, 100], "belly": [1466, 1542, 216, 180, 446, 480, 216, 180], "obi": [466, 1774, 236, 152, 438, 492, 236, 152], "band": [214, 1762, 240, 156, 436, 600, 240, 156], "yoke": [1306, 1906, 304, 152, 404, 600, 304, 152], "head": [1694, 1218, 160, 204, 420, 92, 160, 204], "headShout": [946, 1478, 160, 208, 420, 92, 160, 208], "headHurt": [6, 1502, 160, 204, 420, 92, 160, 204], "headClosed": [1118, 1542, 160, 204, 420, 92, 160, 204], "hatU": [714, 1930, 468, 88, 256, 114, 468, 88], "hatF": [830, 1758, 464, 160, 258, 14, 464, 160], "upperS": [1878, 1086, 144, 336, 330, 254, 144, 336], "foreS": [830, 1462, 104, 284, 338, 486, 104, 284], "handS": [1246, 1114, 88, 88, 330, 742, 88, 88], "handSOpen": [178, 1502, 84, 132, 326, 732, 84, 132], "handSFist": [526, 1674, 88, 88, 330, 742, 88, 88], "upperN": [674, 1462, 144, 300, 616, 252, 144, 300], "foreN": [1290, 1542, 164, 200, 582, 464, 164, 200], "handN": [714, 1774, 104, 88, 544, 616, 104, 88], "handNOpen": [1418, 1090, 104, 116, 532, 616, 104, 116], "handNGrip": [358, 1930, 96, 84, 542, 626, 96, 84], "thighL": [1878, 618, 160, 456, 414, 692, 160, 456], "shinL": [1042, 650, 120, 432, 402, 1048, 120, 432], "footL": [1862, 1758, 204, 132, 310, 1402, 204, 132], "footLToe": [6, 1718, 196, 160, 322, 1402, 196, 160], "thighR": [1250, 646, 156, 456, 538, 692, 156, 456], "shinR": [1458, 638, 116, 440, 588, 1048, 116, 440], "footR": [6, 1890, 196, 132, 522, 1408, 196, 132], "footRToe": [1466, 1734, 200, 160, 522, 1408, 200, 160], "saya": [6, 694, 472, 400, 544, 616, 472, 400], "waki": [326, 1114, 336, 340, 450, 622, 336, 340], "knot": [2018, 202, 56, 52, 684, 724, 56, 52], "hilt": [1678, 1758, 172, 160, 410, 502, 172, 160], "pony": [214, 1930, 132, 108, 544, 146, 132, 108], "bangs": [1862, 1902, 128, 116, 426, 104, 128, 116], "bagS": [326, 1466, 188, 284, 288, 458, 188, 284], "bagN": [674, 1114, 212, 336, 600, 448, 212, 336], "cordA": [2018, 6, 64, 184, 694, 750, 64, 184], "cordB": [1306, 1754, 132, 132, 698, 748, 132, 132], "gore1": [1602, 6, 164, 600, 290, 718, 164, 600], "gore2": [1042, 6, 196, 632, 300, 712, 196, 632], "gore3": [786, 6, 244, 640, 332, 706, 244, 640], "gore4": [1250, 6, 196, 628, 438, 706, 196, 628], "gore5": [1458, 6, 132, 620, 534, 712, 132, 620], "gore6": [1778, 6, 228, 600, 520, 706, 228, 600], "gore7": [1602, 618, 264, 588, 564, 700, 264, 588], "backL": [6, 6, 264, 676, 324, 684, 264, 676], "backM": [282, 6, 224, 676, 464, 684, 224, 676], "backR": [518, 6, 256, 668, 554, 684, 256, 668], "backU": [962, 1094, 272, 372, 584, 974, 272, 372], "pan1": [1246, 1218, 436, 312, 564, 644, 436, 312], "pan2": [518, 686, 432, 416, 564, 714, 432, 416], "pan3": [1694, 1434, 360, 312, 614, 920, 360, 312], "blade": [358, 2030, 640, 48, 0, 0, 640, 48]}}}, "tetsu": {"front34": {"size": [2048, 2048], "places": {"back": [1466, 394, 444, 368, 340, 344, 444, 368], "neck": [1522, 1070, 148, 232, 488, 240, 148, 232], "chest": [1522, 774, 448, 284, 336, 274, 448, 284], "belly": [378, 6, 292, 504, 404, 374, 292, 504], "sash": [234, 1434, 336, 96, 390, 758, 336, 96], "tie": [262, 714, 88, 72, 476, 782, 88, 72], "belt": [962, 1434, 320, 92, 398, 724, 320, 92], "head": [1166, 810, 160, 260, 428, 156, 160, 260], "headShout": [1350, 774, 160, 288, 428, 156, 160, 288], "headHurt": [690, 806, 160, 264, 428, 156, 160, 264], "headClosed": [6, 830, 160, 260, 428, 156, 160, 260], "headband": [1458, 1314, 160, 60, 434, 206, 160, 60], "knot": [1350, 694, 40, 44, 574, 224, 40, 44], "hairTop": [330, 1114, 268, 156, 426, 92, 268, 156], "armS": [1466, 6, 200, 376, 276, 354, 200, 376], "foreS": [682, 502, 220, 292, 158, 618, 220, 292], "fistS": [838, 1122, 144, 152, 104, 818, 144, 152], "openS": [6, 1102, 164, 188, 84, 818, 164, 188], "gripS": [610, 1254, 144, 152, 104, 818, 144, 152], "armN": [1678, 6, 196, 376, 644, 354, 196, 376], "foreN": [1166, 482, 172, 316, 666, 626, 172, 316], "fistN": [690, 1082, 136, 160, 626, 848, 136, 160], "openN": [1338, 1074, 164, 196, 598, 848, 164, 196], "gripN": [182, 1114, 136, 160, 626, 848, 136, 160], "thighL": [962, 6, 236, 464, 352, 744, 236, 464], "shinL": [1682, 1070, 128, 200, 366, 1238, 128, 200], "bagL": [378, 522, 244, 292, 318, 1024, 244, 292], "footL": [330, 1282, 176, 140, 318, 1348, 176, 140], "footLToe": [1270, 1282, 176, 140, 318, 1348, 176, 140], "thighR": [1210, 6, 244, 464, 538, 744, 244, 464], "shinR": [1822, 1070, 124, 200, 636, 1240, 124, 200], "bagR": [6, 526, 244, 292, 570, 1024, 244, 292], "footR": [1682, 1282, 184, 140, 590, 1350, 184, 140], "footRToe": [766, 1286, 184, 140, 590, 1350, 184, 140], "tailA": [1294, 1434, 260, 64, 584, 220, 260, 64], "tailB": [962, 1286, 220, 132, 578, 238, 220, 132], "maneA": [6, 1302, 216, 128, 540, 142, 216, 128], "maneB": [1082, 1082, 176, 192, 556, 206, 176, 192], "maneC": [1922, 558, 112, 168, 522, 258, 112, 168], "bangs": [1878, 1282, 136, 96, 434, 188, 136, 96], "beads": [862, 858, 208, 252, 436, 336, 208, 252], "panA": [262, 826, 416, 276, 600, 766, 416, 276], "panB": [6, 6, 360, 508, 574, 770, 360, 508], "panC": [682, 6, 268, 484, 464, 774, 268, 484], "skirtN": [962, 482, 192, 364, 590, 764, 192, 364], "skirtS": [1886, 6, 128, 288, 366, 762, 128, 288], "sleeveA": [1350, 482, 92, 200, 440, 800, 92, 200], "sleeveB": [1922, 306, 104, 240, 506, 800, 104, 240], "paperA": [1982, 738, 56, 148, 414, 782, 56, 148], "paperB": [178, 830, 64, 160, 578, 790, 64, 160], "paperC": [1082, 858, 60, 144, 680, 774, 60, 144], "ropeA": [262, 526, 56, 176, 618, 792, 56, 176], "ropeB": [1958, 1070, 76, 164, 640, 790, 76, 164]}}}, "kage": {"front34": {"size": [2272, 1136], "places": {"head": [1946, 726, 189, 199, 442, 257, 189, 199], "headShout": [1358, 710, 189, 209, 442, 257, 189, 209], "headHurt": [1742, 726, 189, 201, 442, 257, 189, 201], "headClosed": [6, 762, 189, 199, 442, 257, 189, 199], "tie": [1114, 942, 140, 108, 563, 231, 140, 108], "neck": [946, 422, 113, 121, 497, 394, 113, 121], "chest": [1074, 418, 271, 292, 409, 435, 271, 292], "scarf": [742, 946, 180, 131, 465, 403, 180, 131], "belly": [1290, 934, 191, 186, 454, 625, 191, 186], "hips": [1946, 938, 210, 179, 446, 729, 210, 179], "obi": [6, 974, 184, 97, 459, 711, 184, 97], "upperS": [1418, 406, 155, 291, 356, 452, 155, 291], "foreS": [6, 510, 153, 237, 281, 664, 153, 237], "handS": [2166, 134, 98, 114, 243, 843, 98, 114], "handSFist": [506, 498, 96, 110, 245, 843, 96, 110], "handSOpen": [366, 766, 127, 146, 213, 843, 127, 146], "upperN": [618, 422, 159, 280, 584, 462, 159, 280], "shoulderN": [1114, 722, 161, 207, 563, 442, 161, 207], "foreN": [790, 422, 142, 260, 636, 655, 142, 260], "handN": [2166, 6, 96, 116, 607, 858, 96, 116], "handNFist": [2166, 262, 96, 113, 607, 858, 96, 113], "handNOpen": [174, 510, 121, 153, 585, 858, 121, 153], "thighL": [1686, 6, 162, 383, 404, 756, 162, 383], "shinL": [1570, 6, 101, 385, 395, 1046, 101, 385], "footL": [366, 946, 173, 139, 305, 1361, 173, 139], "footLToe": [1494, 942, 171, 160, 302, 1361, 171, 160], "thighR": [1418, 6, 137, 388, 532, 760, 137, 388], "shinR": [1862, 6, 148, 375, 571, 1057, 148, 375], "footR": [554, 946, 173, 139, 564, 1363, 173, 139], "footRToe": [1678, 942, 171, 160, 561, 1363, 171, 160], "bangs": [210, 766, 144, 194, 452, 261, 144, 194], "pony": [6, 6, 301, 491, 579, 253, 301, 491], "scarf1": [506, 722, 593, 211, 595, 428, 593, 211], "scarf2": [618, 6, 443, 404, 581, 456, 443, 404], "panL": [322, 498, 170, 256, 375, 747, 170, 256], "panC": [2022, 6, 130, 354, 461, 751, 130, 354], "panR": [1562, 726, 168, 204, 557, 743, 168, 204], "panB": [322, 6, 284, 478, 527, 758, 284, 478], "panA": [1074, 6, 331, 398, 571, 749, 331, 398], "blade": [1686, 402, 474, 312, 0, 0, 474, 312], "link": [2174, 390, 44, 30, -22, -15, 44, 30], "linkSide": [1586, 406, 44, 20, -22, -10, 44, 20], "weight": [174, 678, 136, 64, -20, -32, 136, 64]}}}, "goriki": {"front34": {"size": [2804, 2804], "places": {"chest": [1322, 6, 832, 704, 115, -135, 832, 704], "belly": [550, 6, 760, 736, 151, 305, 760, 736], "pelt": [1250, 2314, 704, 236, 199, 883, 704, 236], "belt": [1966, 2314, 772, 216, 151, 871, 772, 216], "knot": [114, 2582, 168, 136, 557, 961, 168, 136], "head": [6, 1238, 328, 380, 229, -113, 328, 380], "headShout": [1686, 722, 384, 488, 201, -131, 384, 488], "headHurt": [2470, 1206, 324, 424, 233, -119, 324, 424], "headClosed": [1686, 1222, 324, 396, 231, -115, 324, 396], "horns": [1966, 2542, 352, 212, 217, -249, 352, 212], "crest": [666, 2010, 172, 184, 315, -201, 172, 184], "upperS": [2166, 638, 308, 556, 53, 131, 308, 556], "foreS": [1042, 1198, 248, 420, 23, 511, 248, 420], "handS": [390, 2010, 264, 292, 31, 859, 264, 292], "handSOpen": [6, 794, 376, 432, -47, 859, 376, 432], "upperN": [1322, 722, 352, 556, 703, 111, 352, 556], "cap": [6, 2014, 340, 256, 677, 89, 340, 256], "foreN": [1042, 754, 248, 432, 831, 489, 248, 432], "handN": [886, 1974, 280, 304, 777, 847, 280, 304], "handNOpen": [2082, 1206, 376, 432, 721, 847, 376, 432], "handNRest": [1302, 1290, 308, 380, 749, 847, 308, 380], "thighL": [550, 754, 280, 464, 297, 849, 280, 464], "shinL": [390, 1630, 236, 368, 291, 1117, 236, 368], "footL": [2330, 2542, 332, 156, 179, 1337, 332, 156], "footLToe": [1250, 2562, 316, 156, 195, 1337, 316, 156], "thighR": [2486, 638, 288, 468, 557, 847, 288, 468], "shinR": [638, 1630, 236, 368, 629, 1117, 236, 368], "footR": [1578, 2562, 332, 156, 523, 1337, 332, 156], "footRToe": [722, 2566, 316, 156, 539, 1337, 316, 156], "maneA": [722, 2314, 516, 240, 431, -253, 516, 240], "maneB": [394, 1230, 504, 388, 475, -179, 504, 388], "maneC": [2166, 6, 612, 620, 605, -121, 612, 620], "maneD": [6, 6, 532, 776, 615, -23, 532, 776], "maneN": [842, 754, 188, 460, 449, -69, 188, 460], "maneF": [2470, 1642, 168, 328, 155, -85, 168, 328], "beard": [2650, 1642, 148, 248, 295, 163, 148, 248], "peltL": [1194, 1682, 264, 308, 183, 943, 264, 308], "peltM": [886, 1630, 296, 332, 365, 973, 296, 332], "peltR": [2054, 1650, 344, 332, 601, 927, 344, 332], "peltB": [6, 2314, 704, 256, 209, 953, 704, 256], "tail": [1622, 1630, 420, 356, 827, 943, 420, 356], "rope": [910, 1226, 100, 300, 613, 1027, 100, 300], "bellA": [1050, 2566, 92, 148, 215, 1003, 92, 148], "bellB": [2674, 2542, 96, 152, 381, 1049, 96, 152], "bellC": [6, 2582, 96, 148, 769, 993, 96, 148], "sode": [6, 1630, 372, 372, 719, 161, 372, 372], "linkS": [1470, 1682, 56, 172, 141, 875, 56, 172], "linkN": [2082, 722, 52, 328, 919, 875, 52, 328], "cord": [394, 794, 80, 388, -503, 13, 80, 388], "blade": [1178, 2002, 1600, 300, 0, 0, 1600, 300]}}}, "tick": {"front34": {"size": [2496, 2496], "places": {"hat": [390, 1382, 256, 255, 425, 126, 256, 255], "feather": [390, 1650, 155, 212, 571, 137, 155, 212], "brim": [6, 2106, 380, 137, 361, 282, 380, 137], "head": [658, 1610, 386, 247, 320, 366, 386, 247], "headShout": [334, 1090, 362, 278, 344, 366, 362, 278], "headHurt": [6, 1402, 370, 268, 336, 366, 370, 268], "headClosed": [1058, 1618, 385, 247, 321, 366, 385, 247], "chest": [6, 1682, 266, 218, 436, 570, 266, 218], "belly": [1118, 2094, 136, 136, 490, 716, 136, 136], "hips": [226, 2262, 202, 116, 456, 790, 202, 116], "thighL": [2314, 6, 116, 321, 448, 859, 116, 321], "shinL": [1718, 978, 77, 307, 445, 1132, 77, 307], "thighR": [2342, 342, 94, 316, 549, 863, 94, 316], "shinR": [2342, 670, 128, 311, 570, 1134, 128, 311], "footL": [1994, 2294, 216, 95, 314, 1395, 216, 95], "footLToe": [686, 2262, 191, 103, 339, 1387, 191, 103], "footR": [686, 2378, 216, 95, 490, 1395, 216, 95], "footRToe": [2286, 2282, 191, 103, 515, 1387, 191, 103], "upperS": [2346, 1250, 127, 238, 363, 608, 127, 238], "foreS": [1886, 1618, 141, 220, 285, 798, 141, 220], "upperN": [2346, 994, 135, 241, 618, 598, 135, 241], "foreN": [2338, 1502, 100, 227, 654, 790, 100, 227], "handSOpen": [2042, 1618, 176, 219, 185, 961, 176, 219], "handSFist": [602, 2090, 141, 159, 226, 961, 141, 159], "handSGrip": [2318, 1962, 153, 162, 214, 961, 153, 162], "handSPoint": [1118, 1878, 173, 201, 194, 961, 173, 201], "handNOpen": [1166, 1326, 178, 228, 567, 967, 178, 228], "handNFist": [1306, 2074, 140, 162, 611, 967, 140, 162], "handNGrip": [1598, 2078, 150, 162, 601, 967, 150, 162], "handNPoint": [1714, 1618, 159, 226, 592, 967, 159, 226], "tailA1": [426, 2090, 163, 160, 618, 814, 163, 160], "tailA2": [758, 2090, 171, 158, 706, 898, 171, 158], "tailA3": [2098, 2150, 175, 131, 815, 991, 175, 131], "tailB1": [2166, 1962, 137, 173, 590, 836, 137, 173], "tailB2": [1306, 1878, 133, 183, 650, 944, 133, 183], "tailB3": [6, 1914, 121, 177, 719, 1073, 121, 177], "wind0": [1458, 1618, 244, 243, 662, 531, 244, 243], "wind1": [1854, 2070, 229, 168, 662, 575, 229, 168], "wind2": [1766, 2250, 214, 128, 662, 615, 214, 128], "windOff": [2230, 1618, 58, 55, 661, 682, 58, 55], "propHammer": [6, 714, 769, 362, -179, -194, 769, 362], "propUmbrella": [942, 2254, 812, 146, -162, -53, 812, 146], "propOpen": [482, 6, 762, 652, -162, -326, 762, 652], "propAlarm": [790, 670, 403, 326, 72, -163, 403, 326], "propPan": [790, 1010, 612, 304, -130, -152, 612, 304], "propFan": [6, 6, 464, 696, -88, -348, 464, 696], "propWeight": [1414, 1314, 912, 292, -442, -146, 912, 292], "propCane": [914, 2414, 785, 74, -129, -37, 785, 74], "propBell": [1810, 994, 524, 306, -121, -153, 524, 306], "propBomb": [710, 1326, 442, 272, 76, -136, 442, 272], "propKey": [1718, 534, 610, 432, -144, -216, 610, 432], "x_egg": [942, 2098, 158, 136, -79, -67, 158, 136], "x_fish": [6, 2258, 208, 121, -98, -71, 208, 121], "x_bacon": [442, 2262, 232, 111, -116, -56, 232, 111], "x_star": [2318, 2138, 136, 129, -68, -70, 136, 129], "x_boom": [1258, 534, 448, 447, -228, -220, 448, 447], "x_note": [2370, 1742, 115, 153, -51, -76, 115, 153], "x_clock": [1258, 6, 516, 516, -258, -258, 516, 516], "x_clockFace": [1786, 6, 516, 516, -258, -258, 516, 516], "x_clockHour": [558, 1650, 62, 150, -31, -114, 62, 150], "x_clockMinute": [710, 1090, 56, 214, -28, -170, 56, 214], "x_rain": [1414, 994, 257, 280, -153, -123, 257, 280], "x_impact": [6, 1090, 316, 297, -149, -157, 316, 297], "x_digit0": [2230, 1742, 128, 206, -64, -103, 128, 206], "x_digit1": [1886, 1850, 128, 206, -64, -103, 128, 206], "x_digit2": [2026, 1850, 128, 206, -64, -103, 128, 206], "x_digit3": [1714, 1858, 128, 206, -64, -103, 128, 206], "x_digit4": [558, 1870, 128, 206, -64, -103, 128, 206], "x_digit5": [698, 1870, 128, 206, -64, -103, 128, 206], "x_digit6": [838, 1870, 128, 206, -64, -103, 128, 206], "x_digit7": [286, 1874, 128, 206, -64, -103, 128, 206], "x_digit8": [1458, 1874, 128, 206, -64, -103, 128, 206], "x_digit9": [978, 1878, 128, 206, -64, -103, 128, 206]}}}},WEAPS={"ronin": [46, -23, 640, 48], "kage": [-150, -284, 474, 312], "goriki": [-500, -150, 1600, 300]},SITE=true;
 
 // ── The page around the game: its loop, its keys, its loading, what it tells the site ──
 const tell=what=>{if(parent!==window)parent.postMessage({duel:what},'*')};
@@ -51,7 +51,6 @@ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,n
 const U={};for(const n of['m0','m1','box','T','M','t','wind','gust','mode','N','far','al','sz','pose','pose2','B','Ba'])U[n]=gl.getUniformLocation(pr,n);gl.uniform1i(U.T,0);gl.uniform1i(U.M,1);
 const tex=s=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s);for(const [k,v] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return x};
 let sam_={},X={},P={},night=0,nT=0,zoom=0,zT=0,wind=.6,gust=0,iai=-1,bow=-1,last=0,px=0,py=0,cut=-1;
-const mask=(im,f)=>{const w=384,h=256,c=mk(w,h),g=c.getContext('2d');g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const q=d.data,a=q[i+3]/255,v=a?f(q[i],q[i+1],q[i+2])*255:0;q[i]=q[i+1]=q[i+2]=v;q[i+3]=255}g.putImageData(d,0,0);const o=mk(w,h),G=o.getContext('2d');G.filter='blur(4px)';G.drawImage(c,0,0);return tex(o)};
 const mul=(A,B)=>[A[0]*B[0]+A[1]*B[3],A[0]*B[1]+A[1]*B[4],A[0]*B[2]+A[1]*B[5]+A[2],A[3]*B[0]+A[4]*B[3],A[3]*B[1]+A[4]*B[4],A[3]*B[2]+A[4]*B[5]+A[5]];const tr=(x,y)=>[1,0,x,0,1,y],sc=(a,b=a)=>[a,0,0,0,b,0],ro=a=>[Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a),0];
 let CLIP;const draw=(tx_,M_,w,h,mode=0,o={})=>{const m=mul(CLIP,M_);gl.uniform3f(U.m0,m[0],m[1],m[2]);gl.uniform3f(U.m1,m[3],m[4],m[5]);const b=o.box||[0,0,w,h];gl.uniform4f(U.box,...b);gl.uniform2f(U.sz,w,h);gl.uniform1f(U.mode,mode);gl.uniform1f(U.far,o.far||1);gl.uniform1f(U.al,o.al===undefined?1:o.al);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.m||tx_);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx_);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
 const petals=[];{const r=R(77);for(let i=0;i<64;i++)petals.push({x:r(),y:r(),z:.45+r()*r()*1.7,p:r()*9,v:r(),c:r()*4|0,k:-9})}
@@ -62,16 +61,6 @@ const REST={rx:0,ry:0,rot:0,flip:1,sq:0,tA:0,hA:0,ha:0,Lx:0,Ly:0,Lr:0,Rx:0,Ry:0,
 const EZ={l:u=>u,o:u=>1-Math.pow(1-u,3),i:u=>u*u*u,s:u=>u*u*(3-2*u),x:u=>u>=1?1:1-Math.pow(2,-11*u),b:u=>{const c=1.7;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)}};
 const ik=(A,T,a0,j0,h0,bend)=>{const l1=Math.hypot(j0[0]-a0[0],j0[1]-a0[1]),l2=Math.hypot(h0[0]-j0[0],h0[1]-j0[1]);let dx=T[0]-A[0],dy=T[1]-A[1],d=Math.hypot(dx,dy)||1;const m=(l1+l2)*.9995;let st=1;if(d>m){st=Math.min(1.14,d/m);if(d>m*st){dx*=m*st/d;dy*=m*st/d;d=m*st}}const D=d/st,ca=Math.max(-1,Math.min(1,(l1*l1+D*D-l2*l2)/(2*l1*D))),b=Math.atan2(dy,dx)+bend*Math.acos(ca),J=[A[0]+Math.cos(b)*l1*st,A[1]+Math.sin(b)*l1*st],E=[A[0]+dx,A[1]+dy];
  const u=b-Math.atan2(j0[1]-a0[1],j0[0]-a0[0]),l=Math.atan2(E[1]-J[1],E[0]-J[0])-Math.atan2(h0[1]-j0[1],h0[0]-j0[0]);return{A,J,E,U:mul(mul(tr(...A),ro(u)),tr(-a0[0],-a0[1])),L:mul(mul(tr(...J),ro(l)),tr(-j0[0],-j0[1])),u,l}};
-const SH=[425,295],EL=[398,455],HD=[355,775],LEG={L:[[480,760],[462,1090],[447,1430]],R:[[625,760],[652,1095],[668,1430]]};
-const fkSam=(q,t)=>{const br=Math.sin(t*1.6)*(1-q.arm*.6),b={q};
- b.ROOT=mul(mul(tr(q.rx,q.ry),about(q.rot,555,700)),mul(mul(tr(555,1480),sc(1-q.sq*.6,1+q.sq)),tr(-555,-1480)));
- b.TOR=mul(b.ROOT,mul(about(q.tA+br*.004,550,640),mul(mul(tr(550,640),sc(1+br*.003,1+br*.005)),tr(-550,-640))));b.HEAD=mul(b.TOR,about(q.hA+Math.sin(t*.4)*.025*(1-q.arm),520,222));b.HAT=mul(b.HEAD,about(q.ha+Math.sin(t*.9+1)*.008,488,130));
- for(const k of['L','R']){const [h,kn,an]=LEG[k],dx=q[k+'x'],dy=q[k+'y'],g=[an[0]+dx,an[1]+dy],f=ap(b.ROOT,an[0]+dx,an[1]+dy),T=[lerp(g[0],f[0],q.fo),lerp(g[1],f[1],q.fo)];const e=ik(ap(b.ROOT,...h),T,h,kn,an,1);e.F=mul(mul(tr(...e.E),ro(q[k+'r']+q.rot*q.fo)),tr(-an[0],-an[1]));b[k]=e}
- b.SAYA=mul(b.ROOT,about(q.sA+br*.004,410,735));b.N=ik(ap(b.TOR,...SH),ap(b.SAYA,HD[0]+q.nx,HD[1]+q.ny),SH,EL,HD,-1);
- b.FAR=mul(b.TOR,about(q.rA+br*.008,660,320));
- // the sword: in the hand, or in its scabbard
- const hd=ap(b.ROOT,q.hx,q.hy),an=q.sw+q.rot;b.S=ik(ap(b.TOR,q.sx,q.sy),hd,SH,EL,HD,-1);b.SW=mul(mul(tr(...(q.arm>.02?b.S.E:hd)),ro(an-.655)),tr(-292,-606));if(q.arm<=.02||q.vis<.5&&q.hx===292)b.SW=mul(b.SAYA,tr(0,0));
- b.blade=mul(mul(tr(...ap(b.SW,292,606)),ro(Math.atan2(b.SW[3],b.SW[0])+.655)),tr(54,0));b.FLIP=mul(mul(tr(555+q.rx,0),sc((q.flip<0?-1:1)*(.58+.42*Math.abs(q.flip)),1)),tr(-555-q.rx,0));return b};
 const NX=9,NY=9,X0=250,X1=1000,Y0=585,Y1=1420,net=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=lerp(X0,X1,i/(NX-1)),y=lerp(Y0,Y1,j/(NY-1)),v=sm01(640,1330,y),r=sm01(660,960,x);net.push({x,y,p:[x,y],v:[0,0],o:[0,0],k:lerp(1500,150,Math.min(1,v*1.05))*lerp(1,.42,r*Math.min(1,v*3)),w:Math.min(1,v*.75+r*sm01(690,820,y)*.9),l:30+105*Math.max(v*.8,r)})}
 const cr=u=>[(-u+2*u*u-u*u*u)/2,(2-5*u*u+3*u*u*u)/2,(u+4*u*u-3*u*u*u)/2,(-u*u+u*u*u)/2];
 const netW=(x,y)=>{const gx=Math.min(NX-1.001,Math.max(0,(x-X0)/(X1-X0)*(NX-1))),gy=Math.min(NY-1.001,Math.max(0,(y-Y0)/(Y1-Y0)*(NY-1))),i=Math.floor(gx),j=Math.floor(gy),a=cr(gx-i),b=cr(gy-j),o=[];for(let m=-1;m<3;m++)for(let n=-1;n<3;n++)o.push([Math.min(NY-1,Math.max(0,j+m))*NX+Math.min(NX-1,Math.max(0,i+n)),a[n+1]*b[m+1]]);return o};
@@ -88,248 +77,951 @@ const tone=(f,sec,g,dl=0,to=f,type='sine')=>{if(!ac)return;const o=ac.createOsci
 const SND={swish(k=1){noise(.2,2300,'bandpass',.45*k,0,.8,3)},steel(k=1){noise(.05,5200,'highpass',.35*k);for(const [f,g] of[[2093,.09],[3170,.06],[4710,.04]])tone(f*rnd(.97,1.03),.7,g*k)},flesh(){noise(.16,700,'lowpass',.9);tone(150,.2,.4,0,60)},drum(k=1){tone(92,.9,.75*k,0,44);noise(.12,320,'lowpass',.6*k)},wind(){noise(1.6,520,'bandpass',.18,0,.7,1)},step(){noise(.06,420,'lowpass',.12)},bell(){tone(880,1.6,.12);tone(1318,1.3,.07)}};
 const kanji=(s,col='#d3122b',ms=700)=>{kan.textContent=s;kan.style.color=col;kan.style.transition='none';kan.style.opacity=1;kan.style.transform='scale(1.25) rotate(-4deg)';void kan.offsetWidth;kan.style.transition=`transform .12s cubic-bezier(0,1.6,.6,1),opacity .35s ${ms}ms`;kan.style.transform='rotate(-4deg)';kan.style.opacity=0};
 {
-// ── A fighter's body: the painted parts in one picture, drawn in one call ──
-// Same skeleton (fkSam) and same places as sam.js, but every point of the cloth is a weighted sum of
-// bones worked out once: nothing is allocated from one image to the next, and two fighters keep their
-// own cloth. `sheet` = {places, image}: see skins.py.
-const BONES=['ROOT','TOR','HEAD','HAT','FAR','SAYA','SW','LU','LL','LF','RU','RL','RF','NU','NL','SU','SL','BLADE'],BI=Object.fromEntries(BONES.map((n,i)=>[n,i]));
-const HEMS={N:['NL',440,700,190,110],S:['SL',440,700,150,110],F:['FAR',760,680,170,110],H:['HEAD',660,205,120,70]},HK=Object.keys(HEMS);
-const wMix=(a,b,k)=>{const o={};for(const n in a)o[n]=(o[n]||0)+a[n]*(1-k);for(const n in b)o[n]=(o[n]||0)+b[n]*k;return o};
-const wTrunk=(x,y)=>wMix({ROOT:1},{TOR:1},1-sm01(520,665,y));
-const wLeg=(k,x,y)=>{const [h,kn]=LEG[k];return wMix({ROOT:1},wMix({[k+'U']:1},{[k+'L']:1},sm01(kn[1]-110,kn[1]+110,y)),y<h[1]?0:sm01(h[1],h[1]+130,y))};
-const wHakama=(x,y)=>y<665?wTrunk(x,y):wMix(wMix(wLeg('L',x,y),wLeg('R',x,y),sm01(430,690,x)),{ROOT:1},sm01(700,900,x)*.55);
-const wSleeve=k=>(x,y)=>wMix({[k+'U']:1},{[k+'L']:1},sm01(395,520,y)),hSleeve=(x,y)=>Math.pow(sm01(430,740,y),1.5)*(.45+.55*sm01(330,470,x));
-const wFoot=k=>(x,y)=>wMix(wMix({[k+'L']:1},{[k+'U']:1},1-sm01(1035,1155,y)),{[k+'F']:1},sm01(1395,1450,y)),one=n=>()=>({[n]:1});
-// from back to front: place in the picture, mesh, bones, spring; `when`: only with the sword drawn (1) or sheathed (0)
-const LAYERS=[
- {n:'blade',m:[1,1],w:one('BLADE')},{n:'hilt',m:[2,2],w:one('SW'),when:1},{n:'handN',m:[2,6],w:one('SL'),when:1},{n:'sleeveN',m:[8,16],w:wSleeve('S'),hem:['S',hSleeve],when:1},
- {n:'sleeveR',m:[8,14],w:one('FAR'),hem:['F',(x,y)=>Math.pow(sm01(400,710,y),1.5)]},{n:'hatU',m:[6,2],w:one('HAT')},{n:'head',m:[3,3],w:(x,y)=>wMix({HEAD:1},{TOR:1},sm01(200,262,y))},
- {n:'skirtIn',m:[14,4],w:wHakama,net:1},{n:'legR',m:[2,18],w:wFoot('R')},{n:'legL',m:[3,18],w:wFoot('L')},{n:'skirt',m:[24,26],w:wHakama,net:1},{n:'torso',m:[8,14],w:wTrunk},{n:'obi',m:[5,4],w:wTrunk},
- {n:'pony',m:[10,6],w:one('HEAD'),hem:['H',(x,y,b)=>Math.pow(sm01(b[0]+8,b[0]+b[2],x),1.4)]},{n:'saya',m:[2,2],w:one('SAYA')},{n:'hilt',m:[2,2],w:one('SAYA'),when:0},{n:'handN',m:[2,8],w:one('NL')},
- {n:'sleeveN',m:[8,16],w:wSleeve('N'),hem:['N',hSleeve]},{n:'hatF',m:[8,3],w:one('HAT')}];
-const NN=NX*NY,netL=net.map(q=>{const w=wHakama(q.x,q.y);return Object.keys(w).filter(n=>w[n]>.001).map(n=>[BI[n]*6,w[n]*q.x,w[n]*q.y,w[n]])});
+// ── Light, smoke and shock: what makes a blow felt ──
+// Everything here is drawn by the graphics card, in the room, with the fighters:
+// - particles (P_): one sheet of small drawings, one draw call, lights added to the picture, smoke and stones laid over it;
+// - the last pass over the whole picture (post): bright things glow, a shock bends what is behind it, colours part, the edges
+//   blur away from the blow. Only while something asks for it: the rest of the time the picture goes straight to the screen;
+// - an impact image (impact): for a few images all is black, white and one colour, as in animated films.
+const SPR={glow:0,streak:1,flame:2,smoke:3,ring:4,flare:5,petal:6,rock:7,crack:8,arc:9,bolt:10,dot:11,splash:12,burst:13,leaf:14,shock:15};
+const atlas_=()=>{const Z=256,c=mk(Z*4,Z*4),g=c.getContext('2d'),r=R(77),at=(n,f)=>{const i=SPR[n];g.save();g.beginPath();g.rect(i%4*Z,(i>>2)*Z,Z,Z);g.clip();g.translate(i%4*Z+Z/2,(i>>2)*Z+Z/2);f();g.restore()},
+  grad=(L,q=124)=>{const h=g.createRadialGradient(0,0,0,0,0,q);for(const [k,a] of L)h.addColorStop(k,`rgba(255,255,255,${a})`);g.fillStyle=h;g.fillRect(-128,-128,256,256)},poly=(P,cc)=>{g.fillStyle=cc;g.beginPath();P.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.fill()};
+ at('glow',()=>grad([[0,1],[.12,.72],[.35,.28],[.68,.07],[1,0]]));
+ at('streak',()=>{g.fillStyle='#fff';g.beginPath();g.moveTo(-122,0);g.quadraticCurveTo(40,-15,122,0);g.quadraticCurveTo(40,15,-122,0);g.fill()});
+ at('flame',()=>{for(const [k,cc] of[[1,'rgba(255,255,255,.55)'],[.66,'#fff']]){g.fillStyle=cc;g.beginPath();g.moveTo(8*k,-118*k+24*(1-k));g.bezierCurveTo(6*k,-40*k,74*k,-8*k,58*k,52*k+30*(1-k));g.bezierCurveTo(44*k,112*k,-46*k,112*k,-60*k,52*k+30*(1-k));g.bezierCurveTo(-70*k,8*k,-20*k,-6*k,-34*k,-58*k+20*(1-k));g.bezierCurveTo(-6*k,-54*k,-2*k,-84*k,8*k,-118*k+24*(1-k));g.fill()}});
+ // smoke as it is painted: round masses, one lit side, one shaded
+ at('smoke',()=>{const B=[[-44,22,56],[40,26,60],[-6,-34,64],[-62,-22,38],[60,-22,42],[0,34,66]],all=(dx,dy,q,cc)=>{g.fillStyle=cc;for(const [x,y,s] of B){g.beginPath();g.arc(x+dx,y+dy,s*q,0,TAU);g.fill()}};all(0,0,1,'#8d86ad');g.save();g.beginPath();for(const [x,y,s] of B){g.moveTo(x+s,y);g.arc(x,y,s,0,TAU)}g.clip();all(-9,-13,.94,'#cbc6e2');all(-20,-28,.72,'#fff');g.restore()});
+ at('ring',()=>{g.lineWidth=5;for(let i=0;i<48;i++){g.strokeStyle='#fff';g.lineWidth=3+5*Math.abs(Math.sin(i*.41));g.beginPath();g.arc(0,0,112,i/48*TAU,(i+1.2)/48*TAU);g.stroke()}});
+ at('flare',()=>{grad([[0,.9],[.1,.5],[.3,.12],[1,0]]);for(const [a,l,w] of[[0,122,9],[Math.PI/2,122,9],[Math.PI/4,58,5],[-Math.PI/4,58,5]]){g.save();g.rotate(a);poly([[-l,0],[0,-w],[l,0],[0,w]],'#fff');g.restore()}});
+ at('petal',()=>{g.fillStyle='#ff9cc4';g.beginPath();g.moveTo(-100,0);g.bezierCurveTo(-60,-70,50,-76,96,-24);g.lineTo(72,0);g.lineTo(96,24);g.bezierCurveTo(50,76,-60,70,-100,0);g.fill();g.fillStyle='#ffd3e4';g.beginPath();g.moveTo(-86,-4);g.bezierCurveTo(-46,-54,44,-58,84,-22);g.lineTo(64,-2);g.bezierCurveTo(0,-26,-50,-16,-86,-4);g.fill()});
+ at('rock',()=>{const P=[[-78,-20],[-30,-74],[44,-66],[86,-8],[58,62],[-20,78],[-74,38]];poly(P,'#1a1138');poly(P.map(([x,y])=>[x*.88,y*.88]),'#4b3f77');poly([[-68,-18],[-26,-64],[38,-58],[6,-10],[-40,6]],'#8f86bd');poly([[6,-10],[38,-58],[74,-8],[50,54],[14,30]],'#332a5a')});
+ // ground split open, seen from above (it is flattened when laid down)
+ at('crack',()=>{for(let i=0;i<13;i++){const a=i/13*TAU+r()*.3,l=70+r()*54,P=[],Q=[];let x=0,y=0,b=a;for(let j=0;j<=5;j++){const w=(1-j/5)*8+.6;P.push([x-Math.sin(b)*w,y+Math.cos(b)*w]);Q.unshift([x+Math.sin(b)*w,y-Math.cos(b)*w]);b=a+(r()-.5)*1.1;x+=Math.cos(b)*l/5;y+=Math.sin(b)*l/5}poly(P.concat(Q),'#120a26')}poly([...Array(16)].map((_,i)=>[Math.cos(i/16*TAU)*(20+r()*16),Math.sin(i/16*TAU)*(20+r()*16)]),'#120a26')});
+ // a cut of light: thick in its middle, eaten away behind
+ at('arc',()=>{g.fillStyle='#fff';g.beginPath();g.arc(-40,0,150,-1.02,1.02);g.arc(-92,0,178,.78,-.78,true);g.fill();g.globalCompositeOperation='destination-out';for(let i=0;i<34;i++){const a=-1+r()*2,q=100+r()*30;g.save();g.rotate(a*.8);g.globalAlpha=.4+r()*.6;poly([[q-70,0],[q-20,-1.5-r()*3],[q+6,0],[q-20,2]],'#000');g.restore()}});
+ at('bolt',()=>{for(const [w,cc] of[[13,'rgba(255,255,255,.35)'],[5,'#fff']]){g.strokeStyle=cc;g.lineWidth=w;g.lineJoin='miter';g.beginPath();g.moveTo(-124,0);[[-86,-22],[-60,16],[-26,-26],[-4,20],[34,-18],[60,24],[88,-12],[124,0]].forEach(([x,y])=>g.lineTo(x,y));g.stroke()}});
+ at('dot',()=>{g.fillStyle='#fff';g.beginPath();g.arc(0,0,92,0,TAU);g.fill()});
+ at('splash',()=>{g.fillStyle='#fff';g.beginPath();g.moveTo(-122,2);g.bezierCurveTo(-40,-12,10,-52,70,-44);g.bezierCurveTo(126,-34,126,36,70,44);g.bezierCurveTo(8,50,-40,14,-122,2);g.fill()});
+ at('burst',()=>{const P=[];for(let i=0;i<32;i++){const a=i/32*TAU,q=i%2?34+r()*10:78+r()*46;P.push([Math.cos(a)*q,Math.sin(a)*q])}poly(P,'#fff')});
+ at('leaf',()=>{poly([[-124,0],[0,-5],[124,0],[0,5]],'#fff')});
+ at('shock',()=>grad([[0,0],[.62,0],[.8,.35],[.9,.95],[.95,.3],[1,0]],126));
+ return tex(c)};
+const FX_=(()=>{const mkp=(V,F)=>{const p=gl.createProgram();for(const [k,s] of[[gl.VERTEX_SHADER,V],[gl.FRAGMENT_SHADER,F]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}['a','c','e'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);return p},un=(p,L)=>Object.fromEntries(L.map(n=>[n,gl.getUniformLocation(p,n)]));
+ const part=mkp('attribute vec2 a,c;attribute vec4 e;varying vec2 v;varying vec4 q;void main(){v=c;q=e;gl_Position=vec4(a,0.,1.);}','precision mediump float;varying vec2 v;varying vec4 q;uniform sampler2D T;void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(c.rgb*q.rgb,c.a*q.a);}');
+ const full='attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a*2.-1.,0.,1.);}';
+ const thr=mkp(full,'precision mediump float;varying vec2 v;uniform sampler2D T;uniform vec2 r;void main(){vec3 o=vec3(0);for(int i=0;i<4;i++){vec2 d=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.);vec3 c=texture2D(T,v+d*r).rgb;float l=max(c.r,max(c.g,c.b));o+=c*smoothstep(.8,1.,l);}gl_FragColor=vec4(o*.25,1.);}');
+ const blur=mkp(full,'precision mediump float;varying vec2 v;uniform sampler2D T;uniform vec2 r;void main(){vec3 o=texture2D(T,v).rgb*.2;for(int i=1;i<5;i++){float f=float(i),w=.2-.038*f;o+=(texture2D(T,v+r*f*1.6).rgb+texture2D(T,v-r*f*1.6).rgb)*w;}gl_FragColor=vec4(o*.72,1.);}');
+ const last=mkp(full,`precision mediump float;varying vec2 v;uniform sampler2D T,B;uniform vec2 r,c;uniform float ab,rb,glow,sat,vig;uniform vec4 w[3];
+void main(){vec2 u=v,as=vec2(r.x/r.y,1.);for(int i=0;i<3;i++){vec2 d=(u-w[i].xy)*as;float L=length(d)+.0001,q=(L-w[i].z)/(.035+.12*w[i].z);u-=d/L/as*exp(-q*q)*w[i].w;}
+ vec2 k=u-c;vec3 o;if(ab+rb<.0004)o=texture2D(T,u).rgb;else{o=vec3(0);for(int i=0;i<8;i++){float f=float(i)/7.;vec2 s=u-k*rb*f,a=k*ab*(.4+f);o+=vec3(texture2D(T,s+a).r,texture2D(T,s).g,texture2D(T,s-a).b);}o/=8.;}
+ o+=texture2D(B,u).rgb*glow;o=mix(vec3(dot(o,vec3(.3,.59,.11))),o,sat);vec2 e=(v-.5)*2.;o*=1.-vig*smoothstep(.45,1.5,dot(e,e));gl_FragColor=vec4(o,1.);}`);
+ return{part,pU:un(part,['T']),thr,tU:un(thr,['T','r']),blur,bU:un(blur,['T','r']),last,lU:un(last,['T','B','r','c','ab','rb','glow','sat','vig','w[0]','w[1]','w[2]']),vb:gl.createBuffer(),tex:null,buf:null}})();
+// ── particles ──
+let PP=[];const PMAX=1400,PV=new Float32Array(PMAX*6*8);
+const rgbOf=s=>typeof s==='string'?s.split(',').map(n=>+n/255):s;
+// k: the drawing; x y, vx vy, g what pulls it down, drag; l its life, w8 what it waits; s0 s1 its size from birth to death (e: how fast it
+// grows), asp its width for its height; ro vr its turn, al how strong, add 1: a light, 0: laid over; run: drawn out along its way; back: behind them
+const P_=(k,x,y,l,s0,s1,o={})=>{if(PP.length>=PMAX)return;const p={k:SPR[k],x,y,a:-(o.w8||0),l,s0,s1,vx:0,vy:0,g:0,drag:0,ro:0,vr:0,al:1,add:1,asp:1,run:0,rgb:[1,1,1],e:.5,fade:1,...o};p.rgb=rgbOf(p.rgb);PP.push(p);return p};
+const stepFx=dt=>{for(let i=PP.length;i--;){const p=PP[i];p.a+=dt;if(p.a>=p.l){PP[i]=PP[PP.length-1];PP.pop();continue}if(p.a<0)continue;const q=Math.exp(-dt*p.drag);p.vx*=q;p.vy=p.vy*q+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.ro+=p.vr*dt;
+  if(p.to){const u=p.a/p.l,t=p.to;p.x=lerp(p.x0,t[0],u*u);p.y=lerp(p.y0,t[1],u*u)}
+  if(p.floor&&p.y>F0-p.floor){p.y=F0-p.floor;p.vy*=-.42;p.vx*=.6;p.vr*=.5}}};
+const drawFx=(view,back)=>{let n=0;const m=mul(CLIP,view);for(const p of PP){if(!!p.back!==back||p.a<0)continue;const u=p.a/p.l,z=p.pop?p.s1*(u<.3?.45+.55*Math.sin(u/.3*Math.PI/2):1-Math.pow((u-.3)/.7,1.7)):lerp(p.s0,p.s1,Math.pow(u,p.e)),al=p.al*Math.min(1,(1-u)*(p.fade===1?1.6:p.fade))*(p.in?Math.min(1,p.a/p.in):1);if(al<.004||z<.5)continue;
+  let ro=p.ro,sx=z*p.asp,sy=z;if(p.run){const v=Math.hypot(p.vx,p.vy);ro=Math.atan2(p.vy,p.vx);sx=z+v*p.run;sy=z*p.asp}const c=Math.cos(ro),s=Math.sin(ro),fl=p.flat||1,U0=(p.k%4)/4+.0015,V0=(p.k>>2)/4+.0015,W=.247,// in the picture of ink, smoke and stones are ink too
+   I_=inkT>.5&&!p.add&&p.k!==SPR.petal,R_=(I_?.13:p.rgb[0])*al,G_=(I_?.09:p.rgb[1])*al,B_=(I_?.14:p.rgb[2])*al,A_=p.add?0:al;
+  for(const [i,j] of QUAD){const x=(i-.5)*2*sx,y=(j-.5)*2*sy,X_=p.x+c*x-s*y,Y_=p.y+(s*x+c*y)*fl,o=n*8;PV[o]=m[0]*X_+m[1]*Y_+m[2];PV[o+1]=m[3]*X_+m[4]*Y_+m[5];PV[o+2]=U0+i*W;PV[o+3]=V0+j*W;PV[o+4]=R_;PV[o+5]=G_;PV[o+6]=B_;PV[o+7]=A_;n++}}
+ if(!n)return;if(!FX_.tex)FX_.tex=atlas_();gl.useProgram(FX_.part);gl.uniform1i(FX_.pU.T,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,FX_.tex);gl.bindBuffer(gl.ARRAY_BUFFER,FX_.vb);gl.bufferData(gl.ARRAY_BUFFER,PV.subarray(0,n*8),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(0,2,gl.FLOAT,false,32,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,32,8);gl.vertexAttribPointer(2,4,gl.FLOAT,false,32,16);gl.drawArrays(gl.TRIANGLES,0,n);
+ gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)};
+const QUAD=[[0,0],[1,0],[0,1],[1,0],[1,1],[0,1]];
+// ── the last pass over the picture ──
+const post={ab:0,rb:0,glow:0,base:0,sat:1,to:1,vig:0,x:0,y:0,waves:[]};let imp=0,impRGB=[.8,.07,.18],auraN=0;
+// a shock that bends the picture: from a point of the room
+const wave_=(x,y,k=1,l=.5)=>{if(post.waves.length>2)post.waves.shift();post.waves.push({x,y,k,a:0,l})};
+// the lens hit by the blow: colours part and the edges blur away from it
+const jolt_=(x,y,k)=>{post.x=x;post.y=y;post.ab=Math.max(post.ab,.012*k);post.rb=Math.max(post.rb,.05*k);post.glow=Math.max(post.glow,.8*k)};
+// a few images in black, white and one colour. n: how many
+const impact=(n=6,rgb='211,18,43')=>{imp=n;impRGB=rgbOf(rgb)};
+const stepPost=dt=>{post.ab*=Math.exp(-dt*9);post.rb*=Math.exp(-dt*8);post.glow+=(post.base-post.glow)*Math.min(1,dt*5);post.sat+=(post.to-post.sat)*Math.min(1,dt*10);for(let i=post.waves.length;i--;)if((post.waves[i].a+=dt)>post.waves[i].l)post.waves.splice(i,1);if(imp>0)imp-=dt*60};
+const postOn=()=>post.ab>.0006||post.rb>.002||post.glow>.02||post.sat<.985||post.vig>.02||post.waves.length>0;
+const target=(W,H)=>{const mkT=(w,h)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}};
+ let b=FX_.buf;if(!b||b.W!==W||b.H!==H){if(b)for(const q of[b.A,b.B,b.C]){gl.deleteTexture(q.t);gl.deleteFramebuffer(q.f)}const w=Math.max(8,W>>2),h=Math.max(8,H>>2);b=FX_.buf={W,H,A:mkT(W,H),B:mkT(w,h),C:mkT(w,h)}}return b};
+const postStart=(W,H)=>{if(!postOn())return false;const b=target(W,H);gl.bindFramebuffer(gl.FRAMEBUFFER,b.A.f);return true};
+const postEnd=(W,H,view)=>{const b=FX_.buf,quad=(p,to,t0)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.f:null);gl.viewport(0,0,to?to.w:W,to?to.h:H);gl.useProgram(p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t0)},go=()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4),at=(x,y)=>[(view[0]*x+view[1]*y+view[2])/W,1-(view[3]*x+view[4]*y+view[5])/H];gl.disable(gl.BLEND);
+ if(post.glow>.02){quad(FX_.thr,b.B,b.A.t);gl.uniform1i(FX_.tU.T,0);gl.uniform2f(FX_.tU.r,1.2/W,1.2/H);go();for(let i=0;i<2;i++){quad(FX_.blur,b.C,b.B.t);gl.uniform1i(FX_.bU.T,0);gl.uniform2f(FX_.bU.r,(1+i*1.4)/b.B.w,0);go();quad(FX_.blur,b.B,b.C.t);gl.uniform2f(FX_.bU.r,0,(1+i*1.4)/b.B.h);go()}}
+ quad(FX_.last,null,b.A.t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b.B.t);const u=FX_.lU,c=at(post.x,post.y);gl.uniform1i(u.T,0);gl.uniform1i(u.B,1);gl.uniform2f(u.r,W,H);gl.uniform2f(u.c,cl(c[0]),cl(c[1]));gl.uniform1f(u.ab,post.ab);gl.uniform1f(u.rb,post.rb);gl.uniform1f(u.glow,post.glow>.02?post.glow*(post.pale||1):0);gl.uniform1f(u.sat,post.sat);gl.uniform1f(u.vig,post.vig);
+ for(let i=0;i<3;i++){const w=post.waves[i];if(w){const k=w.a/w.l,q=at(w.x,w.y);gl.uniform4f(u[`w[${i}]`],q[0],q[1],.05+.95*Math.pow(k,.6)*w.k,.045*w.k*Math.pow(1-k,1.6))}else gl.uniform4f(u[`w[${i}]`],0,0,0,0)}go();
+ gl.enable(gl.BLEND);gl.activeTexture(gl.TEXTURE0);gl.useProgram(pr)};
+// ── what the moves ask for ──
+const DUSK=[.74,.68,.92],rd=(a,b)=>a+Math.random()*(b-a);
+// sparks: thin, fast, drawn out by their speed
+const sparks_=(x,y,n,v,rgb='255,214,140',o={})=>{for(let i=0;i<n;i++){const a=o.an===undefined?Math.random()*TAU:o.an+rd(-1,1)*(o.sp||.6),s=v*rd(.25,1);P_('streak',x,y,rd(.18,.5),rd(5,13),2,{vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up||0),g:o.g===undefined?1600:o.g,drag:3.2,run:.032,asp:.5,rgb:i%3?rgb:'255,255,255',...o.p})}};
+const embers_=(x,y,n,rgb,o={})=>{for(let i=0;i<n;i++)P_('dot',x+rd(-1,1)*(o.w||260),y+rd(-1,1)*(o.h||260),rd(.5,1.4),rd(5,13),1,{vx:rd(-160,160),vy:-rd(120,640),g:-160,drag:1.1,rgb,w8:rd(0,o.t||.2)})};
+// smoke rolling out: painted puffs that swell, then thin away
+const smoke_=(x,y,n,v,o={})=>{for(let i=0;i<n;i++){const a=o.flat?(i%2?0:Math.PI)+rd(-.35,.1)*(i%2?1:-1):Math.random()*TAU,s=v*rd(.3,1),z=(o.s||120)*rd(.6,1.2);P_('smoke',x+rd(-40,40),y-rd(0,60),rd(.35,.85)*(o.l||1),z*.4,z,{vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up||60),drag:3.4,g:-120,ro:Math.random()*TAU,vr:rd(-1.6,1.6),add:0,rgb:o.rgb||DUSK,al:o.al||1,back:o.back,fade:9,pop:1})}};
+// where a body is struck: a flash of light, a hoop, sparks along the blow
+const fxHit=(x,y,k,rgb,dir=1)=>{P_('glow',x,y,.22,190*k,330*k,{rgb,al:.9});P_('flare',x,y,.16,150*k,250*k,{ro:rd(-.3,.3)});P_('shock',x,y,.26,60*k,300*k,{rgb,al:.7,e:.45});sparks_(x,y,Math.round(9*k),2600*k,rgb,{an:dir>0?0:Math.PI,sp:1.1,up:300});if(k>1.3){sparks_(x,y,Math.round(12*k),3400,'255,255,255',{});smoke_(x,y,5,900,{s:110*k,al:.6})}};
+// a long cut of light through a point, with what it tears away
+const fxSlash=(x,y,an,L,rgb,k=1)=>{const c=Math.cos(an),s=Math.sin(an);P_('leaf',x,y,.30*k,L*.2,L*.62,{asp:1,ro:an,e:.25,rgb});P_('leaf',x,y,.22*k,L*.3,L*.6,{asp:1,ro:an,e:.2});P_('streak',x,y,.16*k,L*.1,L*.5,{ro:an,rgb,e:.2,al:.8});P_('glow',x,y,.25,150*k,240*k,{rgb,al:.7});for(let i=0;i<9*k;i++){const u=rd(-.5,.5)*L*.8,v=rd(400,1500)*(i%2?1:-1);P_('streak',x+c*u,y+s*u,rd(.2,.5),rd(4,10),1,{vx:-s*v+c*600,vy:c*v+s*600,g:900,drag:3,run:.03,asp:.5,rgb})}};
+// an explosion: light, hoops, fire, smoke, stones
+const fxBoom=(x,y,k,rgb,o={})=>{P_('glow',x,y,.5,500*k,1500*k,{rgb,al:.95,e:.35});P_('burst',x,y,.13,240*k,560*k,{e:.3,ro:Math.random()*3});P_('burst',x,y,.24,260*k,720*k,{e:.3,ro:Math.random()*3,rgb,al:.7});P_('shock',x,y,.5,120*k,1050*k,{e:.42,rgb});P_('shock',x,y,.38,80*k,640*k,{e:.4,w8:.05});sparks_(x,y,30*k,4600*k,rgb);sparks_(x,y,16*k,3200*k,'255,255,255');
+ // its smoke is blown out in a ring, behind the fighters: it never hides the blow
+ for(let i=0,n=Math.round(8+6*k);i<n;i++){const a=(i+Math.random()*.7)/n*TAU,s=rd(1500,2900)*k;P_('smoke',x+Math.cos(a)*300*k,y+Math.sin(a)*240*k,rd(.35,.65),70*k,rd(130,240)*k,{vx:Math.cos(a)*s,vy:Math.sin(a)*s*.8-80,drag:4.2,g:-120,ro:Math.random()*TAU,vr:rd(-1.6,1.6),add:0,rgb:DUSK,al:.8,back:1,fade:9,pop:1,w8:.05})}
+ embers_(x,y,26*k,rgb,{w:340*k,h:260*k});wave_(x,y,Math.min(1.3,k));jolt_(x,y,1.3*k)};
+// the ground gives: cracks that stay, stones thrown up, a wall of dust running both ways
+const fxGround=(x,k,rgb='255,150,90')=>{P_('crack',x,F0+4,5,200*k,470*k,{add:0,flat:.2,back:1,e:.08,ro:Math.random()*TAU,fade:5});P_('shock',x,F0,.5,160*k,1150*k,{flat:.17,rgb,e:.4,back:1});P_('glow',x,F0,.35,260*k,800*k,{flat:.35,rgb,al:.9,back:1});smoke_(x,F0-20,16*k,2700*k,{flat:1,s:150*k,up:120});smoke_(x,F0-30,6*k,700,{s:190*k,up:420,back:1});
+ for(let i=0;i<13*k;i++){const a=-Math.PI/2+rd(-.75,.75),v=rd(1100,2900)*Math.sqrt(k),z=rd(14,52)*k;P_('rock',x+rd(-200,200)*k,F0-20,rd(.7,1.3),z,z*.8,{vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:5200,vr:rd(-14,14),ro:Math.random()*6,add:0,floor:z*.6,fade:5})}wave_(x,F0-60,.7*k,.4)};
+// strength gathered: lights drawn to a point, a hoop that closes
+const fxCharge=(x,y,n,rgb,t=.5,back)=>{for(let i=0;i<n;i++){const a=Math.random()*TAU,d=rd(420,1100),X0=x+Math.cos(a)*d,Y0=y+Math.sin(a)*d*.8;P_('streak',X0,Y0,rd(.25,t),rd(26,70),4,{x0:X0,y0:Y0,to:[x,y],ro:a,asp:3,rgb:i%4?rgb:'255,255,255',w8:rd(0,t*.6),in:.1,back})}P_('ring',x,y,t,1000,60,{rgb,e:1.6,in:.15,back});P_('glow',x,y,t*1.2,60,420,{rgb,al:.8,in:t*.8,e:1.5,back})};
+// lightning from a point to another
+const fxBolt=(x0,y0,x1,y1,rgb='190,215,255',k=1)=>{const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/330));let px=x0,py=y0;for(let i=1;i<=n;i++){const u=i/n,x=lerp(x0,x1,u)+(i<n?rd(-90,90):0),y=lerp(y0,y1,u)+(i<n?rd(-90,90):0),L=Math.hypot(x-px,y-py);P_('bolt',(x+px)/2,(y+py)/2,rd(.1,.22),L*.52,L*.52,{asp:1,ro:Math.atan2(y-py,x-px),rgb,al:k});P_('glow',x,y,.18,120*k,60,{rgb,al:.7});px=x;py=y}};
+// flames that climb along a body, as long as it is charged
+const fxAura=(p,dt,rgb,k=1)=>{auraN+=dt*70*k;while(auraN>1){auraN--;const w=300*p.c.size,x=p.x+rd(-w,w),y=F0+p.y-Math.pow(Math.random(),1.5)*900*p.c.size;P_('flame',x,y,rd(.25,.55),rd(60,120)*k,20,{vy:-rd(700,1700),vx:(p.x-x)*.9,rgb,al:.55,ro:rd(-.2,.2),back:Math.random()<.65});if(Math.random()<.3)P_('dot',x,y,rd(.4,.9),rd(5,11),1,{vy:-rd(600,1500),vx:rd(-200,200),rgb})}};
+const petals_=(x,y,n,v,o={})=>{for(let i=0;i<n;i++){const a=o.an===undefined?Math.random()*TAU:o.an+rd(-1,1)*(o.sp||.5),s=v*rd(.2,1);P_('petal',x,y,rd(.5,1.3)*(o.l||1),rd(16,36)*(o.s||1),rd(14,26)*(o.s||1),{vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up||0),g:o.g===undefined?300:o.g,drag:o.drag||2.2,ro:Math.random()*TAU,vr:rd(-9,9),add:0,asp:rd(.6,1),fade:3})}};
+
+// ── A fighter's body: a cut-out puppet of some forty pieces, drawn in one call ──
+// Each fighter is drawn from one or more sides (../../anime/<fighter>-<side>.js), cut into pieces. Nothing is ever stretched:
+// - a rigid piece (an arm's half, a shin, a hand, the chest...) turns with ONE bone, round its joint (pose.js);
+// - a piece of cloth, of hair, a cord is a chain of two to four links hung from a bone: each link turns, with
+//   its own weight and swing, and keeps its length;
+// - faces, hands and feet are changed for another drawing of them (RIG.swaps), as cartoons do.
+// RIGS (made by ../../anime/bodies.mjs) says, for each side of each fighter, the joints, the pieces, the chains and the order of drawing.
+// the pictures of the sheets, for what is drawn on the flat canvas too
+const IMGS={};
 const potTex=c=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);for(const [k,v] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameteri(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,2);return x};
-// what never changes for a fighter: mesh, weights, picture. o: {places, image, meta, blade:{x,y,w,h}, hat, mane, saya, weapon(ctx,x,y,w,h)}
-const makeLook=o=>{const W=1024,H=2048,c=mk(W,H),g=c.getContext('2d'),pos=[],uv=[],idx=[],inf=[],start=[0],nw=[],hw=[],hk=[],ranges=[];
- g.drawImage(o.image,0,0);const WR=[4,1872,1016,164];g.clearRect(0,1860,W,188);o.weapon(g,...WR);
- for(const L of LAYERS){let n=L.n;if((n==='hatU'||n==='hatF')&&!o.hat||n==='saya'&&!o.saya||n==='hilt'&&(o.noHilt||!L.when&&!o.saya))continue;
-  let r,b,f=L.w;if(n==='blade'){r=WR;b=[o.blade.x,o.blade.y,o.blade.w,o.blade.h]}else{const m=o.meta[n];r=o.places[n==='pony'&&o.mane?'mane':n];b=n==='pony'&&o.mane?[m[0]-10,m[1]-34,r[2],r[3]]:m}
-  if(o.hat>1&&(n==='hatU'||n==='hatF')){const k=o.hat,cx=488,cy=150;b=[cx+(b[0]-cx)*k,cy+(b[1]-cy)*k,b[2]*k,b[3]*k]}
-  const [mx,my]=L.m,i0=pos.length/2,v0=idx.length;
-  for(let j=0;j<=my;j++)for(let i=0;i<=mx;i++){const x=b[0]+b[2]*i/mx,y=b[1]+b[3]*j/my;pos.push(x,y);uv.push((r[0]+r[2]*i/mx)/W,(r[1]+r[3]*j/my)/H);
-   const w=f(x,y);for(const k in w)if(w[k]>.002)inf.push(BI[k]*6,w[k]*x,w[k]*y,w[k]);start.push(inf.length);
-   if(L.net){const s=sm01(610,780,y);for(const [q,k] of netW(x,y))nw.push(q*2,k*s)}else for(let q=0;q<16;q++)nw.push(0,0);
-   hk.push(L.hem?HK.indexOf(L.hem[0])*2:-1);hw.push(L.hem?L.hem[1](x,y,b):0)}
-  for(let j=0;j<my;j++)for(let i=0;i<mx;i++){const a=i0+j*(mx+1)+i;idx.push(a,a+1,a+mx+1,a+1,a+mx+2,a+mx+1)}
-  ranges.push({n,when:L.when,net:L.net,v:[i0,pos.length/2],i:[v0,idx.length]})}
+// ── what never changes for a side of a fighter: his pieces, their bones, the order, the picture ──
+// R: its rig; D: {size, places} of its sheet (places: x, y, w, h in the sheet, then in the drawing); blade: the weapon's place from the hand
+const makeLook=(R,D,blade,image)=>{const alt={},pos=[],uv=[],car=[],at={},idx=[],lists={},chains=[],ci={};
+ for(const n in R.chains){const c=R.chains[n],p=c.pts,m=p.length-1,rest=[],len=[];for(let i=0;i<m;i++){const x=p[i+1][0]-p[i][0],y=p[i+1][1]-p[i][1];rest.push(Math.atan2(y,x));len.push(Math.hypot(x,y))}
+  const k=c.k===undefined?.4:c.k,K=c.legs===undefined?lerp(42,360,k*k):lerp(240,420,k);
+  ci[n]=chains.length;chains.push({n,on:BI[c.on]*6,p,rest,len,m,legs:c.legs,k,K,C:2*(c.legs===undefined?.30:.46)*Math.sqrt(K),lim:c.legs===undefined?lerp(1.5,.5,k):.5,ph:chains.length*1.7,
+   // where a point of the cloth is: near a joint it turns between its two links (a piece that names its `link` is stiff)
+   spot(x,y){let j=0,w=1,best=1e9;for(let i=1;i<m;i++){const tx=Math.cos(rest[i-1])+Math.cos(rest[i]),ty=Math.sin(rest[i-1])+Math.sin(rest[i]),u=((x-p[i][0])*tx+(y-p[i][1])*ty)/Math.hypot(tx,ty),z=.42*Math.min(len[i-1],len[i]);if(Math.abs(u)<best){best=Math.abs(u);j=i;w=sm01(-z,z,u)}}return[j,w,x-p[j][0],y-p[j][1]]}})}
+ for(const g in R.swaps||{})for(const k in R.swaps[g])alt[R.swaps[g][k]]=g;
+ for(const n in D.places){const P=R.pieces[n]||(n==='blade'?{b:'BLADE'}:null);if(!P)continue;const r=D.places[n],c=P.chain!==undefined?chains[ci[P.chain]]:null,b=n==='blade'?blade:r.slice(4),mx=c?Math.max(2,Math.min(12,Math.round(b[2]/42))):1,my=c?Math.max(2,Math.min(18,Math.round(b[3]/36))):1,i0=pos.length/2;
+  for(let j=0;j<=my;j++)for(let i=0;i<=mx;i++){const x=b[0]+b[2]*i/mx,y=b[1]+b[3]*j/my;pos.push(x,y);uv.push((r[0]+r[2]*i/mx)/D.size[0],(r[1]+r[3]*j/my)/D.size[1]);if(c&&P.link!==undefined){const o=c.p[P.link];car.push(P.link,1,x-o[0],y-o[1])}else if(c)car.push(...c.spot(x,y));else car.push(0,0,x,y)}
+  at[n]={n,g:alt[n]||'',c:c?ci[P.chain]:-1,b:c?0:BI[P.b]*6,v:[i0,pos.length/2],m:[mx,my]}}
+ // the orders of drawing: an arm before or behind the body, a sword out or in its scabbard...
+ for(const k in R.order){const from=idx.length,parts=R.order[k].filter(n=>at[n]).map(n=>at[n]);for(const p of parts){const [mx,my]=p.m;for(let j=0;j<my;j++)for(let i=0;i<mx;i++){const a=p.v[0]+j*(mx+1)+i;idx.push(a,a+1,a+mx+1,a+1,a+mx+2,a+mx+1)}}lists[k]={from,n:idx.length-from,parts}}
  const ub=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ub);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);
- return{tex:potTex(c),ub,ib,count:idx.length,nv:pos.length/2,inf:new Float32Array(inf),start:new Uint32Array(start),nw:new Float32Array(nw),hk:new Int8Array(hk),hw:new Float32Array(hw),ranges,mane:!!o.mane}};
-// one fighter's moving part: his bones, cloth and points
-const makeBody=look=>({look,B:new Float32Array(BONES.length*6),np:new Float32Array(NN*2),nv:new Float32Array(NN*2),nt:new Float32Array(NN*2),no:new Float32Array(NN*2),nf:new Float32Array(NN*2),hp:new Float32Array(8),hv:new Float32Array(8),ho:new Float32Array(8),on:false,rx:0,ry:0,out:new Float32Array(look.nv*2),vb:gl.createBuffer(),flip:[1,0,0,0,1,0]});
-const setBones=(o,b)=>{const B=o.B,p=(n,m)=>B.set(m,BI[n]*6);p('ROOT',b.ROOT);p('TOR',b.TOR);p('HEAD',b.HEAD);p('HAT',b.HAT);p('FAR',b.FAR);p('SAYA',b.SAYA);p('SW',b.SW);p('BLADE',b.blade);
- p('LU',b.L.U);p('LL',b.L.L);p('LF',b.L.F);p('RU',b.R.U);p('RL',b.R.L);p('RF',b.R.F);p('NU',b.N.U);p('NL',b.N.L);p('SU',b.S.U);p('SL',b.S.L);o.flip=b.FLIP;o.vis=b.q.vis>.5;o.arm=b.q.arm>.02};
-// cloth and hair on springs. dx, dy: how far he moved since the last time (the cloth stays behind)
-const simBody=(o,b,t,dt,wind,dx,dy=0)=>{const B=o.B,T=o.nt,P=o.np,V=o.nv,F=o.nf,hp=o.hp,hv=o.hv;
- for(let i=0;i<NN;i++){let x=0,y=0;for(const [m,wx,wy,w] of netL[i]){x+=B[m]*wx+B[m+1]*wy+B[m+2]*w;y+=B[m+3]*wx+B[m+4]*wy+B[m+5]*w}T[2*i]=x;T[2*i+1]=y}
- const ht=o.ht||(o.ht=new Float32Array(8));HK.forEach((k,i)=>{const h=HEMS[k],m=BI[h[0]]*6;ht[2*i]=B[m]*h[1]+B[m+1]*h[2]+B[m+2];ht[2*i+1]=B[m+3]*h[1]+B[m+4]*h[2]+B[m+5]});
- const rx=B[0]*555+B[1]*900+B[2],ry=B[3]*555+B[4]*900+B[5];
- if(!o.on){o.on=true;P.set(T);V.fill(0);hp.set(ht);hv.fill(0)}else{const cx=(rx-o.rx)*.8+Math.max(-160,Math.min(160,dx))*.22,cy=(ry-o.ry)*.8-Math.max(-130,Math.min(130,dy))*.34;for(let i=0;i<NN;i++){P[2*i]+=cx;P[2*i+1]+=cy}for(let i=0;i<4;i++){hp[2*i]+=cx;hp[2*i+1]+=cy}}
- o.rx=rx;o.ry=ry;
- for(let i=0;i<NN;i++){const q=net[i],ph=t*3.3-q.x*.010-q.y*.0065,W=wind*q.w*q.k;F[2*i]=W*(9*Math.sin(ph)+5*Math.sin(ph*.57+2)+5);F[2*i+1]=W*(13*Math.sin(ph*1.05+.9)+6*Math.sin(ph*1.7)-3)}
- const n=Math.max(1,Math.ceil(dt/.0085)),h=dt/n;
- for(let s=0;s<n;s++){for(let i=0;i<NN;i++){const q=net[i],k=q.k,c=.72*Math.sqrt(k);for(let a=2*i;a<2*i+2;a++){V[a]+=h*((T[a]-P[a])*k-V[a]*c+F[a]);P[a]+=h*V[a];const d=P[a]-T[a];if(d>q.l||d<-q.l){P[a]=T[a]+(d>0?q.l:-q.l);V[a]*=.5}}}
-  for(let i=0;i<4;i++){const e=HEMS[HK[i]],mane=i===3&&o.look.mane,k=mane?62:e[3],c=.6*Math.sqrt(k),ph=t*3.1+HK[i].charCodeAt(0),W=wind*k*(i===3?1.5:1),lim=mane?190:e[4];for(let a=0;a<2;a++){const j=2*i+a;hv[j]+=h*((ht[j]-hp[j])*k-hv[j]*c+W*(a?6*Math.cos(ph*1.1):5*Math.sin(ph)+4));hp[j]+=h*hv[j];const d=hp[j]-ht[j];if(d>lim||d<-lim){hp[j]=ht[j]+(d>0?lim:-lim);hv[j]*=.5}}}}
- for(let i=0;i<NN*2;i++)o.no[i]=P[i]-T[i];for(let i=0;i<8;i++)o.ho[i]=hp[i]-ht[i]};
-// every point of the body where the bones and the springs put it
-const skinBody=o=>{const L=o.look,B=o.B,I=L.inf,S_=L.start,O=o.out,N=o.no,Hh=o.ho,W=L.nw;
- for(const r of L.ranges){const [a,z]=r.v;if(r.n==='blade'&&!o.vis||r.when===1&&!o.arm||r.when===0&&o.arm){O.fill(0,2*a,2*z);continue}
-  for(let v=a;v<z;v++){let x=0,y=0;for(let i=S_[v];i<S_[v+1];i+=4){const m=I[i],wx=I[i+1],wy=I[i+2],w=I[i+3];x+=B[m]*wx+B[m+1]*wy+B[m+2]*w;y+=B[m+3]*wx+B[m+4]*wy+B[m+5]*w}
-   if(r.net)for(let i=v*32;i<v*32+32;i+=2){const q=W[i],k=W[i+1];x+=N[q]*k;y+=N[q+1]*k}else if(L.hk[v]>=0){x+=Hh[L.hk[v]]*L.hw[v];y+=Hh[L.hk[v]+1]*L.hw[v]}
-   O[2*v]=x;O[2*v+1]=y}}};
-let bodyOn=false;
-const drawBody=(o,M_,pts,al,tint)=>{const m=mul(CLIP,mul(M_,o.flip)),L=o.look;gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.N,nT);gl.uniform1i(U2.T,0);gl.uniform1f(U2.al,al);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.tex);
- gl.bindBuffer(gl.ARRAY_BUFFER,o.vb);gl.bufferData(gl.ARRAY_BUFFER,pts,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,L.ub);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,L.ib);gl.drawElements(gl.TRIANGLES,L.count,gl.UNSIGNED_SHORT,0);
+ return{R,D,fk:skel(R),swaps:R.swaps||{},chains,tex:potTex(image),ub,ib,nv:pos.length/2,car:new Float32Array(car),lists,pool:[]}};
+const freeLook=L=>{gl.deleteTexture(L.tex);gl.deleteBuffer(L.ub);gl.deleteBuffer(L.ib)};
+// ── one fighter's moving part: his bones, his cloth, his points ──
+// sides: his looks by side; the first one that has come stands in for those still on their way
+const makeBody=sides=>({sides,side:'',look:null,dir:1,was:1,B:new Float32Array(BONES.length*6),ch:{},on:false,outs:{},out:null,vb:gl.createBuffer(),flip:[1,0,0,0,1,0]});
+// the side to show: the one of his move, or, while he turns, his front then his back
+const face=(o,side,flip)=>{if(flip!==o.was)o.dir=flip<o.was?1:-1;o.was=flip;let s=Math.abs(flip)<.5?(o.dir>0?'front':'back'):side;if(!o.sides[s])s=o.sides[side]?side:Object.keys(o.sides)[0];
+ if(s!==o.side){o.side=s;o.look=o.sides[s];o.out=o.outs[s]&&o.outs[s].length===o.look.nv*2?o.outs[s]:o.outs[s]=new Float32Array(o.look.nv*2);o.moved=o.on}return o.look};
+// the drawings chosen: the pose says so, or the hand that holds, the foot that leaves the ground say it for it
+const setBones=(o,b,F)=>{for(let i=0;i<BONES.length;i++)o.B.set(b[BONES[i]],i*6);const q=b.q,L=o.look,W=L.swaps,armed=!!F.weapon&&q.vis>.5,K=o.pick=o.pick||{},held=armed&&(!W.prop||!!q.prop),put=(g,k)=>{const w=W[g];if(w)K[g]=w[k]||w[Object.keys(w)[0]]};
+ o.flip=b.FLIP;o.vis=q.vis>.5;put('face',q.f);put('handS',q.S||(held||q.Sk>.5?'grip':'fist'));put('handN',q.N||(q.Nk>.5?'grip':'rest'));
+ for(const k of['L','R'])put('foot'+k,q[k+'k']<.5&&q[k+'r']<-24&&q[k+'y']<40?'toe':'flat');
+ // what he holds, and the key in his back, that turns
+ if(W.prop)K.prop=W.prop[q.prop]||'';if(W.wind)put('wind',q.wind||'abcb'[Math.floor(clk*5)&3]);
+ o.order=L.lists[q.o]?q.o:L.lists.drawn?(o.vis?'drawn':'sheathed'):Object.keys(L.lists)[0]};
+// The cloth: every link is a pendulum drawn back to where its bone wants it. dx, dy: how far he moved
+// since the last time (the air holds the cloth back); ground: the height of the ground in his drawing.
+// e: how far a link is from its place, kept from one side to the next by the chain's name
+const simBody=(o,b,t,dt,wind,dx,dy=0,ground=1480)=>{const B=o.B,still=dt<.002,r=n=>Math.atan2(B[BI[n]*6+3],B[BI[n]*6]),L1=r('L1'),R1=r('R1'),L2=r('L2'),R2=r('R2'),n=still?0:Math.max(1,Math.ceil(dt/.009)),h=n?dt/n:0;
+ for(const c of o.look.chains){let s=o.ch[c.n];const m=c.on,X=B[m]*c.p[0][0]+B[m+1]*c.p[0][1]+B[m+2],Y=B[m+3]*c.p[0][0]+B[m+4]*c.p[0][1]+B[m+5];if(!s||s.a.length!==c.m)s=o.ch[c.n]={a:new Float64Array(c.m),w:new Float64Array(c.m),T:new Float64Array(c.m),x:[],y:[],vx:0,vy:0,on:false};
+  // where its bones want each link: a pleat follows the thigh, then the shin; the rest hangs from its bone
+  const on=Math.atan2(B[m+3],B[m]);let up=0;for(let i=0;i<c.m;i++){let d;if(c.legs===undefined)d=on*(.3+.7*c.k);else{const th=lerp(L1,R1,c.legs),sh=lerp(L2,R2,c.legs);d=i?.35*up+.65*sh:th}up=i?up:d;const T=c.rest[i]+d;if(!s.on||o.moved)s.a[i]=T+(s.on?wrap(s.a[i]-s.T[i]):0);else s.a[i]=T+wrap(s.a[i]-T);s.T[i]=T}
+  if(!s.on){s.on=true;s.vx=s.vy=0}else if(n&&!o.moved){const lim=v=>Math.max(-3200,Math.min(3200,v)),vx=lim((X-s.x0+dx)/dt),vy=lim((Y-s.y0+dy)/dt),ax=Math.max(-900,Math.min(900,vx-s.vx)),ay=Math.max(-900,Math.min(900,vy-s.vy));s.vx=vx;s.vy=vy;
+   const air=(c.legs===undefined?7:5)*(1.15-.6*c.k);
+   for(let i=0;i<c.m;i++){const nx=-Math.sin(s.a[i]),ny=Math.cos(s.a[i]);s.w[i]-=(ax*nx+ay*ny)/c.len[i]*.42}
+   for(let j=0;j<n;j++)for(let i=0;i<c.m;i++){const nx=-Math.sin(s.a[i]),ny=Math.cos(s.a[i]),ph=t*2.9-i*.9-c.ph,blow=wind*(1.1-.8*c.k)*(c.legs===undefined?1:.35);
+    // what the link above does is handed down, a little later: the cloth waves
+    const want=s.T[i]+(i?.7*(s.a[i-1]-s.T[i-1]):0),push=-(vx*nx+vy*ny)*air/c.len[i]+blow*(4.2*Math.sin(ph)+2.4*Math.sin(ph*.57+1.3)+2);
+    s.w[i]+=h*((want-s.a[i])*c.K-s.w[i]*c.C+push);s.a[i]+=h*s.w[i];const e=s.a[i]-s.T[i];if(e>c.lim||e<-c.lim){s.a[i]=s.T[i]+(e>0?c.lim:-c.lim);s.w[i]*=.4}}}
+  s.x0=X;s.y0=Y;
+  // the joints; on the ground, the cloth lies down
+  let x=X,y=Y;for(let i=0;i<c.m;i++){s.x[i]=x;s.y[i]=y;let a=s.a[i];const l=c.len[i],lo=ground-8;if(y+l*Math.sin(a)>lo){const v=Math.asin(cl((lo-y)/l,-1,1)),side=Math.cos(a)>=0;a=side?v:Math.PI-v;s.a[i]=s.T[i]+wrap(a-s.T[i]);s.w[i]*=.6}x+=l*Math.cos(a);y+=l*Math.sin(a)}}
+ o.moved=false;o.on=true};
+// every point of the body where the bones and the cloth put it
+const skinBody=o=>{const L=o.look,B=o.B,O=o.out,V=L.car;
+ for(const r of L.lists[o.order].parts){const [a,z]=r.v;if(r.n==='blade'&&!o.vis||r.g&&o.pick[r.g]!==r.n){O.fill(0,2*a,2*z);continue}
+  if(r.c<0){const m=r.b,m0=B[m],m1=B[m+1],m2=B[m+2],m3=B[m+3],m4=B[m+4],m5=B[m+5];for(let v=a;v<z;v++){const x=V[4*v+2],y=V[4*v+3];O[2*v]=m0*x+m1*y+m2;O[2*v+1]=m3*x+m4*y+m5}continue}
+  const c=L.chains[r.c],s=o.ch[c.n];
+  for(let v=a;v<z;v++){const j=V[4*v],w=V[4*v+1],x=V[4*v+2],y=V[4*v+3],d1=s.a[j]-c.rest[j],d0=j?s.a[j-1]-c.rest[j-1]:d1,q=d0+wrap(d1-d0)*w,C=Math.cos(q),S=Math.sin(q);O[2*v]=s.x[j]+C*x-S*y;O[2*v+1]=s.y[j]+S*x+C*y}}};
+// a body as it is now, or as it was a moment ago (his ghosts): {look, order, flip, pts}
+const drawBody=(s,M_,al,tint)=>{const m=mul(CLIP,mul(M_,s.flip)),L=s.look,l=L.lists[s.order];gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.N,0);gl.uniform1i(U2.T,0);gl.uniform1f(U2.al,al);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.tex);
+ gl.bindBuffer(gl.ARRAY_BUFFER,s.vb);gl.bufferData(gl.ARRAY_BUFFER,s.pts||s.out,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,L.ub);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,L.ib);gl.drawElements(gl.TRIANGLES,l.n,gl.UNSIGNED_SHORT,l.from*2);
  gl.disableVertexAttribArray(1);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)};
-// ── the weapons, in the bottom strip of the picture (x0,y0,w,h) ──
-const steel=(g,len,h,curve)=>{const top=x=>h*.52-Math.sin(x/len*1.5)*h*.36*curve,sh=()=>{g.beginPath();g.moveTo(0,top(0)-h*.10);for(let x=0;x<=len*.96;x+=len/60)g.lineTo(x,top(x)-h*.12+x/len*h*.03);g.lineTo(len,top(len)+h*.03);for(let x=len*.955;x>=0;x-=len/60)g.lineTo(x,top(x)+h*.13-x/len*h*.02);g.closePath()};
- sh();const G=g.createLinearGradient(0,h*.1,0,h*.72);G.addColorStop(0,'#59627f');G.addColorStop(.45,'#a9b4cc');G.addColorStop(1,'#eef3fb');g.fillStyle=G;g.fill();g.save();g.clip();g.strokeStyle='#fbfdff';g.lineWidth=h*.1;g.beginPath();for(let x=0;x<=len;x+=len/110)g.lineTo(x,top(x)+h*.105+Math.sin(x*.12)*h*.014+Math.sin(x*.05)*h*.016);g.stroke();g.strokeStyle='rgba(50,56,88,.8)';g.lineWidth=h*.022;g.beginPath();for(let x=0;x<=len;x+=len/60)g.lineTo(x,top(x)-h*.03);g.stroke();g.restore();sh();g.strokeStyle='rgba(28,24,48,.8)';g.lineWidth=h*.03;g.stroke()};
-const WEAPONS={
- katana:{blade:{x:0,y:-29,w:452,h:64},tip:[430,-12],near:[150,2],draw(g,x,y,w,h){g.save();g.translate(x,y+h*.18);steel(g,w,h*.62,1);g.fillStyle='#b98548';g.fillRect(-1,h*.2,w*.03,h*.26);g.restore()}},
- // a great blade, the edge red as if heated
- nodachi:{blade:{x:0,y:-46,w:690,h:98},tip:[672,-20],near:[220,2],draw(g,x,y,w,h){g.save();g.translate(x,y+h*.14);steel(g,w,h*.7,1);g.globalCompositeOperation='source-atop';const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,'rgba(120,10,20,.1)');G.addColorStop(1,'rgba(255,60,40,.42)');g.fillStyle=G;g.fillRect(0,0,w,h*.7);g.globalCompositeOperation='source-over';g.fillStyle='#d8a24c';g.fillRect(-1,h*.2,w*.022,h*.32);g.restore()}},
- // the shaft: the scabbard's own lacquer and flowers, stretched; the blade at its end
- naginata:{blade:{x:-470,y:-41,w:1180,h:84},tip:[700,-26],near:[400,0],draw(g,x,y,w,h){const a=w*.70,c=g.createLinearGradient(0,y+h*.42,0,y+h*.60);c.addColorStop(0,'#5d3a5c');c.addColorStop(.35,'#c98aa8');c.addColorStop(.6,'#6a2c4e');c.addColorStop(1,'#1c0a1a');g.fillStyle=c;g.fillRect(x,y+h*.42,a,h*.18);for(const q of[0,.06,.36,.42,.62,.94]){g.fillStyle='#e8bf6a';g.fillRect(x+a*q,y+h*.40,a*.014,h*.22)}g.fillStyle='rgba(20,6,18,.55)';for(let q=.12;q<.34;q+=.02)g.fillRect(x+a*q,y+h*.42,a*.006,h*.18);
-  g.save();g.translate(x+a,y+h*.06);steel(g,w-a,h*.86,1.05);g.restore();g.fillStyle='#d8a24c';g.fillRect(x+a-w*.012,y+h*.34,w*.022,h*.34)}}};
 
-// ── The four fighters: stance, blows, special moves ──
-// Times are in frames (1/60 s): st before the blow, ac while it can touch, rc to come back.
-// A pose only names what changes (see REST in sam.js); a move goes `from` a wind-up `to` the end of the
-// blow. The reach is not written: it is measured on the pose, so what touches is what is seen.
-const PK=Object.keys(REST);
-const compile=(base,k,len)=>{const T={};for(const p of PK)T[p]=[[0,EZ.l,base[p]]];for(const [t,e,o] of k)for(const p in o)if(T[p])T[p].push([t,EZ[e],o[p]]);return{T,len}};
-const evalAnim=(a,s,q)=>{for(const p of PK){const K=a.T[p];let i=K.length-1;while(i>0&&K[i-1][0]>s)i--;if(s>=K[i][0]||!i)q[p]=K[i][2];else{const A=K[i-1],B=K[i];q[p]=A[2]+(B[2]-A[2])*B[1](Math.min(1,Math.max(0,(s-A[0])/(B[0]-A[0]||1))))}}return q};
-const feet=(S,r)=>({rx:r,Lx:S.Lx+r*1.12-(r<-40?30:0),Rx:S.Rx+r*.8});
-// a blow: wind-up, a breath held, the cut, the follow-through, back on guard
-const blow=(S,base,o)=>{const {st,ac,rc}=o,len=st+ac+rc,A={vis:1,arm:1,...o.a},B={...feet(S,o.r||0),...o.b},w=o.w||.62;
- const k=[[Math.max(1,st*w),'o',A],[st-.6,'l',A],[st+ac*.62,'x',B],...(o.k||[])];
- if(!o.k)k.push([st+ac+rc*.30,'o',{...B,sw:B.sw+Math.sign(B.sw-A.sw||1)*.14,tA:(B.tA||0)-.015}]);
- k.push([len-3,'s',{...base,rx:B.rx,Lx:base.Lx+B.rx,Rx:base.Rx+B.rx,vis:1}],[len,'l',{vis:base.vis}]);
- return{...o,len,anim:compile(base,k,len)}};
-const UP={hx:170,hy:110,sy:285,sw:4.9,tA:.10,ry:42},UPB={hx:215,hy:50,sy:280,sw:5.3,tA:.15,ry:34},LOWB={hx:215,hy:650,sw:1.85,tA:-.10,ry:98},SIDE={hx:330,hy:600,sx:520,sw:1.15,tA:-.14,ry:112},BACK={hx:270,hy:420,sx:520,sw:3.16,tA:.07,ry:78};
-const DOWN={hx:20,hy:620,sy:330,sw:2.2,tA:-.18,ry:96,rA:-.15},RISE={hx:20,hy:240,sw:4.3,tA:.05,ry:48,rA:.25},THR={hx:-70,hy:385,sx:400,sw:3.16,tA:-.15,ry:98,rA:.5},FLAT={hx:-20,hy:360,sx:410,sw:3.9,tA:-.07,ry:92,rA:.42};
-const crouch=S=>({...S,ry:S.ry+185,Lx:S.Lx-70,Rx:S.Rx+120,tA:S.tA-.08,hA:.05});
-const AIRF={Lx:-70,Ly:-190,Lr:.4,Rx:60,Ry:-130,Rr:.6};
-// blows every sword shares; `t` slows them, `d` their damage
-const normals=(S,C,{t=0,d=1,P={}})=>{const N=(o,b=S)=>blow(S,b,{...o,st:o.st+Math.round(t*o.st/8),rc:o.rc+Math.round(t*o.rc/14),dmg:Math.round(o.dmg*d),...(P[o.id]||{})}),a=k=>P[k]&&P[k].a,b=k=>P[k]&&P[k].b;
- return{
- L:N({id:'L',rank:1,st:5,ac:3,rc:9,r:-70,dmg:34,hs:15,bs:11,a:{hx:160,hy:230,sw:4.5,tA:.05,ry:50},b:{hx:-5,hy:440,sw:2.95,tA:-.09,ry:78,rA:.1}}),
- M:N({id:'M',rank:2,st:8,ac:3,rc:15,r:-170,dmg:62,hs:20,bs:14,a:UP,b:DOWN}),
- H:N({id:'H',rank:3,st:13,ac:4,rc:21,r:-290,dmg:104,hs:25,bs:17,push:900,big:1,a:SIDE,b:FLAT}),
- K:N({id:'K',rank:2,kick:1,st:7,ac:4,rc:14,r:-90,dmg:52,hs:19,bs:13,push:900,a:{Rx:20,Ry:-190,Rr:.2,tA:.05,ry:30},b:{Lx:S.Lx-40,Rx:-600,Ry:-560,Rr:1.0,tA:.17,ry:22,rA:-.5}}),
- cL:N({id:'cL',rank:1,low:1,st:5,ac:3,rc:9,r:-50,dmg:30,hs:14,bs:10,a:{hx:250,hy:480,sw:2.95},b:{hx:-20,hy:500,sw:2.9,tA:-.2,ry:C.ry}},C),
- cM:N({id:'cM',rank:2,low:1,st:8,ac:4,rc:15,r:-120,dmg:56,hs:20,bs:13,a:{hx:330,hy:520,sx:500,sw:1.2,ry:C.ry+10},b:{hx:0,hy:520,sw:3.05,tA:-.22,ry:C.ry,rA:.35}},C),
- cH:N({id:'cH',rank:3,up:1,st:9,ac:5,rc:25,r:-110,dmg:92,hs:26,bs:16,launch:-2150,big:1,a:{...LOWB,ry:C.ry+20},b:{hx:70,hy:110,sy:285,sw:4.75,ry:6,tA:.12,rA:.5}},C),
- cK:N({id:'cK',rank:2,kick:1,low:1,kd:1,st:8,ac:4,rc:20,r:-40,dmg:54,hs:20,bs:12,a:{Rx:170,Ry:-40,ry:C.ry+20},b:{Lx:S.Lx+30,Rx:-600,Ry:-26,Rr:.25,tA:.14,ry:C.ry+24,rA:-.6}},C),
- fH:N({id:'fH',rank:3,over:1,st:21,ac:4,rc:19,r:-240,dmg:88,hs:24,bs:15,big:1,w:.5,a:UPB,b:{...DOWN,hy:660,sw:2.05,ry:120}}),
- jL:N({id:'jL',rank:1,air:1,st:5,ac:6,rc:8,dmg:32,hs:17,bs:11,a:{...AIRF,hx:200,hy:240,sw:4.4},b:{...AIRF,rx:0,hx:0,hy:520,sw:2.75}}),
- jM:N({id:'jM',rank:2,air:1,st:7,ac:6,rc:12,dmg:56,hs:20,bs:13,a:{...AIRF,...UP,ry:0},b:{...AIRF,rx:0,...DOWN,ry:0}}),
- jH:N({id:'jH',rank:3,air:1,st:10,ac:7,rc:14,dmg:84,hs:24,bs:16,spike:1,big:1,a:{...AIRF,...UPB,ry:-10},b:{...AIRF,rx:0,hx:20,hy:700,sy:345,sw:1.75,tA:-.3,ry:10}}),
- jK:N({id:'jK',rank:2,air:1,kick:1,st:5,ac:10,rc:8,dmg:50,hs:19,bs:12,a:{Lx:0,Ly:-240,Rx:120,Ry:-300,Rr:.4,tA:.05,ry:0},b:{Lx:-330,Ly:-330,Lr:.7,Rx:200,Ry:-380,Rr:-.4,tA:.12,rx:0,ry:0}})}};
-// ── reactions and postures, from the fighter's own stance ──
-const GUARD={hx:115,hy:430,sx:430,sw:4.85,tA:.03,ry:72,Lx:-90,Rx:85,vis:1};
-const TUCK={fo:1,ry:-10,sq:-.05,tA:-.26,hA:-.1,Lx:-90,Ly:-300,Lr:.3,Rx:20,Ry:-260,Rr:.5,rA:.5},DROP={fo:0,ry:-20,sq:.03,tA:.02,Lx:-85,Ly:-70,Lr:.22,Rx:55,Ry:10,Rr:.5},GLIDE={ry:-10,tA:-.06,Lx:-60,Ly:-60,Lr:.6,Rx:70,Ry:-120,Rr:.9,rA:1},RUN={ry:112,tA:-.30,hA:.14,Lx:0,Rx:0,hx:185,hy:500,sx:440,sw:5.0,rA:.75,sA:-.12,vis:1};
-const postures=(S,C)=>{const c=(k,l,b=S)=>compile(b,k,l),back=(t,b=S)=>[t,'s',{...b,rx:0}];const LIE={rot:1.46,fo:1,ry:560,Lx:-20,Rx:60,Ly:-30,Ry:-60,Lr:-.3,hx:330,hy:560,sw:2.4,tA:.05,hA:.1,rA:-.4};return{
- stand:c([],1),crouch:c([],1,C),
- pre:c([[3.4,'o',{ry:S.ry+165,tA:-.20,hA:.08,Lx:S.Lx-10,Rx:S.Rx+10,rA:.45,sq:-.03}]],4),
- // jumps: the push, the knees drawn up at the top, the feet reaching for the ground. Forward and
- // backward, each his own way: see G in the fighters
- up:c([[4,'o',{ry:-40,sq:.05,tA:-.04,Lx:20,Ly:40,Lr:.7,Rx:70,Ry:70,Rr:.9,rA:-.35}],[15,'s',{...AIRF,Lx:-110,Ly:-250,Rx:50,Ry:-190,ry:10,sq:-.03,tA:-.10,rA:.3}],[30,'s',{Lx:-90,Ly:-220,Rx:40,Ry:-150,tA:-.02,rA:.6}],[46,'s',{...DROP,rA:.8}]],60),
- drop:c([[9,'s',{...DROP,rA:.7}]],40),
- flipF:c([[4,'o',{ry:-40,sq:.05,tA:-.12,Lx:10,Ly:40,Lr:.6,Rx:90,Ry:60,Rr:.9}],[11,'s',TUCK],[17,'l',{...TUCK,rot:-1.1}],[37,'l',{...TUCK,rot:-5.5}],[47,'o',{...DROP,rot:-6.2832,rA:.7}]],60),
- flipB:c([[4,'o',{ry:-40,sq:.06,tA:.16,Lx:-60,Ly:40,Lr:.4,Rx:20,Ry:60,Rr:.7}],[11,'s',{...TUCK,tA:.10}],[17,'l',{...TUCK,tA:.10,rot:1.1}],[37,'l',{...TUCK,tA:.05,rot:5.5}],[47,'o',{...DROP,rot:6.2832,rA:.7}]],60),
- // he turns on himself, upright, his sleeves out
- spinF:c([[4,'o',{ry:-40,sq:.06,tA:-.12,Lx:0,Ly:40,Rx:80,Ry:70,Rr:.9}],[14,'s',{...GLIDE}],[18,'l',{flip:0}],[21,'l',{flip:-1}],[24,'l',{flip:0}],[27,'l',{flip:1}],[31,'l',{flip:0}],[34,'l',{flip:-1}],[37,'l',{flip:0}],[41,'o',{flip:1}],[49,'s',{...DROP,rA:.6}]],60),
- // the heavy one: no figure, all his weight, the great blade high
- leap:c([[5,'o',{ry:-30,sq:.05,tA:-.16,Lx:-30,Ly:30,Rx:120,Ry:40,Rr:.8,hx:300,hy:240}],[20,'s',{Lx:-230,Ly:-290,Lr:.3,Rx:140,Ry:-150,Rr:.8,ry:10,tA:-.02,hx:240,hy:90,sw:5.5,rA:.5}],[46,'s',{...DROP,tA:-.2,hx:230,hy:140,sw:5.3}]],60),
- run:c([[5,'o',{...RUN}]],1),
- skid:c([[3,'o',{ry:120,tA:.20,Lx:-210,Rx:130,Lr:.25,hx:240,hy:520,rA:-.7}],[9,'l',{ry:112,tA:.16}],back(18)],18),
- land:c([[2,'o',{ry:S.ry+120,tA:-.12,Lx:S.Lx-20,Rx:S.Rx+20,rA:.5}],back(11)],11),
- heavy:c([[2,'x',{ry:S.ry+215,tA:-.26,hA:.1,Lx:S.Lx-90,Rx:S.Rx+90,rA:.8}],[7,'l',{ry:S.ry+190}],back(20)],20),
- // one long push of the back leg, low, then the feet close up
- dash:c([[2,'o',{ry:138,tA:-.22,Lx:-60,Rx:170}],[6,'o',{ry:122,tA:-.34,hA:.12,Lx:-330,Ly:-34,Lr:-.25,Rx:330,Ry:-30,Rr:.8,rA:.9,sA:-.2}],[11,'s',{ry:128,tA:-.26,Lx:-240,Ly:0,Lr:0,Rx:110,Ry:-50,Rr:.5}],back(18)],18),
- // a hop back, both feet off the ground, eyes on him
- bdash:c([[2,'o',{ry:130,tA:-.10,Lx:-60,Rx:60}],[7,'o',{ry:-38,tA:.13,hA:-.06,Lx:-150,Ly:-150,Lr:.35,Rx:110,Ry:-90,Rr:.2,rA:-.7}],[12,'i',{ry:96,Lx:-150,Ly:0,Lr:0,Rx:190,Ry:0,Rr:0}],[15,'o',{ry:150,tA:-.06,rA:-.2}],back(22)],22),
- guard:c([[3,'x',GUARD]],1),cguard:c([[3,'x',{...GUARD,ry:C.ry,hy:470,Lx:C.Lx,Rx:C.Rx}]],1,C),
- block:c([[0,'l',GUARD],[3,'x',{hx:178,hy:415,sw:5.12,tA:.15,rx:0,ry:86}],[16,'s',GUARD]],16),cblock:c([[0,'l',{...GUARD,ry:C.ry,hy:470}],[3,'x',{hx:170,hy:450,sw:5.05,tA:.08}],[16,'s',{...GUARD,ry:C.ry,hy:470}]],16,C),
- // the parry: the blade waits turned away, then beats his aside: high, low, or over the head
- parry:c([[2,'x',{hx:150,hy:390,sx:450,sw:5.3,tA:.05,ry:70,vis:1,rA:-.2}],[30,'l',{}]],30),
- beat0:c([[0,'l',{hx:150,hy:390,sw:5.3,vis:1}],[4,'x',{hx:-20,hy:300,sx:410,sw:3.75,tA:-.12,ry:96,rA:.55}],[14,'o',{hx:-30,hy:310,sw:3.6}],back(26)],26),
- beat1:c([[0,'l',{hx:190,hy:560,sw:2.0,vis:1}],[4,'x',{hx:40,hy:170,sx:420,sy:290,sw:4.45,tA:.10,ry:36,rA:.45}],[14,'o',{hx:45,hy:150,sw:4.6}],back(26)],26),
- beat2:c([[0,'l',{hx:120,hy:170,sw:5.6,vis:1}],[4,'x',{hx:20,hy:560,sy:330,sw:2.45,tA:-.16,ry:104,rA:-.3}],[14,'o',{hx:10,hy:580,sw:2.35}],back(26)],26),
- recoil:c([[4,'x',{hx:390,hy:250,sx:545,sy:275,sw:5.95,tA:.24,hA:.16,ry:92,Rx:S.Rx+90,rA:-.6,vis:1}],[26,'l',{tA:.2,hA:.12}],back(44)],44),
- hitH:c([[3,'x',{tA:.27,hA:.24,hx:320,hy:440,sw:2.6,ry:82,Rx:S.Rx+70,rA:-.5,vis:1}],[10,'l',{tA:.2}],back(26)],26),
- hitL:c([[3,'x',{tA:-.34,hA:-.22,hx:250,hy:620,sw:2.2,ry:120,Rx:S.Rx+60,rA:.4,vis:1}],[10,'l',{tA:-.28}],back(26)],26),
- hitC:c([[3,'x',{tA:.12,hA:.22,hx:300,hy:520,sw:2.5}],back(24,C)],24,C),
- crumple:c([[5,'x',{tA:-.3,hA:-.2,hx:270,hy:600,sw:2.3,ry:120,vis:1}],[46,'s',{ry:330,Lx:-130,Rx:230,tA:-.4,hA:-.3}]],60),
- stun:c([[5,'x',{tA:.2,hA:.2,hx:370,hy:520,sx:540,sw:5.6,ry:104,Rx:S.Rx+90,vis:1}],[24,'s',{tA:.05,hA:-.1,hx:330,hy:640,sw:2.4}],[42,'s',{tA:.14,hA:.14}],[60,'s',{tA:.04,hA:-.08}]],70),
- // thrown in the air, on the ground, up again
- fly:c([[5,'x',{rot:.75,fo:1,Lx:-90,Rx:30,Ly:-60,Ry:-110,Lr:.3,Rr:.5,tA:.16,hA:.25,hx:330,hy:430,sw:2.4,rA:-.8,ry:0,vis:1}],[34,'s',{rot:1.25,tA:.1}]],60),
- fall:c([[0,'l',{rot:1.2,fo:1,ry:0}],[4,'i',LIE],[8,'o',{ry:500}],[14,'i',{ry:560}]],16),lie:c([[0,'l',LIE]],1),
- rise:c([[0,'l',LIE],[7,'s',{rot:.5,ry:420,fo:.5,Lx:-120,Rx:160,Ly:0,Ry:0}],[13,'s',{rot:0,fo:0,ry:260,tA:-.2}],back(24)],24),
- tech:c([[6,'s',{rot:-3.6,fo:1,ry:-60,Lx:-40,Rx:40,Ly:-200,Ry:-180}],[13,'s',{rot:-6.2832,ry:90,Ly:0,Ry:0,fo:0,Lx:-120,Rx:130}],[13.1,'l',{rot:0}],back(20)],20),
- grab:c([[4,'x',{Lx:S.Lx-90,Rx:S.Rx-30,tA:-.14,hx:110,hy:330,sw:4.4,ry:88,rA:.75,vis:1}],[12,'l',{}],back(28)],28),
- hurl:c([[6,'o',{tA:.12,ry:120,rA:.9,hx:200,hy:480,sw:2.2}],[14,'s',{flip:0}],[17,'l',{flip:-1,tA:-.24}],[30,'l',{ry:110}],[36,'l',{flip:0}],[40,'l',{flip:1,tA:0}],back(50)],50),
- held:c([[3,'x',{tA:.16,hA:.2,hx:340,hy:560,sw:2.5,rA:-.4,vis:1}]],1),
- intro:c([[34,'l',{}],[40,'l',{hx:245,hy:570,vis:1,sw:.7}],[52,'x',{hx:-10,hy:330,sw:3.9,tA:.02}],[70,'s',S]],78,{...REST,arm:1}),
- noto:c([[14,'s',{hx:150,hy:520,sw:2.2,tA:.02,ry:40,vis:1}],[30,'s',{hx:225,hy:520,sw:.80,sy:315,sx:470}],[40,'s',{hx:196,hy:530,sw:.66}],[66,'i',{hx:292,hy:606,sw:.655,vis:1}],[66.5,'l',{vis:0}],[80,'s',{tA:-.06,hA:-.1}]],1e6),
- win:c([[30,'s',{hx:20,hy:300,sw:4.7,tA:.05,ry:20}],[60,'s',{hx:60,hy:560,sw:2.3,tA:0,hA:-.05}]],1e6),
- lose:c([[15,'o',{tA:.1,ry:120,hx:330,hy:640,sw:2.4,vis:1}],[44,'i',{ry:395,tA:-.36,hA:-.22,Lx:-130,Rx:250,hx:210,hy:840,sw:2.35}],[70,'o',{tA:-.42,hA:-.3}]],1e6)}};
-// ── the fighters ──
-const katana={...S,rx:0},iai={...REST,arm:1,vis:0,ry:70,Lx:-90,Rx:90,tA:-.13,hA:.08,sA:-.1,rA:-.12},shoulder={...S,hx:262,hy:300,sx:470,sy:300,sw:5.35,ry:74,Lx:-115,Rx:115,tA:.02},lance={...S,hx:205,hy:500,sx:440,sw:3.5,ry:62,Lx:-95,Rx:95,tA:-.05};
-const strong=s=>s||0; // 0 light, 1 medium, 2 heavy
-const CH={
- ronin:{name:'THE RŌNIN',kanji:'浪',style:'Balanced',line:'A wave from afar, a rising cut against jumps, a sword counter.',size:1,hp:1120,walk:700,back:560,jump:2380,weapon:'katana',hat:1,saya:1,S:katana,G:{s:165,up:62,bob:22,f:'flipF',b:'flipB'},dive:'Rakuyō',glow:'255,170,214',core:'255,236,246',stars:[3,3,3],
-  specials:S=>({
-   sp1:s=>blow(S,S,{name:'Kazekiri',rank:4,st:12-s,ac:3,rc:25,r:-90,dmg:0,noHit:1,a:UP,b:{...DOWN,rx:-90},ev:[[13-s,p=>shoot(p,{kind:'wave',v:1500+500*s,dmg:66+8*s,hs:22,bs:16,y:620})]]}),
-   sp2:s=>blow(S,S,{name:'Shōryūzan',rank:4,up:1,st:5,ac:13,rc:30+3*s,r:-140,dmg:108+16*s,hs:30,bs:18,launch:-2300,big:1,inv:[0,9+2*s],jump:[5,-1900-180*s,330],a:{...LOWB,ry:230},b:{hx:70,hy:90,sy:285,sw:4.85,ry:-10,tA:.14,rA:.6,...AIRF,rx:-140,Lx:-210,Rx:-60}}),
-   sp3:s=>blow(S,S,{name:'Hayate',rank:4,through:1,ghost:1,st:15-s,ac:5,rc:22,r:-1150-150*s,dmg:92+12*s,hs:26,bs:16,kd:1,big:1,a:{rx:0,hx:300,hy:590,sx:520,sw:.9,ry:120,tA:-.2,Lx:-120,Rx:120},b:{hx:-20,hy:400,sx:410,sw:3.6,tA:-.2,ry:100,rA:.6}}),
-   sp4:s=>counterStance(S,'Kaeshi',{hx:100,hy:470,sw:3.7,tA:.02,ry:96},124)})},
- shiro:{name:'SHIRO',kanji:'白',style:'Quick draw',line:'Blade in its scabbard, a flash from far away, gone and behind you.',size:.985,hp:950,walk:780,back:640,jump:2450,weapon:'katana',hat:0,saya:1,S:iai,G:{s:205,up:34,bob:10,f:'spinF',b:'flipB'},dive:'Ryūsei',glow:'170,205,255',core:'240,248,255',stars:[2,5,3],t:-1,d:.94,
-  specials:S=>({
-   sp1:s=>blow(S,S,{name:'Issen',rank:4,flash:1,reach:1500+260*s,st:15+4*s,ac:3,rc:25,r:-160,dmg:84+18*s,hs:26,bs:16,big:1,kd:s===2,w:.4,a:{hx:300,hy:590,sw:.72,ry:128,tA:-.24,hA:.1,Lx:-150,Rx:130},b:{hx:-10,hy:380,sx:420,sw:3.5,tA:-.03,ry:94,rA:.5}}),
-   sp2:s=>blow(S,S,{name:'Tsukikage',rank:4,up:1,moon:1,st:6,ac:10,rc:28,r:-120,dmg:52+8*s,multi:2,gap:5,hs:28,bs:16,launch:-2050,big:1,inv:[0,8+2*s],a:{...LOWB,ry:210},b:{hx:90,hy:80,sy:285,sw:5.2,ry:20,tA:.16,rA:.5}}),
-   sp3:s=>vanish(S,s),
-   sp4:s=>counterStance(S,'Mikiri',{hx:292,hy:606,sw:.655,vis:0,tA:-.2,ry:130},138)})},
- akai:{name:'AKAI ONI',kanji:'鬼',style:'Brute force',line:'A great blade, takes a blow while striking, splits the ground.',size:1.1,hp:1130,walk:560,back:440,jump:2200,weapon:'nodachi',hat:1.16,saya:0,S:shoulder,G:{s:165,up:88,bob:40,roll:.035,heavy:1,f:'leap',b:'leap'},dive:'Tenchū',glow:'255,70,50',core:'255,226,190',stars:[5,1,4],t:2.2,d:1.24,
-  specials:S=>({
-   sp1:s=>blow(S,S,{name:'Jiwari',rank:4,st:20,ac:3,rc:27,r:-120,dmg:0,noHit:1,a:UPB,b:{hx:20,hy:700,sy:345,sw:2.0,tA:-.28,ry:135,rx:-120},ev:[[21,p=>{quake(p,430,14);shoot(p,{kind:'quake',v:1500+420*s,dmg:86+10*s,hs:26,bs:18,low:1,kd:1,y:120})}]]}),
-   sp2:s=>blow(S,S,{name:'Arashi',rank:4,armor:[4,30],st:11,ac:26,rc:24,r:-520-140*s,dmg:46+7*s,multi:3,gap:8,hs:24,bs:14,push:420,big:1,a:SIDE,b:{hx:0,hy:430,sx:420,sw:3.2,tA:-.08,ry:104},k:spin(11,26,-520-140*s)}),
-   sp3:s=>blow(S,S,{name:'Iwakudaki',rank:4,over:1,st:27,ac:5,rc:25,r:-300-190*s,dmg:122+10*s,hs:30,bs:20,kd:1,big:1,leap:[8,27,-620],a:{...UPB,...AIRF,ry:0},b:{hx:20,hy:700,sy:345,sw:1.95,tA:-.28,ry:140},ev:[[29,p=>quake(p,520,22)]]}),
-   sp4:s=>({...blow(S,S,{name:'Oni-nage',rank:4,st:9-s,ac:3,rc:32,r:-190,dmg:0,noHit:1,a:{hx:330,hy:470,sw:5.4,tA:.05,ry:90},b:{hx:210,hy:360,sw:5.3,tA:-.24,ry:110,rA:.85}}),grab:{range:880,dmg:176+12*s}})})},
- tsuki:{name:'TSUKI',kanji:'月',style:'Long reach',line:'A naginata, a wheel that sweeps waves away, a trap of petals.',size:.97,hp:885,walk:730,back:640,jump:2500,weapon:'naginata',hat:0,mane:1,saya:0,noHilt:1,S:lance,G:{s:150,up:84,bob:30,f:'flipF',b:'spinF'},dive:'Tsukiochi',glow:'140,255,226',core:'238,255,250',stars:[2,3,5],t:.7,d:.92,
-  P:{L:{a:{hx:300,hy:470,sw:3.2,tA:.03},b:{rx:-70,hx:50,hy:440,sw:3.17,tA:-.09,ry:80}},M:{a:{hx:230,hy:200,sy:290,sw:4.7,tA:.09,ry:44},b:{rx:-150,Lx:-300,Rx:-50,hx:70,hy:560,sw:2.65,tA:-.14,ry:96}},H:{a:{hx:300,hy:330,sx:500,sw:6.0,tA:.12,ry:70},b:{rx:-240,Lx:-400,Rx:-130,hx:30,hy:430,sx:420,sw:3.0,tA:-.12,ry:98,rA:.5}},cH:{a:{hx:230,hy:640,sw:2.1,ry:255},b:{rx:-90,hx:90,hy:180,sy:290,sw:4.65,ry:10,tA:.1}},cL:{a:{hx:300,hy:500,sw:3.0},b:{rx:-50,hx:40,hy:520,sw:2.98,tA:-.2}},cM:{a:{hx:330,hy:470,sw:4.0},b:{rx:-110,hx:60,hy:540,sw:2.86,tA:-.2,rA:.3}}},
-  specials:S=>({
-   sp1:s=>blow(S,S,{name:'Hyakuretsu',rank:4,st:9,ac:26,rc:22,r:-150-60*s,dmg:21+2*s,multi:5,gap:5,hs:20,bs:13,push:210,last:{dmg:44,push:1100,hs:28,kd:1},a:{hx:310,hy:470,sw:3.2,tA:.05,ry:80},b:{hx:20,hy:420,sw:3.16,tA:-.12,ry:96},k:jabs(9,-150-60*s)}),
-   sp2:s=>blow(S,S,{name:'Tsubame',rank:4,up:1,st:6,ac:16,rc:26,r:-160,dmg:56+7*s,multi:2,gap:7,hs:28,bs:16,launch:-2150,big:1,inv:[0,8+2*s],jump:[6,-2050-140*s,420],a:{hx:180,hy:620,sw:2.0,ry:200},b:{hx:140,hy:300,sw:9.6,...AIRF,ry:-20,rx:-160,Lx:-230,Rx:-80},k:[[14,'l',{sw:6.4,rot:-3.1,fo:1}],[22,'l',{sw:10.5,rot:-6.2832}],[22.1,'l',{rot:0}],[26,'s',{sw:9.8,fo:0}],[40,'s',{sw:9.78}]]}),
-   sp3:s=>blow(S,S,{name:'Kazaguruma',rank:4,wheel:1,st:9,ac:27,rc:20,r:-360-150*s,dmg:32+4*s,multi:3,gap:8,hs:22,bs:13,push:380,a:{hx:230,hy:420,sw:3.8,tA:.02,ry:74},b:{hx:150,hy:420,sw:3.5,tA:-.05,ry:80},k:[[36,'l',{...feet(S,-360-150*s),hx:120,hy:420,sw:3.5+TAU*3,tA:-.07,ry:84}],[37,'l',{sw:3.5}]]}),
-   sp4:s=>blow(S,S,{name:'Hanafubuki',rank:4,st:15,ac:2,rc:17,r:-20,dmg:0,noHit:1,a:{hx:240,hy:220,sw:4.9,tA:.08,ry:40},b:{rx:-20,hx:170,hy:560,sw:4.75,tA:-.05,ry:90},ev:[[16,p=>trap(p,620+430*s)]]})})}};
-const spin=(st,ac,r)=>{const k=[],n=3;for(let i=0;i<n;i++){const t=st+ac*i/n,w=ac/n;k.push([t+w*.18,'l',{hx:-20,hy:400,sx:410,sw:3.6,tA:-.1,ry:102,rA:.4,rx:r*(i+.3)/n}],[t+w*.36,'l',{flip:0}],[t+w*.5,'l',{flip:-1}],[t+w*.7,'l',{flip:0}],[t+w*.86,'l',{flip:1,hx:250,hy:480,sw:2.2,rx:r*(i+.95)/n}])}
- const e=feet({Lx:-110,Rx:110},r);k.push([st+ac,'l',{...e,hx:0,hy:420,sw:3.4}]);for(const q of k)if(q[2].rx!==undefined&&q[2].Lx===undefined)Object.assign(q[2],feet({Lx:-110,Rx:110},q[2].rx));return k};
-const jabs=(st,r)=>{const k=[];for(let i=0;i<5;i++)k.push([st+i*5+2,'x',{hx:10,hy:360+i%3*70,sw:3.16-.07*(i%3-1),tA:-.13,...feet({Lx:-95,Rx:95},r*(i+1)/5)}],[st+i*5+4.6,'l',{hx:i<4?240:0,tA:-.02}]);return k};
+// ── Poses and how they flow into each other ──
+// A pose is a handful of numbers, the same for the four fighters, so a blow can be read and written by hand:
+//   directions, in degrees: 0 towards the opponent, 90 up, -90 down, 180 backwards. They are told in the
+//   room, not from the bone above: an arm said at 0 is level whatever the chest does.
+//   x    how far the body went since the start of the move, y how high the hips are (0 standing, -200 squatting)
+//   rot  the whole body turned (360: a roll forwards)     sq  squash (-) and stretch (+), a few hundredths
+//   p l n  leans of the hips, the chest, the head (+ forwards)      tw  the shoulders turned (+1: the back one comes forwards)
+//   Su Sf Sh  the front arm: direction of the upper arm, bend of the elbow (0 straight, 140 closed), turn of the hand.  Nu Nf Nh: the back arm
+//   Nk   the back hand on the weapon (0 to 1), at Ng pixels from the front one      Na  the back hand on its anchor (the scabbard)
+//   w    where the weapon points, wg how far it slides in the hand     Sk  the front hand on the hilt in its scabbard
+//   Lx Ly Lr  the front foot: where it is on the ground from the start of the move, how high, its pitch (+ toes up).  Rx Ry Rr: the back foot
+//   Lk   the leg told by its angles instead: Lh the direction of the thigh, Ln the bend of the knee.  Rk Rh Rn
+//   Sz Nz Lz Rz  size of a hand or a foot, for the blows that come towards us
+//   ca cr  the weight at the end of the chain: its direction and its distance from the back hand, cs how much it whirls by itself
+//   flip  -1 to 1: the body turned round (0: seen from the front)      ht  the hat, the horns or the hair's tie, sa the scabbard
+// and what is chosen, not moved: f the face, S N the hands, v the side drawn, o the order of drawing, vis the blade out,
+// prop what he holds and wind his key (Tick).
+const REST_={x:0,y:0,rot:0,sq:0,p:0,l:0,n:0,ht:0,tw:0,Su:-78,Sf:24,Sh:0,Sz:1,Sk:0,Nu:-98,Nf:24,Nh:0,Nz:1,Nk:0,Ng:0,Na:0,w:-60,wg:0,
+ Lx:80,Ly:0,Lr:0,Lk:0,Lh:-90,Ln:0,Lz:1,Rx:-80,Ry:0,Rr:0,Rk:0,Rh:-90,Rn:0,Rz:1,ca:-90,cr:240,cs:0,sa:0,flip:1};
+const PICK_={f:'calm',S:'',N:'',v:'front34',o:'',vis:1,prop:'',wind:''};
+const PK=Object.keys(REST_),PD=Object.keys(PICK_),TURNS=['rot','Su','Nu','w','Lh','Rh','ca'];
+const FULL={...REST_,...PICK_};
+// The parts of the body do not arrive together: the hips lead, then the chest, the arm, the hand, the weapon
+// last (in images, for a blow whose `ov` is 1). That is what makes a whip of a blow and not a hinge.
+const LEAD={y:1.6,p:2.4,l:1.7,tw:1.9,Su:.9,Nu:.9,Sf:.35,Nf:.35,n:.6,Lh:.5,Rh:.5};
+// ── a move: keys [image, pose, how]. A pose names only what changes ──
+// The curve goes through the keys without stopping, except where the movement turns back. how:
+//   'x' arrives at full speed and stops dead (a blow that lands), 's' comes to rest, 'l' same speed all along
+const curve=(K,cyc)=>{const n=K.length,t=new Float64Array(n),v=new Float64Array(n),a=new Float64Array(n),b=new Float64Array(n);for(let i=0;i<n;i++){t[i]=K[i][0];v[i]=K[i][1]}
+ for(let i=0;i<n;i++){const h0=i?t[i]-t[i-1]:0,h1=i<n-1?t[i+1]-t[i]:0,d0=i?(v[i]-v[i-1])/h0:0,d1=i<n-1?(v[i+1]-v[i])/h1:0,e=K[i][2];let m=d0*d1>0?3*(h0+h1)/((2*h1+h0)/d0+(h1+2*h0)/d1):0;
+  a[i]=b[i]=m;if(e==='x'){a[i]=2.3*d0;b[i]=0}else if(e==='s')a[i]=b[i]=0;else if(e==='l'){a[i]=d0;b[i]=d1}
+  // out of a key that goes on at the same speed
+  if(i<n-1&&K[i+1][2]==='l')b[i]=d1}
+ return{t,v,a,b,n}};
+const at_=(c,s)=>{const {t,v,n}=c;if(n===1||s<=t[0])return v[0];if(s>=t[n-1])return v[n-1];let i=n-2;while(t[i]>s)i--;const h=t[i+1]-t[i],u=(s-t[i])/h,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*v[i]+(u3-2*u2+u)*h*c.b[i]+(3*u2-2*u3)*v[i+1]+(u3-u2)*h*c.a[i+1]};
+const compile=(base,keys,len,o)=>{const T={},D={},ov=o&&o.ov||0;for(const p of PK)T[p]=[[0,base[p],'']];for(const p of PD)D[p]=[[0,base[p]]];
+ for(const [t,q,e] of keys)for(const p in q){if(T[p]){const K=T[p],l=K[K.length-1];if(t<=l[0]){l[1]=q[p];l[2]=e||''}else K.push([t,q[p],e||''])}else if(D[p]){const K=D[p];if(t<=K[K.length-1][0])K[K.length-1][1]=q[p];else K.push([t,q[p]])}}
+ const C={};for(const p of PK)C[p]=curve(T[p]);return{C,D,len,ov}};
+const pick_=(K,s)=>{let i=K.length-1;while(i&&K[i][0]>s+.001)i--;return K[i][1]};
+const evalAnim=(a,s,q)=>{if(a.cyc){s=s/a.len;s-=Math.floor(s)}for(const p of PK)q[p]=at_(a.C[p],a.ov&&LEAD[p]?s+LEAD[p]*a.ov:s);for(const p of PD)q[p]=pick_(a.D[p],s);return q};
+// a loop (a breath, a step...): keys at 0 to 1 of the turn, over len images
+const cycle=(base,keys,len)=>{const T={},D={};for(const p of PK)T[p]=[];for(const p of PD)D[p]=[[0,base[p]]];for(const [t,q,e] of keys)for(const p in q){if(T[p])T[p].push([t,q[p],e||'']);else if(D[p]){if(t<=0)D[p][0][1]=q[p];else D[p].push([t,q[p]])}}
+ const C={};for(const p of PK){const K=T[p];C[p]=curve(K.length?[...K.map(([t,v,e])=>[t-1,v,e]),...K,...K.map(([t,v,e])=>[t+1,v,e])]:[[0,base[p],'']])}return{C,D,len,cyc:1,ov:0}};
+// from pose a (k 0) to pose b (k 1), by the short way round
+const mixPose=(q,b,k)=>{for(const p of PK){let d=b[p]-q[p];if(TURNS.indexOf(p)>=0)d-=360*Math.round(d/360);q[p]+=d*k}if(k>.5)for(const p of PD)q[p]=b[p];return q};
+// ── the skeleton of a side of a fighter: from a pose to where each bone is ──
+const BONES=['ROOT','HIPS','BELLY','CHEST','HEAD','HAT','S1','S2','SH','N1','N2','NH','L1','L2','LF','R1','R2','RF','SAYA','HILT','BLADE'],BI=Object.fromEntries(BONES.map((n,i)=>[n,i]));
+const DEG=Math.PI/180,wrap=a=>a-TAU*Math.round(a/TAU),turnOf=m=>Math.atan2(m[3],m[0]);
+const skel=R=>{const J=R.joints,an=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]),ln=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+ const limbs={L:J.L,R:J.R,S:J.sword,N:J.near},I={};for(const k in limbs){const [a,b,c]=limbs[k];I[k]={a,b,c,r1:an(a,b),r2:an(b,c),l1:ln(a,b),l2:ln(b,c)}}
+ const H0=[(J.L[0][0]+J.R[0][0])/2,(J.L[0][1]+J.R[0][1])/2],GRIP=J.grip||J.sword[2],A0=J.angle||0,
+  // hold: where a weapon points in the drawing of the fist, when its hilt is a piece of its own (in the scabbard: grip, angle)
+  HG=J.hold===undefined?GRIP:J.sword[2],HA=J.hold===undefined?A0:J.hold,HN=J.holdN===undefined?HA:J.holdN,wide=J.near[0][0]-J.sword[0][0];
+ // the sole, from the ankle: how far the toes and the heel go, how low
+ const sole={};for(const k of['L','R']){const r=(R.pieces[k+'F']||Object.values(R.pieces).find(p=>p.b===k+'F')||{rect:[J[k][2][0]-110,1420,160,60]}).rect,c=J[k][2];sole[k]=J.sole&&J.sole[k]||[c[0]-r[0]-14,r[0]+r[2]-c[0]-14,1480-c[1]]}
+ const turned=(P,at,th,s)=>s&&s!==1?mul(mul(mul(tr(P[0],P[1]),ro(th)),sc(s,s)),tr(-at[0],-at[1])):mul(mul(tr(P[0],P[1]),ro(th)),tr(-at[0],-at[1]));
+ // two bones from A to T: the directions of both. bend 1: a knee, -1: an elbow
+ const reach=(A,T,g,bend)=>{const dx=T[0]-A[0],dy=T[1]-A[1],D=Math.min((g.l1+g.l2)*.9992,Math.max(Math.abs(g.l1-g.l2)+2,Math.hypot(dx,dy))),a=Math.atan2(dy,dx),c=Math.acos(cl((g.l1*g.l1+D*D-g.l2*g.l2)/(2*g.l1*D),-1,1)),u=a+bend*c,x=A[0]+Math.cos(u)*g.l1,y=A[1]+Math.sin(u)*g.l1;return[u,Math.atan2(A[1]+Math.sin(a)*D-y,A[0]+Math.cos(a)*D-x)]};
+ const place=(b,k,n1,n2,A,u,lo)=>{const g=I[k],K=[A[0]+Math.cos(u)*g.l1,A[1]+Math.sin(u)*g.l1],E=[K[0]+Math.cos(lo)*g.l2,K[1]+Math.sin(lo)*g.l2];b[n1]=turned(A,g.a,u-g.r1);b[n2]=turned(K,g.b,lo-g.r2);return E};
+ const look={toe:{},mid:{L:J.L[1],R:J.R[1],S:J.sword[1],N:J.near[1]}};for(const k of['L','R'])look.toe[k]=[J[k][2][0]-sole[k][0],J[k][2][1]+sole[k][2]*.5];
+ return(q,t,F)=>{const b={q,look},rot=-q.rot*DEG,br=Math.sin(t*1.7)*(F&&F.breath===undefined?1:F&&F.breath||0),armed=F&&F.weapon&&q.vis>.5;
+  // the hips; then lower if a foot on the ground asks for it: he sinks into his lunges, his feet stay where they are
+  let Hx=H0[0],Hy=H0[1]-q.y;const tilt=rot-q.p*DEG,hip=k=>{const a=J[k][0],x=a[0]-H0[0],y=a[1]-H0[1],c=Math.cos(tilt),s=Math.sin(tilt);return[Hx+c*x-s*y,Hy+s*x+c*y]};
+  const foot=k=>{const [toe,heel,low]=sole[k],r=q[k+'r']*DEG,c=Math.cos(r),s=Math.sin(r),yt=-s*toe+c*low,yh=s*heel+c*low,d=Math.max(yt,yh,low*.4);
+   // it pivots on its toes or on its heel
+   const px=yt>yh?toe-(c*toe+s*low):-heel+(c*heel-s*low);return[555-q[k+'x']-px*Math.min(1,Math.abs(r)*4),1480-d-q[k+'y']]};
+  const T={L:foot('L'),R:foot('R')};let drop=0;for(const k of['L','R']){const g=I[k],on=(1-q[k+'k'])*cl(1-q[k+'y']/60);if(on>0){const A=hip(k),r=(g.l1+g.l2)*.998,dx=T[k][0]-A[0],m=Math.sqrt(Math.max(0,r*r-dx*dx));drop=Math.max(drop,(T[k][1]-m-A[1])*on)}}
+  Hy+=drop;b.drop=drop;const S0=q.sq?mul(mul(tr(555,1480),sc(1-q.sq*.6,1+q.sq)),tr(-555,-1480)):null;
+  b.ROOT=turned([Hx,Hy],H0,rot);b.HIPS=turned([Hx,Hy],H0,tilt);
+  // the back bends in two places
+  b.BELLY=turned(ap(b.HIPS,...J.waist),J.waist,rot-(q.p*.5+q.l*.5)*DEG);const Ch=ap(b.BELLY,...J.chest);b.CHEST=turned([Ch[0],Ch[1]-br*2.2],J.chest,rot-(q.l+br*.35)*DEG);
+  b.HEAD=turned(ap(b.CHEST,...J.neck),J.neck,rot-q.n*DEG);const ht=J.hat||J.neck;b.HAT=turned(ap(b.HEAD,...ht),ht,rot-(q.n+q.ht)*DEG);
+  for(const k of['L','R']){const g=I[k],A=hip(k),e=reach(A,T[k],g,1),f=q[k+'k'];let u=e[0],lo=e[1];if(f>0){const U=Math.PI+q[k+'h']*DEG+rot,W=U-q[k+'n']*DEG;u+=wrap(U-u)*f;lo+=wrap(W-lo)*f}
+   const E=place(b,k,k+'1',k+'2',A,u,lo);b[k+'F']=turned(E,g.c,q[k+'r']*DEG+rot*f,q[k+'z'])}
+  b.SAYA=J.saya?turned(ap(b.HIPS,...J.saya),J.saya,tilt-q.sa*DEG):b.HIPS;
+  // the shoulders: turned with the chest, and drawn a little by an arm that reaches
+  const sh=(k,s)=>{const g=I[k],a=g.a,d=Math.PI+q[k+'u']*DEG+rot,P=ap(b.CHEST,a[0]+s*q.tw*wide*.42,a[1]+Math.abs(q.tw)*6),z=g.l1*.085,up=Math.max(0,Math.sin(q[k+'u']*DEG))*g.l1*.05;return[P[0]+(Math.cos(d)-Math.cos(g.r1))*z,P[1]+(Math.sin(d)-Math.sin(g.r1))*z-up]};
+  // the front arm, its hand, what it holds
+  const g=I.S,A=sh('S',1),tw=Math.PI+q.w*DEG+rot;let u=Math.PI+q.Su*DEG+rot,lo=u+q.Sf*DEG,ho=0;if(q.Sk>0&&J.saya){const h=ap(b.SAYA,g.c[0],g.c[1]),e=reach(A,h,g,-1);u+=wrap(e[0]-u)*q.Sk;lo+=wrap(e[1]-lo)*q.Sk}
+  const E=place(b,'S','S1','S2',A,u,lo);
+  // a wrist only turns so far: past it, the hilt turns in the hand
+  const free=lo-g.r2+q.Sh*DEG,want=armed?tw-HA:free,rel=wrap(want-(lo-g.r2));ho=armed?lo-g.r2+cl(rel,-1.15,1.15):want;if(q.Sk>0&&J.saya)ho+=wrap(turnOf(b.SAYA)-ho)*q.Sk;
+  b.SH=turned(E,g.c,ho,q.Sz);const G=ap(b.SH,...HG),bl=armed?tw:J.saya?turnOf(b.SAYA)+A0:turnOf(b.SH)+HA;
+  b.HILT=armed?turned(G,GRIP,tw-A0):J.saya?b.SAYA:b.SH;const g0=armed?G:J.saya?ap(b.SAYA,...GRIP):G;b.BLADE=b.blade=mul(mul(tr(g0[0],g0[1]),ro(bl)),tr(q.wg,0));
+  // the back arm: free, on the weapon (nearer the other hand if it cannot reach), or on its anchor
+  const gn=I.N,B=sh('N',-1);let un=Math.PI+q.Nu*DEG+rot,ln_=un+q.Nf*DEG,hn=ln_-gn.r2+q.Nh*DEG;
+  const hold=(P,k,th)=>{const e=reach(B,P,gn,-1);un+=wrap(e[0]-un)*k;ln_+=wrap(e[1]-ln_)*k;hn+=wrap(th-hn)*k};
+  if(q.Nk>0&&armed){let P=ap(b.blade,q.Ng,0);const far=(gn.l1+gn.l2)*.985;for(let i=1;i<=8&&Math.hypot(P[0]-B[0],P[1]-B[1])>far;i++)P=ap(b.blade,q.Ng*(1-i/9.5),0);const N=J.gripN||gn.c,lo0=Math.atan2(P[1]-B[1],P[0]-B[0]),th=lo0-gn.r2+cl(wrap(tw-HN-(lo0-gn.r2)),-1.3,1.3),v=ap(ro(th),N[0]-gn.c[0],N[1]-gn.c[1]);hold([P[0]-v[0],P[1]-v[1]],q.Nk,th)}
+  if(q.Na>0){const C_=J.anchor||gn.c;hold(ap(b.SAYA,C_[0],C_[1]),q.Na,turnOf(b.SAYA))}
+  const En=place(b,'N','N1','N2',B,un,ln_);b.NH=turned(En,gn.c,hn,q.Nz);
+  b.hands={S:ap(b.SH,...HG),N:ap(b.NH,...(J.gripN||gn.c))};
+  // the weight of the chain
+  {const a=Math.PI+q.ca*DEG+rot;b.weight=[b.hands.N[0]+Math.cos(a)*q.cr,Math.min(1452,b.hands.N[1]+Math.sin(a)*q.cr)]}
+  if(S0)for(const n of BONES)if(b[n])b[n]=mul(S0,b[n]);
+  const a=Math.abs(q.flip);b.FLIP=mul(mul(tr(555,0),sc((q.flip<0?-1:1)*(a<.5?1-.2*a:.7+.3*a),1)),tr(-555,0));return b}};
+// where a part of the body that strikes is: W the weapon's tip, S N the fists, L R the feet, C the chain's weight, Lk Rk the knees, Sf Nf the elbows
+// (tips: one for each thing he can hold)
+const tipOf=(b,W)=>W.tips&&W.tips[b.q.prop]||W.tip,nearOf=(b,W)=>{const t=W.tips&&W.tips[b.q.prop];return t?[t[0]*.45,t[1]*.45]:W.near};
+const strikeAt=(b,k,W)=>k==='W'?ap(b.blade,...tipOf(b,W)):k==='C'?b.weight:k==='S'||k==='N'?b.hands[k]:k==='L'||k==='R'?ap(b[k+'F'],b.look.toe[k][0],b.look.toe[k][1]):ap(b[k[0]+'2'],...b.look.mid[k[0]]);
+
+// ── The chain of the kusarigama: a rope of iron links between the sickle's butt, the back hand and the weight ──
+// The pose says where the hands and the weight are (ca, cr in pose.js); what hangs between them is simulated
+// in the room, so it swings, whips and goes slack by itself. Its links are pieces of the fighter's sheet.
+const ROPE={a:12,b:26,slack:560,step:27};
+const makeRope=()=>({A:null,B:null,len:0});
+const line3=(n,p,q)=>{const x=new Float64Array(n*2),o=new Float64Array(n*2);for(let i=0;i<n;i++){const u=i/(n-1);x[2*i]=o[2*i]=p[0]+(q[0]-p[0])*u;x[2*i+1]=o[2*i+1]=p[1]+(q[1]-p[1])*u}return{n,x,o}};
+// one part of it, held at both ends, `len` long
+const hang=(r,p,q,len,dt,g,ground)=>{const {n,x,o}=r,l=len/(n-1),k=Math.exp(-dt*2.2),h=Math.min(dt,.02);if(Math.hypot(x[0]-p[0],x[1]-p[1])>900)return Object.assign(r,line3(n,p,q));
+ for(let i=1;i<n-1;i++){const vx=(x[2*i]-o[2*i])*k,vy=(x[2*i+1]-o[2*i+1])*k;o[2*i]=x[2*i];o[2*i+1]=x[2*i+1];x[2*i]+=vx;x[2*i+1]+=vy+g*h*h}
+ for(let it=0;it<14;it++){x[0]=p[0];x[1]=p[1];x[2*n-2]=q[0];x[2*n-1]=q[1];for(let i=0;i<n-1;i++){const a=2*i,dx=x[a+2]-x[a],dy=x[a+3]-x[a+1],d=Math.hypot(dx,dy)||1,e=(d-l)/d,wa=i?.5:0,wb=i<n-2?.5:0,w=wa+wb||1;x[a]+=dx*e*wa/w;x[a+1]+=dy*e*wa/w;x[a+2]-=dx*e*wb/w;x[a+3]-=dy*e*wb/w}for(let i=1;i<n-1;i++)if(x[2*i+1]>ground-6){x[2*i+1]=ground-6;o[2*i]+=(x[2*i]-o[2*i])*.3}}
+ x[0]=p[0];x[1]=p[1];x[2*n-2]=q[0];x[2*n-1]=q[1]};
+// butt, hand, weight: points of the room; dt 0 while everything is stopped
+const stepRope=(r,butt,hand,weight,dt,ground)=>{const d1=Math.hypot(butt[0]-hand[0],butt[1]-hand[1]),d2=Math.hypot(weight[0]-hand[0],weight[1]-hand[1]);
+ if(!r.A){r.A=line3(ROPE.a,butt,hand);r.B=line3(ROPE.b,hand,weight);r.len=d2;for(let i=0;i<30;i++){hang(r.A,butt,hand,Math.max(d1*1.02,ROPE.slack),.016,5200,ground)}}
+ r.len=Math.max(d2*1.005+6,r.len-dt*3400);r.w=weight;
+ if(dt<=0)dt=1e-4;const n=Math.max(1,Math.ceil(dt/.009));for(let i=0;i<n;i++){hang(r.A,butt,hand,Math.max(d1*1.02,ROPE.slack-r.len*.12),dt/n,5200,ground);hang(r.B,hand,weight,r.len,dt/n,3600,ground)}};
+// the links laid along it, then the weight, in one call
+const drawRope=(r,o,M_,al,tint,s)=>{const L=o.look,D=L.D.places;if(!r.A||!D.link)return;const v=[],uv=[],quad=(n,x,y,a,k)=>{const p=D[n],c=Math.cos(a)*k,s_=Math.sin(a)*k,[X,Y,W,H]=p.slice(4),pt=[[X,Y],[X+W,Y],[X,Y+H],[X+W,Y],[X+W,Y+H],[X,Y+H]],W2=L.D.size;for(const [i,j] of pt){v.push(x+i*c-j*s_,y+i*s_+j*c);uv.push((p[0]+(i-X))/W2[0],(p[1]+(j-Y))/W2[1])}};
+ let q=0;for(const R of[r.A,r.B]){let left=0;for(let i=0;i<R.n-1;i++){const x=R.x[2*i],y=R.x[2*i+1],dx=R.x[2*i+2]-x,dy=R.x[2*i+3]-y,d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);let u=left;for(;u<d;u+=ROPE.step*s)quad(q++&1?'linkSide':'link',x+dx*u/d,y+dy*u/d,a,s);left=u-d}}
+ const B=r.B,n=B.n;quad('weight',r.w[0],r.w[1],Math.atan2(B.x[2*n-1]-B.x[2*n-5],B.x[2*n-2]-B.x[2*n-6]),s);
+ const m=mul(CLIP,M_);r.vb=r.vb||gl.createBuffer();r.ub=r.ub||gl.createBuffer();gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.N,0);gl.uniform1i(U2.T,0);gl.uniform1f(U2.al,al);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.tex);
+ gl.bindBuffer(gl.ARRAY_BUFFER,r.vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,r.ub);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,v.length/2);
+ gl.disableVertexAttribArray(1);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)};
+
+// ── What every fighter does, from his own stance: steps, jumps, guards, blows taken, falls ──
+// A fighter's file (ronin.js, tetsu.js, kage.js, goriki.js) gives his stance and writes over any of these
+// with `po`. Poses: see pose.js. Times in images (60 a second).
+const feet=(F,x,o)=>({x,Lx:F.S.Lx+x,Rx:F.S.Rx+x,...o});
+// ── a blow ──
+// keys: the wind-up, the strike (at st: it can touch from there, for ac images), the follow-through. The way
+// back to the stance is added: one foot after the other, each lifted, never slid.
+// o: st ac rc (images), dmg, hs bs (images the other one stays stunned, hit or guarding), hit: what strikes (see strikeAt), and the rules of engine.js
+const last_=(K,p,d)=>{let v=d;for(const k of K)if(p in k[1])v=k[1][p];return v};
+const home=(F,base,K,t0,len)=>{const X=last_(K,'x',0),out=[],go=(k,a,z)=>{const at=last_(K,k+'x',base[k+'x']),to=base[k+'x']+X,ta=t0+(len-t0)*a,tz=t0+(len-t0)*z,y=last_(K,k+'y',0);if(Math.abs(at-to)>14||y>1){out.push([ta,{[k+'x']:at,[k+'y']:y}],[tz,{[k+'x']:to,[k+'y']:0},'s'],[(ta+tz)/2,{[k+'y']:Math.max(y,Math.min(70,14+Math.abs(at-to)*.12))}])}};
+ const dl=Math.abs(last_(K,'Lx',base.Lx)-base.Lx-X),dr=Math.abs(last_(K,'Rx',base.Rx)-base.Rx-X),kl=last_(K,'Lk',0)>.5||last_(K,'Ly',0)>1,first=kl||dl>dr&&!(last_(K,'Rk',0)>.5)?['L','R']:['R','L'];go(first[0],.04,.58);go(first[1],.42,.96);
+ const {Lx,Rx,Ly,Ry,x,...rest}=base;out.push([len,{...rest,x:X},'s']);return out};
+const blow=(F,o,base=F.S)=>{const {st,ac,rc}=o,len=st+ac+rc,K=o.keys,t0=K[K.length-1][0],all=(o.air?[...K,[len,{...F.AIR,x:0},'s']]:[...K,...home(F,base,K,t0,len)]).sort((a,b)=>a[0]-b[0]);return{hit:F.weapon?'W':'S',...o,len,anim:compile(o.air?{...base,...F.AIR}:base,all,len,{ov:o.ov===undefined?1:o.ov})}};
+// the three strengths of a special move, and what every dive does: a breath in the air, then down
+const three=(k,f)=>({[k+'0']:f(0),[k+'1']:f(1),[k+'2']:f(2)});
+const DIVE=[[1,p=>{p.vy=Math.min(p.vy*.1,-250);p.vx*=.2}],[9,p=>{p.vy=2700;p.vx=p.f*1750}]];
 // waits for a blow to turn it back
-const counterStance=(S,name,pose,dmg)=>{const len=44;return{name,rank:4,st:3,ac:0,rc:41,len,noHit:1,counter:[2,25],cdmg:dmg,anim:compile(S,[[3,'x',{vis:1,...pose}],[27,'l',{}],[len,'s',S]],len)}};
-// gone, and back behind him, before him or above him
-const vanish=(S,s)=>{const len=30;return{name:'Kagerō',rank:4,st:4,ac:0,rc:26,len,noHit:1,inv:[3,17],gone:[5,14],ev:[[5,p=>puffs(p)],[13,p=>{const o=other(p),d=s===0?1:s===1?-1:.35;p.x=cl(o.x+p.f*760*d,-ARENA,ARENA);p.f=o.x>p.x?1:-1;if(s===2){p.y=-760;p.vy=-500;p.vx=0;setSt(p,'air','up')}else p.on=false;puffs(p)}]],anim:compile(S,[[5,'o',{ry:120,tA:-.2}],[14,'l',{}],[len,'s',S]],len)}};
-const buildFighter=id=>{const c=CH[id];if(c.mv)return c;const C=crouch(c.S);c.C=C;c.mv=normals(c.S,C,{t:c.t||0,d:c.d||1,P:c.P||{}});c.po=postures(c.S,C);const sp=c.specials(c.S);for(const k in sp)for(let s=0;s<3;s++)c.mv[k+s]=sp[k](s);
- // the super's first blow, which starts the scene if it lands
- c.mv.super=blow(c.S,c.S,{name:'',rank:5,super:1,ghost:1,st:7,ac:9,rc:36,r:-1300,dmg:60,hs:40,bs:24,big:1,inv:[0,12],a:SIDE,b:FLAT});
- // S in the air: the dive
- c.mv.jS=blow(c.S,c.S,{name:c.dive,rank:4,air:1,dive:1,ghost:1,st:9,ac:34,rc:8,dmg:Math.round(80*(c.d||1)),hs:26,bs:15,big:1,kd:1,ev:[[1,p=>{p.vy=Math.min(p.vy*.1,-250);p.vx*=.2}],[9,p=>{p.vy=2700;p.vx=p.f*1750}]],a:{...TUCK,fo:0,...UPB,ry:-20,Ly:-240,Ry:-200},b:{hx:0,hy:600,sy:340,sw:2.3,tA:-.34,ry:0,rx:0,Lx:-40,Ly:-250,Lr:.5,Rx:190,Ry:-60,Rr:1,rA:.9}});
- for(const k in c.mv){const m=c.mv[k];m.key=k;if(!m.noHit)measure(c,m)}return c};
-// how far a blow goes, measured on the drawn pose
-const measure=(c,m)=>{let far=0;const q={},W=WEAPONS[c.weapon];for(let s=m.st;s<=m.st+m.ac;s++){evalAnim(m.anim,s,q);const b=fkSam(q,0);const e=m.kick?[ap(b.R.F,600,1450),ap(b.L.F,380,1450)]:[ap(b.blade,...W.tip)];for(const v of e)far=Math.max(far,555+q.rx-v[0])}m.reach=Math.max(m.reach||0,far*c.size+(m.kick?60:20))};
+const waits=(F,name,pose,o)=>({name,rank:4,st:3,ac:0,rc:41,len:44,noHit:1,counter:[2,26],...o,anim:compile(F.S,[[4,pose,'x'],[27,pose],[44,F.S,'s']],44)});
+// ── the postures ──
+const postures=F=>{const S=F.S,C=F.C,c=(k,l,b=S,o)=>compile(b,k,l,o),A=F.AIR,TUCK=F.TUCK,back={...S,x:0};
+ // lying on his back, head away from the other: thrown there, then up again
+ const LIE={rot:-88,y:F.lie||-560,p:-4,l:-3,n:-8,Lk:1,Lh:-78,Ln:22,Lr:60,Rk:1,Rh:-96,Rn:8,Rr:66,Su:-150,Sf:18,Nu:-40,Nf:20,Nk:0,Na:0,w:F.lieW===undefined?-140:F.lieW,f:'closed',S:F.weapon?'':'open',N:'open',cr:300,cs:0,ca:-170};
+ const HURT={f:'hurt',Nk:0,Na:0,cs:0};
+ return{
+ stand:cycle(S,[[0,{y:S.y,l:S.l,n:S.n}],[.5,{y:S.y-9,l:S.l+1.6,n:S.n-1}]],150),
+ crouch:cycle(C,[[0,{y:C.y,l:C.l}],[.5,{y:C.y-7,l:C.l+1.2}]],150),
+ pre:c([[3.6,{y:Math.min(S.y,-60)-150,l:S.l+20,p:S.p+12,n:-6,Lr:-10,Rr:-26,sq:-.03,Nk:S.Nk}]],4),
+ // jumps: the push, the knees drawn up at the top, the feet reaching for the ground
+ up:c([[0,{Lk:1,Rk:1,Lh:-84,Ln:12,Rh:-100,Rn:10,Lr:-52,Rr:-62,y:30,sq:.05,l:2}],[5,{Lh:-70,Ln:26,Rh:-108,Rn:20,Lr:-50,Rr:-66,sq:.05,l:0}],[17,{...A,...TUCK,sq:-.02}],[30,{...A,Lh:-34,Ln:78,Rh:-72,Rn:70}],[46,{...A,...F.DROP}]],60,{...S,y:0}),
+ drop:c([[0,A],[10,{...A,...F.DROP}]],40,{...S,y:0}),
+ flipF:c([[0,{Lk:1,Rk:1,Lh:-80,Ln:10,Rh:-104,Rn:12,Lr:-52,Rr:-62,y:30,sq:.05,l:12}],[7,{Lh:-50,Ln:50,Rh:-80,Rn:46,rot:18}],[13,{...A,...TUCK,...F.BALL,rot:62},'l'],[34,{...A,...F.BALL,rot:300},'l'],[44,{...A,...F.DROP,rot:356}],[50,{rot:360}]],60,{...S,y:0}),
+ flipB:c([[0,{Lk:1,Rk:1,Lh:-62,Ln:14,Rh:-96,Rn:10,Lr:-40,Rr:-62,y:30,sq:.06,l:-14}],[7,{Lh:-20,Ln:40,Rh:-50,Rn:50,rot:-20,n:-24}],[13,{...A,...TUCK,...F.BALL,l:6,rot:-66},'l'],[34,{...A,...F.BALL,l:6,rot:-300},'l'],[44,{...A,...F.DROP,rot:-354}],[50,{rot:-360}]],60,{...S,y:0}),
+ run:c([],1),
+ skid:c([[3,{y:S.y-120,l:-20,p:-12,n:4,Lx:S.Lx+120,Lr:18,Rx:S.Rx+10,Rr:-20}],[10,{y:S.y-110,l:-14,Lx:S.Lx+110}],[12,{Ly:0}],[15,{Ly:26}],[18,back,'s']],18),
+ land:c([[0,{y:S.y-40,Lr:-20,Rr:-24}],[2.4,{y:S.y-170,l:S.l+18,p:S.p+8,n:S.n-6,Lr:0,Rr:0,Nk:S.Nk}],[12,back,'s']],12),
+ heavy:c([[0,{y:S.y-60}],[2.4,{y:S.y-250,l:S.l+30,p:S.p+14,n:-4,Lx:S.Lx+50,Rx:S.Rx-60,Su:S.Su-24,Nu:S.Nu-10}],[8,{y:S.y-230}],[21,back,'s']],21),
+ // one long push of the back leg, low, then the feet close up
+ dash:c([[2,{y:S.y-110,l:20,p:10,Rr:-30}],[6,{y:S.y-120,l:34,p:20,n:8,Lx:S.Lx+260,Ly:46,Lr:12,Rx:S.Rx-190,Rr:-52,Su:S.Su-26,Nu:S.Nu-40}],[11,{y:S.y-130,l:28,Lx:S.Lx+190,Ly:0,Lr:0,Rx:S.Rx-120,Ry:30,Rr:-40}],[15,{Ry:46}],[19,back,'s']],19),
+ // a hop back, both feet off the ground, eyes on him
+ bdash:c([[2,{y:S.y-110,l:12,p:6}],[7,{y:S.y+60,l:-14,p:-8,n:8,Lx:S.Lx+130,Ly:120,Lr:-26,Rx:S.Rx-90,Ry:90,Rr:-20}],[12,{y:S.y-60,Lx:S.Lx+80,Ly:26,Lr:-10,Rx:S.Rx-60,Ry:0,Rr:-6}],[15,{y:S.y-160,l:16,Ly:0,Lr:0,Rr:0}],[23,back,'s']],23),
+ // the perfect dodge: the whole body bent back under the blow, then up again, ready
+ evade:c([[1.6,{y:S.y-90,l:-24,p:-14,x:-50}],[6,{x:-190,y:S.y-210,l:-62,p:-40,n:30,tw:-.5,Nk:0,Na:0,Su:-150,Sf:26,Nu:-128,Nf:30,w:F.weapon?-172:S.w,Lx:S.Lx-40,Rx:S.Rx-230,Lr:20,Rr:-12},'x'],[14,{l:-58,y:S.y-200,Lx:S.Lx-40,Rx:S.Rx-230}],[24,{...S,x:-190,Lx:S.Lx-190,Rx:S.Rx-190},'s']],24),
+ guard:c([[3,F.GUARD,'x']],1),cguard:c([[3,F.CGUARD,'x']],1,C),
+ block:c([[0,F.GUARD],[2.4,{...F.GUARD,y:(F.GUARD.y===undefined?S.y:F.GUARD.y)-26,l:(F.GUARD.l||0)-13,p:-6,n:(F.GUARD.n||0)+8,...F.JOLT},'x'],[16,F.GUARD]],16),
+ cblock:c([[0,F.CGUARD],[2.4,{...F.CGUARD,l:(F.CGUARD.l||0)-12,...F.JOLT},'x'],[16,F.CGUARD]],16,C),
+ // the parry: he waits turned away, then beats the blow aside: high, low, or over the head
+ parry:c([[2.4,F.PARRY,'x'],[30,F.PARRY]],30),
+ ...Object.fromEntries(F.BEAT.map((B,i)=>['beat'+i,c([[0,{...F.PARRY,f:'shout'}],[1.5,{...F.PARRY,...B[0]}],[4,B[1],'x'],[13,{...B[1],...B[2]}],[27,back,'s']],27)])),
+ recoil:c([[4,{...HURT,y:S.y-20,l:-34,p:-16,n:-30,tw:-.5,Su:128,Sf:24,Nu:150,Nf:30,w:150,Lx:S.Lx,Lr:22,Rx:S.Rx-130,Rr:-14},'x'],[28,{l:-26,n:-20}],[36,{Rx:S.Rx-130,Lr:0,f:'hurt'}],[40,{Ry:24}],[45,back,'s']],45),
+ // the head goes first, the arms are left behind, then he gathers himself
+ hitH:c([[2.4,{...HURT,y:S.y-22,l:-26,p:-12,n:-46,tw:-.45,Su:-34,Sf:36,Nu:-46,Nf:46,Rx:S.Rx-80,Lr:10,w:F.weapon?-30:S.w},'x'],[6,{l:-20,n:-34}],[11,{l:-16,n:-22,f:'hurt'}],[18,{Rx:S.Rx-80,Lr:0}],[22,{Ry:20,f:'calm'}],[27,back,'s']],27),
+ hitL:c([[2.4,{...HURT,y:S.y-90,l:44,p:-14,n:34,tw:.2,Su:-120,Sf:70,Nu:-104,Nf:84,Rx:S.Rx-60,Rr:-12,w:F.weapon?-64:S.w},'x'],[11,{l:34,n:22,f:'hurt'}],[19,{Rx:S.Rx-60}],[22,{Ry:18,f:'calm'}],[27,back,'s']],27),
+ hitC:c([[2.4,{...HURT,l:C.l-34,n:-40,Su:-40,Sf:50,Nu:-50,Nf:50,w:F.weapon?-20:C.w},'x'],[10,{l:C.l-24,f:'hurt'}],[25,C,'s']],25,C),
+ crumple:c([[4,{...HURT,y:S.y-60,l:32,n:30,Su:-112,Sf:80,Nu:-100,Nf:96,w:-70},'x'],[22,{y:S.y-120,l:20}],[40,{y:-430*F.leg,l:26,p:8,n:36,Rk:.9,Rh:-104,Rn:92,Rr:-70,Lx:S.Lx+60},'x'],[46,{l:36,n:44,f:'closed'}]],60),
+ stun:c([[4,{...HURT,y:S.y-60,l:-22,n:-34,Su:-60,Sf:30,Nu:-112,Nf:30,w:-52,Rx:S.Rx-70},'x'],[24,{l:14,n:26,p:4,Su:-84,Nu:-92}],[44,{l:-10,n:-16}],[64,{l:12,n:20}],[84,{l:-4,n:-6}]],100),
+ // thrown in the air, on the ground, up again
+ fly:c([[0,{y:0}],[4,{...HURT,rot:-34,l:-20,n:-40,Lk:1,Rk:1,Lh:-24,Ln:28,Rh:-62,Rn:44,Lr:10,Rr:-34,Su:18,Sf:22,Nu:60,Nf:24,w:40},'x'],[18,{rot:-62,Lh:-14,Rh:-48,Su:44,Nu:88}],[40,{rot:-96,l:-6,n:-14,Lh:-50,Ln:34,Rh:-84,Rn:24,Su:70,Nu:104}]],60,{...S,y:0,Lk:1,Rk:1}),
+ fall:c([[0,{...LIE,y:LIE.y+60,Lh:-40,Rh:-70,Su:40,Nu:70,n:-20,f:'hurt'}],[3,{...LIE,l:8,Lh:-52,Rh:-66,Su:-30,Nu:10},'x'],[9,{...LIE,y:LIE.y+66,Lh:-58,Rh:-80,Su:-110}],[15,LIE,'x']],17,{...S,...LIE}),
+ lie:cycle({...S,...LIE},[[0,{l:LIE.l}],[.5,{l:LIE.l+2}]],110),
+ rise:c([[0,LIE],[6,{rot:-52,y:LIE.y+40,l:30,n:20,Lh:-30,Ln:80,Rh:-70,Rn:70,Su:-120,Nu:-150,f:'hurt'}],[12,{rot:-8,y:-430*F.leg,l:34,Lk:0,Rk:0,Lx:150,Rx:-150,Rr:-40,Su:-80}],[25,{...S,rot:0},'s']],25,{...S,...LIE}),
+ tech:c([[0,LIE],[6,{...TUCK,...F.BALL,rot:-190,y:-260*F.leg}],[13,{...F.BALL,rot:-350,y:-240*F.leg,Lk:.4,Rk:.4}],[15,{rot:-360,Lk:0,Rk:0}],[21,{...back,rot:-360},'s']],21,{...S,...LIE,...F.BALL}),
+ grab:c([[4,{Lx:S.Lx+90,x:60,y:S.y-40,l:18,tw:.8,Nk:0,Na:0,Nu:-4,Nf:14,N:'open',f:'shout',w:S.w},'x'],[12,{Nu:-2}],[18,{Lx:S.Lx+90}],[23,{Ly:20}],[29,{...back,x:60,Lx:S.Lx+60,Rx:S.Rx+60},'s']],29),
+ hurl:c([[5,{y:S.y-90,l:26,tw:.9,Nk:0,Na:0,Nu:-20,Nf:60,N:'fist',f:'shout'}],[12,{y:S.y-40,l:-8,tw:.3,Nu:60,Nf:40,flip:1}],[16,{flip:0,Nu:110}],[20,{flip:-1,l:34,Nu:20,Nf:20,y:S.y-120}],[30,{l:44,Nu:-40,Nf:10,y:S.y-150}],[38,{flip:-1,l:20}],[42,{flip:0}],[46,{flip:1}],[52,back,'s']],52),
+ held:c([[3,{...HURT,l:-10,n:-26,Su:-30,Sf:80,Nu:-40,Nf:90,w:-60,Lr:-30,Rr:-40,y:S.y+10},'x']],1),
+ intro:c([[30,{}],[70,S,'s']],78),
+ win:c([[30,{y:-10,l:-4,n:-8,Su:-92,Sf:12,Nu:-94,Nf:14,Nk:0,w:-70,Lx:70,Rx:-70}]],1e6),
+ lose:c([[14,{...HURT,y:S.y-80,l:24,n:30,Su:-104,Sf:40,Nu:-104,Nf:60,w:-80}],[42,{y:-430*F.leg,l:22,p:6,n:40,Rk:.95,Rh:-104,Rn:96,Rr:-72,Lx:S.Lx+50},'x'],[64,{l:34,n:52,f:'closed'}]],1e6),
+ ...(F.po?F.po(S,C,c,back):{})}};
+// ── the four of them: filled by their files ──
+const CH={};
+// what a fighter's file gives: name kanji style line stars, size hp walk back jump, weapon, S (stance) C (crouch) AIR TUCK BALL DROP GUARD CGUARD PARRY BEAT JOLT,
+// G (his steps), idle walk run (cycles), po, mv (his blows), scene (his super)
+const gait=(S,o={})=>{const b=o.bob||12,l=o.sway||1.6;return cycle(S,[[0,{y:S.y-b*.4,l:S.l+l,tw:S.tw+.14,...(o.a||{})}],[.12,{y:S.y-b}],[.3,{y:S.y+b*.5}],[.5,{y:S.y-b*.4,l:S.l-l*.4,tw:S.tw-.10,...(o.b||{})}],[.62,{y:S.y-b}],[.8,{y:S.y+b*.5}]],1)};
+const sprint=(S,q,o={})=>{const b=o.bob||34,B={...S,...q},t=o.tw===undefined?.3:o.tw;return cycle(B,[[0,{y:B.y-b*.3,tw:t,...(o.a||{})}],[.13,{y:B.y-b,l:B.l+2}],[.36,{y:B.y+b*.7,l:B.l-2}],[.5,{y:B.y-b*.3,tw:-t,...(o.b||{})}],[.63,{y:B.y-b,l:B.l+2}],[.86,{y:B.y+b*.7,l:B.l-2}]],1)};
+const buildFighter=id=>{const F=CH[id];if(F.ready)return F;F.ready=true;F.id=id;F.S={...FULL,...F.S};F.C={...F.S,...F.C};F.leg=F.leg||1;F.AIR={Lk:1,Rk:1,y:0,...F.AIR};F.BALL=F.BALL||{};F.JOLT=F.JOLT||{};
+ F.c=postures(F);F.po=F.c;F.goF=F.goF||gait(F.S,F.gait);F.goB=F.goB||F.goF;F.goR=F.goR||sprint(F.S,F.RUN||{},F.stride);const M=F.blows(F.S,F.C);F.mv=M;for(const k in M){const m=M[k];m.key=k;m.ex=/^sp\d2$/.test(k);m.rank=m.rank||(/^sp/.test(k)?4:{L:1,M:2,K:2,H:3}[k.slice(-1)]);if(!m.noHit)measure(F,m)}return F};
+// how far a blow goes, measured on the pose: what touches is what is seen
+const measure=(F,m)=>{const fk=F.fk=F.fk||skel(RIGS[F.id].front34),q={};let far=0,lo=1e9,hi=-1e9;const n=m.ac*2;for(let i=0;i<=n;i++){const s=m.st+i/2;evalAnim(m.anim,s,q);const x=q.x,y=m.leap?0:0;q.Lx-=x;q.Rx-=x;q.x=0;const b=fk(q,0,F);for(const k of[].concat(m.hit)){const v=strikeAt(b,k,F.weapon);far=Math.max(far,555+x-v[0]);lo=Math.min(lo,1480-v[1]);hi=Math.max(hi,1480-v[1]+y)}}
+ m.reach=Math.max(m.reach||0,far*F.size+(m.hit==='W'?20:70));m.span=[lo*F.size,hi*F.size]};
+
+// ── 浪 The rōnin: a katana held in both hands. Balanced: measured steps, clean cuts, a scabbard to come back to ──
+CH.ronin={name:'THE RŌNIN',kanji:'浪',style:'Balanced',line:'A wave from afar, a rising cut against jumps, a blade that turns blows back.',superName:'Senbonzakura',
+ size:1,hp:1080,walk:700,back:560,jump:2380,w:560,glow:'255,170,214',core:'255,236,246',stars:[3,3,3],saya:1,weapon:{tip:[668,-4],near:[250,0]},
+ S:{y:-74,p:5,l:7,n:1,tw:.12,Su:-72,Sf:62,w:44,Nk:1,Ng:-92,Lx:150,Rx:-165,Rr:-16},
+ C:{y:-330,p:14,l:20,n:4,Su:-58,Sf:58,w:30,Lx:190,Rx:-150,Rr:-34},
+ AIR:{l:12,p:4,Lh:-46,Ln:62,Rh:-104,Rn:54,Lr:-20,Rr:-44},TUCK:{Lh:-6,Ln:104,Rh:-40,Rn:112,l:18},BALL:{Lh:12,Ln:124,Rh:-4,Rn:126,l:42,n:34,Su:-60,Sf:96,w:70},DROP:{Lh:-68,Ln:28,Rh:-98,Rn:34,Lr:-30,Rr:-40,l:6},
+ GUARD:{y:-96,l:2,p:4,tw:.1,Su:-48,Sf:88,w:78,Lx:140,Rx:-175,Rr:-14},CGUARD:{y:-330,l:12,p:12,Su:-38,Sf:84,w:74,Lx:180,Rx:-160,Rr:-34},JOLT:{Su:-62,Sf:104,w:92},
+ PARRY:{y:-90,l:-2,tw:-.25,Su:-60,Sf:96,w:104,Lx:140,Rx:-175,f:'calm'},
+ // each beat: how it starts, where the blades meet, how it ends
+ BEAT:[[{w:116},{y:-104,l:16,tw:.5,Su:-14,Sf:28,w:34,x:46},{w:26}],[{Su:-84,w:-40},{y:-60,l:-2,tw:.2,Su:54,Sf:30,w:58,x:30},{w:70}],[{Su:10,Sf:80,w:128},{y:-150,l:26,tw:.4,Su:-58,Sf:26,w:-44,x:36},{w:-54}]],
+ G:{s:150,up:44,run:240,runUp:120},
+ RUN:{y:-110,l:36,p:18,n:-6,Su:-146,Sf:26,w:-172,Nk:0,Nu:-70,Nf:80},stride:{a:{Nu:-34,Nf:70},b:{Nu:-128,Nf:60}},
+ last:{move:'sp31',from:1250,to:820,line:-.22},ai:{far:['sp1','sp3','sp1']},
+ // the rush after a perfect dodge: what he strikes with, and with what he ends it
+ rush:{keys:['L','M','cM','M','L','H'],gap:17,end:'cH'},
+ po(S,C,c,back){return{
+  stand:cycle(S,[[0,{y:S.y,l:S.l,w:S.w,Su:S.Su}],[.46,{y:S.y-9,l:S.l+1.4,w:S.w-3.5,Su:S.Su-2}],[.5,{n:S.n-1}]],170),
+  // from the scabbard: the thumb, the pull, the flash, on guard
+  intro:c([[26,{}],[36,{l:12,y:-50,Sk:1,n:6}],[42,{l:15}],[50,{vis:1,Sk:0,Su:16,Sf:12,w:18,l:4,tw:-.3,Na:.6},'x'],[60,{w:26,Su:20}],[80,{...S,Na:0},'s']],84,{...S,y:-14,p:0,l:0,n:4,tw:0,vis:0,Sk:0,Nk:0,Na:1,Su:-96,Sf:14,Lx:96,Rx:-90,Rr:0}),
+  // the blood shaken off, the blade slid home, slowly, then the click
+  noto:c([[12,{y:-30,Nk:0,Na:1,Su:-30,Sf:20,w:-20,l:4,tw:0}],[17,{w:-74,Su:-52,Sf:14},'x'],[28,{w:-70}],[46,{Su:-66,Sf:86,w:142,l:8}],[52,{}],[78,{Su:-104,Sf:70,w:140,l:14,n:10}],[79,{vis:0,Sk:1}],[86,{l:15}],[89,{l:12}],[120,{l:2,y:-14,n:4,Sk:0,Su:-98,Sf:14,p:0}]],1e6),
+  win:c([[24,{y:-30,Nk:0,Su:-28,Sf:16,w:20,l:0}],[60,{y:-14,Su:-86,Sf:12,w:-58,l:-2,n:6,Lx:90,Rx:-80,Rr:0,Nu:-96,Nf:20}]],1e6)}},
+ scenes:{
+ // Shōryūzan, stronger: three cuts climbing before the moon, then the ground
+ dragon:{len:150,steps:()=>steps_([0,(p,v,k)=>{k(40);stage_('moon','255,170,214');act(v,'fly',2);act(p,'sp22',2);jumpTo(p,6);v.y=-120;look_(v,()=>-v.y+620,2300,9);SND.wind();slow_(.25,.5)}],
+   [17,(p,v,k)=>{act(p,'jM',2);jumpTo(p,4)}],[22,(p,v,k)=>{k(22);const y=F0+v.y-600;bang(p,v.x,y,1.1,{});fxSlash(v.x,y,-.7*p.f,1300,p.c.glow);act(v,'fly',1);hs=5}],
+   [34,(p,v)=>{act(p,'sp22',2);jumpTo(p,3);p.gT=.3}],[41,(p,v,k)=>{k(22);bang(p,v.x,F0+v.y-600,1.2,{up:1});fxSlash(v.x,F0+v.y-600,1.1*p.f,1500,p.c.glow);hs=5}],
+   [58,(p,v)=>{act(p,'jH',2);slow_(.42,.3);look_(v,()=>-v.y+700,1700,9,.07*p.f);p.gT=.8}],
+   [69,(p,v,k)=>{k(34);const y=F0+v.y-560;bang(p,v.x,y,1.3,{});fxSlash(v.x,y,-1.35*p.f,2600,p.c.glow,1.6);crash_(p,v.x,y,.7,{hs:15});petals_(v.x,y,50,2600,{l:1.6});v.vy=6200;v.y=Math.min(v.y,-4);look_(v,()=>Math.max(760,-v.y+500),2500,14);SND.boom(.6)}],
+   [79,(p,v)=>{quake(p,(v.x-p.x)*p.f,42);petals_(v.x,F0-60,40,2400,{an:-Math.PI/2,sp:1.2,l:1.4});ring(v.x,F0,1100,p.c.glow,.6,.2);p.drop=1}],[96,p=>{act(p,'heavy',2);p.y=0;SND.step()}],[112,()=>{}]),
+  each:(p,v,t)=>{const up=t<17?-900*sm01(0,17,t):t<58?-900-900*sm01(17,58,t):-1800-160*sm01(58,69,t);if(t<=69){v.y=up-120;v.x+=p.f*2;p.y=Math.min(0,up+60+(t>58?-620*sm01(58,64,t)+260*sm01(66,69,t):0));p.x+=((v.x-p.f*(t>58?300:430))-p.x)*.2}else if(t<96)p.y=Math.min(0,p.y+(p.y<-900?26:44));
+   // petals drawn up in a spiral around them
+   if(t<58)for(let i=0;i<3;i++){const a=t*.42+i*2.1,h=rnd(0,1100);P_('petal',p.x+Math.cos(a+h*.006)*(260+h*.2),F0+p.y+200-h,.7,30,14,{vy:-1700,vx:-Math.sin(a+h*.006)*900,vr:9,ro:a,add:0,back:Math.sin(a+h*.006)<0,drag:.6})}}},
+ // Hayate, stronger: he is already behind him. The blade goes home, and only then the cuts open
+ hayate:{len:172,beats:[92],k:1.5,steps:()=>steps_([0,(p,v)=>{act(v,'stun',2);v.ts=9;v.tk=.12;stage_('void');look_('mid',760,1900,12);SND.wind();hs=0;p.x=v.x+p.f*820;act(p,'sp32',2);jumpTo(p,21);p.gT=.4}],
+   ...[8,13,18,24,31].map((t,i)=>[t,(p,v)=>{const y=F0-820+[60,-190,210,-60,120][i];const an=[-.5,.62,-.15,1.05,-1.1][i]*p.f;line_(v.x,y,an,1.7,'255,255,255',1.9-t/60);P_('leaf',v.x,y,(92-t)/60,760,900,{ro:an,rgb:p.c.glow,al:.5,e:.1});sparks_(v.x,y,7,2200,p.c.glow);SND.steel(.5)}]),
+   [34,p=>{act(p,'noto',8);jumpTo(p,34);look_(p,800,1150,5)}],[74,(p,v)=>{look_('mid',780,1750,8)}],
+   [92,(p,v,k)=>{SND.steel(1.4);SND.bell();SND.boom(.7);v.ts=0;act(v,'hitH',1);v.y=-4;v.vy=-1700;v.vx=-p.f*260;k(78);for(let i=0;i<6;i++)line_(v.x+rnd(-60,60),F0-820+rnd(-300,300),rnd(-1.4,1.4),2.2,i%2?'255,255,255':'255,140,190',.42);crash_(p,v.x,F0-820,1,{n:7});for(let i=0;i<5;i++)fxSlash(v.x,F0-820,rnd(-1.4,1.4),1900,p.c.glow,1.5);petals_(v.x,F0-820,120,4200,{l:2,s:1.2});stage_('burst','255,150,196')}],
+   [96,(p,v)=>{act(v,'fly',2);look_('mid',900,2300,8)}],[128,()=>{stage_('void','',0)}]),each(p,v,t){if(t>34&&t<92&&p.s>88)p.s=88}},
+ // Kaeshi: the blow turned back, blade against blade, then one step and one cut
+ kaeshi:{len:104,beats:[44],k:1.4,steps:()=>steps_([0,(p,v)=>{stage_('speed','170,200,255');act(p,'beat1',1);act(v,'recoil',2);v.f=-p.f;const x=(p.x+v.x)/2;p.x=v.x-p.f*760;clash(p.x+p.f*420,F0-1000,1.8);SND.steel(1.4);slow_(.3,.35);look_('mid',850,1500,12,.05*p.f)}],
+   [16,p=>{look_(p,900,1050,8,-.04*p.f)}],[28,(p,v)=>{act(p,'M',3);jumpTo(p,1);look_('mid',760,1800,14)}],
+   ...cut_(44,'H',{dmg:0,lead:9,hs:14,shk:26,v:'fly',big:1,fx:(p,v,x,y)=>{v.y=-4;v.vy=-1500;v.vx=p.f*980;fxSlash(x,y,.05*p.f,2400,'170,200,255',1.6);crash_(p,x,y,.6,{rgb:'170,200,255',glow:'170,200,255'})}}).map((e,i)=>i?[44,(p,v,k)=>{e[1](p,v,k);k(scene_.o.dmg*.85)}]:e),[60,()=>{stage_('speed','170,200,255',0)}],[72,()=>{}])},
+ // Senbonzakura: a thousand petals, each one an edge
+ super:{len:262,beats:[196],k:3,steps:()=>{const T=[14,26,37,47,56,64,71,77,83,88,93,98,103];return steps_([0,(p,v)=>{stage_('void');act(v,'hitH',2);v.ts=9;v.tk=.25;look_('mid',780,1700,14);p.gT=2;SND.wind()}],
+   ...T.map((t,i)=>cut_(t,['M','cM','H','L','M','cH','H','L','M','L','cM','M','H'][i],{dmg:i<12?11:22,side:i%2?-1:1,lead:5,hs:i<6?4:2,shk:9,d:i%3===2?430:560,v:i%2?'hitH':'hitL',fx:(p,v,x,y)=>{fxSlash(x,y,rnd(-1.3,1.3),1500,p.c.glow);petals_(v.x,F0-760,7,2600);if(i===12)impact(5,p.c.glow);if(i===5)stage_('burst','255,150,196');if(i%3===0)look_('mid',780,1750-i*32,20,(i%2?1:-1)*.05)}})),
+   [112,(p,v)=>{p.f=scene_.f0;p.x=v.x+p.f*900;p.f=-p.f;p.f=scene_.f0;stage_('moon','255,170,214');v.tk=.06;act(v,'stun',4);act(p,'noto',2);jumpTo(p,18);look_(p,820,1250,40);SND.wind();dimT=0}],
+   [150,()=>look_('mid',860,2100,3)],...[120,130,141,153,166,180].map(t=>[t,(p,v)=>{spk(v.x+rnd(-500,500),F0-rnd(500,1500),16,700,'petal',-60,60)}]),
+   [196,(p,v,k)=>{SND.steel(1.6);SND.gong();SND.boom(1);v.ts=0;k(96);kanji('散','#ff9cc8',900);stage_('burst','255,150,196');for(let i=0;i<12;i++)line_(v.x+rnd(-90,90),F0-820+rnd(-420,420),i*.26-1.5,2.8,i%3?'255,150,196':'255,255,255',.55);crash_(p,v.x,F0-820,1.5,{n:10,hs:24});for(let i=0;i<8;i++)fxSlash(v.x+rnd(-80,80),F0-820+rnd(-200,200),i*.39-1.4,2600,i%3?p.c.glow:'255,255,255',1.8);petals_(v.x,F0-820,220,5200,{l:2.6,s:1.3,drag:1.6});act(v,'fly',1);v.y=-4;v.vy=-2100;v.vx=-p.f*200;look_('mid',1100,2900,14)}],
+   [222,()=>{stage_('moon','255,170,214',0)}],[232,()=>{}])},each(p,v,t){if(t>112&&t<196){if(p.s>88)p.s=88;for(let i=0;i<2;i++)petals_(v.x+rnd(-1500,1500),F0-rnd(100,1900),1,300,{l:1.4,g:60})}}}},
+ blows(S,C){const F=this,B=o=>blow(F,o),D=o=>blow(F,o,C),J=o=>blow(F,{air:1,...o});
+ const HIGH={l:-12,p:-2,tw:-.45,Su:74,Sf:72,w:142,y:-60},LOW={l:32,p:12,tw:.55,Su:-54,Sf:22,w:-52,y:-150};
+ return{
+ // a flick of the wrists, the point first
+ L:B({st:5,ac:3,rc:10,dmg:34,hs:15,bs:11,keys:[[3,{l:0,tw:-.15,Su:-44,Sf:96,w:88,x:10}],[5.6,{x:70,l:16,p:8,tw:.35,Su:-20,Sf:22,w:4,Lx:S.Lx+66,Rr:-30,y:-96},'x'],[9,{w:-4,Su:-24}]]}),
+ // from high, a step, down to the knee
+ M:B({st:8,ac:3,rc:16,dmg:62,hs:20,bs:14,keys:[[5,{...HIGH,x:-14,Lx:S.Lx+30,Ly:44}],[6.6,{w:150,l:-15}],[9.4,{x:120,Lx:S.Lx+150,Ly:0,l:20,p:9,tw:.4,Su:-10,Sf:12,w:-6,y:-120,Rr:-38,f:'shout'}],[12,{...LOW,x:132}],[16,{w:-58,l:34}]]}),
+ // one hand, the whole body behind it: from behind his back, a half turn of steel
+ H:B({st:14,ac:4,rc:22,dmg:104,hs:25,bs:17,push:900,big:1,keys:[[8,{x:-40,y:-130,l:-6,p:-6,tw:-.95,Su:-150,Sf:30,w:190,Nk:0,Nu:-40,Nf:70,Lx:S.Lx-20}],[11.6,{l:-10,w:198,tw:-1}],[13,{Lx:S.Lx+90,Ly:60}],[15.6,{x:230,Lx:S.Lx+300,Ly:0,y:-170,l:24,p:14,tw:.75,Su:12,Sf:4,w:14,Nu:-150,Nf:30,Rr:-52,f:'shout'}],[19,{x:262,l:36,tw:1,Su:-46,Sf:8,w:-62}],[26,{w:-74,l:38,x:266}]]}),
+ K:B({kick:1,hit:'R',st:7,ac:4,rc:15,dmg:52,hs:19,bs:13,push:900,keys:[[5,{x:20,y:-40,l:2,p:-4,tw:-.2,Rk:1,Rh:6,Rn:118,Rr:20,Su:-60,Sf:96,w:100,Lx:S.Lx+10}],[8,{x:70,y:-20,l:-20,p:-22,n:2,tw:.4,Rh:14,Rn:4,Rr:84,Rz:1.06,f:'shout'},'x'],[11.5,{l:-18}],[15,{Rh:-8,Rn:96,Rr:30,l:4,p:0}]]}),
+ cL:D({low:1,st:5,ac:3,rc:10,dmg:30,hs:14,bs:10,keys:[[3,{Su:-50,Sf:104,w:20,l:12}],[5.6,{x:46,l:34,tw:.4,Su:-34,Sf:12,w:-14,Lx:C.Lx+40},'x'],[9,{l:32}]]}),
+ cM:D({low:1,st:8,ac:4,rc:16,dmg:56,hs:20,bs:13,keys:[[5.4,{l:4,tw:-.7,Su:-130,Sf:44,w:196,Nk:0,Nu:-50,Nf:60}],[9.6,{x:90,l:38,tw:.6,Su:-40,Sf:6,w:-22,Lx:C.Lx+80,Nu:-140,f:'shout'}],[12,{l:42,tw:.9,Su:-62,w:-40}],[16,{w:-46}]]}),
+ // from under, both hands, up through the moon
+ cH:D({up:1,st:9,ac:5,rc:26,dmg:92,hs:26,bs:16,launch:-2150,big:1,keys:[[6,{y:-380,l:36,tw:-.5,Su:-120,Sf:34,w:-160,Lx:C.Lx+20}],[7.6,{w:-164}],[11,{x:80,y:-70,l:-2,p:-6,tw:.4,Su:24,Sf:12,w:34,Lx:C.Lx+40,Rr:-50,f:'shout'}],[14.5,{x:96,y:10,l:-20,p:-12,n:-16,Su:82,Sf:10,w:104,Rr:-62}],[21,{w:114,y:-10}]]}),
+ cK:D({kick:1,hit:'R',low:1,kd:1,st:8,ac:4,rc:21,dmg:54,hs:20,bs:12,keys:[[5,{y:-400,l:26,p:10,Rk:1,Rh:-70,Rn:110,Rr:-10,Su:-70,w:70}],[9,{x:60,y:-420,l:-8,p:-22,tw:.5,Rh:-22,Rn:2,Rr:62,Rz:1.06,Su:-50,f:'shout'},'x'],[13,{Rh:-20}],[18,{Rh:-60,Rn:90,Rr:0}]]}),
+ // over his guard: a leap of the shoulders, everything comes down
+ fH:B({over:1,st:21,ac:4,rc:20,dmg:88,hs:24,bs:15,big:1,keys:[[10,{y:-20,l:-20,p:-10,n:4,tw:-.4,Su:96,Sf:66,w:168,x:30,Rr:-40}],[17,{y:-8,l:-24,w:176,x:50}],[19.4,{Lx:S.Lx+160,Ly:70,x:110}],[22,{x:190,Lx:S.Lx+230,Ly:0,y:-150,l:28,p:14,tw:.4,Su:0,Sf:8,w:0,Rr:-50,f:'shout'}],[24.5,{x:206,y:-240,l:46,Su:-52,Sf:10,w:-58}],[32,{w:-62}]]}),
+ jL:J({st:5,ac:6,rc:9,dmg:32,hs:17,bs:11,keys:[[3,{Su:-30,Sf:100,w:90,l:6}],[6,{Su:-24,Sf:14,w:-20,l:24,tw:.4},'x'],[12,{w:-26}]]}),
+ jM:J({st:7,ac:6,rc:13,dmg:56,hs:20,bs:13,keys:[[5,{...HIGH,y:0,l:-10}],[9,{Su:-14,Sf:12,w:-12,l:24,tw:.5,Lh:-30,f:'shout'}],[13,{Su:-60,Sf:18,w:-70,l:36}],[18,{w:-78}]]}),
+ // both hands over his head, the point straight down
+ jH:J({st:10,ac:7,rc:15,dmg:84,hs:24,bs:16,spike:1,big:1,keys:[[7,{Su:108,Sf:60,w:182,l:-24,p:-10,n:0,Lh:-70,Ln:100,Rh:-120,Rn:90}],[8.6,{w:190,l:-27}],[12,{Su:-10,Sf:8,w:-14,l:34,p:14,tw:.4,Lh:0,Ln:90,Rh:-60,Rn:80,f:'shout'}],[16,{Su:-70,Sf:14,w:-88,l:50}],[24,{w:-94}]]}),
+ jK:J({kick:1,hit:'L',st:5,ac:10,rc:9,dmg:50,hs:19,bs:12,keys:[[3,{Lh:6,Ln:110,Rh:-30,Rn:110,l:6}],[6.5,{Lh:-22,Ln:0,Lr:36,Lz:1.05,Rh:-50,Rn:118,l:-16,p:-14,Su:-60,Sf:60,w:120,f:'shout'},'x'],[16,{Lh:-24}]]}),
+ // Kazekiri: a cut that lets go of a wave
+ ...three('sp1',s=>B({name:'Kazekiri',st:13-s,ac:3,rc:25,dmg:0,noHit:1,trace:'W',keys:[[8,{y:-140,l:4,p:0,tw:-1,Su:-140,Sf:36,w:-168,Nk:0,Nu:-46,Nf:66,x:-20}],[10.6-s,{w:-174,tw:-1.05}],[14-s,{x:80,Lx:S.Lx+110,y:-150,l:20,p:10,tw:.7,Su:20,Sf:6,w:24,Nu:-150,Nf:24,Rr:-46,f:'shout'}],[17-s,{l:6,tw:1,Su:62,Sf:16,w:108}],[25,{w:118,Su:66}]],ev:[[14-s,p=>shoot(p,{kind:'wave',v:1500+500*s,dmg:66+8*s,hs:22,bs:16,y:620})]]})),
+ // Shōryūzan: the rising dragon, he leaves the ground with his blade
+ ...three('sp2',s=>B({name:'Shōryūzan',up:1,st:5,ac:13,rc:31+3*s,dmg:108+16*s,hs:30,bs:18,launch:-2300,big:1,inv:[0,9+2*s],jump:[5,-1900-180*s,330],cine:s===2?'dragon':0,keys:[[3.4,{y:-330,l:44,p:18,tw:-.6,Su:-124,Sf:30,w:-168}],[6,{x:80,y:-40,l:12,tw:.2,Su:-20,Sf:10,w:-20,Lk:1,Rk:1,Lh:-60,Ln:40,Rh:-100,Rn:12,Rr:-60,Lr:-40,f:'shout'}],[10,{x:130,y:0,l:-18,p:-12,n:-20,tw:.6,Su:78,Sf:6,w:92,Lh:-20,Ln:110,Rh:-104,Rn:8}],[14,{Su:104,w:150,tw:.3}],[24,{l:-6,w:166,Lh:-40,Ln:80,Rh:-96,Rn:40}],[36,{Lh:-70,Ln:26,Rh:-98,Rn:30,l:14,w:90,Su:10,Sf:60}]]})),
+ // Hayate: gone, and behind him, the blade already low
+ ...three('sp3',s=>B({name:'Hayate',through:1,ghost:1,st:15-s,ac:5,rc:24,dmg:92+12*s,hs:26,bs:16,kd:1,big:1,cine:s===2?'hayate':0,keys:[[9-s,{y:-230,l:44,p:26,n:-14,tw:-.7,Su:-116,Sf:58,w:-176,Nk:0,Nu:-60,Nf:60,Lx:S.Lx+60,Rx:S.Rx-60,Rr:-46,x:-20}],[13.4-s,{x:-34,y:-240}],[16.6-s,{x:700,y:-200,l:46,p:28,Su:-10,Sf:6,w:4,tw:.5,Lk:1,Lh:-24,Ln:36,Rk:1,Rh:-140,Rn:14,Rr:-80,f:'shout'}],[20-s,{x:1150+150*s,y:-230,l:34,p:16,tw:1,Su:-60,Sf:4,w:-150,Lk:0,Rk:0,Lx:S.Lx+1290+150*s,Rx:S.Rx+1040+150*s,Rr:-50,Nu:-150}],[31,{w:-158,l:30,x:1170+150*s}]]})),
+ ...three('sp4',s=>waits(F,'Kaeshi',{y:-120,l:-4,p:2,tw:-.5,Su:-84,Sf:100,w:150,Lx:S.Lx+20,Rx:S.Rx-20,f:'closed'},{cdmg:124+20*s,staged:'kaeshi'})),
+ super:B({name:'',rank:5,super:1,ghost:1,st:7,ac:9,rc:36,dmg:60,hs:40,bs:24,big:1,inv:[0,12],keys:[[4,{y:-220,l:44,p:24,tw:-.8,Su:-140,Sf:30,w:-176,Nk:0,Nu:-50,Nf:60,x:-20}],[7.6,{x:500,y:-190,l:38,tw:.4,Su:0,Sf:4,w:6,Lk:1,Lh:-20,Ln:40,Rk:1,Rh:-138,Rn:14,f:'shout'}],[14,{x:1200,Lk:0,Rk:0,Lx:S.Lx+1320,Rx:S.Rx+1110,tw:1,Su:-52,w:-60}]]}),
+ jS:J({name:'Rakuyō',rank:4,dive:1,ghost:1,st:9,ac:34,rc:8,dmg:80,hs:26,bs:15,big:1,kd:1,ev:DIVE,keys:[[6,{...F.BALL,Su:100,Sf:60,w:176,l:-10,n:0}],[10,{l:58,p:40,n:-20,Su:-40,Sf:10,w:-46,Lh:-60,Ln:60,Rh:-150,Rn:10,Rr:-90,Lr:-60,f:'shout'},'x'],[43,{}]]})}}};
+
+// ── 拳 Tetsu: bare fists. He is never still, never far: short blows that follow each other, a shoulder that goes through ──
+CH.tetsu={name:'TETSU',kanji:'拳',style:'Fists',line:'Always in your face: the fastest blows, a charge nothing stops, a fist that slips under yours.',superName:'Hyakuhachi',
+ size:1.02,hp:1100,walk:820,back:640,jump:2440,w:540,tall:1440,glow:'255,150,60',core:'255,232,190',stars:[3,5,1],blunt:1,lieW:0,
+ S:{y:-92,p:5,l:10,n:6,tw:.1,Su:-54,Sf:120,Nu:-84,Nf:134,Lx:125,Rx:-150,Rr:-30,w:0},
+ C:{y:-330,p:14,l:26,n:4,Su:-36,Sf:118,Nu:-66,Nf:130,Lx:170,Rx:-150,Rr:-38},
+ AIR:{l:12,p:4,Lh:-40,Ln:74,Rh:-96,Rn:64,Lr:-20,Rr:-44,Su:-30,Sf:104,Nu:-70,Nf:120},TUCK:{Lh:0,Ln:112,Rh:-34,Rn:118,l:20},BALL:{Lh:14,Ln:128,Rh:0,Rn:130,l:46,n:36,Su:-50,Sf:110,Nu:-60,Nf:116},DROP:{Lh:-66,Ln:30,Rh:-98,Rn:38,Lr:-30,Rr:-40,l:6},
+ GUARD:{y:-104,l:16,p:4,n:10,tw:.05,Su:-30,Sf:122,Nu:-46,Nf:128,Lx:118,Rx:-165,Rr:-20},CGUARD:{y:-340,l:26,p:12,n:8,Su:-20,Sf:116,Nu:-36,Nf:122},JOLT:{Su:-38,Sf:130,Nu:-52,Nf:134},
+ PARRY:{y:-100,l:0,tw:-.3,Su:-60,Sf:130,Nu:-20,Nf:110,f:'calm'},
+ BEAT:[[{Nu:-10},{y:-116,l:18,tw:.6,Nu:14,Nf:40,Su:-70,Sf:130,x:46},{Nu:4}],[{Su:-20},{y:-60,l:-4,tw:-.2,Su:62,Sf:50,x:30},{Su:70}],[{Nu:-40},{y:-160,l:30,tw:.5,Nu:-52,Nf:20,x:36},{Nu:-60}]],
+ G:{s:118,up:56,run:255,runUp:150},gait:{bob:26},
+ RUN:{y:-120,l:30,p:14,n:-2},stride:{a:{Su:-124,Sf:88,Nu:-24,Nf:96},b:{Su:-18,Sf:96,Nu:-128,Nf:84}},
+ last:{move:'fin',from:1250,to:-820,line:.05},ai:{far:['sp3','sp3','sp1']},
+ rush:{keys:['L','M','cM','L','M','H','K'],gap:14,end:'cH'},
+ po(S,C,c,back){return{
+  // on his toes, always
+  stand:cycle(S,[[0,{y:S.y+6,l:S.l,Lr:0,Su:S.Su,Nu:S.Nu}],[.25,{y:S.y-20,l:S.l+2.6,tw:.16,Su:S.Su-5}],[.5,{y:S.y+8,Lr:4,l:S.l+.6,Nu:S.Nu-5}],[.75,{y:S.y-20,l:S.l+2,tw:.04,Su:S.Su+3}]],76),
+  // cracks his knuckles, rolls his neck, up go the fists
+  intro:c([[12,{}],[24,{Su:-60,Sf:104,Nu:-64,Nf:100,l:14,n:16}],[30,{n:24}],[36,{n:-14,Su:-60,Nu:-64}],[44,{n:0,Nu:-20,Nf:60,tw:.7,l:16,f:'shout'},'x'],[50,{Nu:-40,Nf:110,tw:.2}],[56,{Su:-6,Sf:10,tw:-.4,l:14},'x'],[62,{f:'calm'}],[76,S,'s']],80,{...S,y:-14,p:0,l:0,n:4,tw:0,Su:-96,Sf:24,Nu:-94,Nf:24,Lx:90,Rx:-90,Rr:0}),
+  // one fist to the sky
+  win:c([[14,{y:-60,l:12,Nu:-110,Nf:100,n:10}],[26,{y:-6,l:-8,p:-4,n:-16,tw:.4,Nu:86,Nf:6,Su:-108,Sf:70,Lx:100,Rx:-100,Rr:0,f:'shout'},'x'],[60,{l:-6,Nu:88}],[90,{f:'calm',n:-10}]],1e6)}},
+ blows(S,C){const F=this,B=o=>blow(F,{hit:'S',...o}),D=o=>blow(F,{hit:'S',...o},C),J=o=>blow(F,{air:1,hit:'S',...o});
+ // the hundred fists: one then the other, never at the same height
+ const barrage=(t0,n,g,x0,dx)=>{const K=[],H=[2,-10,9,-4,14,-14,5,0];for(let i=0;i<n;i++){const t=t0+i*g,h=H[i%8],x=x0+dx*i;K.push(i%2?[t,{x,Nu:h,Nf:4,Su:-76,Sf:136,tw:.95,l:20+h*.3,Nz:1.12,Sz:1}]:[t,{x,Su:h+4,Sf:4,Nu:-96,Nf:138,tw:-.35,l:16+h*.3,Sz:1.12,Nz:1}])}return K};
+ const comets=(p,n=3)=>{for(let i=0;i<n;i++){const y=F0+p.y-840+rd(-330,280),v=rd(4200,6200);P_('splash',p.x+p.f*rd(180,380),y,rd(.09,.15),rd(46,74),40,{vx:p.f*v,ro:0,run:.012,asp:.62,rgb:i%3?p.c.glow:'255,255,255',al:.9})}};
+ return{
+ L:B({st:4,ac:3,rc:7,dmg:28,hs:15,bs:11,keys:[[2,{x:6,tw:.1,Su:-40,Sf:112}],[4.4,{x:56,l:16,p:8,tw:-.42,Su:-3,Sf:5,Nu:-80,Nf:138,Lx:S.Lx+60,y:-104,Rr:-38,Sz:1.08},'x'],[7,{Su:-5}]]}),
+ M:B({hit:'N',st:7,ac:3,rc:12,dmg:58,hs:20,bs:14,keys:[[4,{x:-10,tw:-.35,l:4,Nu:-128,Nf:120,Lx:S.Lx+20,Ly:30}],[7.6,{x:110,Lx:S.Lx+120,Ly:0,l:26,p:12,tw:1.05,Nu:-1,Nf:3,Su:-70,Sf:134,y:-130,Rr:-52,Nz:1.12,f:'shout'},'x'],[12,{l:28,Nu:-4}]]}),
+ // from the hips to the fist, the whole body turning: a hook that ends across him
+ H:B({hit:'N',st:12,ac:4,rc:20,dmg:100,hs:26,bs:17,push:1000,big:1,keys:[[7.5,{x:-30,y:-170,l:-4,p:-4,tw:-.9,Nu:-168,Nf:60,Su:-44,Sf:110,Lx:S.Lx-10}],[9.5,{Lx:S.Lx+80,Ly:50}],[13,{x:200,Lx:S.Lx+250,Ly:0,y:-150,l:22,p:12,tw:1.1,Nu:8,Nf:20,Su:-110,Sf:120,Rr:-56,Nz:1.25,f:'shout'}],[16.5,{x:226,l:34,tw:1.3,Nu:-14,Nf:78,Nz:1.1}],[23,{l:36,Nu:-20,Nf:92}]]}),
+ // a roundhouse to the head
+ K:B({kick:1,hit:'R',st:9,ac:4,rc:17,dmg:62,hs:21,bs:14,push:950,keys:[[5,{x:30,y:-60,l:6,p:-4,tw:.3,Rk:1,Rh:-20,Rn:120,Rr:0,Lx:S.Lx+40}],[9.6,{x:90,y:-26,l:-34,p:-26,n:14,tw:.7,Rh:36,Rn:2,Rr:88,Rz:1.12,Su:-60,Sf:120,Nu:-130,Nf:40,f:'shout'},'x'],[13,{Rh:32,l:-32}],[18,{Rh:-10,Rn:110,Rr:20,l:4,p:0}]]}),
+ cL:D({low:1,st:4,ac:3,rc:8,dmg:26,hs:14,bs:10,keys:[[2.4,{Su:-60,Sf:120}],[4.6,{x:46,l:42,tw:-.3,Su:-26,Sf:6,Lx:C.Lx+44},'x'],[8,{l:40}]]}),
+ // to the liver
+ cM:D({hit:'N',st:7,ac:3,rc:13,dmg:56,hs:21,bs:13,keys:[[4.4,{l:14,tw:-.6,Nu:-140,Nf:100}],[7.8,{x:96,l:36,p:14,tw:1.1,Nu:-10,Nf:30,Lx:C.Lx+90,y:-300,Su:-50,Nz:1.12,f:'shout'},'x'],[12,{l:38}]]}),
+ // the uppercut: from the knees to the sky
+ cH:D({hit:'N',up:1,st:8,ac:5,rc:25,dmg:92,hs:26,bs:16,launch:-2200,big:1,keys:[[5.4,{y:-400,l:40,tw:-.4,Nu:-110,Nf:70,Su:-40}],[9.6,{x:100,y:-60,l:4,p:-2,tw:1,Nu:34,Nf:50,Lx:C.Lx+60,Rr:-58,Su:-90,Sf:120,Nz:1.15,f:'shout'}],[13,{x:120,y:30,l:-20,p:-12,n:-22,tw:.9,Nu:80,Nf:8,Rr:-70,Lr:-20}],[19,{Nu:84,y:0}]]}),
+ cK:D({kick:1,hit:'R',low:1,kd:1,st:7,ac:4,rc:19,dmg:52,hs:20,bs:12,keys:[[4.4,{y:-410,l:24,p:10,Rk:1,Rh:-70,Rn:110,Rr:-10}],[8,{x:60,y:-430,l:-14,p:-26,tw:.5,Rh:-20,Rn:2,Rr:66,Rz:1.08,Su:-100,Sf:70,f:'shout'},'x'],[12,{Rh:-16}],[17,{Rh:-60,Rn:90,Rr:0}]]}),
+ // over the guard: a heel that comes down
+ fH:B({kick:1,over:1,hit:'R',st:20,ac:4,rc:19,dmg:86,hs:24,bs:15,big:1,keys:[[8,{x:60,y:-40,l:4,Rk:1,Rh:-10,Rn:90,Lx:S.Lx+60}],[14,{x:120,y:-4,l:-22,p:-20,n:20,tw:.4,Rh:84,Rn:4,Rr:60,Su:-90,Sf:90,Nu:-140,Nf:50,Lr:-20}],[17,{Rh:90}],[21,{x:160,y:-60,l:14,p:8,Rh:-8,Rn:2,Rr:20,Rz:1.12,Lr:0,f:'shout'}],[23.5,{y:-170,l:26,Rh:-34,Rn:10,Rr:0}]]}),
+ jL:J({st:4,ac:6,rc:8,dmg:30,hs:17,bs:11,keys:[[2.4,{Su:-40,Sf:120}],[5,{Su:-16,Sf:6,l:22,tw:-.3},'x'],[11,{Su:-18}]]}),
+ jM:J({hit:'N',st:6,ac:7,rc:11,dmg:54,hs:20,bs:13,keys:[[4,{Nu:-150,Nf:90,tw:-.5,l:-4}],[7,{Nu:-18,Nf:8,l:30,tw:1,Nz:1.12,Lh:-20,Ln:90,f:'shout'},'x'],[13,{Nu:-24}]]}),
+ // both fists as a hammer
+ jH:J({hit:'N',st:10,ac:6,rc:14,dmg:82,hs:24,bs:16,spike:1,big:1,keys:[[7,{Su:104,Sf:50,Nu:108,Nf:44,l:-26,p:-10,Lh:-60,Ln:100,Rh:-116,Rn:90}],[11.6,{Su:-16,Sf:6,Nu:-14,Nf:6,l:38,p:14,Lh:0,Ln:90,Rh:-60,Rn:80,Nz:1.15,f:'shout'}],[15,{Su:-60,Nu:-58,l:52}]]}),
+ jK:J({kick:1,hit:'R',st:5,ac:10,rc:9,dmg:52,hs:19,bs:12,keys:[[3,{Rh:10,Rn:120,Lh:-10,Ln:120,l:6}],[6,{Rh:-14,Rn:0,Rr:40,Rz:1.1,Lh:-34,Ln:124,l:-22,p:-16,f:'shout'},'x'],[16,{Rh:-16}]]}),
+ ...three('sp1',s=>B({name:'Hyakuretsu',hit:['S','N'],st:7,ac:27+4*s,rc:18,gap:4,multi:7+s,dmg:15,hs:16,bs:9,push:250,last:{dmg:44,hs:28,big:1,kd:1,push:1300,stage:1},cine:s===2?'rain':0,
+   keys:[[4,{x:-10,y:-130,l:2,tw:.8,Su:-120,Sf:120,Lx:S.Lx+40}],...barrage(8,7+s,4,60,16).map(k=>[k[0],{...k[1],y:-140,p:10,Lx:S.Lx+110,Rx:S.Rx+20,Rr:-48,f:'shout'}]),[37+4*s,{l:30}]],
+   ev:[...Array(7+s)].map((_,i)=>[7+i*4,p=>{comets(p);SND.swish(.5)}])})),
+ // straight up, turning on himself
+ ...three('sp2',s=>B({name:'Shōtenken',hit:'N',up:1,st:5,ac:16,rc:29+2*s,gap:6,multi:3,dmg:34,last:{dmg:58+14*s,hs:32,big:1,stage:1},hs:26,bs:16,launch:-2350,inv:[0,8+3*s],jump:[5,-1980-160*s,300],cine:s===2?'heaven':0,
+   keys:[[3.4,{y:-380,l:44,p:14,tw:-.5,Nu:-110,Nf:80,Su:-40}],[6,{x:90,y:0,l:0,tw:1,Nu:50,Nf:40,Lk:1,Rk:1,Lh:-20,Ln:110,Rh:-98,Rn:8,Rr:-66,Nz:1.18,f:'shout',flip:1}],[8.5,{Nu:84,Nf:4,l:-10,n:-16,flip:0}],[11,{flip:-1}],[13.5,{flip:0}],[16,{flip:1,Nu:88}],[24,{l:-6,Nu:70,Nf:50}],[36,{Lh:-70,Ln:30,Rh:-98,Rn:34,l:12,Nu:-60,Nf:110,Su:-40,Sf:110}]],
+   ev:[[6,p=>{for(let i=0;i<14;i++)P_('flame',p.x+rd(-120,120),F0-rd(0,300),rd(.3,.6),rd(90,170),20,{vy:-rd(1500,3600),rgb:p.c.glow,al:.8});SND.fire(.6)}]]})),
+ // the iron mountain: nothing stops the shoulder, and the wall sends him back
+ ...three('sp3',s=>B({name:'Tetsuzan',hit:'N',st:14-s,ac:5,rc:23,dmg:98+12*s,hs:30,bs:17,armor:[2,17],big:1,wall:1,push:2600,ghost:1,cine:s===2?'inch':0,
+   keys:[[8-s,{y:-230,l:30,p:16,n:-8,tw:-.8,Nu:-150,Nf:70,Su:-60,Sf:120,Lx:S.Lx+40,Rx:S.Rx-40,Rr:-46,x:-30}],[12-s,{Lx:S.Lx+300,Ly:60,x:240}],[14.4-s,{x:560+110*s,Lx:S.Lx+560+110*s,Ly:0,Rx:S.Rx+330+110*s,y:-210,l:34,p:18,tw:1.15,Nu:-8,Nf:14,Su:-110,Sf:110,Rr:-58,Nz:1.25,f:'shout'},'x'],[21,{x:580+110*s}]],
+   ev:[[11-s,p=>{smoke_(p.x,F0-20,8,1400,{flat:1});SND.drum(.5)}],[14-s,p=>{P_('shock',p.x+p.f*320,F0-840,.3,60,460,{asp:.4,rgb:p.c.glow});for(let i=0;i<9;i++)P_('leaf',p.x+p.f*rd(-300,300),F0-rd(300,1300),.22,rd(200,480),300,{asp:1,vx:p.f*2400,al:.7})}]]})),
+ ...three('sp4',s=>waits(F,'Nagare',{y:-150,l:24,p:8,n:12,tw:-.3,Su:-100,Sf:40,Nu:-104,Nf:36,Lx:S.Lx+20,f:'calm'},{cdmg:120+20*s,staged:'cross',back:'H'})),
+ super:B({name:'',hit:'N',rank:5,super:1,ghost:1,st:7,ac:9,rc:34,dmg:60,hs:40,bs:24,big:1,inv:[0,12],keys:[[4,{y:-220,l:36,p:20,tw:-.8,Nu:-160,Nf:70,x:-20}],[7.6,{x:480,y:-190,l:34,tw:1,Nu:-4,Nf:6,Lk:1,Lh:-20,Ln:40,Rk:1,Rh:-138,Rn:14,Nz:1.2,f:'shout'}],[14,{x:900,Lk:0,Rk:0,Lx:S.Lx+960,Rx:S.Rx+840}]]}),
+ jS:J({name:'Kakato-otoshi',kick:1,hit:'R',rank:4,dive:1,ghost:1,st:9,ac:34,rc:8,dmg:82,hs:26,bs:15,big:1,kd:1,ev:DIVE,keys:[[4,{...F.BALL,rot:150}],[9,{rot:360,l:-10,p:-10,n:10,Rh:-26,Rn:2,Rr:50,Rz:1.15,Lh:-10,Ln:128,Su:-120,Sf:60,Nu:-150,Nf:40,f:'shout'},'x'],[43,{}]]}),
+ // only for his scenes: the straight that ends everything, the blow behind his back
+ fin:B({hit:'N',st:14,ac:4,rc:40,dmg:0,big:1,keys:[[9,{x:-40,y:-200,l:-6,p:-4,tw:-.9,Nu:-172,Nf:70,Su:-20,Sf:60,Lx:S.Lx-20}],[14.6,{x:300,Lx:S.Lx+340,y:-170,l:32,p:16,tw:1.2,Nu:-2,Nf:2,Su:-130,Sf:80,Rr:-58,Nz:1.3,f:'shout'},'x'],[40,{x:310,Nu:-3}]]}),
+ behind:B({hit:'N',st:10,ac:4,rc:30,dmg:0,big:1,keys:[[1,{flip:-1,y:-40,l:-4,Nu:-96,Nf:20,Su:-96,Sf:20,tw:0,n:16}],[7,{flip:-1,y:-120,l:10,tw:.6,Nu:-60,Nf:120}],[10.4,{flip:-1,y:-90,l:-26,p:-10,tw:-.9,Nu:178,Nf:4,n:8,Nz:1.25,f:'shout'},'x'],[26,{flip:-1}],[34,{flip:0}],[40,{flip:1}]]})}},
+ scenes:{
+ // Hyakuretsu, stronger: the fists become a storm
+ rain:{len:128,beats:[84],k:1.4,steps:()=>{const T=[...Array(20)].map((_,i)=>4+i*3.2);return steps_([0,(p,v)=>{stage_('burst','255,150,60');act(p,'sp12',2);p.x=v.x-p.f*690;v.ts=9;v.tk=.3;look_('mid',840,1500,12,-.05*p.f);SND.fire()}],
+   ...T.map((t,i)=>[t,(p,v,k)=>{if(i%7===0){act(p,'sp12',1);jumpTo(p,7)}const x=v.x-p.f*rnd(20,130),y=F0-rnd(420,1240);k(i<19?5:8);act(v,i%2?'hitH':'hitL',1);star_(x,y,220,p.c.glow,rnd(-1,1));P_('shock',x,y,.2,40,190,{rgb:p.c.glow});for(let j=0;j<4;j++){const yy=F0-rnd(380,1280);P_('splash',p.x+p.f*rd(150,350),yy,rd(.08,.14),rd(52,84),40,{vx:p.f*rd(4600,6800),run:.012,asp:.62,rgb:j%3?p.c.glow:'255,255,255'})}SND.fist(.7);shk=Math.max(shk,9);jolt_(x,y,.25)}]),
+   [70,(p,v)=>{stage_('void');p.x=v.x-p.f*850;act(p,'fin',2);slow_(.2,.5);look_('mid',820,1700,14,.04*p.f);fxCharge(p.x-p.f*260,F0-820,22,p.c.glow,.2)}],
+   [84,(p,v,k)=>{const x=v.x-p.f*40,y=F0-860;k(52);crash_(p,x,y,.9,{hs:15});act(v,'fly',1);v.ts=0;v.y=-4;v.vy=-1300;v.vx=p.f*2300;stage_('speed','255,150,60');look_('mid',900,2300,10);P_('shock',x,y,.4,80,900,{asp:.45,rgb:p.c.glow})}],[104,()=>stage_('speed','255,150,60',0)])}},
+ // Shōtenken, stronger: he sends him to the sky, turns his back, and waits
+ heaven:{len:172,beats:[112],k:1.6,steps:()=>steps_([0,(p,v,k)=>{k(34);stage_('burst','255,150,60');act(p,'cH',1);jumpTo(p,9);p.y=0;p.x=v.x-p.f*470;v.y=-90;act(v,'fly',2);crash_(p,v.x,F0-1180,.55,{hs:22,n:7});look_('mid',1150,1500,16,-.07*p.f);slow_(.25,.4)}],
+   [6,(p,v)=>{v.vy=-6100;v.vx=0;SND.boom(.6);for(let i=0;i<34;i++){const a=i*.7;P_('flame',v.x+Math.cos(a)*180,F0-i*70,rd(.4,.8),rd(110,200),20,{vy:-rd(1200,3800),vx:-Math.sin(a)*900,rgb:p.c.glow,al:.85,back:i%2,w8:i*.012})}look_(v,()=>-v.y+500,2300,12)}],
+   [30,()=>stage_('moon','255,170,214')],[58,p=>{look_(p,800,1500,40);stage_('void');act(p,'behind',4);SND.wind()}],[66,()=>look_('mid',900,2100,5)],
+   [102,p=>{p.hold_=0}],
+   [112,(p,v,k)=>{const y=F0-860;v.y=-250;v.vy=0;k(74);crash_(p,v.x,y,1.1,{hs:20});act(v,'fly',1);v.vy=-900;v.vx=p.f*2700;kanji('天','#ffc46b',700);stage_('speed','255,150,60');look_('mid',900,2500,12)}],[136,()=>stage_('speed','255,150,60',0)]),
+   each(p,v,t){if(t>6&&t<58&&v.y>-7000)v.vy=Math.min(v.vy,-3000);if(t>=58&&t<112){p.x+=(v.x-p.f*560-p.x)*.2;const u=(112-t)/54;v.y=-250-5200*u*u-900*u;v.vy=0;if(p.s>7&&t<104)p.s=7;if(t>84)for(let i=0;i<2;i++)P_('leaf',v.x+rd(-160,160),F0+v.y-rd(700,1500),.2,rd(160,360),200,{ro:Math.PI/2,al:.6})}}},
+ // Tetsuzan, stronger: the fist rests on him. One inch.
+ inch:{len:150,beats:[62],k:2,steps:()=>steps_([0,(p,v)=>{stage_('void');act(v,'stun',2);v.ts=9;v.tk=.06;act(p,'fin',3);jumpTo(p,13);p.x=v.x-p.f*850;look_('mid',860,1350,9);SND.wind();hs=6}],
+   ...[14,30,46].map((t,i)=>[t,(p,v)=>{tone(58,.5,.8,0,40);P_('ring',v.x-p.f*120,F0-850,.5,900-i*160,60,{rgb:p.c.glow,e:1.5,in:.1});post.to=.2;shk=Math.max(shk,4);fxCharge(v.x-p.f*200,F0-850,12,p.c.glow,.2)}]),
+   [62,(p,v,k)=>{const x=v.x,y=F0-850;k(88);act(p,'fin',1);jumpTo(p,14.6);impact(9,'255,120,40');hs=22;shk=44;SND.boom(1.3);SND.gong();SND.fist(1.4);wave_(x,y,1.3,.8);jolt_(x,y,1.8);stage_('speed','255,150,60');
+     // the blow comes out of his back
+     for(let i=0;i<5;i++)P_('shock',x+p.f*(80+i*190),y,.5,60+i*30,360+i*150,{asp:.32,rgb:i%2?'255,255,255':p.c.glow,w8:i*.03});for(let i=0;i<60;i++){const a=rd(-.38,.38);P_('streak',x,y,rd(.3,.8),rd(10,26),2,{vx:p.f*Math.cos(a)*rd(3000,9000),vy:Math.sin(a)*rd(2000,6000),drag:2.4,run:.03,asp:.5,rgb:i%3?p.c.glow:'255,255,255'})}fxBoom(x+p.f*200,y,.7,p.c.glow);
+     v.ts=0;act(v,'fly',1);v.y=-120;v.vy=-700;v.vx=p.f*6200;look_(v,850,2300,14,.05*p.f)}],
+   [80,(p,v)=>{if(Math.abs(v.x)>=ARENA)scene_.hitWall=1}],[104,()=>stage_('speed','255,150,60',0)],[112,()=>look_('mid',820,2100,6)]),
+   each(p,v,t){if(t>62&&!scene_.wall&&(Math.abs(v.x)>=ARENA+120||t>90)){scene_.wall=1;v.x=cl(v.x,-ARENA-120,ARENA+120);v.vx=-p.f*500;v.vy=-900;fxBoom(v.x,F0+v.y-700,.7,p.c.glow);quake(v,0,34);P_('crack',v.x+p.f*100,F0-800,.5,500,900,{rgb:'255,244,226',back:1})}}},
+ // Nagare: his blow slides past the cheek; ours was already on its way
+ cross:{len:112,beats:[30],k:1.6,steps:()=>steps_([0,(p,v)=>{stage_('void');slow_(.5,.3);act(v,'grab',2);jumpTo(v,5);v.ts=9;v.tk=.1;act(p,'fin',2);jumpTo(p,6);p.x=v.x-p.f*840;look_('mid',1000,1250,14,.09*p.f);P_('leaf',p.x,F0-1130,.5,700,900,{al:.8,rgb:'200,220,255'});post.to=.3;SND.wind()}],
+   [30,(p,v,k)=>{const x=v.x-p.f*30,y=F0-1090;jumpTo(p,14.6);k(scene_.o.dmg*.85);crash_(p,x,y,1,{hs:20,n:8});sparks_(x,y,30,5200,'255,240,220',{an:p.f>0?0:Math.PI,sp:.5});v.ts=0;act(v,'fly',1);v.y=-20;v.vy=-1500;v.vx=p.f*1500;stage_('burst','255,150,60');look_('mid',900,1900,12);kanji('返','#ffc46b',500)}],[60,()=>stage_('burst','255,150,60',0)],[74,()=>{}]),
+   each(p,v,t){if(t<30&&p.s>12.5)p.s=12.5;if(t>30&&t<56){v.q.flip=Math.cos((t-30)*.6)}}},
+ // Hyakuhachi: a hundred and eight blows, as the bell of the new year. The last one is counted
+ super:{len:300,beats:[218],k:3,steps:()=>{const N=107,T=[];let t=10;for(let i=0;i<N;i++){T.push(t);t+=Math.max(.95,4.4-i*.09)}const end=T[N-1];const L=[[0,(p,v)=>{stage_('void');v.ts=9;v.tk=.3;look_('mid',800,1700,14);p.gT=1;act(p,'sp12',2);SND.fire();scene_.n=0}]];
+   T.forEach((t,i)=>L.push([t,(p,v,k)=>{const n=++scene_.n,x=v.x-p.f*rnd(0,150),y=F0-rnd(330,1290);if(i<12?i%2===0:i%7===0){if(i%14===0){const s=i<10?1:Math.random()<.5?1:-1;p.f=s*scene_.f0;p.x=v.x-p.f*700;p.gT=.2}act(p,i<12?['L','M','cM','H'][i/2&3]:'sp12',1);jumpTo(p,i<12?m_(p,['L','M','cM','H'][i/2&3]).st:7);p.x=v.x-p.f*700}
+      k(i<12?4:2);if(i%2===0||i<12){star_(x,y,i<12?300:190,p.c.glow,rnd(-1,1));SND.fist(i<12?.9:.5)}if(i%3===0)act(v,i%2?'hitH':'hitL',1);P_('shock',x,y,.18,40,i<12?300:170,{rgb:p.c.glow});for(let j=0;j<(i<12?2:4);j++)P_('splash',v.x-p.f*rd(480,760),F0-rnd(330,1300),rd(.07,.13),rd(56,96),46,{vx:p.f*rd(5000,8000),run:.011,asp:.62,rgb:j%3?p.c.glow:'255,255,255'});
+      shk=Math.max(shk,i<12?10:7);jolt_(x,y,.3);if(i===12)stage_('burst','255,150,60');if(i%9===0){look_('mid',820,1700-i*5,18,(i%18?1:-1)*.05);v.y=-Math.min(260,i*3)}kanji(String(n),'rgba(255,214,150,.9)',200)}]));
+   L.push([end+4,(p,v)=>{stage_('void');post.to=.15;p.f=scene_.f0;p.x=v.x-p.f*880;act(p,'fin',3);v.tk=.03;v.y=0;act(v,'stun',4);look_(p,900,1250,40);SND.wind();fxCharge(p.x-p.f*280,F0-840,70,p.c.glow,.9);p.aura=1.4}],[end+34,()=>look_('mid',860,1900,3)],
+    [218,(p,v,k)=>{const x=v.x-p.f*20,y=F0-880;jumpTo(p,14.6);k(110);post.to=1;kanji('百八','#ffc46b',1300);SND.gong();SND.boom(1.4);crash_(p,x,y,1.7,{n:11,hs:26});for(let i=0;i<6;i++)P_('shock',x+p.f*i*170,y,.6,80,480+i*190,{asp:.36,rgb:i%2?'255,255,255':p.c.glow,w8:i*.035});v.ts=0;act(v,'fly',1);v.y=-60;v.vy=-1500;v.vx=p.f*4600;shk=46;stage_('speed','255,150,60');look_('mid',1000,2900,10)}],[252,()=>stage_('speed','255,150,60',0)],[262,()=>{}]);return L},
+   each(p,v,t){if(t>150&&t<218&&p.s>9)p.s=9}}}};
+
+// ── 影 Kage: a sickle, and a weight at the end of a long chain. She strikes from where no one reaches, binds, pulls, vanishes ──
+CH.kage={name:'KAGE',kanji:'影',style:'Sickle and chain',line:'She holds you at the end of her chain, pulls you in, and is already behind you.',superName:'Senja',
+ size:1,hp:980,walk:800,back:720,jump:2480,w:480,tall:1330,glow:'176,132,255',core:'236,222,255',stars:[2,4,5],weapon:{tip:[160,-332],near:[262,-60]},chain:1,spin:21,faceY:20,
+ S:{y:-176,p:14,l:20,n:-4,tw:-.1,Su:-62,Sf:74,w:38,Nu:104,Nf:14,Lx:190,Rx:-215,Rr:-34,ca:0,cr:225,cs:1},
+ C:{y:-400,p:20,l:34,n:2,Su:-44,Sf:60,w:26,Nu:110,Nf:12,Lx:215,Rx:-190,Rr:-44,cr:205},
+ AIR:{l:14,p:6,Lh:-30,Ln:88,Rh:-100,Rn:70,Lr:-24,Rr:-50,cs:1},TUCK:{Lh:6,Ln:120,Rh:-20,Rn:124,l:24},BALL:{Lh:18,Ln:132,Rh:4,Rn:134,l:54,n:40,Su:-60,Sf:110,w:80,Nu:-60,Nf:100},DROP:{Lh:-62,Ln:36,Rh:-94,Rn:44,Lr:-34,Rr:-44,l:8},
+ GUARD:{y:-196,l:8,p:8,n:4,tw:.1,Su:-34,Sf:92,w:92,Nu:-34,Nf:104,Nk:0,Lx:170,Rx:-225,Rr:-26,cs:0,ca:-88,cr:300,o:'face'},CGUARD:{y:-400,l:22,p:16,Su:-26,Sf:88,w:86,Nu:-26,Nf:104,cs:0,ca:-60,cr:240,o:'face'},JOLT:{Su:-46,Sf:106,w:104},
+ PARRY:{y:-190,l:2,tw:-.3,Su:-60,Sf:104,w:110,Nu:-110,Nf:50,cs:0,ca:-90,cr:260,f:'calm'},
+ BEAT:[[{w:124},{y:-206,l:22,tw:-.5,Su:-8,Sf:26,w:20,x:46},{w:6}],[{Su:-80,w:-30},{y:-150,l:-4,tw:-.3,Su:62,Sf:26,w:70,x:30},{w:84}],[{Su:0,w:130},{y:-260,l:34,tw:-.4,Su:-56,Sf:24,w:-40,x:36},{w:-56}]],
+ G:{s:140,up:36,run:270,runUp:130,ghost:1},gait:{bob:9},
+ // she runs bent low, both arms thrown back
+ RUN:{y:-190,l:56,p:24,n:-34,Su:-168,Sf:10,w:-150,Nu:-176,Nf:8,cs:0,ca:178,cr:420,o:'far'},stride:{tw:.12,bob:22},
+ last:{move:'sp31',from:1300,to:1050,line:.4},ai:{far:['M','sp1','sp4','M']},
+ rush:{keys:['L','cL','M','L','K','H'],gap:17,end:'cH'},
+ po(S,C,c,back){return{
+  stand:cycle(S,[[0,{y:S.y,l:S.l,Nu:S.Nu}],[.5,{y:S.y-12,l:S.l+2,n:S.n-2,w:S.w-4,Nu:S.Nu-5}]],130),
+  // she drops from the sky, stands, lets the weight go round
+  intro:c([[0,{y:500,Lk:1,Rk:1}],[12,{y:-120,Lk:0,Rk:0}],[15,{y:-470,l:52,p:24,n:-16,Lx:230,Rx:-200},'x'],[34,{y:-460}],[50,{y:-170,l:14,Su:-70,Sf:50,w:30,Nu:-60,Nf:60,cs:0,ca:-90,cr:300}],[60,{Nu:80,Nf:20,cs:1,cr:225}],[78,S,'s']],80,{...S,y:500,Nu:-100,Nf:30,cs:0,cr:120,ca:90,Su:-120,Sf:30,w:-120}),
+  win:c([[16,{y:-120,cs:0,ca:-90,cr:300,Nu:-60,Nf:70,l:4}],[30,{y:-30,l:-6,p:-2,n:10,tw:-.3,Su:-96,Sf:20,w:-60,Nu:-30,Nf:120,ca:-90,cr:200,Lx:110,Rx:-60,Rr:0}],[70,{n:4,f:'closed'}]],1e6)}},
+ blows(S,C){const F=this,B=o=>blow(F,o),D=o=>blow(F,o,C),J=o=>blow(F,{air:1,...o});
+ // the chain goes out: hand, arm, weight in one line; then it comes back to her hand
+ const out=(st,a,d,o)=>[[st-2.6,{cs:0,ca:a+150,cr:240}],[st-1,{ca:a+34,cr:430}],[st+1,{ca:a,cr:d,...o},'x'],[st+4,{cr:d*.98,ca:a-1}],[st+13,{cr:260,ca:a-60}],[st+17,{cr:225,cs:1}]];
+ return{
+ L:B({st:5,ac:3,rc:9,dmg:30,hs:15,bs:11,keys:[[3,{tw:.1,Su:-20,Sf:108,w:140}],[5.6,{x:70,l:30,p:14,tw:-.4,Su:-14,Sf:14,w:26,Lx:S.Lx+66,Rr:-46,y:-206},'x'],[8.5,{Su:-34,w:-14}]]}),
+ // the weight, straight as an arrow
+ M:B({hit:'C',st:10,ac:4,rc:20,dmg:54,hs:20,bs:14,push:560,keys:[[6,{y:-190,l:2,tw:-.4,Nu:150,Nf:20,x:-10}],[10.6,{x:60,l:32,p:16,tw:.9,Nu:0,Nf:3,Lx:S.Lx+70,Rr:-52,y:-210,f:'shout'},'x'],[15,{l:30}],...out(10,-1,1020)]}),
+ // the whole chain swung round over her head
+ H:B({hit:'C',st:15,ac:5,rc:24,dmg:92,hs:25,bs:16,push:900,big:1,keys:[[7,{y:-150,l:-10,p:-4,tw:-.8,Nu:158,Nf:14,cs:0,ca:200,cr:420,x:-30,Lx:S.Lx-20}],[12,{ca:120,cr:700,Nu:110,Lx:S.Lx+60,Ly:40}],[16,{ca:8,cr:880,Nu:6,Nf:4,x:120,Lx:S.Lx+150,Ly:0,l:34,p:16,tw:1,y:-230,Rr:-54,f:'shout'}],[20,{ca:-46,cr:860,Nu:-40,l:44,tw:1.2}],[28,{ca:-120,cr:320,Nu:-30,Nf:60}],[33,{cr:225,cs:1}]]}),
+ // low, a full turn, the heel cuts the legs' height then the ribs
+ K:B({kick:1,hit:'R',st:7,ac:4,rc:14,dmg:48,hs:19,bs:13,push:820,keys:[[4.5,{x:30,y:-240,l:26,tw:.4,Rk:1,Rh:-30,Rn:110,Rr:0,Lx:S.Lx+40}],[7.6,{x:110,y:-130,l:-28,p:-20,n:12,tw:.6,Rh:16,Rn:2,Rr:82,Rz:1.06,Su:-130,Sf:30,w:-120,o:'far',f:'shout'},'x'],[11,{l:-26}],[16,{Rh:-20,Rn:100,Rr:20,l:14}]]}),
+ cL:D({low:1,st:5,ac:3,rc:9,dmg:28,hs:14,bs:10,keys:[[3,{Su:-10,Sf:110,w:120}],[5.6,{x:46,l:48,tw:-.4,Su:-34,Sf:8,w:4,Lx:C.Lx+46},'x'],[9,{w:-22}]]}),
+ // along the grass
+ cM:D({hit:'C',low:1,st:10,ac:4,rc:19,dmg:50,hs:20,bs:13,keys:[[6,{l:16,tw:-.4,Nu:160,Nf:20}],[10.6,{x:40,l:48,p:26,tw:.9,Nu:-34,Nf:6,f:'shout'},'x'],[15,{l:46}],...out(10,-9,880)]}),
+ // both of them upwards: the sickle first, the weight behind it
+ cH:D({hit:['W','C'],trace:'W',up:1,st:8,ac:6,rc:25,dmg:84,hs:26,bs:16,launch:-2150,big:1,keys:[[5,{y:-430,l:44,tw:.3,Su:-130,Sf:30,w:-150,o:'far',cs:0,ca:-120,cr:300}],[9.6,{x:80,y:-120,l:0,p:-4,tw:-.6,Su:40,Sf:14,w:60,Lx:C.Lx+50,Rr:-60,f:'shout',Nu:-10,ca:10,cr:460}],[13,{x:96,y:-10,l:-20,p:-12,n:-18,Su:86,Sf:8,w:112,Nu:70,ca:74,cr:640,Rr:-68}],[20,{w:124,ca:120,cr:360,Nu:96}],[26,{cs:1,cr:225}]]}),
+ cK:D({kick:1,hit:'R',low:1,kd:1,st:8,ac:4,rc:18,dmg:50,hs:20,bs:12,keys:[[5,{y:-440,l:30,p:10,Rk:1,Rh:-80,Rn:110,Rr:-10}],[9,{x:80,y:-460,l:-16,p:-30,tw:.6,Rh:-19,Rn:2,Rr:64,Rz:1.06,Su:-150,Sf:20,w:-160,o:'far',f:'shout'},'x'],[13,{Rh:-15}],[17,{Rh:-60,Rn:90,Rr:0}]]}),
+ // over the guard: the weight comes down from behind her
+ fH:B({hit:'C',over:1,st:21,ac:4,rc:21,dmg:84,hs:24,bs:15,big:1,keys:[[9,{y:-90,l:-16,p:-8,tw:-.6,Nu:140,Nf:16,cs:0,ca:170,cr:520,x:20}],[17,{ca:100,cr:780,Nu:96,y:-60,l:-20}],[22,{x:120,ca:-14,cr:820,Nu:4,Nf:4,l:44,p:20,tw:1,y:-260,Lx:S.Lx+140,Rr:-56,f:'shout'}],[25,{ca:-40,cr:800,Nu:-26,l:50}],[33,{cr:300,ca:-110}],[38,{cr:225,cs:1}]],ev:[[23,p=>{fxGround(p.x+p.f*1180,.5,p.c.glow);SND.drum(.6);shk=Math.max(shk,10)}]]}),
+ jL:J({st:5,ac:6,rc:8,dmg:28,hs:17,bs:11,keys:[[3,{Su:0,Sf:110,w:130}],[6,{Su:-20,Sf:10,w:0,l:28,tw:-.4},'x'],[12,{w:-16}]]}),
+ jM:J({hit:'C',st:8,ac:6,rc:13,dmg:52,hs:20,bs:13,keys:[[5,{Nu:150,Nf:20,tw:-.4,l:0}],[9,{Nu:-26,Nf:4,tw:.9,l:36,f:'shout'},'x'],...out(8,-28,760)]}),
+ jH:J({st:9,ac:7,rc:14,dmg:78,hs:24,bs:16,spike:1,big:1,keys:[[6,{Su:110,Sf:50,w:190,l:-20,p:-10,Lh:-60,Ln:110,Rh:-120,Rn:90}],[11,{Su:-8,Sf:8,w:16,l:40,p:18,tw:-.6,Lh:4,Ln:100,Rh:-70,Rn:80,f:'shout'}],[15,{Su:-70,w:-60,l:56}]]}),
+ jK:J({kick:1,hit:'L',st:5,ac:10,rc:8,dmg:46,hs:19,bs:12,keys:[[3,{Lh:10,Ln:120,Rh:-20,Rn:120}],[6,{Lh:-24,Ln:0,Lr:34,Rh:-40,Rn:130,l:-14,p:-12,f:'shout'},'x'],[15,{Lh:-26}]]}),
+ // Hebi: the snake bites and brings back what it holds
+ ...three('sp1',s=>B({name:'Hebi',hit:'C',st:12-s,ac:5,rc:26,dmg:70+10*s,hs:34,bs:15,pull:560,push:1,big:1,cine:s===2?'hebi':0,keys:[[6,{y:-230,l:-4,p:0,tw:-.7,Nu:160,Nf:30,x:-30,Lx:S.Lx-10}],[12.6-s,{x:110,l:44,p:22,tw:1.1,Nu:1,Nf:2,Lx:S.Lx+130,Rx:S.Rx-20,y:-260,Rr:-60,f:'shout'},'x'],[19,{l:40}],[25,{Nu:-150,Nf:60,l:-10,tw:-.5,y:-220}],...out(12-s,0,1500+120*s).slice(0,4),[25,{cr:260,ca:160}],[36,{cr:225,cs:1}]],
+   ev:[[12-s,p=>{SND.chain(1.2);const y=F0-900;for(let i=0;i<10;i++)P_('streak',p.x+p.f*rd(300,1600),y+rd(-50,50),rd(.12,.3),rd(60,190),20,{asp:3,al:.8,rgb:i%3?p.c.glow:'255,255,255'})}]]})),
+ // Tsubame: the swallow turns as it rises, sickle and chain around it
+ ...three('sp2',s=>B({name:'Tsubame',hit:['W','C'],trace:'W',up:1,st:5,ac:18,rc:28,gap:6,multi:3,dmg:32,last:{dmg:52+12*s,hs:32,big:1,stage:1},hs:26,bs:15,launch:-2300,inv:[0,8+3*s],jump:[5,-1950-160*s,360],cine:s===2?'swallow':0,
+   keys:[[3.4,{y:-420,l:48,p:18,tw:.3,Su:-140,Sf:20,w:-150,cs:0,ca:180,cr:300}],[6,{x:80,y:-40,l:0,Lk:1,Rk:1,Lh:-30,Ln:120,Rh:-100,Rn:20,Rr:-60,Su:10,Sf:10,w:30,Nu:170,Nf:6,ca:176,cr:420,f:'shout',flip:1}],[9,{flip:-1}],[12,{flip:1}],[15,{flip:-1}],[18,{flip:1,Su:60,w:80}],[22,{Su:86,w:110,Nu:110}],[32,{Lh:-66,Ln:36,Rh:-96,Rn:40,l:12,Su:-50,Sf:70,w:40,cs:1,cr:225}]],
+   ev:[...Array(4)].map((_,i)=>[6+i*4,p=>{P_('shock',p.x,F0+p.y-760,.3,120,520,{flat:.34,rgb:p.c.glow});SND.swish(.6)}])})),
+ // Kagerō: smoke, no one. Then the blade, from behind
+ ...three('sp3',s=>B({name:'Kagerō',st:23-2*s,ac:4,rc:20,dmg:84+12*s,hs:27,bs:15,kd:1,big:1,gone:[6,18-2*s],inv:[4,18-2*s],turnOk:1,cine:s===2?'shades':0,keys:[[5,{y:-330,l:50,p:24,tw:.6,Su:-30,Sf:120,w:120,Nu:-20,Nf:120,cs:0,cr:120,ca:-60}],[17,{y:-300,l:6,tw:.4,Su:80,Sf:60,w:170,Nu:-150,Nf:20,ca:-150,cr:240}],[24-2*s,{x:110,y:-230,l:42,p:18,tw:-.7,Su:-10,Sf:8,w:16,Lx:S.Lx+110,Rr:-56,f:'shout'}],[28-2*s,{Su:-60,w:-50,l:48}],[36,{cs:1,cr:225}]],
+   ev:[[5,p=>vanish(p)],[17-2*s,p=>{const o=other(p);p.x=cl(o.x+o.f*-560*(o.f===p.f?1:1),-ARENA,ARENA);const f=o.x>p.x?1:-1;p.f=f;vanish(p,1)}]]})),
+ // Kumo no su: she sends her chain into the ground; it comes out under him
+ ...three('sp4',s=>B({name:'Kumo no su',noHit:1,trace:'C',st:12,ac:3,rc:22,dmg:0,keys:[[7,{y:-130,l:-8,tw:-.5,Nu:120,Nf:20,cs:0,ca:110,cr:420}],[12.6,{y:-330,l:44,p:22,tw:.9,Nu:-50,Nf:6,ca:-62,cr:330,x:40,Lx:S.Lx+60,Rr:-52,f:'shout'},'x'],[22,{y:-320}],[32,{cs:1,cr:225}]],
+   ev:[[13,p=>{fxGround(p.x+p.f*420,.35,p.c.glow);SND.chain(1.3);const o=other(p);traps=traps.filter(q=>q.own!==p);traps.push({own:p,t:0,kind:'web',x:cl(p.x+p.f*(s===0?700:s===1?1150:Math.max(500,Math.abs(o.x-p.x))),-ARENA,ARENA),dmg:66+14*s})}]]})),
+ super:B({name:'',hit:'C',rank:5,super:1,st:8,ac:8,rc:34,dmg:50,hs:44,bs:24,big:1,inv:[0,12],keys:[[4,{y:-250,l:-10,tw:-.8,Nu:164,Nf:20,x:-20}],[8.6,{x:120,l:46,p:22,tw:1.1,Nu:2,Nf:2,Lx:S.Lx+130,y:-270,Rr:-60,f:'shout'},'x'],[18,{l:44}],...out(8,0,1700)]}),
+ jS:J({name:'Hayabusa',rank:4,dive:1,ghost:1,st:9,ac:34,rc:8,dmg:76,hs:26,bs:15,big:1,kd:1,ev:DIVE,keys:[[5,{...F.BALL,rot:180,cs:0,cr:200}],[9,{rot:360,l:64,p:44,n:-40,Su:-46,Sf:8,w:-22,Nu:150,Nf:10,ca:140,cr:420,Lh:-120,Ln:20,Rh:-146,Rn:10,Lr:-60,Rr:-80,f:'shout'},'x'],[43,{}]]}),
+ // for her scenes: both arms spread, and the pull
+ spread:B({noHit:1,st:8,ac:3,rc:60,dmg:0,keys:[[8,{y:-60,l:-14,p:-8,n:-12,tw:0,Su:20,Sf:20,w:60,Nu:150,Nf:20,cs:0,ca:120,cr:300,f:'shout'},'x'],[60,{l:-12}]]}),
+ tug:B({noHit:1,st:7,ac:3,rc:40,dmg:0,keys:[[3,{l:34,tw:.8,Nu:0,Nf:10,cs:0}],[8,{y:-250,l:-30,p:-10,tw:-.7,Nu:-160,Nf:90,Rx:S.Rx-80,ca:0,cr:900,f:'shout'},'x'],[36,{l:-26}]]})}},
+ // the web that comes out of the ground
+ trap(g,q,t){const c=q.own.c.glow,on=q.t<.72,k=on?q.t/.72:cl(1-(q.t-.72)/.38);g.lineCap='round';for(let i=0;i<9;i++){const a=(i-4)/4,h=on?30+k*90*Math.abs(Math.sin(t*23+i)):1500*(1-Math.pow(1-cl((q.t-.72)/.09),2)),x0=q.x+a*330,x1=q.x+a*(on?300:120)+Math.sin(i*3)*40;for(const [w,cc] of[[22,'#1a1138'],[11,on?`rgba(${c},.9)`:'#c9c4e6']]){g.strokeStyle=cc;g.globalAlpha=on?.95:k;g.lineWidth=w;g.setLineDash([26,16]);g.beginPath();g.moveTo(x0,F0+8);g.quadraticCurveTo(x0+a*90,F0-h*.5,x1,F0-h);g.stroke()}}g.setLineDash([]);
+  g.strokeStyle=`rgba(${c},${on?.35+.5*k:k})`;g.lineWidth=on?8:18;g.beginPath();g.ellipse(q.x,F0,on?360-90*k:380,on?54:62,0,0,TAU);g.stroke();g.globalAlpha=1;return true},
+ scenes:{
+ // Hebi, stronger: the chain holds, lightning runs along it, she reels him in to the blade
+ hebi:{len:142,beats:[84],k:1.5,steps:()=>steps_([0,(p,v,k)=>{k(24);stage_('void');v.ts=9;v.tk=.3;p.x=v.x-p.f*1650;if(Math.abs(p.x)>ARENA+200){const e=p.x-Math.sign(p.x)*(ARENA+200);p.x-=e;v.x-=e}act(p,'M',2);jumpTo(p,11);act(v,'held',2);SND.chain(1.4);look_('mid',820,2000,14)}],
+   ...[10,16,22,28,34,40].map((t,i)=>[t,(p,v,k)=>{k(6);const h=p.b.hands.N,a=at2(p,p.b,h);fxBolt(a[0],a[1],v.x,F0-880,i%2?'255,255,255':p.c.glow);shk=Math.max(shk,8);sparks_(v.x,F0-860,8,2600,p.c.glow);tone(1400+i*180,.08,.15,0,300,'sawtooth');noise(.12,3600,'highpass',.25);jolt_(v.x,F0-860,.3)}]),
+   [48,(p,v)=>{act(p,'tug',2);act(v,'fly',2);SND.chain(1.6);SND.swish(1.2);stage_('speed','176,132,255');look_('mid',860,1500,9,.05*p.f)}],
+   [70,p=>{act(p,'H',2);p.anim=p.c.mv.L.anim;jumpTo(p,1)}],...cut_(84,'jH',{dmg:0,lead:8,d:430,v:'fly',hs:16,big:1,fx:(p,v,x,y)=>{}}).map((e,i)=>i?[84,(p,v,k)=>{const x=v.x,y=F0-860;act(p,'jH',1);jumpTo(p,11);v.y=-300;k(64);fxSlash(x,y,-1.1*p.f,2400,p.c.glow,1.6);crash_(p,x,y,1,{hs:17});v.ts=0;act(v,'fly',1);v.vy=2600;v.vx=p.f*700;look_('mid',820,2200,12)}]:e),[92,(p,v)=>{quake(p,(v.x-p.x)*p.f,24)}],[100,()=>stage_('speed','176,132,255',0)]),
+   each(p,v,t){if(t>4&&t<70){const h=at2(p,p.b,p.b.hands.N);p.lock=[v.x,F0+v.y-880]}else p.lock=null;if(t>=48&&t<82){v.x+=(p.x+p.f*430-v.x)*.13;v.y=-300*sm01(48,58,t);P_('leaf',v.x+rd(-200,200),F0+v.y-rd(400,1200),.18,rd(200,460),200,{al:.6})}}},
+ // Tsubame, stronger: a ring of blades around him, higher at each turn
+ swallow:{len:146,beats:[86],k:1.4,steps:()=>steps_([0,(p,v,k)=>{k(20);stage_('moon');act(v,'fly',2);v.y=-160;act(p,'sp22',2);jumpTo(p,6);SND.wind();look_(v,()=>-v.y+620,2300,9)}],
+   ...[8,17,26,35,44,53,62].map((t,i)=>[t,(p,v,k)=>{k(9);const y=F0+v.y-640,s=i%2?-1:1;fxSlash(v.x,y,[.4,-.5,1,-.1,.8,-.9,.2][i],1500,p.c.glow);p.f=s*scene_.f0;p.x=v.x-p.f*480;p.y=v.y+120;act(p,'sp22',1);jumpTo(p,9);p.gT=.3;SND.steel(.5);SND.swish(.8);act(v,'fly',1);hs=Math.max(hs,3);P_('shock',v.x,y,.3,120,620,{flat:.34,rgb:p.c.glow})}]),
+   [70,(p,v)=>{p.f=scene_.f0;act(p,'jH',2);p.x=v.x-p.f*330;p.y=v.y-560;p.gT=.6;slow_(.35,.3);look_(v,()=>-v.y+760,1700,10,.07*p.f)}],
+   [86,(p,v,k)=>{const y=F0+v.y-600;jumpTo(p,11);k(56);fxSlash(v.x,y,-1.3*p.f,2700,p.c.glow,1.7);crash_(p,v.x,y,.8,{hs:15});v.vy=6400;v.y=Math.min(v.y,-10);look_(v,()=>Math.max(760,-v.y+500),2500,14)}],[96,(p,v)=>{quake(p,(v.x-p.x)*p.f,40);act(p,'jS',2);jumpTo(p,9);p.vyS=1}],[108,p=>{act(p,'heavy',2);p.y=0}],[118,()=>{}]),
+   each(p,v,t){if(t<86){v.y=-160-1700*sm01(0,68,t);if(t<70)p.y=v.y+120+Math.sin(t)*20;else p.y=v.y-560+160*sm01(80,86,t)}else if(t>=96&&t<108)p.y=Math.min(0,p.y+220)}},
+ // Kagerō, stronger: there are five of her
+ shades:{len:138,beats:[82],k:1.5,steps:()=>{const at=[[1,0],[-1,0],[1,-520],[-1,-420],[1,0],[-1,-600]];return steps_([0,(p,v)=>{stage_('void');v.ts=9;v.tk=.12;act(v,'stun',2);look_('mid',860,1900,14);post.to=.35;vanish(p);SND.wind()}],
+   ...at.map(([s,y],i)=>[10+i*9,(p,v,k)=>{p.f=s*scene_.f0;p.y=y;p.x=v.x-p.f*440;vanish(p,1);const m=['L','cL','jH','jL','L','jH'][i];act(p,m,1);jumpTo(p,m_(p,m).st);p.gT=1;k(11);fxSlash(v.x,F0-860+rd(-240,240),rd(-1.2,1.2),1700,i%2?'255,255,255':p.c.glow,1.2);hs=Math.max(hs,4);shk=12;SND.steel(.6);act(v,i%2?'hitH':'hitL',1)}]),
+   [66,(p,v)=>{p.f=scene_.f0;p.x=v.x+p.f*760;p.y=0;p.f*=-1;vanish(p,1);act(p,'tug',2);act(v,'held',2);look_('mid',820,1650,10);p.f0_=1;SND.chain(1.3)}],
+   [82,(p,v,k)=>{k(50);const y=F0-840;for(let i=0;i<6;i++)fxSlash(v.x,y,i*.52-1.4,2000,i%2?p.c.glow:'255,255,255',1.5);crash_(p,v.x,y,1,{hs:18,n:8});post.to=1;v.ts=0;act(v,'fly',1);v.y=-4;v.vy=-1700;v.vx=p.f*500;stage_('burst','176,132,255')}],[104,()=>stage_('burst','176,132,255',0)])},
+   each(p,v,t){p.lock=t>66&&t<84?[v.x,F0-860]:null;if(t>112&&p.f0_){p.f0_=0}}},
+ // Senja: a thousand snakes. Chains from everywhere; he hangs in the middle of the web, and she pulls
+ super:{len:300,beats:[214],k:3,steps:()=>steps_([0,(p,v)=>{stage_('void');v.ts=9;v.tk=.2;act(v,'held',2);act(p,'M',2);jumpTo(p,11);p.x=v.x-p.f*1300;look_('mid',820,2100,14);SND.chain(1.5);scene_.C=[]}],
+   [16,p=>{act(p,'spread',3);SND.wind();fxCharge(p.x,F0-900,40,p.c.glow,.5)}],
+   ...[...Array(22)].map((_,i)=>[30+i*4.4-(i>8?(i-8)*1.2:0),(p,v,k)=>{const a=i*2.4+.4,r=2600,x=v.x+rd(-110,110),y=F0+v.y-rd(520,1150);scene_.C.push({a,x,y,X:x+Math.cos(a)*r,Y:y+Math.sin(a)*r*.8,t:scene_.t});k(7);SND.chain(.8);SND.fist(.5);sparks_(x,y,9,2600,p.c.glow);star_(x,y,190,p.c.glow,a);shk=Math.max(shk,8);jolt_(x,y,.25);if(i===10)look_('mid',1050,2500,6);if(i%5===0)act(v,'held',1)}]),
+   [122,(p,v)=>{look_(p,900,1150,40,-.05*p.f);act(p,'tug',9);p.anim=p.c.mv.spread.anim;p.s=10;stage_('burst','120,70,200',.6)}],
+   ...[0,1,2,3,4,5].map(i=>[134+i*5,(p,v,k)=>{for(let j=0;j<4;j++){const c=scene_.C[(i*4+j)%22];fxBolt(c.X*.4+c.x*.6,c.Y*.4+c.y*.6,c.x,c.y,j%2?'255,255,255':p.c.glow)}k(7);SND.beep(200+i*40,.08,1.5);noise(.12,3600,'highpass',.3);shk=Math.max(shk,10)}]),
+   [150,()=>look_('mid',1050,2500,9)],[176,(p,v)=>{act(p,'tug',3);jumpTo(p,3);p.anim=p.c.mv.tug.anim;slow_(.3,.5);SND.wind()}],
+   [214,(p,v,k)=>{const y=F0+v.y-820;act(p,'tug',1);jumpTo(p,8);k(104);scene_.cut=scene_.t;kanji('千蛇','#c9a6ff',1200);SND.gong();SND.chain(2);for(let i=0;i<11;i++)fxSlash(v.x,y,i*.285-1.4,2900,i%3?p.c.glow:'255,255,255',1.8);crash_(p,v.x,y,1.6,{hs:25,n:11});v.ts=0;act(v,'fly',1);v.vy=5200;stage_('burst','176,132,255');look_('mid',900,2500,12)}],
+   [224,(p,v)=>quake(p,(v.x-p.x)*p.f,40)],[246,()=>stage_('burst','176,132,255',0)],[262,()=>{}]),
+   each(p,v,t){if(t<214){v.y=-460*sm01(20,60,t)-20*Math.sin(t*.12);if(t>176&&p.s>3)p.s=3}
+    p.lock=t<16?[v.x,F0+v.y-860]:null},
+   // the chains themselves, over the picture
+   over(g,p,v,t){const C=scene_.C||[],q=scene_.cut?cl((t-scene_.cut)/14):0;if(q>=1)return;g.lineCap='round';for(const c of C){const u=cl((t-c.t+2)/3),dy=v.y+0,x=c.x,y=c.y+(scene_.cut?0:(v.y-(c.v0===undefined?(c.v0=v.y):c.v0))),X=lerp(c.X,x,q),Y=lerp(c.Y,y,q),ex=lerp(X,x,u),ey=lerp(Y,y,u);g.globalAlpha=1-q*q;for(const [w,cc,d] of[[30,'#1a1138',[]],[17,'#8f88b8',[34,20]],[8,'#e4e0f8',[34,20]]]){g.strokeStyle=cc;g.lineWidth=w;g.setLineDash(d);g.beginPath();g.moveTo(X,Y);g.lineTo(ex,ey);g.stroke()}}g.setLineDash([]);g.globalAlpha=1}}}};
+// she goes, or comes: a burst of violet smoke and a few leaves of light
+const vanish=(p,back)=>{const y=F0+p.y-720;smoke_(p.x,y+300,back?6:12,1500,{s:back?130:190,rgb:'120,92,190',back:1});for(let i=0;i<10;i++)P_('leaf',p.x+rd(-120,120),y+rd(-500,500),.25,rd(100,380),60,{ro:Math.PI/2,rgb:p.c.glow,al:.8});P_('glow',p.x,y,.3,300,620,{rgb:p.c.glow,al:.8});SND.swish(1);noise(.3,700,'lowpass',.4,0,.8,.5)};
+
+// ── 鬼 Goriki: the giant and his iron club. Slow, armoured, and nothing under his blows stays where it was ──
+CH.goriki={name:'GORIKI',kanji:'鬼',style:'Giant iron club',line:'One blow of his is worth three of yours: he walks through hits, shakes the ground, throws you like a rag.',superName:'Jigoku-mon',
+ size:1.07,hp:1320,walk:560,back:460,jump:2260,w:740,tall:1640,hurt:240,glow:'255,84,70',core:'255,214,170',stars:[5,1,3],weapon:{tip:[1070,0],near:[470,0]},blunt:1,leg:.86,lie:-160,lieW:-176,face:.72,faceY:30,eye:20,
+ S:{y:-26,p:2,l:12,n:-4,tw:.05,Su:-38,Sf:100,w:151,Nu:-104,Nf:46,Lx:150,Rx:-170,Rr:-14},
+ C:{y:-270,p:12,l:32,n:-10,Su:-26,Sf:96,w:148,Nu:-84,Nf:60,Lx:210,Rx:-200,Rr:-34},
+ AIR:{l:14,p:4,Lh:-46,Ln:70,Rh:-98,Rn:66,Lr:-16,Rr:-40,Nu:-20,Nf:40},TUCK:{Lh:-16,Ln:96,Rh:-44,Rn:100,l:22},BALL:{Lh:0,Ln:112,Rh:-20,Rn:116,l:40,n:26,Nu:-40,Nf:90},DROP:{Lh:-68,Ln:30,Rh:-98,Rn:36,Lr:-20,Rr:-32,l:8},
+ // the club stands between him and you
+ GUARD:{y:-86,l:12,p:6,n:6,tw:.5,Su:4,Sf:76,w:-84,Nu:-40,Nf:86,N:'open',Lx:160,Rx:-200,Rr:-20,wg:200,o:'front'},CGUARD:{y:-280,l:26,p:12,n:0,Su:14,Sf:78,w:-80,Nu:-40,Nf:90,N:'open',wg:330,o:'front'},JOLT:{Su:-6,Sf:90,w:-92},
+ PARRY:{y:-90,l:0,tw:-.4,Su:-30,Sf:116,w:128,Nu:-70,Nf:104,N:'open',o:'main'},
+ BEAT:[[{Nu:40},{y:-110,l:22,tw:.9,Nu:-6,Nf:18,N:'open',x:40},{Nu:-30}],[{Nu:-60},{y:-40,l:-6,tw:.6,Nu:58,Nf:20,N:'open',x:30},{Nu:80}],[{w:120},{y:-150,l:28,tw:-.2,Su:-16,Sf:14,w:-20,x:36,o:'front'},{w:-30}]],
+ G:{s:118,up:38,run:205,runUp:92,heavy:1},gait:{bob:16,sway:3,a:{Nu:-112},b:{Nu:-94}},
+ RUN:{y:-70,l:30,p:12,n:-14,w:158},stride:{bob:44,tw:.16,a:{Nu:-140,Nf:60},b:{Nu:-60,Nf:80}},
+ last:{move:'H',from:1500,line:-1.1,quake:900},ai:{far:['sp1','sp1','sp3']},
+ rush:{keys:['L','K','L','M','cL','H'],gap:21,end:'cH',wait:32},
+ po(S,C,c,back){return{
+  // a mountain that breathes
+  stand:cycle(S,[[0,{y:S.y,l:S.l,Su:S.Su,Nu:S.Nu}],[.5,{y:S.y-15,l:S.l+3.4,n:S.n-4,Su:S.Su-5,w:S.w-3,Nu:S.Nu+7,Nf:S.Nf+6}]],168),
+  // the club falls, the ground answers, up it goes on the shoulder
+  intro:c([[10,{}],[18,{Su:-60,w:-52,f:'closed',o:'front'},'x'],[34,{}],[44,{Su:-50,w:-50,l:26,y:-120}],[54,{Su:40,Sf:40,w:96,l:-10,y:-20,f:'shout',o:'front'}],[62,{o:'main',Su:-30,Sf:104,w:156,l:14,y:-110,f:'calm'}],[78,S,'s']],80,{...S,y:-10,l:2,n:-8,Su:-20,Sf:70,w:80,Lx:120,Rx:-130,o:'front'}),
+  // both arms wide, he roars
+  win:c([[12,{y:-140,l:36,n:-14,Nu:-60,Nf:100}],[26,{y:-20,l:-16,p:-6,n:22,tw:0,Su:14,Sf:50,w:112,Nu:24,Nf:60,N:'fist',Lx:190,Rx:-190,Rr:0,f:'shout',o:'main'},'x'],[70,{l:-12,n:18}],[96,{...S,f:'calm'},'s']],1e6),
+  hitH:c([[2.4,{f:'hurt',y:S.y-14,l:-16,p:-8,n:26,tw:-.3,Nu:-60,Nf:70,Rx:S.Rx-60,Lr:8},'x'],[10,{l:-8}],[20,{Rx:S.Rx-60,Lr:0}],[24,{Ry:18,f:'calm'}],[29,back,'s']],29),
+  heavy:c([[0,{y:S.y-60}],[2.4,{y:-300,l:44,p:14,n:-14,Lx:S.Lx+50,Rx:S.Rx-60,Nu:-60,Nf:30,N:'fist'}],[9,{y:-280}],[23,back,'s']],23)}},
+ blows(S,C){const F=this,B=o=>blow(F,o),D=o=>blow(F,o,C),J=o=>blow(F,{air:1,...o});
+ const ground=(at,k)=>[p=>{quake(p,at*p.c.size,k)}][0];
+ // earth and stones torn out along the way of the club
+ const dig=(p,at)=>{const x=p.x+p.f*at;fxGround(x,.9);for(let i=0;i<16;i++)P_('rock',x+rd(-160,160),F0-20,rd(.5,1.1),rd(50,130),40,{vx:p.f*rd(200,1800),vy:-rd(1200,3600),g:6200,add:0,vr:rd(-9,9),floor:1});smoke_(x,F0-30,14,1900,{s:150,up:600})};
+ return{
+ // the open hand, as wide as a door
+ L:B({hit:'N',st:6,ac:4,rc:11,dmg:42,hs:17,bs:13,push:700,keys:[[3.4,{x:-10,tw:-.2,l:4,Nu:-130,Nf:110,N:'open'}],[6.8,{x:96,Lx:S.Lx+90,l:26,p:10,tw:.9,n:8,Nu:-14,Nf:6,Nz:1.12,y:-70,Rr:-30,N:'open',f:'shout'},'x'],[11,{l:24}]]}),
+ // straight ahead, from the shoulder
+ M:B({st:13,ac:4,rc:20,dmg:80,hs:22,bs:16,push:900,big:1,keys:[[8,{x:-20,y:-90,l:-4,p:-4,tw:.4,Su:-6,Sf:112,w:138,Nu:-60,Nf:70}],[11,{Lx:S.Lx+70,Ly:44}],[14,{x:130,Lx:S.Lx+170,Ly:0,y:-130,l:28,p:10,tw:-.4,Su:-6,Sf:10,w:6,Nu:-140,Nf:40,Rr:-36,o:'front',f:'shout'}],[17.5,{l:34,Su:-22,w:-24}],[24,{w:-30}],[30,{Su:0,Sf:70,w:60}],[33,{o:'main'}]]}),
+ // both hands, over the head, into the ground
+ H:B({st:19,ac:4,rc:29,dmg:142,hs:30,bs:20,push:1100,big:1,kd:1,armor:[9,20],keys:[[7,{y:-150,l:18,p:8,tw:.2,Su:-20,Sf:104,w:146}],[13,{x:0,y:6,l:-20,p:-8,n:14,tw:0,Su:72,Sf:54,w:128,Nk:1,Ng:-260,Lr:14,f:'shout'}],[16,{Lx:S.Lx+90,Ly:90,w:134}],[20,{x:180,Lx:S.Lx+230,Ly:0,Lr:0,y:-240,l:40,p:14,n:-10,Su:-12,Sf:10,w:-8,Rr:-44,o:'front'}],[22.4,{x:190,y:-300,l:54,Su:-34,w:-37},'x'],[34,{y:-280,l:50}],[42,{Nk:0,Su:-10,Sf:80,w:70,l:20}],[45,{o:'main'}]],ev:[[22,p=>{quake(p,1330,34);dig(p,1330)}]]}),
+ // a foot like a ram
+ K:B({kick:1,hit:'R',st:10,ac:4,rc:19,dmg:74,hs:22,bs:16,push:1500,keys:[[6,{x:20,y:-20,l:-2,p:-4,Rk:1,Rh:0,Rn:104,Rr:0,Lx:S.Lx+30,o:'kick'}],[10.8,{x:210,y:0,l:-20,p:-16,n:10,Rh:14,Rn:2,Rr:84,Rz:1.3,Nu:-140,Nf:50,f:'shout'},'x'],[15,{Rh:0}],[21,{Rh:-46,Rn:90,Rr:10,l:16}],[27,{o:'main'}]]}),
+ cL:D({hit:'N',low:1,st:6,ac:4,rc:11,dmg:36,hs:15,bs:12,keys:[[3.4,{Nu:-150,Nf:100,N:'open',tw:-.2}],[6.8,{x:70,l:50,p:18,tw:1,Nu:-32,Nf:4,N:'open',Nz:1.1,Lx:C.Lx+70},'x'],[11,{l:48}]]}),
+ // the end of the club, along the ground
+ cM:D({low:1,st:13,ac:4,rc:21,dmg:72,hs:22,bs:15,push:900,big:1,keys:[[7,{x:-40,l:22,tw:-.3,Su:-76,Sf:92,w:-9,Nk:1,Ng:-230,o:'front',y:-300}],[13.6,{x:150,l:44,p:18,tw:.4,Su:-26,Sf:6,w:-17,Lx:C.Lx+160,Rr:-50,f:'shout'},'x'],[19,{l:42}],[29,{Nk:0,Su:-10,Sf:80,w:70}],[32,{o:'main'}]],ev:[[13,p=>{smoke_(p.x+p.f*900,F0-10,10,1500,{flat:1})}]]}),
+ // torn out of the earth, up to the sky
+ cH:D({up:1,st:14,ac:5,rc:31,dmg:126,hs:30,bs:18,launch:-2700,big:1,armor:[6,15],keys:[[6,{y:-330,l:48,p:16,tw:-.2,Su:-54,Sf:18,w:-32,o:'front',Nk:1,Ng:-240}],[11,{y:-360,l:54,w:-37,Su:-60}],[15,{x:70,y:-120,l:14,p:0,Su:10,Sf:10,w:24,Lx:C.Lx+60,f:'shout'}],[19,{x:90,y:20,l:-22,p:-10,n:18,Su:82,Sf:14,w:116,Lr:-14,Rr:-30}],[28,{w:132,Su:88}],[38,{Nk:0,Su:20,Sf:80,w:140,y:-120,l:10}],[41,{o:'main'}]],ev:[[12.6,p=>dig(p,1150)]]}),
+ cK:D({kick:1,hit:'L',low:1,kd:1,st:12,ac:4,rc:21,dmg:76,hs:22,bs:14,keys:[[7,{y:-60,l:-10,p:-6,Lk:1,Lh:20,Ln:76,Lr:0,o:'main',f:'shout'}],[12.4,{x:90,y:-230,l:30,p:12,Lk:0,Lx:S.Lx+250,Ly:0,Lr:0,Lz:1.12,Rr:-44},'x'],[20,{l:34}]],ev:[[12.4,p=>quake(p,430,16)]]}),
+ // a whole giant leaves the ground, and comes back
+ fH:B({over:1,st:25,ac:4,rc:26,dmg:122,hs:28,bs:17,big:1,kd:1,leap:[8,24.5,-420],keys:[[6,{y:-260,l:34,p:14,w:150,Su:-30}],[11,{x:80,y:-20,Lk:1,Rk:1,Lh:-40,Ln:80,Rh:-90,Rn:80,l:-16,p:-6,n:12,Su:76,Sf:50,w:126,Nk:1,Ng:-260,f:'shout'}],[20,{x:300,l:-20,w:138}],[25.4,{x:420,Lk:0,Rk:0,Lx:S.Lx+440,Rx:S.Rx+380,y:-330,l:52,p:16,Su:-30,Sf:10,w:-36,o:'front',Rr:-40},'x'],[38,{y:-310}],[46,{Nk:0,Su:-10,Sf:80,w:80,l:20}],[49,{o:'main'}]],ev:[[8,p=>{smoke_(p.x,F0-10,12,1300,{flat:1});SND.drum(.4)}],[25,p=>{quake(p,1300,38);dig(p,1300)}]]}),
+ jL:J({hit:'N',st:6,ac:7,rc:9,dmg:42,hs:18,bs:12,keys:[[3.4,{Nu:60,Nf:80,N:'open',tw:-.2}],[7,{Nu:-26,Nf:8,N:'open',l:28,tw:1,Nz:1.1},'x'],[14,{Nu:-34}]]}),
+ jM:J({st:11,ac:6,rc:13,dmg:72,hs:21,bs:14,keys:[[7,{Su:30,Sf:90,w:130,l:-4}],[12,{Su:-16,Sf:10,w:-10,l:30,tw:-.3,o:'front',f:'shout'}],[17,{Su:-34,w:-40}],[24,{Sf:70,w:60}],[28,{o:'main'}]]}),
+ jH:J({st:15,ac:7,rc:15,dmg:118,hs:26,bs:17,spike:1,big:1,keys:[[9,{Su:84,Sf:54,w:132,Nk:1,Ng:-260,l:-22,p:-8,n:14,Lh:-66,Ln:96,Rh:-118,Rn:86,f:'shout'}],[16,{Su:-10,Sf:10,w:-4,l:40,p:14,o:'front',Lh:-6,Ln:86,Rh:-66,Rn:76}],[20,{Su:-46,w:-58,l:54}]]}),
+ // seated on you
+ jK:J({kick:1,hit:'L',st:7,ac:12,rc:9,dmg:70,hs:21,bs:14,keys:[[4,{Lh:10,Ln:110,Rh:4,Rn:114,l:10}],[8,{Lh:-24,Ln:4,Lr:50,Lz:1.1,Rh:-32,Rn:8,Rr:50,l:-10,p:-10,f:'shout'},'x'],[19,{Lh:-26}]]}),
+ // Jinari: the ground growls, and runs at him
+ ...three('sp1',s=>B({name:'Jinari',st:21-2*s,ac:4,rc:27,dmg:86+10*s,hs:26,bs:17,big:1,kd:1,armor:[8,21-2*s],push:800,cine:s===2?'earth':0,keys:[[7,{y:-170,l:26,p:10,w:148}],[14-2*s,{y:16,l:-22,p:-10,n:16,Su:84,Sf:46,w:124,Nk:1,Ng:-260,f:'shout',Lr:16}],[18-2*s,{Lx:S.Lx+60,Ly:100}],[22-2*s,{x:130,Lx:S.Lx+190,Ly:0,Lr:0,y:-330,l:56,p:16,Su:-36,Sf:8,w:-38,o:'front',Rr:-48},'x'],[36,{y:-310}],[44,{Nk:0,Su:-10,Sf:80,w:80,l:20}],[47,{o:'main'}]],
+   ev:[[22-2*s,p=>{quake(p,1300,36);dig(p,1300);shoot(p,{kind:'quake',v:1250+420*s,dmg:62+8*s,hs:24,bs:17,low:1,kd:1,x:p.x+p.f*1250,cine:s===2?'earth':0})}]]})),
+ // Daisharin: the great wheel. Shots break on it
+ ...three('sp2',s=>B({name:'Daisharin',st:13-s,ac:26+4*s,rc:26,gap:8,multi:3+s,dmg:38,push:300,last:{dmg:70+10*s,hs:30,big:1,kd:1,push:1900,stage:1},hs:22,bs:15,wheel:1,armor:[4,39+4*s],big:1,cine:s===2?'typhoon':0,
+   keys:[[6,{y:-190,l:20,p:8,tw:-.6,Su:-20,Sf:30,w:168,Nu:-150,Nf:20}],[12-s,{x:60,y:-140,Su:0,Sf:8,w:8,l:10,p:4,Nu:178,Nf:10,N:'open',f:'shout',o:'front',Lx:S.Lx+60}],
+    ...[...Array(7+s)].map((_,i)=>[16-s+i*4,{flip:i%2?1:-1,x:110+i*70,Lx:S.Lx+110+i*70,Rx:S.Rx+90+i*70,Ly:i%2?0:26,Ry:i%2?26:0,y:-140-(i%2)*20,w:i%2?6:-4},'l']),[46+3*s,{flip:1,y:-190,l:26,w:-26,Su:-24,Ly:0,Ry:0}],[54+3*s,{Sf:80,w:70,Nu:-80,Nf:60}],[58+3*s,{o:'main'}]],
+   ev:[...Array(4+s)].map((_,i)=>[13-s+i*8,p=>{SND.swish(1.4);smoke_(p.x,F0-16,8,1700,{flat:1});P_('shock',p.x,F0-720,.34,300,1500,{flat:.3,rgb:p.c.glow,al:.8})}])})),
+ // Kattobashi: three steps nothing stops, then a home run
+ ...three('sp3',s=>B({name:'Kattobashi',st:25-2*s,ac:5,rc:31,dmg:138+14*s,hs:32,bs:19,launch:-2500,push:2300,big:1,wall:1,armor:[2,29],cine:s===2?'moon':0,
+   keys:[[6,{y:-150,l:26,p:14,n:-10,tw:-.5,Su:-150,Sf:36,w:-166,o:'back',Lx:S.Lx+150,Ly:50,x:80}],[9,{Lx:S.Lx+260,Ly:0,x:170,Rx:S.Rx+40}],[13,{Rx:S.Rx+330,Ry:70,x:300}],[16-s,{Rx:S.Rx+440,Ry:0,x:400,y:-210,l:34,tw:-.8,Su:-164,w:-172}],[20-s,{Lx:S.Lx+640,Ly:60,x:520}],[23-2*s,{Su:-110,Sf:14,w:-96,o:'front',Lx:S.Lx+720,Ly:0,x:600,l:20,tw:-.2,Nk:1,Ng:-220}],[26-2*s,{x:650,y:-120,l:0,p:-2,tw:.6,Su:-2,Sf:8,w:20,f:'shout',Rr:-50}],[30-2*s,{x:670,y:-40,l:-18,p:-8,n:16,tw:1,Su:86,Sf:26,w:124}],[40,{w:140,Su:90,Sf:40}],[50,{Nk:0,Su:10,Sf:90,w:146,l:8}],[53,{o:'main'}]],
+   ev:[[9,p=>quake(p,250,10)],[16-s,p=>quake(p,60,12)],[23.4-2*s,p=>dig(p,60)]]})),
+ // Onitsukami: no guard holds against that hand
+ ...three('sp4',s=>B({name:'Onitsukami',hit:'N',st:9-s,ac:5,rc:29,dmg:0,noHit:1,trace:'N',grab:{range:1020+90*s,dmg:150+22*s,scene:s===2?'oni':'slam'},armor:s?[2,12]:0,keys:[[5,{x:-20,tw:-.4,l:0,Nu:-150,Nf:70,N:'open'}],[9.4-s,{x:210,Lx:S.Lx+230,l:34,p:16,tw:1.1,Nu:-4,Nf:4,N:'open',Nz:1.2,y:-170,Rr:-46,f:'shout'},'x'],[14,{N:'fist',l:36}],[24,{l:30}]]})),
+ super:B({name:'',rank:5,super:1,st:12,ac:6,rc:40,dmg:70,hs:44,bs:26,big:1,inv:[0,16],armor:[0,18],keys:[[6,{y:20,l:-22,p:-10,n:16,Su:84,Sf:46,w:124,Nk:1,Ng:-260,f:'shout'}],[9,{x:200,Lx:S.Lx+240,Ly:60}],[12.8,{x:420,Lx:S.Lx+470,Ly:0,Rx:S.Rx+240,y:-320,l:54,p:16,Su:-32,Sf:8,w:-34,o:'front',Rr:-48},'x'],[24,{}],[40,{Nk:0,Su:-10,Sf:80,w:80}],[44,{o:'main'}]],ev:[[12.6,p=>{quake(p,1300,40);dig(p,1300)}]]}),
+ jS:J({name:'Ōiwa',hit:['W','L'],trace:'W',rank:4,dive:1,ghost:1,st:12,ac:34,rc:14,dmg:112,hs:28,bs:17,big:1,kd:1,ev:DIVE,keys:[[7,{Su:84,Sf:50,w:128,Nk:1,Ng:-260,l:-20,p:-8,Lh:-10,Ln:100,Rh:-30,Rn:104,f:'shout'}],[13,{Su:-44,Sf:6,w:-72,l:34,p:12,o:'front',Lh:-30,Ln:70,Rh:-60,Rn:80},'x'],[46,{}]]}),
+ // for his scenes: arms up with someone in them, the club planted in the earth, the roar
+ lift:B({noHit:1,st:10,ac:3,rc:90,dmg:0,keys:[[4,{y:-160,l:30,tw:.9,Nu:-6,Nf:6,N:'fist',o:'main'}],[12,{y:-10,l:-12,p:-6,n:18,tw:.6,Nu:78,Nf:8,N:'fist',f:'shout'}],[100,{l:-8}]]}),
+ dash_:B({noHit:1,st:6,ac:3,rc:40,dmg:0,keys:[[6,{y:-330,l:62,p:20,tw:.7,Nu:-58,Nf:4,N:'fist',o:'main',f:'shout',Lx:S.Lx+80},'x'],[40,{}]]}),
+ plant:B({noHit:1,st:12,ac:3,rc:200,dmg:0,keys:[[7,{y:20,l:-16,p:-8,n:16,Su:80,Sf:50,w:96,Nk:1,Ng:-240,o:'front',f:'shout'}],[12.6,{y:-190,l:30,p:8,n:-8,Su:0,Sf:62,w:-90,wg:-60,o:'front'},'x'],[60,{y:-180,l:28}],[210,{}]]}),
+ roar:B({noHit:1,st:10,ac:3,rc:60,dmg:0,keys:[[6,{y:-170,l:38,n:-20,Nu:-60,Nf:100,N:'fist'}],[13,{y:-10,l:-18,p:-8,n:26,tw:0,Su:14,Sf:50,w:112,Nu:24,Nf:60,N:'open',f:'shout'},'x'],[60,{l:-14}]]})}},
+ scenes:{
+ // the plain grab: over his head, then into the ground
+ slam:{len:78,steps:o=>[[0,(p,v)=>{act(p,'lift',2);act(v,'held',2);v.f=-p.f;look_('mid',900,2100,10);SND.fist()}],[12,()=>{SND.wind();shk=8}],[26,(p,v)=>{act(p,'dash_',2);act(v,'fly',3);SND.swish(1.4)}],[33,(p,v,k)=>{v.y=0;act(v,'fall',1);v.s=3;k(o.dmg);quake(p,(v.x-p.x)*p.f,44);crash_(p,v.x,F0-120,.8,{hs:14,n:5})}],[56,()=>{}]],
+  each(p,v,t){if(t<=26){const u=sm01(3,14,t);v.x=p.x+p.f*lerp(560,150,u);v.y=-900*u;v.q.rot=0}else if(t<33){const u=(t-26)/7;v.x=p.x+p.f*(150+Math.sin(u*Math.PI*.5)*560);v.y=-1000*(1-u*u)}}},
+ // Onitsukami, stronger: a rag doll. Left, right, left, right, then the club
+ oni:{len:196,beats:[128],k:2,steps:o=>{const T=[34,48,60,71,81];return steps_([0,(p,v)=>{act(p,'lift',2);act(v,'held',2);v.f=-p.f;stage_('void');look_('mid',1080,1250,14,.05*p.f);SND.fist();post.to=.5}],
+   [10,p=>{P_('flare',p.x+p.f*150,F0-1350,.4,60,420,{rgb:'255,170,60'});SND.boom(.6);shk=14;wave_(p.x,F0-1300,.6,.6);fxAura(p,1,p.c.glow,2);say4(p,'Onitsukami')}],[24,()=>{look_('mid',820,2300,12);stage_('burst','160,20,30',.8)}],
+   ...T.map((t,i)=>[t-7,p=>{act(p,'dash_',1);p.f=(i%2?-1:1)*scene_.f0;SND.swish(1.5)}]),
+   ...T.map((t,i)=>[t,(p,v,k)=>{k(o.dmg*.13);act(v,'fall',1);v.s=3;shk=34+i*4;SND.drum(1);SND.boom(.8);jolt_(v.x,F0-200,.8);P_('shock',v.x,F0-10,.45,160,1300,{flat:.22,rgb:p.c.glow});P_('burst',v.x,F0-260,.16,300,900,{rgb:p.c.glow});P_('crack',v.x,F0+14,2.4,240,760,{flat:.2,add:0,fade:4,back:1,e:.2});hs=Math.max(hs,5);for(let j=0;j<9;j++)P_('rock',v.x+rd(-200,200),F0-30,rd(.5,1.2),rd(50,140),30,{vx:rd(-1200,1200),vy:-rd(1400,3800),g:6400,add:0,vr:rd(-9,9)});v.flash=1}]),
+   [92,(p,v)=>{p.f=scene_.f0;act(p,'lift',2);act(v,'fly',2);SND.swish(1.4);look_(v,()=>-v.y+700,2500,10)}],[100,p=>{act(p,'sp31',4);jumpTo(p,15);stage_('void');SND.wind();slow_(.4,.45)}],
+   [128,(p,v,k)=>{jumpTo(p,24.6);const x=v.x,y=F0+v.y-700;k(o.dmg*.6);kanji('鬼','#ff5a46',900);crash_(p,x,y,1.4,{hs:22,n:9});v.ts=0;act(v,'fly',1);v.vy=-1600;v.vx=p.f*3800;stage_('speed','255,84,70');look_('mid',1000,2600,12)}],[156,()=>stage_('speed','255,84,70',0)],[164,()=>{}])},
+   each(p,v,t){const T=[34,48,60,71,81];if(t<28){const u=sm01(2,14,t);v.x=p.x+p.f*lerp(620,470,u);v.y=-560*u;return}
+    if(t<81){let i=0;while(T[i]<t)i++;const a=i?T[i-1]:28,u=(t-a)/(T[i]-a),s=(i%2?-1:1)*scene_.f0,x0=(i?-s*620:s*470),y0=i?0:-560;v.x=p.x+lerp(x0,s*620,u);v.y=-Math.sin(u*Math.PI)*1350+y0*(1-u);return}
+    if(t>=92&&t<128){const u=(t-92)/36;v.x+=(p.x+p.f*820-v.x)*.14;v.y=-Math.sin(u*Math.PI*.86)*2100;v.vy=0;if(p.s>18&&t>100)p.s=18}}},
+ // Jinari, stronger: the earth opens under him, stones rise, the fire below comes up
+ earth:{len:152,beats:[92],k:1.6,steps:()=>steps_([0,(p,v)=>{act(p,'plant',2);stage_('void');act(v,'stun',2);v.ts=9;v.tk=.2;look_('mid',760,2300,10);p.x=v.x-p.f*1500;if(Math.abs(p.x)>ARENA){const e=p.x-Math.sign(p.x)*ARENA;p.x-=e;v.x-=e}}],
+   [12,p=>{quake(p,260,40);scene_.open=12}],...[20,30,39,47,54].map((t,i)=>[t,(p,v)=>{const x=lerp(p.x+p.f*300,v.x,(i+1)/5);fxGround(x,.9+i*.12,'255,120,50');quake(p,(x-p.x)*p.f,20+i*4);SND.fire(.5);for(let j=0;j<12;j++)P_('flame',x+rd(-120,120),F0,rd(.4,.9),rd(120,230),30,{vy:-rd(1400,4200),rgb:'255,130,50',al:.9})}]),
+   [58,(p,v)=>{act(v,'fly',3);look_(v,()=>-v.y+640,2000,8);for(let i=0;i<22;i++)P_('rock',v.x+rd(-620,620),F0-rd(0,120),rd(1,1.6),rd(60,210),50,{vy:-rd(500,1900),g:300,add:0,vr:rd(-3,3)});SND.wind();slow_(.3,.6)}],
+   [92,(p,v,k)=>{k(74);const x=v.x;v.ts=0;for(let i=0;i<70;i++)P_('flame',x+rd(-260,260),F0-rd(0,2600),rd(.4,1),rd(180,420),40,{vy:-rd(1800,5600),rgb:i%3?'255,110,40':'255,220,130',al:.9});for(let i=0;i<4;i++)P_('shock',x,F0-300-i*600,.6,120,900,{flat:.34,rgb:'255,150,60',w8:i*.05});crash_(p,x,F0+v.y-700,1.3,{hs:20,n:8,rgb:'255,84,40',glow:'255,130,50'});SND.fire(1.4);v.vy=-3000;v.vx=0;stage_('burst','255,84,40');scene_.shut=92}],[120,()=>stage_('burst','255,84,40',0)],[128,()=>{}]),
+   each(p,v,t){if(t>58&&t<92){v.y=-620*sm01(58,92,t);if(Math.random()<.8)embers_(v.x,F0-10,2,'255,150,60',{w:300,h:20})}},
+   // the crack of light on the ground, from his club to the other one's feet
+   back(g,p,v,t){crackLight(g,p.x+p.f*300,v.x+p.f*260,sm01(12,54,t)*(1-sm01(110,140,t)),t)}},
+ // Daisharin, stronger: he turns so fast the air turns with him
+ typhoon:{len:160,beats:[104],k:1.6,steps:()=>steps_([0,(p,v)=>{act(p,'sp22',2);jumpTo(p,12);stage_('void');act(v,'fly',2);v.y=-60;look_('mid',900,2300,9);SND.wind();v.ts=9;v.tk=.5}],
+   ...[8,17,26,34,42,49,56,62,68,74,80].map((t,i)=>[t,(p,v,k)=>{k(6);act(p,'sp22',1);jumpTo(p,12);SND.swish(1.5);act(v,i%2?'fly':'hitH',1);const x=v.x,y=F0+v.y-640;star_(x,y,260,p.c.glow,rnd(-1,1));shk=Math.max(shk,10);for(let j=0;j<3;j++)P_('shock',p.x,F0-300-j*560-i*30,.42,240,1100+i*70+j*200,{flat:.26,rgb:j%2?'255,255,255':p.c.glow,al:.8,w8:j*.03});jolt_(x,y,.3)}]),
+   [88,(p,v)=>{act(p,'sp31',2);jumpTo(p,15);stage_('burst','160,30,40',.7);slow_(.35,.4);look_(v,()=>-v.y+600,1900,9)}],
+   [104,(p,v,k)=>{jumpTo(p,24.6);k(66);const x=v.x,y=F0+v.y-700;crash_(p,x,y,1.2,{hs:18,n:7});v.ts=0;act(v,'fly',1);v.vy=-700;v.vx=p.f*4600;stage_('speed','255,84,70');look_('mid',900,2500,12)}],[132,()=>stage_('speed','255,84,70',0)],[138,()=>{}]),
+   each(p,v,t){if(t<88){const u=t/88,a=t*.34+t*t*.0021;v.x=p.x+Math.cos(a)*(760-180*u);v.y=-260-1300*u-Math.sin(a)*90;p.y=0;if(p.s>42)jumpTo(p,14);for(let i=0;i<3;i++){const h=rd(0,2300),r=300+h*.32,b=rd(0,TAU);P_('streak',p.x+Math.cos(b)*r,F0-h,.22,rd(120,360),30,{asp:3,al:.6,rgb:i?'200,205,255':p.c.glow,back:Math.sin(b)<0})}if(Math.random()<.5)smoke_(p.x+rd(-300,300),F0-10,1,1400,{flat:1,s:130})}
+    else if(t<104){v.x+=(p.x+p.f*900-v.x)*.2;v.y+=(-620-v.y)*.12;v.vy=0;if(p.s>18)p.s=18}}},
+ // Kattobashi, stronger: out of the park
+ moon:{len:196,beats:[14],k:2.4,steps:()=>steps_([0,(p,v)=>{act(p,'sp32',2);jumpTo(p,17);p.x=v.x-p.f*960;stage_('void');v.ts=9;v.tk=.05;act(v,'hitH',2);look_('mid',820,1900,20,-.05*p.f);slow_(.5,.3);SND.wind();fxCharge(p.x-p.f*600,F0-600,26,p.c.glow,.3)}],
+   [14,(p,v,k)=>{const x=v.x,y=F0-820;k(84);jumpTo(p,22);kanji('本塁打','#ffd27a',900);SND.gong();SND.steel(1.4);crash_(p,x,y,1.5,{hs:26,n:11});v.ts=0;act(v,'fly',1);v.y=-200;scene_.fly=1;stage_('speed','255,84,70')}],
+   [24,(p,v)=>{look_(v,()=>-v.y+700,2600,20,.18*p.f)}],[44,(p,v)=>{stage_('moon','255,170,190');look_(v,()=>-scene_.top+700,2700,9)}],
+   // a star, far away
+   [78,(p,v)=>{const x=v.x,y=F0+v.y-700;v.on=false;P_('flare',x,y,.7,80,900,{e:.4});P_('leaf',x,y,.6,200,1700,{ro:0});P_('leaf',x,y,.6,200,1100,{ro:Math.PI/2});for(let i=0;i<5;i++)setTimeout(()=>SND.star(i*2),i*45);SND.bell()}],
+   [104,p=>{look_(p,860,1700,40);stage_('void','',0);act(p,'win',6);p.s=20}],[122,p=>{SND.wind();look_('mid',760,2300,8)}],
+   [136,(p,v,k)=>{v.on=true;v.y=0;act(v,'fall',1);v.s=3;k(40);quake(p,(v.x-p.x)*p.f,46);crash_(p,v.x,F0-80,.9,{hs:12,n:4});for(let i=0;i<18;i++)P_('rock',v.x+rd(-260,260),F0-20,rd(.6,1.3),rd(50,150),30,{vx:rd(-1700,1700),vy:-rd(1600,4600),g:6400,add:0,vr:rd(-9,9)})}],[166,()=>{}]),
+   each(p,v,t){if(t>=14&&t<44){const u=(t-14)/30;v.x+=p.f*60*(1-u);v.y=-200-6800*u;scene_.top=v.y;v.vy=0;for(let i=0;i<2;i++)smoke_(v.x,F0+v.y-600,1,200,{s:130})}else if(t>=44&&t<78){v.y-=26;v.vy=0;scene_.top=v.y+400;v.q.rot-=0}
+    else if(t>=104&&t<136){v.x=cl(p.x+p.f*1050,-ARENA,ARENA);v.y=-60*Math.pow(136-t,1.45);v.vy=0;if(t>124){v.on=true;P_('leaf',v.x,F0+v.y-900,.16,500,300,{ro:Math.PI/2,rgb:p.c.glow})}}}},
+ // Jigoku-mon: the gate of hell. The earth opens, the fire climbs, and a club the size of the pagoda comes down from the sky
+ super:{len:330,beats:[246],k:3,steps:()=>steps_([0,(p,v)=>{stage_('void');act(v,'fall',2);v.ts=0;act(p,'roar',3);look_(p,1050,1500,14);SND.boom();SND.wind();p.x=v.x-p.f*1500;if(Math.abs(p.x)>ARENA){const e=p.x-Math.sign(p.x)*ARENA;p.x-=e;v.x-=e}}],
+   [12,p=>{wave_(p.x,F0-1250,1.2,.9);jolt_(p.x,F0-1250,1);shk=26;SND.fire(1);for(let i=0;i<5;i++)P_('ring',p.x+p.f*150,F0-1300,.5,120,1200+i*260,{rgb:p.c.glow,w8:i*.05,al:.6})}],
+   [44,p=>{act(p,'plant',4);look_('mid',800,2500,12)}],[57,p=>{quake(p,250,50);scene_.open=57;impact(5,'255,60,40');SND.gong()}],
+   ...[66,74,81,88,94,100,106,112].map((t,i)=>[t,(p,v)=>{const x=v.x+(i%2?1:-1)*(1500-i*170);pillar(x,.8+i*.05);quake(p,(x-p.x)*p.f,18+i*2)}]),
+   [70,(p,v)=>{act(v,'stun',4);v.ts=9;v.tk=.4}],
+   [118,(p,v,k)=>{k(60);v.ts=0;act(v,'fly',2);pillar(v.x,1.6);crash_(p,v.x,F0-500,1,{hs:12,n:5,rgb:'255,84,40',glow:'255,130,50'});stage_('burst','255,70,30',.8);look_(v,()=>-v.y+500,2600,12)}],
+   ...[128,137,146,155].map(t=>[t,(p,v,k)=>{k(14);act(v,'fly',1);pillar(v.x+rd(-160,160),1.2);SND.fire(.8);shk=Math.max(shk,14)}]),
+   [170,(p,v)=>{stage_('void');act(v,'stun',4);v.y=0;v.vy=0;v.ts=9;v.tk=.12;look_('mid',1450,3700,7);act(p,'roar',5);SND.wind();SND.bell()}],[186,()=>{scene_.fall=186;kanji('地獄門','#ff5a46',1500);SND.gong()}],
+   [246,(p,v,k)=>{scene_.hitT=246;k(136);v.ts=0;act(v,'fall',1);v.s=4;shk=70;SND.boom(1.8);SND.gong();crash_(p,v.x,F0-260,2,{hs:32,n:13,rgb:'255,60,40',glow:'255,110,50'});quake(p,(v.x-p.x)*p.f,64);stage_('burst','255,84,40');look_('mid',900,3000,14);
+     for(let i=-5;i<=5;i++)if(i)pillar(v.x+i*340,1.1,Math.abs(i)*.05);for(let i=0;i<40;i++)P_('rock',v.x+rd(-900,900),F0-20,rd(.8,1.7),rd(70,260),40,{vx:rd(-2600,2600),vy:-rd(2000,6400),g:6200,add:0,vr:rd(-9,9)})}],[282,()=>stage_('burst','255,84,40',0)],[290,()=>{}]),
+   each(p,v,t){if(t>118&&t<170){v.y=-1500*Math.sin((t-118)/52*Math.PI);v.vy=0}if(t>57&&t<246){if(Math.random()<.9)embers_(v.x,F0-10,2,'255,140,60',{w:1500,h:20});shk=Math.max(shk,2.5)}if(t>=246&&p.shown&&p.shown.key==='roar'&&p.s>40)p.s=40},
+   back(g,p,v,t){crackLight(g,v.x-p.f*1900,v.x+p.f*1700,sm01(57,92,t)*(1-sm01(292,318,t)),t)},
+   // the club: his own, seven times as big
+   over(g,p,v,t){if(!scene_.fall)return;const a=t-scene_.fall,h=scene_.hitT?0:1-.42*sm01(0,34,a)-.58*Math.pow(cl(a/60),7),q=scene_.hitT?cl((t-scene_.hitT-26)/22):0;if(q>=1)return;const S_=SHEETS.goriki&&SHEETS.goriki.front34,b=S_&&S_.places.blade;if(!b)return;const Z=2.7,k=IMGS.goriki.width/S_.size[0];
+    // its shadow grows on the ground
+    g.save();g.globalAlpha=.55*(1-h*.8)*(1-q);g.fillStyle='#0b0620';g.beginPath();g.ellipse(v.x,F0+6,760-260*h,90-40*h,0,0,TAU);g.fill();g.globalAlpha=1-q;g.translate(v.x+p.f*-120,F0+60-h*3300-q*500);g.scale(p.f,1);g.rotate(Math.PI/2+.12);g.drawImage(IMGS.goriki,b[0]*k,b[1]*k,b[2]*k,b[3]*k,(b[4]-1080)*Z,b[5]*Z,b[6]*Z,b[7]*Z);g.restore()}}}};
+// a pillar of fire out of the ground; a crack in the earth, lit from below
+const pillar=(x,k,w8=0)=>{for(let i=0;i<38*k;i++)P_('flame',x+rd(-110,110)*k,F0-rd(0,500),rd(.45,.95),rd(130,300)*k,40,{vy:-rd(2600,6400)*k,drag:1.2,rgb:i%4?'255,96,40':'255,214,120',al:.9,w8:w8+rd(0,.12)});P_('shock',x,F0-20,.45,80,620*k,{flat:.24,rgb:'255,130,50',w8});SND.fire(.6)};
+const crackLight=(g,x0,x1,k,t)=>{if(k<=.01)return;const n=26,P=[],r=R(77);for(let i=0;i<=n;i++)P.push([lerp(x0,x1,i/n*k),(r()-.5)*66]);const w=i=>(16+34*Math.sin(i/n*Math.PI))*(.85+.15*Math.sin(t*.5+i));g.save();g.lineJoin='round';for(const [s,c] of[[2.7,'rgba(20,8,34,.95)'],[1.7,'#c22a1c'],[1.1,'#ff7a2e'],[.5,'#ffe49a']]){g.fillStyle=c;g.beginPath();P.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,F0+22+y*.5-w(i)*s*.5));for(let i=n;i>=0;i--)g.lineTo(P[i][0],F0+22+P[i][1]*.5+w(i)*s*.5);g.closePath();g.fill()}g.restore()};
+
+// ── 時 Tick: the dandy of a liquid crystal screen. One flat ink, a step every few images, everything he needs out of nowhere ──
+// He is drawn in a style of his own (anime/tick-*.js) and he moves in it: his poses jump from one to the next (`step`), the one before
+// stays on the glass a moment. His weapon is what he holds: `prop` in a pose.
+const PALE_='220,233,190',INK_='#171a1f';
+// a small picture of his sheet (an egg, a digit, his hammer...), centred on x, y
+const lcdPic=(g,n,x,y,z=1,ro=0,al=1,f=1)=>{const S=SHEETS.tick&&SHEETS.tick.front34,b=S&&(S.places['x_'+n]||S.places[n]);if(!b||!IMGS.tick)return;const k=IMGS.tick.width/S.size[0];g.save();g.translate(x,y);if(ro)g.rotate(ro);if(f<0)g.scale(-1,1);g.globalAlpha=al;g.drawImage(IMGS.tick,b[0]*k,b[1]*k,b[2]*k,b[3]*k,-b[6]*z/2,-b[7]*z/2,b[6]*z,b[7]*z);g.restore()};
+const lcdNum=(g,s,x,y,z,al=1)=>{s=String(s);for(let i=0;i<s.length;i++)lcdPic(g,'digit'+s[i],x+(i-(s.length-1)/2)*150*z,y,z,0,al)};
+const popLcd=(sp,x,y,z=1,l=.22,ro=0)=>fx.push({c:'lcd',sp,x,y,z,ro,a:0,l});
+CH.tick={name:'TICK',kanji:'時',style:'Tricks and time',line:'A dandy off an old pocket game: an umbrella, a hammer, a frying pan, and one second he can always take back.',superName:'Time up',
+ size:1.05,hp:930,walk:760,back:700,jump:2440,w:470,tall:1330,glow:PALE_,core:'244,250,226',stars:[2,3,5],blunt:1,breath:0,step:3,past:1,face:.6,faceY:120,lieW:-150,
+ weapon:{tip:[600,0],near:[260,0],tips:RIGS.tick&&RIGS.tick.front34.tips||{}},
+ pop:(p,x,y,k)=>popLcd('impact',x+rnd(-60,60),y-60,.7+.55*k,.2,rnd(-.4,.4)),
+ S:{y:-46,l:8,p:4,n:2,Lx:130,Rx:-110,Su:-52,Sf:78,prop:'cane',w:62,Nu:-128,Nf:-62,Nh:-20,N:'fist'},
+ C:{y:-300,l:22,p:8,n:-8,Lx:120,Rx:-90,Rr:-30,Su:-30,Sf:60,prop:'umbrella',w:28,Nu:-120,Nf:70,Nh:0,N:'open'},
+ // in the air his umbrella holds him
+ AIR:{l:6,Lh:-34,Ln:70,Rh:-92,Rn:52,Lr:-20,Rr:-50,prop:'',S:'open',N:'open',Su:20,Sf:40,Nu:150,Nf:30,o:'front'},TUCK:{Lh:6,Ln:120,Rh:-20,Rn:120,l:30,Su:-50,Sf:90,Nu:-60,Nf:90},BALL:{Lh:20,Ln:134,Rh:6,Rn:136,l:58,n:34,Su:-60,Sf:116,Nu:-60,Nf:110,prop:''},DROP:{Lh:-64,Ln:30,Rh:-96,Rn:40,Lr:-30,Rr:-40,l:4},
+ GUARD:{y:-120,l:6,p:2,n:4,Lx:140,Rx:-140,Rr:-20,Su:2,Sf:34,prop:'open',w:14,Nu:-110,Nf:60,N:'open'},CGUARD:{y:-310,l:16,p:8,Su:4,Sf:30,prop:'open',w:16,Nu:-110,Nf:60,N:'open'},JOLT:{Su:-4,Sf:56,w:30},
+ PARRY:{y:-60,l:-6,tw:-.2,Su:-20,Sf:100,prop:'fan',w:86,Nu:-128,Nf:-62,N:'fist',f:'calm'},
+ BEAT:[[{w:90},{y:-120,l:18,tw:-.3,Su:4,Sf:20,w:16,x:40},{w:0}],[{w:70},{y:-30,l:-4,Su:60,Sf:20,w:96,x:26,o:'up'},{w:110}],[{w:110},{y:-200,l:30,Su:-44,Sf:20,w:-30,x:30},{w:-46}]],
+ G:{s:130,up:60,run:250,runUp:150},gait:{bob:14,a:{Nu:-118},b:{Nu:-134}},
+ RUN:{y:-40,l:34,p:14,n:-18,prop:'',S:'open',N:'open'},stride:{bob:30,a:{Su:-150,Sf:84,Nu:-12,Nf:84},b:{Su:-10,Sf:84,Nu:-150,Nf:84}},
+ last:{move:'H',from:1090,line:-1.2,quake:860},ai:{far:['sp1','sp1','sp4','sp3']},
+ rush:{keys:['L','M','K','cL','M','H'],gap:17,end:'cH'},
+ po(S,C,c,back){return{
+  // he looks at his watch, twirls his cane
+  stand:cycle(S,[[0,{y:S.y,w:S.w,l:S.l}],[.25,{y:S.y-10,w:S.w+10}],[.5,{y:S.y,w:S.w,n:S.n+4}],[.75,{y:S.y-10,w:S.w-10,n:S.n}]],96),
+  up:c([[0,{...this.AIR,Lh:-84,Ln:10,Rh:-100,Rn:10,Lr:-50,Rr:-60,y:30}],[8,{...this.AIR,Lh:-10,Ln:100}],[26,{...this.AIR,prop:'open',S:'grip',Su:62,Sf:26,w:96,o:'up',Nu:-100,Nf:40,Lh:-50,Ln:50,Rh:-90,Rn:40}]],60,{...S,y:0}),
+  // out of a box of light, one segment after the other; he takes off his hat
+  intro:c([[10,{y:-300,l:30}],[16,{y:-10,l:0,Su:30,Sf:110,prop:'',S:'open',o:'front'}],[30,{Su:60,Sf:120,l:26,n:20,ht:34,f:'closed'}],[48,{ht:0,Su:20,Sf:90,l:4,n:0,f:'calm'}],[56,{prop:'cane',S:'',w:150,Su:-20}],[62,{w:-60}],[70,{w:-210}],[78,{...S,w:-298},'s']],80,{...S,y:-560,l:60,n:30,Lk:0}),
+  // he winds himself up, laughs, bows
+  win:c([[10,{prop:'',S:'open',N:'open',Su:60,Nu:110,Sf:20,Nf:20,y:40,l:-6,f:'shout',o:'up'}],[22,{y:-60}],[32,{y:40}],[44,{y:-60}],[56,{...S,y:-40,l:44,n:26,Nu:-170,Nf:20,N:'open',prop:'',S:'open',Su:-60,Sf:90,f:'closed'}],[96,{}],[106,{...S,f:'calm'}]],1e6),
+  held:c([[3,{f:'hurt',l:-10,n:-26,Su:40,Sf:40,Nu:140,Nf:40,prop:'',S:'open',N:'open',Lr:-30,Rr:-40,y:S.y+10},'x']],1),
+  hitH:c([[2.4,{f:'hurt',y:S.y-20,l:-26,p:-10,n:-40,ht:-24,Su:10,Sf:36,prop:'',S:'open',Nu:-40,Nf:46,N:'open',Rx:S.Rx-80,Lr:10},'x'],[11,{l:-16,n:-22}],[18,{Rx:S.Rx-80,Lr:0,ht:0}],[22,{Ry:20,f:'calm'}],[27,back,'s']],27),
+  fly:c([[0,{y:0}],[4,{f:'hurt',rot:-34,l:-20,n:-40,ht:-40,Lk:1,Rk:1,Lh:-24,Ln:28,Rh:-62,Rn:44,Su:18,Sf:22,Nu:60,Nf:24,prop:'',S:'open',N:'open'},'x'],[18,{rot:-62,Lh:-14,Rh:-48,Su:44,Nu:88}],[40,{rot:-96,l:-6,n:-14,Lh:-50,Ln:34,Rh:-84,Rn:24,Su:70,Nu:104}]],60,{...S,y:0,Lk:1,Rk:1}),
+  lie:cycle({...S,rot:-88,y:-560,p:-4,l:-3,n:-8,Lk:1,Lh:-78,Ln:22,Lr:60,Rk:1,Rh:-96,Rn:8,Rr:66,Su:-150,Sf:18,Nu:-40,Nf:20,prop:'',S:'open',N:'open',f:'closed',wind:'off'},[[0,{l:-3}],[.5,{l:-1}]],110)}},
+ blows(S,C){const F=this,B=o=>blow(F,{ov:0,...o}),D=o=>blow(F,{ov:0,...o},C),J=o=>blow(F,{air:1,ov:0,...o});
+ const food=['egg','fish','bacon'],toss=(p,i,v,vh)=>{shots.push({own:p,x:p.x+p.f*420,f:p.f,t:0,life:2.4,kind:'food',sp:food[i%3],v,h:900,vh,g:5200,dmg:34,hs:22,bs:13,bounce:1,ph:i,end:q=>popLcd('star',q.x,F0-60,.7)});SND.beep(620+i*150,.06,1.2)};
+ return{
+ L:B({st:6,ac:3,rc:9,dmg:28,hs:15,bs:11,keys:[[3,{prop:'bell',Su:20,Sf:110,w:110,l:0}],[6,{x:60,l:18,p:6,Lx:S.Lx+60,Su:6,Sf:12,w:8,y:-80,Nu:-160,Nf:20,N:'open',f:'shout'},'x'],[12,{Su:-8,w:-12}]],ev:[[6,()=>{tone(1318,.5,.2);tone(2637,.35,.1)}]]}),
+ M:B({st:9,ac:4,rc:14,dmg:56,hs:20,bs:14,keys:[[4,{x:-10,prop:'umbrella',Su:-150,Sf:80,w:4,l:-2,y:-120}],[9,{x:130,y:-215,l:40,p:18,n:-26,tw:-.3,Lx:S.Lx+210,Rx:S.Rx-120,Rr:-26,Su:4,Sf:2,w:2,Nu:-168,Nf:8,N:'open',f:'shout'},'x'],[17,{l:38}]]}),
+ H:B({st:18,ac:5,rc:23,dmg:98,hs:26,bs:17,big:1,push:1000,kd:1,keys:[[6,{prop:'hammer',y:20,l:-14,Su:80,Sf:50,w:130,Nu:120,Nf:60,N:'open',f:'shout',o:'up'}],[12,{w:146,l:-18}],[15,{x:60,Su:50,Sf:20,w:64,Lx:S.Lx+90}],[18,{x:130,y:-250,l:46,p:16,n:-22,Lx:S.Lx+210,Rx:S.Rx-60,Rr:-40,Su:-14,Sf:14,w:-24,Nu:178,Nf:10,o:'main'},'x'],[30,{y:-240}]],ev:[[18,p=>{quake(p,800,20);popLcd('boom',p.x+p.f*850,F0-170,1.2,.24)}]]}),
+ // the pointed shoe
+ K:B({kick:1,hit:'L',st:8,ac:4,rc:14,dmg:50,hs:19,bs:13,push:850,keys:[[4,{x:20,y:-20,prop:'',S:'open',Lk:1,Lh:-10,Ln:100,l:-4,N:'open'}],[8,{x:80,y:0,l:-24,p:-16,n:12,Lh:20,Ln:0,Lr:14,Lz:1.12,Su:-160,Sf:20,Nu:178,Nf:10,f:'shout'},'x'],[15,{Lh:16}],[19,{Lh:-30,Ln:80}]]}),
+ cL:D({low:1,st:5,ac:3,rc:9,dmg:26,hs:14,bs:10,keys:[[2,{prop:'cane',w:40,Su:-60,Sf:90}],[5,{x:40,l:34,Su:-24,Sf:8,w:-14,Lx:C.Lx+40},'x'],[10,{w:-20}]]}),
+ cM:D({low:1,st:9,ac:4,rc:14,dmg:48,hs:20,bs:13,keys:[[4,{prop:'key',Su:-150,Sf:40,w:170,l:8}],[9,{x:90,l:44,p:16,Su:-28,Sf:6,w:-16,Lx:C.Lx+110,Rr:-46,f:'shout'},'x'],[16,{w:-24}]]}),
+ // the barbell of the strong man, thrown up at arm's length
+ cH:D({up:1,st:9,ac:6,rc:24,dmg:88,hs:26,bs:16,launch:-2200,big:1,keys:[[4,{prop:'weight',Su:-10,Sf:120,w:4,wg:-60,y:-360,l:20,N:'fist',Nu:-10,Nf:110}],[9,{x:80,y:-20,l:-2,p:0,Su:50,Sf:30,w:10,wg:0,Lx:C.Lx+30,f:'shout',o:'up'},'x'],[12,{y:40,Su:84,Sf:6,w:6,Nu:92,Nf:10}],[22,{y:20}]]}),
+ cK:D({kick:1,hit:'L',low:1,kd:1,st:8,ac:4,rc:17,dmg:50,hs:20,bs:12,keys:[[4,{y:-420,prop:'',S:'open',Lk:1,Lh:-40,Ln:90}],[8,{x:70,y:-450,l:6,p:-10,Lh:-14,Ln:0,Lr:60,Lz:1.1,Su:4,Sf:24,Nu:-150,Nf:30,f:'shout'},'x'],[16,{Lh:-14}],[20,{Lh:-50,Ln:80}]]}),
+ // over the guard: the pan, from high above
+ fH:B({over:1,st:21,ac:4,rc:19,dmg:82,hs:24,bs:15,big:1,keys:[[6,{prop:'pan',y:30,l:-10,Su:84,Sf:30,w:110,Nu:130,Nf:40,N:'open',o:'up'}],[15,{y:50,w:128,Su:92,f:'shout'}],[18,{x:80,Su:50,w:50}],[21,{x:140,y:-190,l:38,p:14,Su:-6,Sf:10,w:-10,Lx:S.Lx+190,Rr:-44,o:'main'},'x'],[30,{w:-18}]],ev:[[21,()=>{tone(330,.6,.4,0,300);tone(1240,.5,.12)}]]}),
+ jL:J({st:5,ac:7,rc:8,dmg:28,hs:17,bs:11,keys:[[2,{prop:'fan',S:'grip',Su:50,Sf:90,w:120}],[5,{Su:-16,Sf:10,w:-10,l:20},'x'],[12,{w:-24}]]}),
+ jM:J({st:8,ac:6,rc:12,dmg:52,hs:20,bs:13,keys:[[4,{prop:'key',S:'grip',Su:110,Sf:40,w:170}],[8,{Su:-12,Sf:8,w:-14,l:30,f:'shout'},'x'],[15,{w:-40}]]}),
+ jH:J({st:12,ac:6,rc:14,dmg:84,hs:24,bs:16,spike:1,big:1,keys:[[6,{prop:'hammer',S:'grip',Su:100,Sf:40,w:160,l:-20,f:'shout'}],[12,{Su:-20,Sf:8,w:-30,l:44,p:14,Lh:0,Ln:100,Rh:-60,Rn:90},'x'],[20,{w:-60}]]}),
+ jK:J({kick:1,hit:'L',st:5,ac:10,rc:8,dmg:46,hs:19,bs:12,keys:[[2,{Lh:10,Ln:120}],[5,{Lh:-20,Ln:0,Lr:20,Lz:1.1,Rh:-40,Rn:120,l:-14,p:-12,f:'shout'},'x'],[15,{Lh:-24}]]}),
+ // Breakfast: what comes out of the pan, one after the other
+ ...three('sp1',s=>B({name:'Breakfast',noHit:s<2,st:12-s,ac:3,rc:22+3*s,dmg:40,hs:24,bs:15,big:1,cine:s===2?'kitchen':0,keys:[[6,{prop:'pan',Su:-40,Sf:40,w:-20,y:-140,l:20}],[12-s,{Su:26,Sf:20,w:50,y:-10,l:-6,f:'shout',N:'open',Nu:150,Nf:20,x:30},'x'],[17-s,{w:20,Su:4,y:-60}],[20-s,{w:56,Su:26,y:-10}],[24-s,{w:20,Su:4,y:-60}],[27-s,{w:56,Su:26,y:-10}]],
+   ev:[[1,p=>{shots=shots.filter(q=>q.own!==p)}],...[...Array(s+1)].map((_,i)=>[12-s+i*7,p=>toss(p,i+(Math.random()*3|0),1150+520*(i%3)+200*s,900-i*160)])]})),
+ // Up she goes: the open umbrella carries him, and sets him down slowly
+ ...three('sp2',s=>B({name:'Parasol',up:1,st:6,ac:16,rc:34,gap:6,multi:3,dmg:30,last:{dmg:54+12*s,hs:32,big:1,stage:1},hs:26,bs:15,launch:-2300,inv:[0,8+3*s],jump:[6,-1950-150*s,200],cine:s===2?'weather':0,
+   keys:[[3,{y:-380,l:26,prop:'umbrella',Su:-30,Sf:80,w:60}],[6,{x:60,y:0,l:0,prop:'open',Su:80,Sf:10,w:92,Lk:1,Rk:1,Lh:-60,Ln:20,Rh:-100,Rn:20,Lr:-50,Rr:-60,Nu:-110,Nf:20,N:'open',f:'shout',o:'up'},'x'],[26,{Lh:-30,Ln:60,Rh:-80,Rn:60}],[40,{Lh:-64,Ln:24,Rh:-92,Rn:30}],[52,{prop:'cane',o:'main'}]],
+   ev:[[6,()=>{SND.swish(1);SND.beep(990,.08)}],[24,p=>{p.float=1}]]})),
+ // Again: he takes the last second back, and leaves something where he stood
+ ...three('sp3',s=>B({name:'Again',noHit:1,st:9,ac:3,rc:15-3*s,dmg:0,gone:[6,12],inv:[4,19+3*s],keys:[[3,{prop:'',S:'point',Su:60,Sf:60,y:-20,l:-8,f:'shout',o:'up'}],[6,{Su:80}],[12,{y:-340,l:40,n:10,Su:-20,Sf:60,S:'open',o:'main',f:'calm'}],[18,{y:-60,prop:'cane'}]],
+   ev:[[5,p=>{const o=other(p),h=p.past&&p.past[0]||[0,p.x,0,p.hp],x0=p.x,far=Math.abs(h[1]-x0)<160;traps=traps.filter(q=>q.own!==p);for(let i=0;i<=(s===2?2:0);i++)traps.push({own:p,t:s===2?-.12*i:.12*s,kind:'bomb',x:cl(x0+p.f*(i*420),-ARENA,ARENA),r:400,dmg:74+12*s,boom:q=>{popLcd('boom',q.x,F0-380,2.6,.3);fxBoom(q.x,F0-320,.8,PALE_);SND.boom(.8);shk=Math.max(shk,18)}});
+     SND.beep(1200,.05);SND.beep(900,.05);tone(1500,.4,.18,0,240,'square');for(let i=0;i<4;i++)popLcd('clock',x0+rnd(-200,200),F0-rnd(400,1200),.8,.3+i*.05);
+     p.x=far?cl(x0-p.f*620,-ARENA,ARENA):h[1];if(s===2)p.hp=Math.min(p.max,Math.max(p.hp,p.hp+(h[3]-p.hp)*.6));p.gT=.2}],[12,p=>{popLcd('star',p.x,F0-760,1.6,.2);tone(300,.25,.18,0,1300,'square')}]]})),
+ // Wake up: when it rings, time holds its breath for whoever stands there
+ ...three('sp4',s=>B({name:'Wake up',noHit:1,trace:'W',st:12,ac:3,rc:18-2*s,dmg:0,keys:[[6,{prop:'alarm',Su:-140,Sf:40,w:170,l:-4,y:-100}],[12,{x:40,Su:-10,Sf:12,w:6,l:26,y:-150,Lx:S.Lx+60,N:'open',Nu:160,Nf:20,f:'shout'},'x'],[13,{prop:'',S:'open'}],[24,{}]],
+   ev:[[12,p=>{const o=other(p);traps=traps.filter(q=>q.own!==p);traps.push({own:p,t:0,kind:'alarm',x:cl(p.x+p.f*(s===0?800:s===1?1250:Math.max(500,Math.abs(o.x-p.x))),-ARENA,ARENA),r:380,dmg:46+10*s,slow:1+.4*s,boom:q=>{for(let i=0;i<6;i++)tone(i%2?1760:2093,.07,.2,i*.06,undefined,'square');popLcd('boom',q.x,F0-420,2,.3);popLcd('clock',q.x,F0-900,1.8,.5);ring(q.x,F0-500,900,PALE_,.4);wave_(q.x,F0-500,.7,.6);const v=other(q.own),h=heights(v);if(Math.abs(v.x-q.x)<520&&h&&h[0]<1300&&!(v.st==='block'||v.st==='parry')){v.ts=q.slow;v.tk=.22;say4(q.own,'Slowed','good')}}})}]]})),
+ super:B({name:'',hit:'W',rank:5,super:1,st:9,ac:7,rc:36,dmg:50,hs:44,bs:24,big:1,inv:[0,14],ghost:1,keys:[[4,{prop:'alarm',Su:80,Sf:30,w:100,y:20,l:-10,f:'shout',o:'up'}],[9,{x:560,y:-215,l:40,p:18,n:-26,Lx:S.Lx+640,Rx:S.Rx+330,Rr:-26,Su:4,Sf:2,w:2,Nu:-168,Nf:8,N:'open',o:'main'},'x'],[18,{}]],ev:[[8,()=>{for(let i=0;i<8;i++)tone(i%2?1760:2093,.06,.2,i*.05,undefined,'square')}]]}),
+ jS:J({name:'Mind the gap',rank:4,dive:1,st:9,ac:34,rc:8,dmg:74,hs:26,bs:15,big:1,kd:1,ev:DIVE,keys:[[4,{...F.BALL,rot:200}],[9,{rot:360,prop:'umbrella',S:'grip',o:'main',l:60,p:40,n:-30,Su:-40,Sf:4,w:-40,Nu:-170,Nf:10,Lh:-130,Ln:10,Rh:-150,Rn:10,Lr:-60,Rr:-70,f:'shout'},'x'],[43,{}]]}),
+ // for his scenes
+ whistle:B({noHit:1,st:6,ac:3,rc:240,dmg:0,keys:[[6,{prop:'open',Su:66,Sf:30,w:94,y:-30,l:-2,f:'calm',o:'up'}],[40,{y:-50}],[60,{y:-30}],[80,{y:-50}],[100,{y:-30}],[250,{}]]}),
+ flip_:B({noHit:1,st:6,ac:3,rc:40,dmg:0,keys:[[3,{prop:'pan',Su:-40,Sf:30,w:-14,y:-200,l:26,Lx:S.Lx+50}],[6,{Su:40,Sf:10,w:44,y:10,l:-8,f:'shout'},'x'],[15,{Su:-10,w:4,y:-90,l:10}],[40,{}]]})}},
+ shot(g,s,t){if(s.kind!=='food')return false;lcdPic(g,s.sp,s.x,F0-s.h,1.25,Math.floor(s.t*14)*Math.PI/4*s.f);return true},
+ trap(g,q,t){const on=q.t<.72,u=q.t/.72,b=Math.floor(q.t*q.t*34)&1;if(!on)return true;if(q.kind==='bomb')lcdPic(g,'propBomb',q.x,F0-150,.8+b*.08,0,1);else if(q.kind==='alarm')lcdPic(g,'propAlarm',q.x,F0-190,.95,(Math.floor(q.t*26)&1?1:-1)*.12*u);else return false;g.strokeStyle=`rgba(${PALE_},${.4+.5*u})`;g.lineWidth=8;g.setLineDash([34,26]);g.beginPath();g.ellipse(q.x,F0,(q.r||380)*(1.1-.1*b),56,0,0,TAU);g.stroke();g.setLineDash([]);return true},
+ scenes:{
+ // Breakfast, stronger: an opponent, sunny side up
+ kitchen:{len:158,beats:[44,76,112],k:1.2,steps:()=>steps_([0,(p,v)=>{stage_('lcd','',.94);act(p,'flip_',2);act(v,'fly',2);v.y=-80;p.x=v.x-p.f*560;look_('mid',1000,2300,12);SND.beep(700)}],
+   ...[10,44,76].map((t,i)=>[t,(p,v,k)=>{k(18+i*6);act(p,'flip_',1);jumpTo(p,6);SND.fist(1);tone(330+i*60,.4,.35,0,300);SND.beep(880+i*220,.08,1.4);popLcd('impact',v.x,F0-640,2,.24);shk=14;v.flash=1;look_('mid',1100+i*160,2400+i*160,9)}]),
+   [96,p=>{act(p,'H',2);jumpTo(p,9);look_('mid',900,2200,12)}],
+   [112,(p,v,k)=>{k(60);v.y=-10;jumpTo(p,18);act(v,'fall',1);v.s=3;quake(p,(v.x-p.x)*p.f,34);popLcd('boom',v.x,F0-300,3.2,.4);crash_(p,v.x,F0-200,1,{hs:16,n:7,rgb:PALE_});for(let i=0;i<8;i++)popLcd(['egg','fish','bacon','star'][i&3],v.x+rnd(-900,900),F0-rnd(200,1300),1.1,.5+i*.05,i)}],[132,()=>stage_('lcd','',0)],[138,()=>{}]),
+   each(p,v,t){const q=Math.floor(t/3)*3,T=[10,44,76,112],i=T.findIndex(a=>q<a)-1;if(i>=0){const u=(q-T[i])/(T[i+1]-T[i]);v.y=-120-Math.sin(u*Math.PI)*(900+i*300);v.q.rot=-u*360*(i+1);v.vy=0}v.x=p.x+p.f*(i>=2?760:640)},
+   over(g,p,v,t){if(t<132){const n=Math.min(3,[10,44,76].filter(a=>t>=a).length);lcdNum(g,'0'+n+'0',cam.x,F0-2050,1.2)}}},
+ // Parasol, stronger: a change in the weather. Everything falls, except on him
+ weather:{len:196,beats:[142],k:2,steps:()=>{const L=['propBell','egg','propKey','fish','propWeight','bacon','propPan','propAlarm','propCane','propHammer','egg','propBomb','fish','propBell'];return steps_([0,(p,v)=>{stage_('lcd','',.9);act(p,'whistle',2);act(v,'stun',2);v.y=0;p.x=v.x-p.f*900;look_('mid',900,2300,12);scene_.R=[];for(let i=0;i<5;i++)tone([784,988,1175,988,1319][i],.12,.14,i*.13,undefined,'square')}],
+   ...L.map((n,i)=>[14+i*7.4,(p,v)=>{scene_.R.push({n,x:v.x+rnd(-170,170),t0:scene_.t,ro:i,go:i%2?1:-1})}]),
+   ...L.map((n,i)=>[14+i*7.4+14,(p,v,k)=>{k(9);act(v,i%2?'hitH':'hitL',1);SND.fist(.7);SND.beep(300+(i%5)*110,.05,1.3);popLcd(i%3?'impact':'star',v.x+rnd(-140,140),F0-rnd(900,1300),1.2,.2,i);shk=Math.max(shk,9);hs=Math.max(hs,2)}]),
+   [128,(p,v)=>{act(v,'stun',2);scene_.big=128;look_('mid',1150,2700,9);SND.wind()}],
+   [142,(p,v,k)=>{k(74);scene_.hitT=142;act(v,'fall',1);v.s=3;v.y=0;quake(p,(v.x-p.x)*p.f,46);popLcd('boom',v.x,F0-420,4,.45);crash_(p,v.x,F0-240,1.3,{hs:20,n:8,rgb:PALE_});SND.gong()}],[168,()=>stage_('lcd','',0)],[176,()=>{}])},
+   each(p,v,t){},
+   over(g,p,v,t){if(t>168)return;const q=Math.floor(t/2)*2;for(const r of scene_.R||[]){const u=(q-r.t0)/14;if(u<1)lcdPic(g,r.n,r.x,F0-3000+u*1950,1.1,r.ro+u*3*r.go);else if(u<2)lcdPic(g,r.n,r.x+r.go*(u-1)*620,F0-1050+Math.sin((u-1)*Math.PI*.8)*-300+(u-1)*900,1.1,r.ro+u*4*r.go,u<1.8||q%4<2?1:0)}
+    for(let i=0;i<26;i++){const x=p.x+p.f*(-900+((i*379)%2900)),d=Math.abs(x-p.x)<330,y=((i*733+Math.floor(t/2)*210)%3000);if(!d||y<1300)lcdPic(g,'rain',x,F0-3000+y,1,0,.8)}
+    // the big one
+    if(scene_.big){const u=scene_.hitT?1:cl((q-scene_.big)/14);lcdPic(g,'propWeight',v.x,F0-3600+u*u*3400,2.7,0,scene_.hitT&&t-scene_.hitT>14&&(q%4<2)?0:1)}}},
+ // Time up: the whole picture becomes the glass he comes from. Three places, a score, and midnight
+ super:{len:330,beats:[118,150,238],k:3,steps:()=>{const T=[];let t=26;for(let i=0;i<17;i++){T.push(t);t+=Math.max(3.6,8-i*.34)}return steps_([0,(p,v)=>{stage_('lcd');v.ts=0;SND.gong();look_(cam.x,1000,2900,60);scene_.cx=cl((p.x+v.x)/2,-900,900);scene_.n=0;for(let i=0;i<8;i++)SND.beep(400+i*110,.05);act(p,'stand',1);act(v,'stun',1);wave_(p.x,F0-800,1.2,.9)}],
+   ...T.map((t,i)=>[t,(p,v,k)=>{const at=[-1,1,0,1,-1,0][i%6],K=['L','M','K','cH','jL','cM','H','jM'][i%8],M=m_(p,K),s=at?-at:scene_.f0;k(6+i*.5);scene_.n+=7+i*3;p.f=s;act(v,i%3===2?'fly':i%2?'hitH':'hitL',0);v.f=-s;v.x=scene_.cx+at*760;v.y=i%3===2?-520:0;act(p,K,0);jumpTo(p,M.st);p.x=v.x-s*Math.max(380,M.reach-260);p.y=K[0]==='j'?-360:0;SND.beep([523,659,784,988,1047,1319][i%6],.06,1.5);SND.fist(.6);popLcd('impact',v.x,F0+v.y-760,1.8,.16,i);shk=Math.max(shk,8);hs=Math.max(hs,2)}]),
+   [118,(p,v,k)=>{k(26);scene_.n+=88;act(p,'cH',0);jumpTo(p,12);p.x=v.x-p.f*420;p.y=0;act(v,'fly',0);v.y=-900;popLcd('star',v.x,F0-1500,2.4,.3);SND.beep(1568,.2,1.6);shk=16;hs=5}],
+   [134,(p,v)=>{v.x=scene_.cx;p.x=scene_.cx-p.f*620;act(p,'flip_',0);jumpTo(p,3)}],
+   [150,(p,v,k)=>{k(26);scene_.n+=99;jumpTo(p,6);popLcd('impact',v.x,F0-800,2.6,.3);SND.beep(1760,.2,1.6);tone(330,.5,.4,0,300);shk=16;hs=5;v.y=-200}],
+   // five to midnight: the clock comes down between them
+   [176,(p,v)=>{scene_.clock=176;act(v,'stun',0);v.y=0;v.x=scene_.cx+p.f*330;p.x=scene_.cx-p.f*900;p.f=scene_.f0;act(p,'H',0);jumpTo(p,6);SND.bell();look_(scene_.cx,1050,2700,8)}],
+   ...[186,196,206,216,226].map((t,i)=>[t,()=>{SND.beep(i%2?660:880,.05,1.6);tone(60,.12,.6,0,50);shk=Math.max(shk,5)}]),
+   [238,(p,v,k)=>{k(134);scene_.clock=0;scene_.n=999;scene_.out=238;p.x=v.x-p.f*760;jumpTo(p,18);act(v,'fall',0);v.s=3;for(let i=0;i<10;i++)tone(i%2?1760:2093,.09,.2,i*.07,undefined,'square');SND.gong();SND.boom(1.4);quake(p,(v.x-p.x)*p.f,60);popLcd('boom',v.x,F0-500,5,.6);crash_(p,v.x,F0-300,1.6,{hs:26,n:12,rgb:PALE_})}],
+   [276,()=>{SND.beep(988,.1);SND.beep(784,.1)}],[292,()=>stage_('lcd','',0)],[300,()=>{}])},
+   each(p,v,t){if(t>134&&t<150)v.y=-1100+Math.floor((t-134)/3)*160;if(t>150&&t<176)v.y=-200-Math.sin(Math.floor((t-150)/3)*3/26*Math.PI)*900},
+   over(g,p,v,t){if(t>294)return;const x=scene_.cx,q=scene_.clock?(t-scene_.clock)/62:0;lcdNum(g,('00'+scene_.n).slice(-3),x+900,F0-2080,1.5,scene_.out&&Math.floor(t/7)&1?.15:1);
+    // the places where nobody is now stay on the glass, very pale
+    if(t<176)for(const a of[-1,0,1]){g.globalAlpha=.09;g.fillStyle=INK_;g.beginPath();g.ellipse(x+a*760,F0-700,190,620,0,0,TAU);g.fill();g.globalAlpha=1}
+    if(scene_.clock){const n=Math.min(5,Math.floor(q*6)),z=2.6;lcdPic(g,'clockFace',x-p.f*160,F0-1650,z);lcdPic2(g,'clockHour',x-p.f*160,F0-1650,z,-.09+n*.016);lcdPic2(g,'clockMinute',x-p.f*160,F0-1650,z,-Math.PI/6+n*Math.PI/30)}}}}};
+// a hand of the clock turns round the point its drawing is told from
+const lcdPic2=(g,n,x,y,z,ro)=>{const S=SHEETS.tick&&SHEETS.tick.front34,b=S&&S.places['x_'+n];if(!b||!IMGS.tick)return;const k=IMGS.tick.width/S.size[0];g.save();g.translate(x,y);g.rotate(ro);g.drawImage(IMGS.tick,b[0]*k,b[1]*k,b[2]*k,b[3]*k,b[4]*z,b[5]*z,b[6]*z,b[7]*z);g.restore()};
 
 // ── The rules: states, inputs, hits, parries, scenes ──
 const F0=1480,ARENA=2100,GRAV=6400,FR=1/60;
 // a jump: how high, for a fighter whose `jump` is 2400; fast up, a breath at the top, faster down
 const JUMP_H=1230,G_UP=11800,G_TOP=7200,G_DOWN=13200;
 const airG=p=>p.hop?GRAV*1.28:p.vy<-800?G_UP:p.vy<700?G_TOP:G_DOWN;
-const HURT_W=150,KI_MAX=300,RANKS={L:1,M:2,H:3,K:2};
+const KI_MAX=300,RANKS={L:1,M:2,H:3,K:2};
 let me,him,shots=[],traps=[],fx=[],hs=0,shk=0,slowF=0,slowK=1,clk=0,phase='off',pt=0,round=1,timer=90,scene_=null,cine=null,ink=0,inkT=0,dim=0,dimT=0,redMoon=0,mode='vs',level=1,wash_=0,washRGB='255,255,255';
 const cam={x:0,y:0,v:.36,fx:0,fy:760,z:0,punch:0};
 const other=p=>p===me?him:me,looks={};
-const makeFighter=(id,x,f)=>{const c=buildFighter(id);return{id,c,x,y:0,vx:0,vy:0,f,hp:c.hp,max:c.hp,ki:0,gd:100,wins:0,st:'idle',po:'stand',anim:c.po.stand,s:0,bt:9,bl:1,walk:0,inv:0,stunT:0,combo:0,comboDmg:0,jug:0,cd:0,air:{},buf:null,c0:{},body:makeBody(looks[id]),q:{...REST},qf:{...REST},lastRx:0,trail:[],ghosts:[],gT:0,push:0,on:true,parT:99,hitT:0,x0:x,seen:0}};
+const makeFighter=(id,x,f)=>{const c=buildFighter(id);return{id,c,x,y:0,vx:0,vy:0,f,hp:c.hp,max:c.hp,ki:0,gd:100,wins:0,st:'idle',po:'stand',anim:c.po.stand,s:0,bt:9,bl:1,walk:0,inv:0,stunT:0,combo:0,comboDmg:0,jug:0,cd:0,air:{},buf:null,c0:{},body:makeBody(looks[id]),rope:c.chain?makeRope():null,q:{...FULL},qf:{...FULL},lastX:0,whirl:0,trail:[],ghosts:[],gT:0,push:0,on:true,parT:99,hitT:0,x0:x,seen:0}};
 // a new pose, reached from the one he is in over `bl` frames
-const play_=(p,anim,bl=4)=>{for(const k of PK)p.qf[k]=p.q[k];p.bl=bl;p.bt=0;p.anim=anim;p.s=0;p.lastRx=0;p.trail.push(null)};
+const play_=(p,anim,bl=4)=>{Object.assign(p.qf,p.q);p.bl=bl;p.bt=0;p.anim=anim;p.s=0;p.lastX=0;p.trail.push(null)};
 const setSt=(p,st,po,bl)=>{p.on=true;p.st=st;p.mv=null;p.stT=0;if(po&&p.po!==po||st==='block'||st==='hit'){p.po=po;play_(p,p.c.po[po],bl)}};
 const down_=p=>p.st==='down'||p.st==='rise'||p.st==='lose';
+// a blow again without its wind-up: a guard counter, a riposte
+const quick=(p,m,st,o)=>{const h={...m,...o,cut:m.st-st};startMove(p,h);jumpTo(p,h.cut)};
+// straight to an image of what he is doing, without the ground it covered before
+const jumpTo=(p,s)=>{p.s=s;p.lastX=evalAnim(p.anim,s,{}).x};
 const free=p=>p.st==='idle'||p.st==='run'||p.st==='skid'||p.st==='crouch'||p.st==='guard';
 const say4=(p,s,cls)=>UI.word(p,s,cls);
 const washIt=(rgb,a)=>{washRGB=rgb;wash_=Math.max(wash_,a)};
-const spk=(x,y,n,v,c,up=0,g=1300)=>{if(fx.length>260)return;for(let i=0;i<n;i++){const a=Math.random()*TAU,s=v*rnd(.2,1);fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-up,g:c==='dust'?250:g,a:0,l:rnd(.25,.62),c,w:rnd(3,8)})}};
+// what flies off: 'hot' sparks, 'petal', 'dust' (painted smoke), 'ink' (effects.js draws them)
+const spk=(x,y,n,v,c,up=0,g)=>{if(c==='hot')sparks_(x,y,n,v*1.5,'255,206,130',{up});else if(c==='petal')petals_(x,y,n,v,{up,g:g===undefined?700:g*.5});else if(c==='dust')smoke_(x,y,Math.ceil(n*.42),v*1.2,{s:n>20?130:90,up:up*.7,flat:y>F0-60?1:0});else for(let i=0;i<n;i++){const a=Math.random()*TAU,s=v*rnd(.3,1.4);P_('splash',x,y,rnd(.4,.9),rnd(8,24),4,{vx:Math.cos(a)*s,vy:Math.sin(a)*s-up,g:3000,run:.03,asp:.8,add:0,rgb:'200,16,40',floor:6})}};
+// a blow that lands: a star of light, its colour around it, for five images; then what flies off
+const star_=(x,y,r,rgb,an=0,l=.13)=>{const P=[],n=11,k=rnd(0,9);for(let i=0;i<n*2;i++){const a=i/n*Math.PI,o=i%2?.26:.55+.45*Math.abs(Math.sin(k+i*2.4));P.push(Math.cos(a)*o*(1+.5*Math.abs(Math.cos(a))),Math.sin(a)*o*.8)}fxHit(x,y,r/300,rgb,Math.cos(an)<0?-1:1);if(r>450){wave_(x,y,r/900,.45);jolt_(x,y,r/900)}fx.push({c:'star',x,y,r,rgb,an,a:0,l,P})};
 const line_=(x,y,an,k,rgb='255,150,196',l=.4)=>fx.push({x,y,an,k,a:0,l,c:'line',rgb});
 const ring=(x,y,r,rgb='255,240,210',l=.42,flat=1)=>fx.push({x,y,r,a:0,l,c:'ring',rgb,flat});
 const puffs=p=>{spk(p.x,p.y+900,26,900,'petal',200,300);spk(p.x,p.y+900,14,500,'dust',100)};
-const quake=(p,at,k)=>{const x=p.x+p.f*at;shk=Math.max(shk,k);SND.drum(1);spk(x,F0,34,1100,'dust',420);spk(x,F0,16,1300,'hot',500);ring(x,F0-10,760,'255,120,80',.5,.22)};
+const quake=(p,at,k)=>{const x=p.x+p.f*at;shk=Math.max(shk,k);SND.drum(1);SND.boom(k/40);fxGround(x,cl(k/26,.6,1.5));jolt_(x,F0-200,k/40)};
 const shoot=(p,o)=>{shots=shots.filter(q=>q.own!==p);shots.push({own:p,x:p.x+p.f*420,f:p.f,t:0,life:1.6,...o});SND.swish(1)};
 const trap=(p,d)=>{traps=traps.filter(q=>q.own!==p);traps.push({own:p,x:cl(p.x+p.f*d,-ARENA,ARENA),t:0});SND.bell()};
 const gain=(p,k)=>{p.ki=Math.min(KI_MAX,p.ki+k)};
+// what a blow makes where it meets a body: a fist or a foot thuds, a blade cuts
+const bang=(p,x,y,k,m)=>{const dir=p.f,h=[].concat(m.hit||'W')[0],blunt=h!=='W'&&h!=='C'||p.c.blunt;star_(x,y,(blunt?330:270)*k,p.c.glow,blunt?0:-.6*dir);
+ if(blunt){SND.fist(k);ring(x,y,330*k,'255,236,214',.28);spk(x,y,10*k|0,1500,'hot',160);spk(x,y,6,700,'dust',160)}else{SND.flesh();SND.steel(.25*k);line_(x,y,m.up?1.25*dir:m.low?.1:-.65*dir+rnd(-.2,.2),(k>1.3?1.7:1.05),p.c.glow);spk(x,y,14*k|0,1500,'petal',320,500)}
+ for(let i=0;i<5*k;i++){const a=rnd(-.9,.9)+(dir>0?0:Math.PI),v=rnd(1200,3000);fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-300,g:3800,a:0,l:rnd(.25,.5),c:'drop',w:rnd(8,20)*k,rgb:p.c.glow})}if(k>1.3){SND.drum(.7);wave_(x,y,.4*k,.4);jolt_(x,y,.5*k)}if(p.c.pop)p.c.pop(p,x,y,k)};
 // ── blows ──
-const heights=o=>{const y=-o.y;if(down_(o)||o.st==='held')return null;return[y,y+(o.st==='crouch'||o.po==='cguard'||o.po==='cblock'||o.mv&&o.mv.key[0]==='c'?1000:1420)]};
-const band=(p,m)=>{const y=-p.y;return m.air?[y-420,y+1150]:m.low?[0,170]:m.up?[250,2300]:m.over?[0,1500]:m.kick?[y+300,y+1150]:[y+260,y+1330]};
+const heights=o=>{const y=-o.y;if(down_(o)||o.st==='held')return null;const T=o.c.tall||1420;return[y,y+(o.st==='crouch'||o.po==='cguard'||o.po==='cblock'||o.mv&&o.mv.key[0]==='c'?T*.7:T)]};
+const band=(p,m)=>{const y=-p.y;return m.air?[y-420,y+1150]:m.low?[0,170]:m.up?[250,2300]:m.over?[0,1500]:m.kick?[y+300,y+1250]:[y+260,y+1330]};
 // a blow that goes through him hits all it crossed since it started (fromX), even in one image
-const touches=(p,o,m)=>{let d=(o.x-p.x)*p.f;if(m.through&&d<0&&(o.x-p.fromX)*p.f>0)d=0;const h=heights(o),b=band(p,m);return h&&d>-140&&d<(m.reach||900)+HURT_W&&h[0]<b[1]&&h[1]>b[0]};
+const touches=(p,o,m)=>{let d=(o.x-p.x)*p.f;if(m.through&&d<0&&(o.x-p.fromX)*p.f>0)d=0;const h=heights(o),b=band(p,m);return h&&d>-140&&d<(m.reach||900)+(o.c.hurt||150)&&h[0]<b[1]&&h[1]>b[0]};
 const facing=(o,x)=>(x-o.x)*o.f>=-60;
 const canGuard=(o,m)=>o.back&&o.y===0&&(free(o)||o.st==='block')&&(m.low?o.low:m.air||m.over?!o.low:true);
 const endCombo=p=>{const o=other(p);if(p.combo>1)UI.comboEnd(p);p.combo=0;p.comboDmg=0;o.jug=0};
 const hurt=(p,o,dmg,raw)=>{const k=raw?1:Math.max(.28,1-.1*Math.max(0,p.combo-2));const d=Math.max(1,Math.round(dmg*k*(raw?.8:.72)));if(mode!=='train'||o===me)o.hp-=d;p.comboDmg+=d;if(mode==='train'&&o===me)o.hp=Math.max(o.hp,1);return d};
-const clash=(x,y,k=1)=>{spk(x,y,40*k|0,2100,'hot',200);ring(x,y,300+230*k,'255,232,180');line_(x,y,1.2+rnd(-.4,.4),.9*k,'255,214,140')};
+const clash=(x,y,k=1)=>{sparks_(x,y,34*k|0,3900,'255,206,130',{up:200});P_('flare',x,y,.24,260*k,420*k,{ro:.4});P_('glow',x,y,.35,260*k,520*k,{rgb:'255,214,150'});wave_(x,y,.45*k,.35);jolt_(x,y,.55*k);ring(x,y,300+230*k,'255,232,180');line_(x,y,1.2+rnd(-.4,.4),.9*k,'255,214,140')};
 // a blow lands. shot: the wave, quake or trap that carries it
 const land=(p,o,m,shot)=>{const sx=shot?shot.x:p.x,cx=o.x+o.f*60,cy=F0+o.y-(m.low?260:m.up?1050:m.kick?760:820),front=facing(o,!shot&&m.through?p.fromX:sx),dir=shot?shot.f||p.f:p.f;
  // nothing lands on one who already lost, nor in the middle of a scene
  if(phase!=='fight'||scene_)return false;
- if(o.inv>0){if(o.st==='bdash'&&!o.dodged){o.dodged=true;slowF=.22;slowK=.35;say4(o,'Dodge');gain(o,14)}return false}
+ if(o.flurry>0)return false;if(o.inv>0){if(o.st==='bdash'&&!o.dodged){o.dodged=true;slowF=.12;slowK=.4;say4(o,'Dodge');gain(o,14)}return false}
  // his counter stance turns the blow back
  const cw=o.mv&&o.mv.counter;if(cw&&!shot&&front&&o.s>=cw[0]&&o.s<=cw[1]){riposte(o,p,o.mv);return true}
  // the parry
@@ -342,38 +1034,53 @@ const land=(p,o,m,shot)=>{const sx=shot?shot.x:p.x,cx=o.x+o.f*60,cy=F0+o.y-(m.lo
  // it hurts
  const counter=o.mv&&!o.mv.counter&&o.s<o.mv.st+(o.mv.ac||0)&&o.y===0&&p.combo===0;p.combo++;p.cdT=0;const d=hurt(p,o,m.dmg*(counter?1.2:1));gain(p,m.rank>3?9:7+m.rank*3);gain(o,5+m.rank*2);UI.combo(p);
  const big=m.big||m.super||m.rank>3;hs=big?11:m.rank>1?8:6;shk=Math.max(shk,big?20:9);cam.punch=big?1:.45;o.flash=1;if(counter){hs+=6;say4(p,'Counter!','good')}
- if(m.kick){SND.drum(.5);SND.flesh();ring(cx,cy,340,'255,236,214',.3);spk(cx,cy,14,1000,'dust',160)}else{SND.flesh();SND.steel(.25);line_(cx,cy,m.up?1.25*dir:m.low?.1:-.65*dir+rnd(-.15,.15),big?1.6:1,p.c.glow);spk(cx,cy,big?34:18,1500,'petal',320,500)}if(big)SND.drum(.7);
+ bang(p,cx-dir*40,p.b&&!shot&&m.hit?cl(at2(p,p.b,strikeAt(p.b,[].concat(m.hit)[0],p.c.weapon))[1],cy-420,cy+420):cy,big?1.6:m.rank>1?1.15:.85,m);
  if(o===me)washIt('190,0,30',.16);
+ if(m.cine&&(shot?o.y===0&&!me.ts&&!him.ts:p.mv===m)&&(!m.multi||m.last&&m.last.stage)&&(p.c.scenes&&p.c.scenes[m.cine])){const left=o.hp;p.touched=true;startScene(p,m.cine,{dmg:m.dmg,name:m.name,left});return true}
  const st=Math.max(9,(m.hs||18)+(counter?8:0)-Math.max(0,p.combo-5));o.push=o.y<0?dir*420:dir*(m.push||(big?820:520));o.f=sx>o.x?1:-1;
+ if(m.pull){const to=p.x+p.f*m.pull,k=(to-o.x)*8.6;o.push=k;o.pulled=1}
  const lift=m.launch||((o.y<0||m.kd)&&-(m.kd&&o.y===0?1050:1150));
  if(o.hp<=0){ko(p,o,m);return true}
  if(lift){o.jug++;o.vy=m.spike&&o.y<0?2300:lift*(o.jug>5?.55:m.launch&&!m.air?1.2:1);o.y=Math.min(o.y,-2);o.vx=dir*(m.kd?620:m.spike?500:300);o.push=0;setSt(o,'juggle','fly',3);if(o.jug>7)o.inv=1.2}
- else{setSt(o,'hit',o.low&&o.st==='crouch'?'hitC':m.low||m.kick?'hitL':'hitH',2);o.stunT=st}
+ else{setSt(o,'hit',o.low&&o.st==='crouch'?'hitC':m.low||m.kick?'hitL':'hitH',2);o.stunT=st;if(m.wall){o.wallT=1;o.stunT=Math.max(st,34)}}
  return true};
 // ── the parry: his blade beaten aside, everything stops ──
 const beat=(o,p,m,cx,cy,shot)=>{const perfect=o.stT<=5&&!o.held,k=m.low?2:m.up||m.air||m.over?1:(o.beat=((o.beat||0)+1)%3),y=m.low?F0-420:m.over||m.air?F0-1220:F0-860,x=o.x+o.f*330;
  setSt(o,'beat','beat'+k,1);o.inv=.1;gain(o,perfect?46:20);o.gd=Math.min(100,o.gd+(perfect?30:10));clash(x,y,perfect?2:1);spk(x,y,perfect?26:10,1300,'petal',240,420);SND.steel(perfect?1.3:.9);
  if(perfect){hs=17;shk=15;dim=.72;cam.punch=1.5;cam.fx=x;ring(x,y,1100,o.c.glow,.6);ring(x,y,640,'255,255,255',.4);line_(x,y,.5,1.8,o.c.glow,.5);line_(x,y,-.9,1.6,'255,255,255',.5);kanji('弾','#ffe9a8',420);say4(o,'Perfect parry','good');SND.bell();o.free=10;if(!shot){setSt(p,'hit','recoil',2);p.stunT=44;p.push=-p.f*560;p.vx=0;if(p.y<0){p.vy=-900;setSt(p,'juggle','fly',3)}}}
  else{hs=9;shk=9;dim=Math.max(dim,.3);say4(o,'Parry');o.free=13;if(!shot&&p.y===0){p.push=-p.f*620}}};
-const riposte=(o,p,m)=>{o.f=p.x>o.x?1:-1;hs=20;shk=12;dim=.85;cam.punch=1.4;SND.steel(1.2);SND.bell();clash(o.x+o.f*300,F0-820,1.6);kanji('返',o.c.id==='shiro'?'#cfe0ff':'#ffd2e4',420);say4(o,m.name,'good');const h={...o.c.mv.H,key:'H',dmg:m.cdmg,rank:4,kd:1,reach:1700,big:1,through:1,st:5,hs:30,ghost:1};h.anim=compile(o.c.S,[[4,'l',{vis:1,...SIDE}],[7,'x',{...FLAT,...feet(o.c.S,-700),vis:1}],[24,'l',{}],[40,'s',{...o.c.S,...feet(o.c.S,-700)}]],41);h.len=41;h.ac=5;h.rc=31;o.inv=.35;startMove(o,h);p.vx=0;setSt(p,'hit','recoil',2);p.stunT=30};
+const riposte=(o,p,m)=>{o.f=p.x>o.x?1:-1;hs=20;shk=12;dim=.85;cam.punch=1.4;SND.steel(1.2);SND.bell();clash(o.x+o.f*300,F0-820,1.6);kanji('返','rgb('+o.c.glow+')',420);say4(o,m.name,'good');o.inv=.35;p.vx=0;if(m.staged&&o.c.scenes&&o.c.scenes[m.staged]){hs=8;startScene(o,m.staged,{dmg:m.cdmg});return}quick(o,o.c.mv[m.back||'H'],5,{key:'H',dmg:m.cdmg,rank:4,kd:1,reach:1700,big:1,through:1,hs:30,ghost:1});p.vx=0;setSt(p,'hit','recoil',2);p.stunT=30};
 const ko=(p,o,m)=>{o.hp=0;p.ki=Math.min(KI_MAX,p.ki+20);const last=p.wins>=1||mode==='sudden';
  // the last round is won standing: he staggers, waiting for the final blow
  if(last&&phase==='fight'&&!scene_&&mode!=='train'){phase='finish';pt=0;o.y=0;setSt(o,'dizzy','stun',4);hs=16;slowF=.6;slowK=.35;shk=24;dim=.5;washIt('255,255,255',.7);p.push=0;p.buf=o.buf=null;UI.finish(p);SND.drum(1.3);SND.bell();return}
  endRound(p,o,m)};
 let wonBy=null;
 const endRound=(p,o,m)=>{if(phase==='ko')return;phase='ko';pt=0;wonBy=p;p.wins++;UI.marks();hs=20;slowF=1.3;slowK=.28;shk=34;washIt('255,255,255',.85);kanji('斬','#d3122b',900);SND.drum(1.3);SND.steel();UI.koName(p);if(!scene_){o.vy=-1500;o.y=Math.min(o.y,-2);o.vx=p.f*780;setSt(o,'juggle','fly',3)}};
+// ── the perfect dodge: at the last moment before the blow, time slows for the other one, and every blow is his ──
+// would he be struck within w images?
+const danger=(p,w)=>{const o=other(p),m=o.mv;if(o.st==='move'&&m&&!m.noHit&&!m.counter&&!m.grab){const left=m.st-o.s,d=(p.x-o.x)*o.f;if(left<=w&&o.s<=m.st+(m.ac||0)*.6&&d>-260&&d<(m.reach||900)+(p.c.hurt||150)+240)return true}
+ return shots.some(q=>q.own===o&&(p.x-q.x)*q.f>-60&&(Math.abs(p.x-q.x)-230)/q.v*60<w)||traps.some(q=>q.own===o&&q.t>.72-w/60&&q.t<.8&&Math.abs(q.x-p.x)<400)};
+const DODGE=[14,11,9];
+const evade=p=>{const o=other(p);setSt(p,'evade','evade',1);p.inv=.6;p.flurry=1.9;o.ts=2.3;o.tk=.085;slowF=.34;slowK=.2;hs=3;cam.punch=1;washIt('150,205,255',.55);gain(p,34);p.gT=.7;SND.slowIn();SND.bell();p.aura=2;wave_(p.x,F0-760,1.2,.8);jolt_(p.x,F0-760,1);P_('flare',p.x,F0-1100,.4,500,700,{rgb:'190,225,255'});ring(p.x,F0-760,980,'170,215,255',.5);kanji('見','#bfe2ff',420);say4(p,'Perfect dodge','good')};
 // ── moves ──
-const startMove=(p,m)=>{p.fromX=p.x;p.st='move';p.po='';p.mv=m;p.stT=0;p.hits=0;p.touched=false;p.arm=false;p.evI=0;play_(p,m.anim,m.rank>1?4:2);if(p.y===0)p.vx=0;if(m.inv)p.inv=0;if(m.name&&m.rank===4){UI.move(p,m.name);SND.swish(.5)}if(m.ghost||m.rank>=4)p.gT=.3};
+const startMove=(p,m)=>{p.fromX=p.x;p.st='move';p.po='';p.mv=m;p.stT=0;p.hits=0;p.touched=false;p.arm=false;p.evI=0;play_(p,m.anim,m.rank>1?4:2);if(p.y===0)p.vx=0;if(m.inv)p.inv=0;if(m.name&&m.rank===4){UI.move(p,m.name);SND.swish(.5)}if(m.ghost||m.rank>=4)p.gT=.3;
+ // the stronger form costs a bar
+ if(m.ex&&!m.cut){p.ki=Math.max(0,p.ki-100);p.flash=1;p.gT=.6;hs=Math.max(hs,5);dim=Math.max(dim,.55);ring(p.x,F0+p.y-780,760,p.c.glow,.36);spk(p.x,F0+p.y-700,22,1500,'hot',300);SND.star(3);SND.drum(.6);p.aura=.8;fxCharge(p.x,F0+p.y-760,26,p.c.glow,.22);P_('flare',p.x,F0+p.y-900,.3,420,520,{rgb:p.c.glow});wave_(p.x,F0+p.y-760,.5,.4);jolt_(p.x,F0+p.y-760,.6)}};
 const pickMove=(p,c)=>{const d=p.c0,b=c.id,V=p.c.mv;if(b==='sp1'||b==='sp2'||b==='sp3'||b==='sp4')return p.y<0?V.jS:V[b+(c.s||0)];if(p.y<0)return b==='S'?V.jS:V['j'+b]||(b==='jL'?V.jL:null);if(b==='H'&&d.dir===p.f&&!d.down)return V.fH;return V[(d.down?'c':'')+b]||V[b]};
 const cancels=(p,m)=>{const a=p.mv;if(!a||a.noHit||a.rank>=4)return false;
  // a technique also comes out of a blow that met nothing, once it is over
  if(!p.touched)return m.rank===4&&p.s>a.st+a.ac;if(p.s>a.st+a.ac+(m.rank>3?12:9))return false;return m.rank>a.rank||m.rank===a.rank&&(a.rank===1?p.chain<3&&m.key!==a.key||a.key==='L'&&p.chain<3:!!a.kick!==!!m.kick&&p.chain<2)};
-const doCmd=(p,c)=>{const o=other(p),air=p.y<0;
+const doCmd=(p,c)=>{const o=other(p),air=p.y<0,sp=/^sp\d/.test(c.id);
+ // his moment: any blow after a perfect dodge
+ if(p.flurry>0&&!air&&phase==='fight'&&(sp||/^[LMHK]$/.test(c.id))&&(free(p)||p.st==='evade'&&p.stT>5)){p.f=o.x>p.x?1:-1;startScene(p,'flurry');return true}
+ // the skill key twice: the stronger form (1 bar), decided while it winds up
+ if(sp&&c.k&&p.st==='move'&&/^sp\d[01]/.test(p.mv.key)&&p.s<(p.mv.counter?16:p.mv.st-1)){if(p.ki<100)return false;const s=p.s,m=p.c.mv[p.mv.key.slice(0,3)+'2'];startMove(p,m);if(!m.counter)jumpTo(p,Math.min(s,m.st-4));return true}
+ if(sp&&c.s===2&&p.ki<100)c.s=1;
  if(c.id==='super'){if(p.ki<200&&phase==='fight'&&p===me&&!(p.sayT>clk)){p.sayT=clk+.8;say4(p,'The super needs 2 bars','bad')}if(air||p.ki<200||phase!=='fight')return false;const ok=free(p)||p.st==='move'&&p.touched&&p.mv.rank<5||p.free>0;if(!ok)return false;p.ki-=200;p.f=o.x>p.x?1:-1;cineStart(p);startMove(p,p.c.mv.super);return true}
  if(c.id==='dash'||c.id==='bdash'){if(air)return false;
   if(p.st==='move'&&p.touched&&p.mv.rank<4&&p.ki>=100&&c.id==='dash'){p.ki-=100;p.f=o.x>p.x?1:-1;setSt(p,'dash','dash',2);p.gT=.3;hs=8;dim=.4;ring(p.x,F0-800,620,p.c.glow,.4);say4(p,'Break','good');SND.bell();return true}
-  if(!free(p)||p.cd>0)return false;setSt(p,c.id,c.id,2);if(c.id==='bdash'){p.inv=.18;p.dodged=false}p.gT=.24;p.cd=.1;SND.swish(.6);spk(p.x,F0,12,500,'dust',90);return true}
- if(c.id==='parry'){if(air)return false;if(p.st==='block'){if(p.ki<100)return false;p.ki-=100;say4(p,'Guard counter','good');setSt(p,'idle','stand');p.f=o.x>p.x?1:-1;startMove(p,{...p.c.mv.H,st:5,anim:compile(p.c.S,[[3,'l',{vis:1,...SIDE}],[6,'x',{...FLAT,...feet(p.c.S,-160),vis:1}],[18,'l',{}],[34,'s',{...p.c.S,...feet(p.c.S,-160)}]],35),len:35,ac:5,rc:25,inv:[0,9],kd:1,dmg:45});return true}
+  if(!free(p)||p.cd>0)return false;if(c.id==='bdash'&&phase==='fight'&&danger(p,p===me?DODGE[level]:5)&&(p===me||Math.random()<[0,.12,.3][level])){evade(p);return true}setSt(p,c.id,c.id,2);if(c.id==='bdash'){p.inv=.18;p.dodged=false}p.gT=.24;p.cd=.1;SND.swish(.6);spk(p.x,F0,12,500,'dust',90);return true}
+ if(c.id==='parry'){if(air)return false;if(p.st==='block'){if(p.ki<100)return false;p.ki-=100;say4(p,'Guard counter','good');setSt(p,'idle','stand');p.f=o.x>p.x?1:-1;quick(p,p.c.mv.H,5,{inv:[p.c.mv.H.st-5,p.c.mv.H.st+4],kd:1,dmg:45});return true}
   if(!free(p)&&!(p.free>0)&&!(p.st==='beat'))return false;p.f=o.x>p.x?1:-1;setSt(p,'parry','parry',1);p.held=false;return true}
  if(c.id==='jump'){if(!free(p)&&!(p.st==='move'&&p.touched&&p.mv.launch&&p.mv.key==='cH'))return false;p.jd=c.dir||0;p.air={};p.hop=p.st==='move';p.jr=p.st==='run';if(p.hop||!p.jr)p.vx=0;setSt(p,'pre','pre',2);return true}
  if(c.id==='throw'){if(air||!free(p)&&!(p.free>0))return false;p.f=o.x>p.x?1:-1;p.vx=0;setSt(p,'grab','grab',2);return true}
@@ -383,36 +1090,11 @@ const doCmd=(p,c)=>{const o=other(p),air=p.y<0;
  if(p.st==='move'&&cancels(p,m)){p.chain=m.rank===p.mv.rank?p.chain+1:1;startMove(p,m);return true}
  return false};
 // ── throws ──
-const tryGrab=(p,range,dmg,name)=>{const o=other(p),d=(o.x-p.x)*p.f;if(phase!=='fight'||d<0||d>range||o.y<0||o.inv>0||down_(o)||o.st==='hit'&&!name||o.st==='pre')return false;
+const tryGrab=(p,range,dmg,name,scene)=>{const o=other(p),d=(o.x-p.x)*p.f;if(phase!=='fight'||d<0||d>range||o.y<0||o.inv>0||down_(o)||o.st==='hit'&&!name||o.st==='pre')return false;
  if(!name&&(o.st==='grab'||o.techT>0)){hs=10;clash((p.x+o.x)/2,F0-820,1);say4(o,'Escaped');for(const q of[p,o]){setSt(q,'idle','stand',6);q.push=-q.f*1100}return true}
- startScene(p,'throw',{dmg,name});return true};
+ startScene(p,scene||'throw',{dmg,name});return true};
 // ── scenes: throws, supers, finishers. A list of [frame, what happens] ──
-const act=(p,k,bl=2)=>{p.po='';play_(p,p.c.po[k]||p.c.mv[k].anim,bl)};
-const SCENES={
- throw:{len:58,steps:o=>[[0,(p,v)=>{act(p,'hurl',2);act(v,'held',2);v.f=-p.f}],[1,(p,v)=>{p.x=v.x-p.f*430}],[14,(p,v)=>{act(v,'fly',3);SND.swish()}],[27,(p,v,k)=>{v.y=0;act(v,'fall',2);v.s=6;quake(p,-560,18);k(o.dmg)}],[40,()=>{}]],
-  each:(p,v,t)=>{if(t>6&&t<=27){const a=(t-6)/21;v.x=p.x+p.f*(430*Math.cos(a*Math.PI)-130*a);v.y=-Math.sin(a*Math.PI)*620-60*(1-a)}}},
- ronin:{len:158,steps:()=>{const k=[[0,(p,v)=>{act(v,'held',2);dimT=.86}]];for(let i=0;i<9;i++)k.push([8+i*7,(p,v,d)=>{const s=i%2?1:-1;p.x=v.x+s*640;p.f=-s;act(p,['H','M','H'][i%3],1);p.s=p.c.mv.H.st-1;p.gT=.2;const an=rnd(-1.2,1.2);line_(v.x,F0-820,an,3.1,p.c.glow,1.5);line_(v.x,F0-820,an,2.2,'255,255,255',.3);v.flash=1;act(v,i%2?'hitH':'hitL',1);v.f=s;shk=9;SND.swish();SND.steel(.4);spk(v.x,F0-820,12,1300,'petal',250,350);d(24)}]);
-   return[...k,[76,(p,v)=>{p.x=cl(v.x+p.f*900,-ARENA,ARENA);act(p,'noto',5);v.f=p.f;act(v,'crumple',4)}],[141,(p,v,d)=>{SND.steel(1.3);SND.drum(1.3);washIt('255,255,255',1);shk=30;dimT=0;spk(v.x,F0-800,90,2400,'petal',500,300);ring(v.x,F0-800,1500,p.c.glow,.8);for(let i=0;i<5;i++)line_(v.x,F0-820,i*.63,2.4,'255,190,220',.7);d(120);act(v,'fly',3);v.vy=-900;v.y=-2;v.vx=p.f*-300}]]}},
- shiro:{len:150,steps:()=>[[0,(p,v)=>{act(v,'held',2);dimT=.97;act(p,'sp10',1);p.x=v.x-p.f*900;p.s=9}],[13,(p,v)=>{p.x=cl(v.x+p.f*1000,-ARENA,ARENA);p.gT=.25;SND.swish(1.4);line_(v.x,F0-820,0,5.5,'200,222,255',.5);line_(v.x,F0-820,0,4,'255,255,255',.3)}],[26,(p,v)=>{act(p,'noto',8);v.f=p.f}],[92,(p,v,d)=>{SND.steel(1.4);SND.bell();redMoon=0;washIt('235,242,255',1);shk=34;dimT=0;for(let i=0;i<7;i++)line_(v.x+rnd(-120,120),F0-820+rnd(-200,200),rnd(-1.3,1.3),2.9,'170,205,255',1);spk(v.x,F0-820,60,2200,'petal',400,300);SND.drum(1.2);d(330);act(v,'fly',3);v.vy=-1300;v.y=-2;v.vx=p.f*-250}]]},
- akai:{len:132,steps:()=>[[0,(p,v,d)=>{act(p,'cH',2);p.s=8;dimT=.7;p.x=v.x-p.f*620}],[4,(p,v,d)=>{act(v,'fly',2);quake(p,400,16);line_(v.x,F0-900,1.35*p.f,2.4,p.c.glow,.6);d(80)}],[30,(p,v)=>{act(p,'up',4);SND.swish()}],[50,(p,v)=>{act(p,'jH',2);p.s=5}],[60,(p,v,d)=>{line_(v.x,F0+v.y-700,1.4*p.f,3,'255,255,255',.4);SND.steel(1.2)}],[67,(p,v,d)=>{p.y=0;v.y=0;act(v,'fall',2);v.s=7;p.s=p.c.mv.jH.st+5;quake(p,520,46);washIt('255,90,60',.7);for(let i=0;i<9;i++)fx.push({c:'crack',x:p.x+p.f*520,y:F0,an:rnd(-3.05,-.1),k:rnd(500,1300),a:0,l:1.3,rgb:p.c.glow});dimT=0;d(250);SND.drum(1.4);SND.flesh()}]],
-  each:(p,v,t)=>{if(t>4&&t<=62){const a=(t-4)/58;v.y=-1700*Math.sin(Math.min(1,a*1.6)*Math.PI/2)}if(t>30&&t<=62){p.x=mix(p.x,v.x-p.f*420,.1);p.y=mix(p.y,-1900,.12)}if(t>62&&t<67){p.y*=.35;v.y*=.4}}},
- tsuki:{len:150,steps:()=>{const k=[[0,(p,v)=>{act(v,'fly',3);dimT=.8;act(p,'sp30',2);p.s=9;p.x=v.x-p.f*560}]];for(let i=0;i<11;i++)k.push([10+i*6,(p,v,d)=>{if(i%4===0){act(p,'sp30',1);p.s=10}SND.swish(.8);line_(v.x+rnd(-90,90),F0+v.y-760,rnd(-.5,.5),1.7,p.c.glow,.5);spk(v.x,F0+v.y-700,14,1700,'petal',500,-300);v.flash=1;shk=7;d(19)}]);return[...k,[82,(p,v)=>{act(p,'sp10',5);p.s=4}],[92,(p,v,d)=>{v.x=p.x+p.f*980;SND.steel(1.2);SND.drum(1.2);washIt('215,255,242',.9);shk=30;dimT=0;line_(v.x,F0+v.y-700,0,5,p.c.glow,.7);line_(v.x,F0+v.y-700,0,3.4,'255,255,255',.4);spk(v.x,F0+v.y-700,90,2600,'petal',400,200);d(150);v.vy=-700;v.vx=p.f*1500;act(v,'fly',2)}]]},
-  each:(p,v,t)=>{if(t<84){const a=Math.min(1,t/26);v.x=p.x+p.f*(560+Math.cos(t*.3)*110);v.y=-620*a-60*Math.sin(t*.2);v.q.rot=t*.22;for(let i=0;i<2;i++){const h=Math.random();fx.length<260&&fx.push({x:v.x+Math.cos(t*.5+i*3+h*9)*(150+420*h),y:F0-1900*h,vx:-Math.sin(t*.5+i*3)*900,vy:-400,g:-200,a:0,l:.5,c:'petal',w:rnd(4,8)})}}}},
- // the final blow: ink on paper, two silhouettes, one cut
- finish:{len:250,steps:()=>[[0,(p,v)=>{ink=1;dim=dimT=0;v.f=-p.f;p.x=v.x-p.f*1250;if(Math.abs(p.x)>ARENA){v.x-=p.x-Math.sign(p.x)*ARENA;p.x=Math.sign(p.x)*ARENA}act(v,'stun',6);act(p,p.c.S.vis?'stand':'stand',6);SND.wind();SND.drum(.8)}],
-   [58,(p,v)=>{const k=p.id;act(p,k==='akai'?'jH':k==='tsuki'?'sp10':k==='shiro'?'sp10':'sp30',4);if(k==='akai')p.s=2;SND.swish(1.3)}],
-   [70,(p,v)=>{if(p.id!=='akai'){if(p.id!=='tsuki')p.x=v.x+p.f*820;else p.x=v.x-p.f*900}p.gT=.3;const an=p.id==='akai'?1.45*p.f:p.id==='tsuki'?0:-.22*p.f;line_(v.x,F0-820,an,7,'211,18,43',2.6);line_(v.x,F0-820,an,5,'255,255,255',.25);washIt('211,18,43',.35);hs=16;SND.steel(1.5);SND.drum(1);shk=18;if(p.id==='akai'){p.y=0;quake(p,700,40)}}],
-   [104,(p,v)=>{act(p,p.c.saya?'noto':'win',10)}],[160,(p,v)=>{kanji(p.c.kanji,'#d3122b',1500);SND.drum(1.4);SND.bell();shk=22;act(v,'lose',4);spk(v.x,F0-820,120,2300,'petal',600,260);spk(v.x,F0-820,60,1500,'ink',300,900)}],[232,()=>{ink=0}]],
-  each:(p,v,t)=>{if(p.id==='akai'&&t>58&&t<70){const a=(t-58)/12;p.y=-1500*Math.sin(a*Math.PI);p.x+=(v.x-p.f*560-p.x)*.25}}}};
-const startScene=(p,name,o={})=>{const v=other(p),D=SCENES[name];scene_={p,v,name,t:0,i:0,steps:D.steps(o),len:D.len,each:D.each,o};p.st=v.st='scene';p.mv=v.mv=null;p.vx=v.vx=p.push=v.push=0;p.y=name==='throw'||name==='finish'?0:p.y;p.combo=Math.max(p.combo,1);if(o.name)UI.move(p,o.name)};
-const stepScene=(f)=>{const c=scene_;const {p,v}=c;c.t+=f;const dm=n=>{p.combo++;const d=hurt(p,v,n,1);UI.combo(p);if(v.hp<=0&&c.name!=='finish')v.hp=0;v.flash=1};
- while(c.i<c.steps.length&&c.steps[c.i][0]<=c.t){c.steps[c.i][1](p,v,dm);c.i++}
- if(c.each)c.each(p,v,c.t);
- if(c.t>=c.len||(c.name!=='finish'&&c.i>=c.steps.length&&v.vy&&v.y>=0&&c.t>c.steps[c.steps.length-1][0]+34)){scene_=null;dimT=0;ink=0;p.y=0;setSt(p,'idle','stand',10);p.f=v.x>p.x?1:-1;
-  if(c.name==='finish'){phase='ko';pt=1.2;p.wins++;UI.marks();v.st='lose';p.st='win';act(p,'win',14);return}
-  v.y=0;v.vy=0;if(v.hp<=0){v.st='down';v.po='lie';play_(v,v.c.po.lie,4);v.stT=0;endRound(p,v,{});return}
-  v.st='down';v.stT=0;if(c.name==='throw'||v.po!=='lie'){v.po='lie';play_(v,v.c.po.lie,5)}endCombo(p)}};
-const cineStart=p=>{cine={p,t:0};dim=.9;SND.bell();SND.drum(1);kanji(p.c.kanji,'rgb('+p.c.glow+')',800);UI.super(p)};
+const act=(p,k,bl=2)=>{const m=p.c.po[k]?null:p.c.mv[k],a=p.c.po[k]||m.anim;if(m)a.hitAt=m.st;p.po='';p.shown=m;play_(p,a,bl)};
 // ── one step of one fighter. c: what he asks for ──
 const control=(p,c,d)=>{const o=other(p);p.c0=c;p.back=c.dir===-p.f;p.low=!!c.down;p.techT=c.cmd&&c.cmd.id==='throw'?.15:Math.max(0,(p.techT||0)-d);
  if(c.cmd)p.buf={...c.cmd,t:c.cmd.id[0]==='s'?.36:.16};if(p.buf){if(doCmd(p,p.buf))p.buf=null;else if((p.buf.t-=d)<=0)p.buf=null}
@@ -429,42 +1111,52 @@ const control=(p,c,d)=>{const o=other(p);p.c0=c;p.back=c.dir===-p.f;p.low=!!c.do
  if(c.down){if(p.st!=='crouch'||p.po!=='crouch')setSt(p,'crouch','crouch',5);p.vx=0;return}
  if(p.st!=='idle'||p.po!=='stand')setSt(p,'idle','stand',6);
  const w=c.dir?c.dir*(c.dir===p.f?p.c.walk:p.c.back):0;p.vx+=(w-p.vx)*Math.min(1,d*16)};
-const posed=(p,t,out)=>{const q=out;evalAnim(p.anim,p.s,q);
- const run=p.st==='run',on=run||p.st==='idle'&&p.po==='stand'||phase==='pick';
- if(on){const G=p.c.G,k=cl(Math.abs(p.vx)/(run?900:330)),b=Math.sin(t*2.1+(p===me?0:2)),b2=Math.sin(t*1.05+(p===me?0:2)),still=1-k,s=G.s*(run?1.45:1),up=G.up*(run?2.6:1),st=run?.36:.6;
-  // each foot: set down in front, carried back by the ground, then lifted and thrown forward
-  const foot=(u,n)=>{u-=Math.floor(u);let x,y=0,r=0;if(u<st){const v=u/st;x=-s+2*s*v;r=v<.18?-.30*(1-v/.18):v>.72?.75*(v-.72)/.28:0;if(v>.72)y=-46*(v-.72)/.28}else{const v=(u-st)/(1-st),e=v*v*(3-2*v);x=s-2*s*e;y=-46*(1-v)-Math.sin(v*Math.PI)*up*(run?1.15-.5*v:1);r=.75*(1-v)*(1-v)-.30*v*v}
-   q[n+'x']+=(x-(run?0:q[n+'x']*.62))*k;q[n+'y']+=y*k;q[n+'r']+=r*k*(run?1.2:.8)};
-  foot(p.walk,'L');foot(p.walk+.5,'R');
-  const c1=Math.cos(p.walk*TAU),c2=Math.cos(p.walk*2*TAU);
-  // the hips drop on each step and rise between, the shoulders answer the legs, the head stays level
-  q.ry+=(c2*G.bob*(run?1.5:1)+(run?-10:12))*k+(6*b+4)*still;q.tA+=(c1*.028+(G.roll||0)*c1-(run?0:.045*Math.sign(p.vx*p.f||1)))*k+.010*b2*still;q.hA-=(c1*.03+(G.roll||0)*.8*c1)*k+.012*b2*still;q.rA+=c1*(run?.32:.22)*k+.03*b*still;q.sA+=(-c2*.03)*k;
-  if(q.vis>.5){q.hy+=(c2*13)*k+8*b*still;q.hx+=c1*(run?26:16)*k+3*b2*still;q.sw+=(c1*.05)*k+.018*b*still}}
+// ── the pose of an image: his move, or his steps, his weight, and the way from the pose before ──
+const qI={...FULL};
+const posed=(p,t,out)=>{const q=out,F=p.c,st_=F.step,b_=p.anim.hitAt||0,s_=st_?Math.max(0,b_+Math.floor((p.s-b_)/st_+.01)*st_):p.s;evalAnim(p.anim,s_,q);
+ const run=p.st==='run',on=run||p.st==='idle'&&p.po==='stand';
+ if(on){const G=F.G,k=st_?+(Math.abs(p.vx)>120):cl(Math.abs(p.vx)/(run?900:330));
+  if(k>0){const fw=p.vx*p.f>0,wk=st_?Math.floor(p.walk*(run?6:8))/(run?6:8):p.walk,s=run?G.run:G.s,up=run?G.runUp:G.up,st=run?.36:.6;evalAnim(run?F.goR:fw?F.goF:F.goB,wk,qI);
+   // each foot: set down in front on its heel, carried back by the ground, then lifted off its toes and thrown forward
+   const foot=(u,n)=>{u-=Math.floor(u);let x,y=0,r;if(u<st){const v=u/st;x=s-2*s*v;r=v<.18?16*(1-v/.18):v>.68?-46*(v-.68)/.32:0}else{const v=(u-st)/(1-st),e=v*v*(3-2*v);x=2*s*e-s;y=Math.sin(v*Math.PI)*up*(run?1.15-.5*v:1);r=-46*(1-v)*(1-v)+16*v*v}
+    qI[n+'x']=x+(run?0:F.S[n+'x']*.38);qI[n+'y']=y;qI[n+'r']=r*(run?1.25:.8);qI[n+'k']=0};foot(wk,'L');foot(wk+.5,'R');mixPose(q,qI,k)}}
  // his weight: knees that give when he lands or stops, a body that leans into its starts and brakes
- if(on||p.st==='land'||p.st==='crouch'||p.st==='skid'){q.ry+=p.dip||0;q.tA-=(p.dip||0)*.0006;q.tA-=p.lean||0;q.hA+=(p.lean||0)*.5}
+ if(on||p.st==='land'||p.st==='crouch'||p.st==='skid'){q.y-=p.dip||0;q.l+=(p.dip||0)*.034+(p.lean||0)*57;q.p+=(p.lean||0)*26}
  // turning round: the body goes through its profile
- if(p.turn>0&&p.st!=='scene'){const u=1-p.turn;q.flip*=u<.5?-(1-2*u):2*u-1;q.ry+=26*Math.sin(u*Math.PI)}
- const rx=q.rx;q.rx=0;q.Lx-=rx;q.Rx-=rx;
- if(p.bt<p.bl){const u=1-p.bt/p.bl,k=u*u,f=p.qf;for(const n of PK){if(n==='vis'||n==='flip')continue;let a=f[n];if(n==='sw'){while(a-q.sw>Math.PI)a-=TAU;while(a-q.sw<-Math.PI)a+=TAU}if(n==='rot'){while(a-q.rot>Math.PI)a-=TAU;while(a-q.rot<-Math.PI)a+=TAU}q[n]+=(a-q[n])*k}if(f.vis>.5&&q.vis<.5&&p.bt<p.bl*.6)q.vis=1}
- return rx};
-const wp=(p,v)=>[p.x+p.f*p.c.size*(555-v[0]),p.y+F0+(v[1]-F0)*p.c.size];
-const qt={...REST},spdOf=p=>.0019;
-const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.turn=Math.max(0,(p.turn||0)-f/7);p.dipV=(p.dipV||0)-((p.dip||0)*330+(p.dipV||0)*17)*Math.min(d,.02);p.dip=(p.dip||0)+p.dipV*d;p.vs=(p.vs||0)+(p.vx-(p.vs||0))*Math.min(1,d*8);p.lean=cl((p.vx-p.vs)*p.f/1100,-1,1)*.17;p.inv-=d;p.cd-=d;p.gT-=d;if(p.free>0)p.free-=f;p.flash=Math.max(0,(p.flash||0)-d*9);if(p.st!=='block')p.gd=Math.min(100,p.gd+d*11);
+ if(p.turn>0&&p.st!=='scene'){const u=1-p.turn;q.flip*=u<.5?-(1-2*u):2*u-1;q.y-=26*Math.sin(u*Math.PI)}
+ if(F.chain&&q.cs>0){let d=p.whirl-q.ca;d-=360*Math.round(d/360);q.ca+=d*q.cs}
+ const x=q.x;q.x=0;q.Lx-=x;q.Rx-=x;
+ if(p.bt<p.bl&&!st_){const u=1-p.bt/p.bl,k=u*u*(1.6-.6*u),f=p.qf;for(const n of PK){if(n==='flip')continue;let d=f[n]-q[n];if(TURNS.indexOf(n)>=0)d-=360*Math.round(d/360);if((n==='Lx'||n==='Rx')&&Math.abs(d)>40&&q[n[0]+'k']<.5&&q[n[0]+'y']<8)q[n[0]+'y']+=Math.sin(u*Math.PI)*Math.min(46,Math.abs(d)*.2);q[n]+=d*k}}
+ return x};
+// a point of his drawing, in the room
+const wp=(p,v)=>[p.x+p.f*p.c.size*(555-v[0]),p.y+F0+(v[1]-F0)*p.c.size],at2=(p,b,v)=>wp(p,ap(b.FLIP,v[0],v[1]));
+const qt={...FULL},spdOf=.0019;
+// what leaves a trail behind it: the blade from its middle to its tip, or a fist, a foot, a weight, as wide as it is
+const traceOf=p=>{const m=p.mv||(p.st==='scene'?p.shown:null);if(m){if(p.s<m.st-3.5||p.s>m.st+(m.ac||0)+3.5||m.noHit&&!m.trace)return'';return m.trace||[].concat(m.hit)[0]}return p.st==='beat'&&p.c.weapon?'W':''};
+const leave=(p,b,k,t,dt)=>{const l=p.trail[p.trail.length-1],W=p.c.weapon;let A,B;if(k==='W'){if(b.q.vis<.5)return;A=at2(p,b,ap(b.blade,...nearOf(b,W)));B=at2(p,b,ap(b.blade,...tipOf(b,W)))}
+ else{const c=at2(p,b,strikeAt(b,k,W)),o=l?l.c:c,dx=c[0]-o[0],dy=c[1]-o[1],d=Math.hypot(dx,dy)||1,w=(k==='C'?46:k==='L'||k==='R'?74:60)*p.c.size,n=l&&d<1?l.n:[-dy/d*w,dx/d*w];A=[c[0]-n[0],c[1]-n[1]];B=[c[0]+n[0],c[1]+n[1]];
+  p.trail.push({a:A,p:B,c,n,t,sp:l?d/dt*(k==='C'?.8:1.5):0,j:!!l&&t-l.t<.05,limb:1});return}
+ p.trail.push({a:A,p:B,c:B,t,sp:l?Math.hypot(B[0]-l.p[0],B[1]-l.p[1])/dt:0,j:!!l&&t-l.t<.05&&Math.hypot(B[0]-l.p[0],B[1]-l.p[1])<900})};
+const gapOf=()=>(me.c.w+him.c.w)/2;
+const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.turn=Math.max(0,(p.turn||0)-f/7);p.dipV=(p.dipV||0)-((p.dip||0)*330+(p.dipV||0)*17)*Math.min(d,.02);p.dip=(p.dip||0)+p.dipV*d;p.vs=(p.vs||0)+(p.vx-(p.vs||0))*Math.min(1,d*8);p.lean=cl((p.vx-p.vs)*p.f/1100,-1,1)*.17;p.inv-=d;p.cd-=d;p.gT-=d;if(p.free>0)p.free-=f;if(p.flurry>0){p.flurry-=d;if(p.flurry<=0){o.ts=0;SND.slowOut()}}if(p.st!=='block')p.gd=Math.min(100,p.gd+d*11);
  if(m&&m.inv&&was>=m.inv[0]&&was<=m.inv[1])p.inv=Math.max(p.inv,.02);
- // the pose moves on; small steps while the blade cuts, for its trail
- const cutting=(m&&!m.kick&&!m.noHit||m&&m.noHit&&!m.counter&&!m.gone||p.st==='beat'||p.st==='scene')&&p.q.vis>.5,n=cutting?Math.max(1,Math.min(9,Math.ceil(d/spdOf(p)))):1;let rx=0;
- for(let i=1;i<=n;i++){p.s=was+f*i/n;p.bt+=f/n;rx=posed(p,t,i===n?p.q:qt);const go=-(rx-p.lastRx);p.lastRx=rx;if(go){const room=(o.x-p.x)*p.f-560;p.x+=(go>0&&room>-420&&o.y>-700&&!down_(o)&&!(m&&m.through)&&p.st!=='scene'?Math.min(go,Math.max(0,room)):go)*p.f*(p.c.size)}
-  const b=fkSam(i===n?p.q:qt,t);if(i===n)p.b=b;if(cutting){const W=WEAPONS[p.c.weapon],A1=wp(p,ap(b.FLIP,...ap(b.blade,...W.near))),B1=wp(p,ap(b.FLIP,...ap(b.blade,...W.tip))),l=p.trail[p.trail.length-1];p.trail.push({a:A1,p:B1,t:clk+d*i/n,sp:l?Math.hypot(B1[0]-l.p[0],B1[1]-l.p[1])/(d/n||1):0,j:!!l&&clk-l.t<.05})}}
+ if(p.c.past){const H=p.past=p.past||[];H.push([clk,p.x,p.y,p.hp]);while(H.length&&clk-H[0][0]>1.15)H.shift();if(Math.abs(p.vx)>200||m)p.gT=Math.max(p.gT,.03)}
+ if(p.c.chain)p.whirl-=(p.c.spin||22)*f;
+ // the pose moves on; small steps while something cuts the air, for its trail
+ const tr_=traceOf(p),n=tr_?Math.max(1,Math.min(9,Math.ceil(d/spdOf))):1,look=face(p.body,p.q.v,p.q.flip);let rx=0;
+ for(let i=1;i<=n;i++){p.s=was+f*i/n;p.bt+=f/n;rx=posed(p,t,i===n?p.q:qt);const go=rx-p.lastX;p.lastX=rx;if(go){const room=(o.x-p.x)*p.f-gapOf();p.x+=(go>0&&room>-420&&o.y>-700&&!down_(o)&&!(m&&m.through)&&p.st!=='scene'?Math.min(go,Math.max(0,room)):go)*p.f*(p.c.size)}
+  const b=look.fk(i===n?p.q:qt,t,p.c);if(i===n)p.b=b;if(tr_)leave(p,b,tr_,clk+d*i/n,d/n||1)}
  while(p.trail.length&&(!p.trail[0]||clk-p.trail[0].t>.15))p.trail.shift();
- if(p.st==='scene'){if(scene_&&p===scene_.v&&p.vy){p.vy+=GRAV*.7*d;p.y+=p.vy*d;p.x+=p.vx*d;if(p.y>=0){p.y=0;p.vy=0;p.vx=0;p.po='lie';act(p,'fall',2);p.po='lie';SND.drum(.5);spk(p.x,F0,24,700,'dust',160)}}p.x=cl(p.x,-ARENA-300,ARENA+300);return}
+ if(p.st==='scene'){if(scene_&&p===scene_.v&&p.vy){p.vy+=GRAV*d;p.y+=p.vy*d;p.x+=p.vx*d;if(p.y>=0){p.y=0;p.vy=0;p.vx=0;p.fell=true;act(p,'fall',2);p.po='lie';SND.drum(.5);spk(p.x,F0,24,700,'dust',160)}}p.x=cl(p.x,-ARENA-300,ARENA+300);return}
  if(m)stepMove(p,m,was,d);
  // on his feet: the steps follow the ground covered, so that a foot set down does not slide
- if(p.st==='idle'||p.st==='run'||p.st==='skid'){p.x+=p.vx*d;const run=p.st==='run',w=p.walk,G=p.c.G;p.walk+=p.vx*p.f*d*(run?.48:.6)/(2*G.s*(run?1.45:1)*p.c.size);
+ if(p.st==='idle'||p.st==='run'||p.st==='skid'){p.x+=p.vx*d;const run=p.st==='run',w=p.walk,G=p.c.G;p.walk+=p.vx*p.f*d*(run?.48:.6)/(2*(run?G.run:G.s)*p.c.size);
   if(Math.floor(w*2)!==Math.floor(p.walk*2)&&Math.abs(p.vx)>200&&p.st!=='skid'){SND.step();if(run||G.heavy)spk(p.x-p.f*60,F0,run?9:5,run?520:300,'dust',run?150:70);if(G.heavy)p.dipV=(p.dipV||0)+500}
   if(p.st==='skid'&&Math.random()<d*70)spk(p.x+p.f*170,F0,2,420,'dust',90)}
- else if(p.st==='dash'){const k=1-p.stT/22;p.x+=p.f*2850*d*k*Math.min(1,Math.max(0,((o.x-p.x)*p.f-560)/200)||(o.y<-700?1:0));if(p.stT>10&&p.buf||p.stT>=16){if(!p.buf&&p.c0&&p.c0.dir===p.f&&(o.x-p.x)*p.f>1000){setSt(p,'run','run',5);p.vx=p.f*1500}else setSt(p,'idle','stand',7)}}
+ else if(p.st==='dash'){const k=1-p.stT/22;p.x+=p.f*2850*d*k*Math.min(1,Math.max(0,((o.x-p.x)*p.f-gapOf())/200)||(o.y<-700?1:0));if(p.stT>10&&p.buf||p.stT>=16){if(!p.buf&&p.c0&&p.c0.dir===p.f&&(o.x-p.x)*p.f>1000){setSt(p,'run','run',5);p.vx=p.f*1500}else setSt(p,'idle','stand',7)}}
  else if(p.st==='bdash'){p.x-=p.f*2700*d*(1-p.stT/24);if(was<12&&p.s>=12){spk(p.x,F0,12,480,'dust',90);SND.step();p.dipV=900}if(p.stT>=20)setSt(p,'idle','stand',7)}
- else if(p.st==='pre'){if(p.stT>=4){const G=p.c.G,k=p.c.jump/2400;p.vy=p.hop?-p.c.jump*1.47:-Math.sqrt(2*G_UP*(JUMP_H-(G_UP/G_TOP-1)*800*800/2/G_UP))*k;p.y=-1;p.vx=p.jd*(p.hop?880:p.jr?1650:1080);setSt(p,'air',p.hop||!p.jd?'up':p.jd===p.f?G.f:G.b,3);SND.swish(.55);spk(p.x-p.jd*90,F0,G.heavy?26:18,620,'dust',120);ring(p.x,F0-6,G.heavy?430:300,'255,226,236',.3,.18);spk(p.x,F0,7,700,'petal',620,500);if(G.f==='spinF')p.gT=.3}}
+ else if(p.st==='evade'){if(p.stT>=24)setSt(p,'idle','stand',7)}
+ else if(p.st==='pre'){if(p.stT>=4){const G=p.c.G,k=p.c.jump/2400;p.vy=p.hop?-p.c.jump*1.47:-Math.sqrt(2*G_UP*(JUMP_H-(G_UP/G_TOP-1)*800*800/2/G_UP))*k;p.y=-1;p.vx=p.jd*(p.hop?880:p.jr?1650:1080);setSt(p,'air',p.hop||!p.jd?'up':p.jd===p.f?(G.f||'flipF'):(G.b||'flipB'),3);SND.swish(.55);spk(p.x-p.jd*90,F0,G.heavy?26:18,620,'dust',120);ring(p.x,F0-6,G.heavy?430:300,'255,226,236',.3,.18);spk(p.x,F0,7,700,'petal',620,500);if(G.ghost)p.gT=.3}}
  else if(p.st==='land'){if(p.stT>=(p.lag||5)){p.lag=0;setSt(p,'idle','stand',5)}}
  else if(p.st==='beat'){if(p.stT>=(p.po==='beat2'?20:19))setSt(p,'idle','stand',7)}
  else if(p.st==='block'){p.stunT-=f;if(p.stunT<=0)setSt(p,'idle','stand',5)}
@@ -473,10 +1165,12 @@ const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.turn=Mat
  else if(p.st==='down'){if(p.stT>(p.hp<=0?1e9:p.c0&&p.c0.cmd||p.quick?8:26)){p.quick=false;setSt(p,'rise',p.c0&&(p.c0.dir===-p.f)?'tech':'rise',4);p.inv=.55}}
  else if(p.st==='rise'){if(p.po==='tech'&&p.stT<14)p.x-=p.f*950*d;p.inv=Math.max(p.inv,.05);if(p.stT>=(p.po==='tech'?20:24))setSt(p,'idle','stand',6)}
  // in the air
- if(p.y<0){const m_=p.mv;p.vy+=(p.st==='juggle'?GRAV*.82:m_&&m_.dive?(p.s<9?600:3000):p.st==='air'||m_&&m_.air?airG(p):GRAV)*d;p.y+=p.vy*d;p.x+=p.vx*d;if(p.st==='air'&&p.c0&&p.c0.dir)p.vx+=p.c0.dir*700*d;
+ if(p.y<0){const m_=p.mv;p.vy+=(p.st==='juggle'?GRAV*.82:m_&&m_.dive?(p.s<9?600:3000):p.st==='air'||m_&&m_.air?airG(p):GRAV)*d;if(p.float){if(p.mv&&p.mv.jump)p.vy=Math.min(p.vy,760);else p.float=0}p.y+=p.vy*d;p.x+=p.vx*d;if(p.st==='air'&&p.c0&&p.c0.dir)p.vx+=p.c0.dir*700*d;
   if(p.y>=0){const fell=p.vy;p.y=0;p.vy=0;if(p.st==='juggle'){SND.drum(.5);spk(p.x,F0,26,700,'dust',170);shk=Math.max(shk,8);p.vx=0;p.st='down';p.mv=null;p.stT=0;p.po='lie';play_(p,p.c.po.fall,2);p.s=5;endCombo(o)}
    else{const hv=p.c.G.heavy,dive=p.mv&&p.mv.dive;spk(p.x,F0,dive||hv?30:18,dive||hv?900:640,'dust',150);ring(p.x,F0-6,dive||hv?560:360,'255,226,236',.34,.18);SND.step();if(dive||hv){SND.drum(dive?.8:.45);shk=Math.max(shk,dive?12:6)}p.dipV=Math.min(4200,fell*.8);const air=p.mv&&p.mv.air,hit=p.mv&&p.mv.jump;p.vx=0;if(p.mv&&hit){p.lag=9}else p.lag=dive?15:hv?6:air?4:3;p.hop=false;if(!(p.mv&&p.mv.leap)){setSt(p,'land',dive||hv?'heavy':'land',2)}}}}
  if(p.push){const k=Math.min(1,d*60);p.x+=p.push*d;p.push*=Math.exp(-d*9);if(Math.abs(p.push)<8)p.push=0;
+  // thrown against the edge: he bounces, open to one more blow
+  if(p.wallT>0&&Math.abs(p.x)>=ARENA-20&&p.st==='hit'){p.wallT=0;p.push=0;p.y=-2;p.vy=-1350;p.vx=-Math.sign(p.x)*560;setSt(p,'juggle','fly',2);hs=8;fxBoom(p.x,F0-760,.45,o.c.glow);SND.boom(.6);shk=22;P_('crack',p.x+Math.sign(p.x)*90,F0-780,3,140,430,{add:0,fade:4,back:1});say4(o,'Wall','good')}
   // against the edge, the push goes back to the one who strikes
   if(Math.abs(p.x)>ARENA&&(p.st==='hit'||p.st==='block')&&o.y===0&&k){o.x-=Math.sign(p.x)*Math.abs(p.push)*d*.8}}
  p.x=cl(p.x,-ARENA,ARENA)};
@@ -488,17 +1182,21 @@ const stepMove=(p,m,was,d)=>{const o=other(p),s=p.s;
  if(was<m.st&&s>=m.st){if(!m.kick&&!m.counter)SND.swish(m.big?1:.7);else if(m.kick)SND.swish(.5);if(m.flash){line_(p.x+p.f*(500+m.reach*.42),F0-800,0,m.reach/780,p.c.glow,.32);line_(p.x+p.f*(500+m.reach*.42),F0-800,0,m.reach/1000,'255,255,255',.2)}if(m.moon)fx.push({c:'moon',x:p.x+p.f*330,y:F0-1150,f:p.f,a:0,l:.42,rgb:p.c.glow})}
  // wheel: his waves are swept away
  if(m.wheel&&s>=m.st&&s<=m.st+m.ac){for(const q of shots)if(q.own!==p&&Math.abs(q.x-p.x-p.f*420)<430&&q.t<9){q.t=99;clash(q.x,F0-760,1)}}
- if(m.grab&&s>=m.st&&s<=m.st+m.ac&&tryGrab(p,m.grab.range,m.grab.dmg,m.name))return;
+ if(m.grab&&s>=m.st&&s<=m.st+m.ac&&tryGrab(p,m.grab.range,m.grab.dmg,m.name,m.grab.scene))return;
  if(!m.noHit&&s>=m.st&&was<=m.st+m.ac){const n=m.multi||1,i=p.hits;if(i<n&&s>=m.st+i*(m.gap||0)&&touches(p,o,m)){let h=m;if(m.multi&&i===n-1&&m.last)h={...m,...m.last};else if(m.multi&&i<n-1)h={...m,launch:m.launch&&-900,kd:0,big:0};
-   if(m.super){if(land(p,o,h)){p.hits++;p.touched=true;if(o.st==='hit'||o.st==='juggle'||phase==='finish'){if(phase==='fight'||phase==='ko'){o.y=0;o.vy=0;if(phase==='fight')startScene(p,p.id)}}}return}
+   if(m.super){if(o.ts)o.ts=0;if(land(p,o,h)){p.hits++;p.touched=true;if(o.st==='hit'||o.st==='juggle'||phase==='finish'){if(phase==='fight'||phase==='ko'){o.y=0;o.vy=0;if(phase==='fight')startScene(p,'super')}}}return}
    if(land(p,o,h)){p.hits++;p.touched=true}else p.hits+=m.multi?1:0}}
  if(p.mv===m&&s>=m.len){p.on=true;if(p.y<0){setSt(p,'air','drop',8)}else{p.lag=0;setSt(p,'idle','stand',5)}}};
-const stepShots=d=>{for(let i=shots.length;i--;){const q=shots[i],o=other(q.own);q.t+=d;q.x+=q.f*q.v*d;
+// a fighter's own time: one who was dodged at the last moment is slowed
+const rate=p=>p.ts>0?p.tk:1;
+const stepShots=d0=>{for(let i=shots.length;i--;){const q=shots[i],o=other(q.own),d=d0*rate(q.own);q.t+=d;q.x+=q.f*q.v*d;
+  // thrown in an arc: h its height, vh how fast it goes up, g what draws it down
+  if(q.vh!==undefined){q.vh-=(q.g||0)*d;q.h+=q.vh*d;if(q.h<40&&q.vh<0){if(q.bounce){q.bounce--;q.h=40;q.vh*=-.62;SND.step()}else{if(q.end)q.end(q);q.t=99}}}
   for(const r of shots)if(r!==q&&r.own!==q.own&&Math.abs(r.x-q.x)<220&&q.t<9&&r.t<9){q.t=r.t=99;clash(q.x,F0-700,1.2)}
-  if(q.t<9){const h=heights(o);if(h&&Math.abs(o.x-q.x)<230&&(q.kind==='quake'?h[0]<260:h[0]<900&&h[1]>420)){if(land(q.own,o,{dmg:q.dmg,hs:q.hs,bs:q.bs,rank:4,low:q.low,kd:q.kd,big:1,push:900},q))q.t=99}}
+  if(q.t<9){const h=heights(o);if(h&&Math.abs(o.x-q.x)<230&&(q.kind==='quake'?h[0]<260:q.h!==undefined?h[0]<q.h+170&&h[1]>q.h-170:h[0]<900&&h[1]>420)){if(land(q.own,o,{dmg:q.dmg,hs:q.hs,bs:q.bs,rank:4,low:q.low,kd:q.kd,big:1,push:900,launch:q.launch,hit:q.hit,cine:q.cine},q))q.t=99}}
   if(q.kind==='quake'&&q.t<9&&Math.random()<d*50)spk(q.x,F0,3,700,Math.random()<.4?'hot':'dust',420);
   if(q.t>q.life||Math.abs(q.x)>ARENA+900)shots.splice(i,1)}
- for(let i=traps.length;i--;){const q=traps[i],o=other(q.own);const w=q.t;q.t+=d;if(w<.72&&q.t>=.72){SND.swish(1);SND.drum(.6);spk(q.x,F0-300,44,1500,'petal',1300,500);const h=heights(o);if(h&&Math.abs(o.x-q.x)<330&&h[0]<1300)land(q.own,o,{dmg:84,hs:28,bs:18,rank:4,launch:-2000,big:1},{x:q.x+q.own.f*-1,f:q.own.f})}if(q.t>1.1)traps.splice(i,1)}};
+ for(let i=traps.length;i--;){const q=traps[i],o=other(q.own),w=q.t,d=d0*rate(q.own);q.t+=d;if(w<.72&&q.t>=.72){SND.swish(1);SND.drum(.6);spk(q.x,F0-300,44,1500,'petal',1300,500);const h=heights(o);if(q.kind==='web'){fxGround(q.x,.5,q.own.c.glow);SND.chain(1.4)}if(q.boom)q.boom(q);if(h&&Math.abs(o.x-q.x)<(q.r||330)&&h[0]<1300&&land(q.own,o,{dmg:q.dmg||84,hs:q.kind==='web'?52:28,bs:18,rank:4,launch:q.kind==='web'?0:-2000,big:1,push:1,hit:q.hit},{x:q.x+q.own.f*-1,f:q.own.f})&&q.kind==='web'&&o.st==='hit'){setSt(o,'hit','held',2);o.stunT=52}}if(q.t>1.1)traps.splice(i,1)}};
 // ── the one who plays against you ──
 const LV=[{think:.5,re:[.24,.42],guard:.38,parry:.02,combo:.5,agg:.5,sup:.4},{think:.28,re:[.14,.28],guard:.62,parry:.12,combo:.85,agg:.68,sup:.8},{think:.15,re:[.07,.16],guard:.82,parry:.32,combo:1,agg:.85,sup:1}];
 const brain=()=>({t:.5,dir:0,down:false,hold:0,plan:null,re:0,seen:null,q:[]});
@@ -507,6 +1205,8 @@ const think=(p,a,d)=>{const L_=LV[level],o=other(p),c={dir:0},D=Math.abs(o.x-p.x
  // a blow or a wave comes: he sees it after a moment
  const sign=o.mv?o.mv.key+o.combo+(o.chain||0):shots.some(q=>q.own===o)?'shot':'';if(sign&&sign!==a.seen){a.seen=sign;const q=shots.find(q=>q.own===o),dist=q?Math.abs(q.x-p.x):D;if(dist<(o.mv&&o.mv.reach||1200)+700){const r=Math.random();a.plan=r<L_.parry?'parry':r<L_.parry+L_.guard?'guard':r<L_.parry+L_.guard+.08?'bdash':'';a.re=rnd(...L_.re);a.lowG=o.mv&&o.mv.low?Math.random()<.45+level*.27:o.mv&&(o.mv.over||o.mv.air)?Math.random()>.4+level*.28:Math.random()<.5}}if(!sign)a.seen=null;
  if(a.plan){a.re-=d;if(a.re<=0){if(a.plan==='guard')a.hold=.42;else if(a.plan==='parry')cmd('parry');else cmd('bdash');a.plan=null}}
+ // dodged at the last moment: his turn, at once
+ if(p.flurry>0){if((p.st!=='evade'||p.stT>12)&&o.y>=0)cmd('H');return c}
  if(p.st==='block'){c.dir=-p.f;c.down=a.lowG;if(level===2&&p.ki>=100&&Math.random()<d*1.2)cmd('parry');return c}
  if(a.hold>0){c.dir=-p.f;c.down=a.lowG;return c}
  // what he started, he carries on
@@ -517,12 +1217,76 @@ const think=(p,a,d)=>{const L_=LV[level],o=other(p),c={dir:0},D=Math.abs(o.x-p.x
  if(o.y<-300&&D<950&&o.st==='air'&&Math.random()<d*(2+level*5)){if(Math.random()<.5)cmd('sp2',1);else{c.down=true;cmd('H')}return c}
  if(o.st==='move'&&o.s>o.mv.st+o.mv.ac+4&&D<near&&Math.random()<d*(3+level*8)){cmd(pick(['M','L','H']));return c}
  if(a.t<=0){a.t=rnd(.6,1.4)*L_.think+.08;a.down=false;const r=Math.random(),g=L_.agg;
-  if(D>1700){if(r<.32&&p.id!=='tsuki')cmd(p.id==='shiro'?'sp3':'sp1',1);else if(r<.42&&p.id==='tsuki')cmd('sp4',pick([1,2]));else if(r<.6)cmd('dash');else a.dir=r<.9?p.f:0}
+  if(D>1700){if(r<.36)cmd(pick(p.c.ai&&p.c.ai.far||['sp1']),pick([0,1,2]));else if(r<.6)cmd('dash');else a.dir=r<.9?p.f:0}
   else if(D>near+80){if(r<.16){cmd('jump');c.cmd.dir=p.f}else if(r<.30)cmd('sp'+pick([1,3]),pick([0,1,2]));else if(r<.44)cmd('dash');else if(r<.44+g*.5)a.dir=p.f;else a.dir=r<.92?-p.f:0}
   else if(D<800&&r<.14)cmd('throw');
   else if(r<g){const k=Math.random();if(k<.34)cmd('L');else if(k<.5){c.down=true;cmd(pick(['L','M','K']))}else if(k<.66)cmd('M');else if(k<.74)cmd('K');else if(k<.84)cmd('H');else if(k<.92){c.dir=p.f;cmd('H')}else cmd('sp'+pick([1,2,3,4]),pick([0,1]))}
   else if(r<g+.12){a.hold=rnd(.2,.5);a.lowG=Math.random()<.5}else a.dir=-p.f}
  if(!c.dir&&!c.down)c.dir=D<680&&a.dir===p.f?0:a.dir;return c};
+
+// ── The staged moves: a camera, a slower time, a list of [image, what happens] ──
+// A scene takes both fighters away from their players for a moment: a throw, the stronger form of a special move once it has
+// landed (`cine` of the move), a super, the rush that follows a perfect dodge, the final blow. A fighter's own are in his file
+// (`scenes`), the shared ones here: { len, steps(o,p,v) -> [[image, (p,v,hurt) => ...]], each(p,v,t), beats }.
+Object.assign(SND,{
+ boom(k=1){tone(64,1.1,.9*k,0,30);noise(.5,240,'lowpass',.8*k,0,.8,2);noise(.12,1800,'bandpass',.3*k)},
+ slowIn(){tone(520,1.1,.16,0,70);noise(1,900,'bandpass',.22,0,.6,1)},slowOut(){tone(90,.35,.2,0,620);noise(.3,1700,'bandpass',.25,0,.7,.6)},
+ fist(k=1){noise(.07,1500,'lowpass',.8*k,0,.8,2);tone(120,.16,.5*k,0,48)},chain(k=1){for(let i=0;i<5;i++)noise(.03,4200+i*500,'bandpass',.22*k,i*.028,3,2)},
+ fire(k=1){noise(.7,620,'lowpass',.5*k,0,.7,1.4)},gong(){tone(110,3.2,.5,0,104);tone(277,2.6,.16);tone(415,2,.09);tone(660,1.4,.05);noise(.05,900,'bandpass',.4)},
+ beep(f=880,l=.07,k=1){tone(f,l,.14*k,0,f,'square')},star(i=0){tone(1047*Math.pow(1.122,i),.35,.13);tone(1568*Math.pow(1.122,i),.3,.07)}});
+// ── what a scene can ask for ──
+// the camera: on whom (a fighter, both of them, a place), at what height, how many pixels of the room from top to bottom, how fast, how tilted
+const look_=(who,y=760,vh=1900,k=10,roll=0)=>{if(scene_)scene_.look={who,y,vh,k,roll}};
+// behind them: 'void', 'speed' (streaks along the way), 'burst' (streaks from the middle), 'moon', 'lcd'
+const stage_=(k,rgb,a=1)=>{if(scene_)scene_.bg={k,rgb,a,t0:scene_.t}};
+// the one blow everything was for: an impact image, the shock, the explosion
+const crash_=(p,x,y,k=1,o={})=>{impact(o.n||6,o.rgb||p.c.glow);fxBoom(x,y,k,o.glow||p.c.glow,o);shk=Math.max(shk,26*k);hs=Math.max(hs,o.hs===undefined?16:o.hs);SND.boom(k)};
+const slow_=(sec,k)=>{slowF=Math.max(slowF,sec);slowK=k};
+// where the blow meets him: at the height of what strikes, on his near side
+const meet=(p,v)=>{const m=p.shown,c=m&&p.b?at2(p,p.b,strikeAt(p.b,[].concat(m.hit)[0],p.c.weapon)):[v.x,F0-820];return[v.x-p.f*rnd(-10,70),cl(c[1],F0+v.y-1250,F0+v.y-150)]};
+// one blow of a scene, landing at image T: he is put where it reaches. o: dmg, d (how far from him), lead (images of wind-up shown), v (his reaction), side -1: from behind him
+const cut_=(T,key,o={})=>{const lead=o.lead===undefined?6:o.lead;return[[T-lead,(p,v)=>{const m=p.c.mv[key];if(o.side)p.f=(o.side<0?-1:1)*(scene_.f0);act(p,key,o.bl===undefined?2:o.bl);jumpTo(p,Math.max(0,m.st-lead));p.x=v.x-p.f*((o.d||Math.max(320,m.reach-190))-p.lastX*p.c.size);p.y=o.y===undefined?p.y:o.y;if(o.ghost!==0)p.gT=.2;SND.swish(.7)}],
+ [T,(p,v,k)=>{const [x,y]=meet(p,v);if(o.dmg)k(o.dmg);else v.flash=1;hs=Math.max(hs,o.hs===undefined?4:o.hs);shk=Math.max(shk,o.shk||8);v.f=-p.f;if(o.v!==0)act(v,o.v||(y>F0-700?'hitL':'hitH'),1);bang(p,x,y,o.big?1.7:1,m_(p,key));if(o.fx)o.fx(p,v,x,y)}]]};
+const m_=(p,k)=>p.c.mv[k]||{};
+const steps_=(...L)=>[].concat(...L.map(s=>typeof s[0]==='number'?[s]:s)).sort((a,b)=>a[0]-b[0]);
+// ── blows in rhythm: a ring closes, the key pressed on it makes the blow stronger ──
+// D.beats: the images where a ring closes. grade: 2 on it, 1 near it
+const press_=c=>{const B=scene_&&scene_.beats;if(!B)return;let k=-1,best=9.5;for(let i=0;i<B.length;i++)if(!B[i].got){const e=Math.abs(scene_.t-B[i].t);if(e<best){best=e;k=i}}if(k<0)return;const b=B[k],{p,v}=scene_;b.got=best<=4?2:1;if(b.got===2)scene_.stars++;
+ const x=v.x,y=F0+v.y-820;SND.star(b.got===2?scene_.stars:0);ring(x,y,b.got===2?620:360,b.got===2?'255,224,130':'190,225,255',.35);if(b.got===2){spk(x,y,14,1500,'hot',200);say4(p,'Perfect '+scene_.stars,'good')}
+ const n=(b.got===2?26:9)*(scene_.D.k||1);scene_.extra+=n;p.combo++;hurt(p,v,n,1);UI.combo(p)};
+const SCENES={
+ // the throw all of them know: over the hip, onto the back
+ throw:{len:62,steps:o=>[[0,(p,v)=>{act(p,'hurl',2);act(v,'held',2);v.f=-p.f;look_('mid',760,1900,9)}],[1,(p,v)=>{p.x=v.x-p.f*430}],[14,(p,v)=>{act(v,'fly',3);SND.swish()}],[27,(p,v,k)=>{v.y=0;act(v,'fall',2);v.s=6;quake(p,-560,18);k(o.dmg)}],[44,()=>{}]],
+  each:(p,v,t)=>{if(t>6&&t<=27){const a=(t-6)/21;v.x=p.x+p.f*(430*Math.cos(a*Math.PI)-130*a);v.y=-Math.sin(a*Math.PI)*620-60*(1-a)}}},
+ // after a perfect dodge: the other one hangs in slow time, and every blow has its moment
+ flurry:{k:1,len:200,steps(o,p,v){const R=p.c.rush||{},K=R.keys||['L','M','cM','L','K','H'],g=R.gap||17,T=K.map((_,i)=>18+i*g),end=T[T.length-1]+(R.wait||26),fin=R.end||'cH';this.beats=[...T,end];this.len=end+70;
+  return steps_([0,(p,v)=>{p.flurry=0;v.ts=9;v.tk=.3;act(p,'dash',2);p.gT=.3;SND.slowOut();look_('mid',780,1650,8);say4(p,'Flurry','good')}],
+   ...K.map((k,i)=>cut_(T[i],k,{dmg:13,hs:2,shk:5,lead:Math.min(7,g-5),v:i%2?'hitL':'hitH'})),
+   [end-22,(p,v)=>{act(p,'stand',5);p.x=v.x-p.f*Math.max(420,m_(p,fin).reach-190);look_('mid',820,1450,6)}],
+   cut_(end,fin,{dmg:46,hs:14,shk:24,lead:12,v:'fly',big:1,fx:(p,v,x,y)=>{v.tk=1;const all=scene_.beats.every((b,i)=>b.got===2||i===scene_.beats.length-1);v.y=-4;v.vy=-1900;v.vx=p.f*760;look_('mid',1000,2600,8);SND.boom(.8);line_(x,y,-.7*p.f,2,p.c.glow,.5);ring(x,y,900,p.c.glow,.5);washIt('255,255,255',.4);if(all){scene_.flawless=true}}}),
+   [end+9,(p,v,k)=>{if(scene_.stars>=scene_.beats.length){k(60);say4(p,'Flawless','good');kanji('極','#ffe49a',700);SND.gong();spk(v.x,F0+v.y-600,60,2200,'petal',500,300)}}])},
+  each:(p,v,t)=>{if(t<11){const d=Math.max(320,m_(p,(p.c.rush&&p.c.rush.keys||['L'])[0]).reach-190),to=v.x-p.f*d;p.x+=(to-p.x)*.3}}},
+ // the final blow: ink on paper, two silhouettes, one cut
+ finish:{len:250,steps:()=>[[0,(p,v)=>{const Z=p.c.last;ink=1;dim=dimT=0;v.f=-p.f;p.x=v.x-p.f*(Z.from||1250);if(Math.abs(p.x)>ARENA){v.x-=p.x-Math.sign(p.x)*ARENA;p.x=Math.sign(p.x)*ARENA}act(v,'stun',6);act(p,'stand',6);SND.wind();SND.drum(.8)}],
+   [58,p=>{const Z=p.c.last;act(p,Z.move,4);jumpTo(p,Math.max(0,p.anim.hitAt-12));SND.swish(1.3)}],
+   [70,(p,v)=>{const Z=p.c.last;if(Z.to!==undefined)p.x=v.x+p.f*Z.to;p.gT=.3;const an=Z.line*p.f;line_(v.x,F0-820,an,7,'211,18,43',2.6);line_(v.x,F0-820,an,5,'255,255,255',.25);washIt('211,18,43',.35);hs=16;SND.steel(1.5);SND.drum(1);shk=18;if(Z.quake){p.y=0;quake(p,Z.quake,40)}}],
+   [104,p=>act(p,p.c.saya?'noto':'win',10)],[160,(p,v)=>{kanji(p.c.kanji,'#d3122b',1500);SND.drum(1.4);SND.bell();shk=22;act(v,'lose',4);spk(v.x,F0-820,120,2300,'petal',600,260);spk(v.x,F0-820,60,1500,'ink',300,900)}],[232,()=>{ink=0}]],
+  each:(p,v,t)=>{const Z=p.c.last;if(Z.leap&&t>58&&t<70){const a=(t-58)/12;p.y=-Z.leap*Math.sin(a*Math.PI);p.x+=(v.x-p.f*(Z.at||560)-p.x)*.25}}}};
+const startScene=(p,name,o={})=>{const v=other(p),D=p.c.scenes&&p.c.scenes[name]||SCENES[name];if(!D)return;
+ scene_={p,v,name,D,t:0,i:0,f0:p.f,steps:[],each:D.each,o,stars:0,extra:0};p.flurry=v.flurry=0;p.ts=v.ts=0;p.st=v.st='scene';p.mv=v.mv=null;p.vx=v.vx=p.push=v.push=0;p.buf=v.buf=null;p.on=v.on=true;if(name==='throw'||name==='finish'||name==='flurry')p.y=0;p.combo=Math.max(p.combo,1);
+ scene_.steps=D.steps(o,p,v);scene_.len=D.len;scene_.beats=D.beats?D.beats.map(t=>({t,got:0})):null;if(o.name)UI.move(p,o.name)};
+const stepScene=(f)=>{const c=scene_,{p,v}=c;c.t+=f;const dm=n=>{p.combo++;hurt(p,v,n,1);UI.combo(p);if(v.hp<=0&&c.name!=='finish')v.hp=0;/* many small blows: he flickers, he is never white all along */v.flash=n<15?((c.fl=(c.fl||0)+1)&1?.55:0):1};
+ // the computer keeps the beat too, more or less
+ if(c.beats&&(p!==me||window.BOT))for(const b of c.beats)if(!b.ai&&c.t>=b.t-3){b.ai=1;if(Math.random()<[.15,.4,.7][level])press_()}
+ while(c.i<c.steps.length&&c.steps[c.i][0]<=c.t){c.steps[c.i][1](p,v,dm);c.i++}
+ if(c.each)c.each(p,v,c.t);
+ if(c.t>=c.len||(c.name!=='finish'&&c.i>=c.steps.length&&v.fell&&c.t>c.steps[c.steps.length-1][0]+30)){scene_=null;dimT=0;ink=0;p.y=0;p.ts=v.ts=0;v.fell=false;setSt(p,'idle','stand',10);p.f=v.x>p.x?1:-1;
+  if(c.name==='finish'){phase='ko';pt=1.2;p.wins++;UI.marks();v.st='lose';p.st='win';act(p,'win',14);return}
+  v.y=0;v.vy=v.vx=0;if(v.hp<=0){v.st='down';v.po='lie';play_(v,v.c.po.lie,4);v.stT=0;endRound(p,v,{});return}
+  v.st='down';v.stT=0;if(v.po!=='lie'){v.po='lie';play_(v,v.c.po.lie,5)}endCombo(p)}};
+const cineStart=p=>{cine={p,t:0};dim=.9;SND.bell();SND.drum(1);SND.boom(.6);kanji(p.c.kanji,'rgb('+p.c.glow+')',800);UI.super(p);p.aura=1.3;const x=p.x,y=F0-780;fxCharge(x,y,60,p.c.glow,.42,1);P_('burst',x,y-200,.5,500,1500,{rgb:p.c.glow,al:.5,back:1,e:.4});
+ // the eye catches the light: his face stays clear
+ if(p.b){const J=p.body.look.R.joints,e=at2(p,p.b,ap(p.b.HEAD,J.neck[0]-34,J.neck[1]-(p.c.eye||118)));P_('flare',e[0],e[1],.24,40,210,{w8:.14,e:.4});P_('leaf',e[0],e[1],.26,60,620,{w8:.14,e:.35,rgb:p.c.glow})}wave_(x,y,.9,.7);jolt_(x,y,.7);smoke_(x,F0-10,14,1700,{flat:1,s:140})};
 
 // ── The game around the rules: inputs, what is on the screen, picking a fighter, the picture ──
 GAMES.profil=(()=>{
@@ -533,7 +1297,7 @@ GAMES.profil=(()=>{
  const LS=side('l'),RS=side('r'),clock=H_('div','clock','90',hud),big=H_('div','bigw','',root),fin=H_('div','fin','',root),of=p=>p===me?LS:RS;
  const pop=(e,html,ms)=>{e.innerHTML=html;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(e.t_);if(ms)e.t_=setTimeout(()=>e.classList.remove('go'),ms)};
  const bar_=(s,k,e,v)=>{v=Math.round(v*500)/500;if(s.v[k]!==v){s.v[k]=v;e.style.transform=`scaleX(${v})`}};
- window.UI={word(p,s,cls=''){of(p).word.className='word '+cls;pop(of(p).word,s,900)},move(p,s){pop(of(p).mvn,s,1000)},super(p){pop(of(p).mvn,{ronin:'Senbonzakura',shiro:'Issen, Mugetsu',akai:'Jigoku-gari',tsuki:'Hana-arashi'}[p.id],1700)},
+ window.UI={word(p,s,cls=''){of(p).word.className='word '+cls;pop(of(p).word,s,900)},move(p,s){pop(of(p).mvn,s,1000)},super(p){pop(of(p).mvn,p.c.superName,1700)},
   combo(p){if(p.combo>1)pop(of(p).combo,`<b>${p.combo}</b> hits<small>${p.comboDmg}</small>`,1500)},comboEnd(p){if(p.combo>=4){const n=p.combo;UI.word(p,n>12?'Legendary':n>8?'Masterful':n>5?'Superb':'Nice','good')}},
   marks(){for(const p of[me,him])of(p).wins.forEach((e,i)=>e.className=i<p.wins?'on':'')},finish(p){fin.hidden=false;pop(fin,p===me?`Finish him<small>${touch?'Skill':kb('S')}</small>`:'On your knees…',3400)},koName(){fin.hidden=true;fin.classList.remove('go')}};
  // ── inputs: keyboard, touch, gamepad ──
@@ -549,7 +1313,7 @@ GAMES.profil=(()=>{
    if(up&&!(l&&l.n>6))press.push('J')}
   const c={dir:x,down,parry:held.P};for(const a of press){let m=null;
    if(a==='J')m={id:'jump',dir:x};else if(a==='fd')m={id:'dash'};else if(a==='bd')m={id:'bdash'};else if(a==='D')m={id:x===p.f||p.st==='move'?'dash':'bdash'};else if(a==='P')m={id:'parry'};else if(a==='T')m={id:'throw'};else if(a==='U')m={id:'super'};
-   else if(a==='S')m={id:down?'sp2':x===p.f?'sp3':x===-p.f?'sp4':'sp1',s:1};
+   else if(a==='S')m={id:down?'sp2':x===p.f?'sp3':x===-p.f?'sp4':'sp1',s:1,k:1};
    else if('LMHK'.includes(a)){const s={L:0,M:1,H:2}[a];if(s!==undefined&&p.y===0){const cur=n;if(had([2,6,2,6],.75))m={id:'super'};else if(cur!==6&&had([6,2,3],.42))m={id:'sp2',s};else if(had([2,3,6],.36))m={id:'sp1',s};else if(had([2,1,4],.36))m={id:'sp3',s};else if(down&&had([2,5,2],.36))m={id:'sp4',s};if(m)hist.length=0}if(!m)m={id:a}}
    if(m)c.cmd=m}
   press.length=0;return c};
@@ -561,31 +1325,36 @@ GAMES.profil=(()=>{
  pad.querySelectorAll('button').forEach(b=>{const a=b.dataset.a;b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.classList.add('on');onKey(a,true)});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>{b.classList.remove('on');onKey(a,false)})});
  addEventListener('blur',()=>{for(const k in held)held[k]=false;if(opened&&phase==='fight')pause(true)});
  // ── picking ──
- const IDS=['ronin','shiro','akai','tsuki'],pickE=H_('div','pick','',root),panel=H_('div','panel','',root);let mine=typeof SITE!=='undefined'?'shiro':'ronin',foe=mine==='shiro'?'ronin':'shiro',turn=0,ladder=[],ports={};
- const portrait=(id)=>{const c=mk(300,260),g=c.getContext('2d'),I=IMGS[id],C=CH[id];g.scale(.62,.62);g.translate(-250,-10);for(const n of['sleeveR','hatU','head','torso','pony','sleeveN','hatF']){if(n[0]==='h'&&n[3]&&n.startsWith('hat')&&!C.hat)continue;const mane=n==='pony'&&C.mane,r=SHEET_P[mane?'mane':n],m=PMETA[n];g.drawImage(I,...r,m[0]-(mane?10:0),m[1]-(mane?34:0),r[2],r[3])}return c};
+ const IDS=Object.keys(SHEETS),pickE=H_('div','pick','',root),panel=H_('div','panel','',root);let mine='ronin',foe=IDS[1]||IDS[0],turn=0,ladder=[],ports={};
+ const portrait=(id)=>{const c=mk(300,260),g=c.getContext('2d'),I=IMGS[id],D=SHEETS[id][SIDE0],R=RIGS[id][SIDE0],k=I.width/D.size[0],Z=.62*(CH[id].face||1),alt={};for(const w of Object.values(R.swaps||{}))Object.values(w).forEach((n,i)=>{if(i)alt[n]=1});g.scale(Z,Z);g.translate(150/Z-R.joints.neck[0],93/Z-R.joints.neck[1]+(CH[id].faceY||0));for(const n of R.order.sheathed||Object.values(R.order)[0]){const r=D.places[n];if(r&&!alt[n]&&/^(BELLY|CHEST|HEAD|HAT|S1|N1|S2|N2)$/.test(R.pieces[n]&&(R.pieces[n].b||R.chains[R.pieces[n].chain].on)))g.drawImage(I,r[0]*k,r[1]*k,r[2]*k,r[3]*k,...r.slice(4))}return c};
  // while training: what each key does, lit as it comes out
  const tips=H_('div','tips','',root);let tipsF=0,tipsK='';
  const TIPS=()=>{const f=me.f>0?['→','←']:['←','→'],V=me.c.mv,s=kb('S');return[['sp1',s,V.sp10.name],['sp2','↓ + '+s,V.sp20.name],['sp3',f[0]+' + '+s,V.sp30.name],['sp4',f[1]+' + '+s,V.sp40.name],['jS','↑ then '+s,V.jS.name],['super',kb('U'),'Super']]};
  const showTips=()=>{tips.hidden=mode!=='train'||phase==='pick'||phase==='off';if(tips.hidden)return;if(tipsF!==me.f){tipsF=me.f;tipsK='';tips.innerHTML=TIPS().map(([k,c,n])=>`<span data-k="${k}"><kbd>${c}</kbd>${n}</span>`).join('')}const k=me.st==='move'&&me.mv?me.mv.key.replace(/^(sp\d)\d$/,'$1'):'';if(k!==tipsK){tipsK=k;for(const e of tips.children)e.className=e.dataset.k===k?'on':''}};
  const stars=C=>['Strength','Speed','Reach'].map((n,i)=>`<span>${n}<em>${'●'.repeat(C.stars[i])}<i>${'●'.repeat(5-C.stars[i])}</i></em></span>`).join('');
  const showPick=()=>{pickE.hidden=false;pickE.innerHTML='';hud.hidden=true;pad.hidden=true;fin.hidden=true;panel.hidden=true;H_('h2','',turn?'Against whom?':'Choose your fighter',pickE);const row=H_('div','cards','',pickE);
-  for(const id of IDS){const C=CH[id],b=H_('button','card'+((turn?foe:mine)===id?' sel':''),'',row);b.append(ports[id]||(ports[id]=portrait(id)));H_('b','',C.name,b);H_('span','',C.style,b);b.onclick=()=>{audio();SND.swish(.6);if(turn)foe=id;else{mine=id;if(foe===id)foe=IDS[(IDS.indexOf(id)+1)%4]}pose2(turn);showPick()}}
+  for(const id of IDS){const C=CH[id],b=H_('button','card'+((turn?foe:mine)===id?' sel':''),'',row);b.append(IMGS[id]?ports[id]||(ports[id]=portrait(id)):mk(300,260));if(!looks[id])b.disabled=true;H_('b','',C.name,b);H_('span','',C.style,b);b.onclick=()=>{audio();SND.swish(.6);if(turn)foe=id;else{mine=id;if(foe===id)foe=IDS[(IDS.indexOf(id)+1)%IDS.length]}pose2(turn);showPick()}}
   const C=CH[turn?foe:mine];H_('div','about',`<p>${C.line}</p><div class="st">${stars(C)}</div>`,pickE);const a=H_('div','acts','',pickE),bt=(s,f,cls)=>{const b=H_('button',cls||'',s,a);b.onclick=()=>{audio();f()};return b};
-  if(!turn){bt('Choose the opponent',()=>{turn=1;pose2(1);showPick()},'main');bt('Face all three',()=>{mode='tour';ladder=IDS.filter(i=>i!==mine);foe=ladder.shift();begin4()});bt('Train',()=>{mode='train';begin4()});bt('Moves',()=>moves(mine,showPick))}
+  if(!turn){bt('Choose the opponent',()=>{turn=1;pose2(1);showPick()},'main');bt('Face them all',async()=>{await rest;mode='tour';ladder=IDS.filter(i=>i!==mine);foe=ladder.shift();begin4()});bt('Train',()=>{mode='train';begin4()});bt('Moves',()=>moves(mine,showPick))}
   else{['Easy','Normal','Hard'].forEach((n,i)=>bt(n,()=>{level=i;b2()},level===i?'lv on':'lv'));const b2=()=>showPick();bt('Fight',()=>{mode='vs';begin4()},'main');bt('Back',()=>{turn=0;showPick()})}};
  const pose2=(t)=>{round=1;me=makeFighter(mine,-560,1);him=makeFighter(foe,560,-1);const p=t?him:me;setSt(p,'win','intro',1);phase='pick';kanji(p.c.kanji,'rgb('+p.c.glow+')',420)};
  const NUM={sp1:'↓ ↘ → + blow',sp2:'→ ↓ ↘ + blow',sp3:'↓ ↙ ← + blow',sp4:'↓ ↓ + blow'},SH={sp1:'',sp2:'↓ ',sp3:'→ ',sp4:'← '};
  const moves=(id,back)=>{const C=buildFighter(id),k=kb;panel.hidden=false;const sp=['sp1','sp2','sp3','sp4'].map(s=>`<tr><td>${C.mv[s+'1'].name}</td><td>${NUM[s]}</td><td><kbd>${SH[s]}${k('S')}</kbd></td></tr>`).join('');
   panel.innerHTML=`<div><h2>${C.name}</h2><table><tr><th>Skill</th><th>The old way</th><th>Shortcut</th></tr>${sp}<tr><td>${C.mv.jS.name}</td><td>in the air, skill</td><td><kbd>↑ then ${k('S')}</kbd></td></tr><tr><td>Super (2 bars)</td><td>↓ → ↓ → + blow</td><td><kbd>${k('U')}</kbd></td></tr></table>
-  <h3>The basics</h3><ul><li><kbd>${k('L')}</kbd> light, <kbd>${k('M')}</kbd> medium, <kbd>${k('H')}</kbd> heavy, <kbd>${k('K')}</kbd> kick. They change when crouching (↓) and in the air (↑).</li><li>Guard: walk back as he strikes. Crouching against low blows, standing against jumps and <b>→ + heavy</b>.</li><li><kbd>${k('P')}</kbd> parry: right before the impact it is perfect, and leaves him open.</li><li><kbd>${k('T')}</kbd> throw, against one who guards everything. The same key escapes it.</li><li>${touch?'The stick twice':'<kbd>Space</kbd> or the arrow twice'} : dash. Hold the arrow and he runs.</li></ul>
-  <h3>Combos</h3><ul><li>light → medium → heavy → skill → super</li><li>↓ heavy sends him up, then ↑ and light, medium, heavy</li><li>Dash forward during a blow that lands: <b>Break</b> (1 bar), the combo goes on</li><li>Parry while guarding: <b>Guard counter</b> (1 bar)</li></ul></div>`;
+  <h3>The basics</h3><ul><li><kbd>${k('L')}</kbd> light, <kbd>${k('M')}</kbd> medium, <kbd>${k('H')}</kbd> heavy, <kbd>${k('K')}</kbd> kick. They change when crouching (↓) and in the air (↑).</li><li>Guard: walk back as he strikes. Crouching against low blows, standing against jumps and <b>→ + heavy</b>.</li><li><b>Perfect dodge</b>: ${touch?'the stick twice backwards':'<kbd>Space</kbd>, or back twice,'} at the very last moment before a blow. Time slows for him: strike, and a whole flurry is yours.</li><li><kbd>${k('P')}</kbd> parry: right before the impact it is perfect, and leaves him open.</li><li><kbd>${k('T')}</kbd> throw, against one who guards everything. The same key escapes it.</li><li>${touch?'The stick twice':'<kbd>Space</kbd> or the arrow twice'} : dash. Hold the arrow and he runs.</li></ul>
+  <h3>Combos</h3><ul><li>light → medium → heavy → skill → super</li><li><kbd>${k('S')}</kbd> twice: the skill at its strongest (1 bar), with its own scene if it lands</li><li>When a ring closes on the opponent, strike as it meets the circle: that blow hurts more</li><li>↓ heavy sends him up, then ↑ and light, medium, heavy</li><li>Dash forward during a blow that lands: <b>Break</b> (1 bar), the combo goes on</li><li>Parry while guarding: <b>Guard counter</b> (1 bar)</li></ul></div>`;
   const b=H_('button','main','Close',panel.firstChild);b.onclick=()=>{panel.hidden=true;back()}};
  const menu4=(title,txt,btns)=>{panel.hidden=false;panel.innerHTML=`<div class="small"><h2>${title}</h2><p>${txt}</p></div>`;btns.forEach(([t,f],i)=>{const b=H_('button',i?'':'main',t,panel.firstChild);b.onclick=()=>{audio();panel.hidden=true;f()}})};
- const pause=(on)=>{if(phase==='pick'||phase==='over'||phase==='off')return;if(paused&&!on){paused=false;panel.hidden=true;return}if(paused)return;paused=true;menu4('Pause',`${me.c.name} against ${him.c.name}`,[['Resume',()=>{paused=false}],['Moves',()=>moves(me.id,()=>{paused=false;pause()})],['Start again',()=>{paused=false;begin4()}],['Change fighter',()=>{paused=false;toPick()}],...(typeof tell==='function'?[['Leave',()=>tell('leave')]]:[])])};
+ const pause=(on)=>{if(phase==='pick'||phase==='over'||phase==='off')return;if(paused&&!on){paused=false;panel.hidden=true;return}if(paused)return;paused=true;menu4('Pause',`${me.c.name} against ${him.c.name}`,[['Resume',()=>{paused=false}],...(mode==='train'?[['The opponent '+DRILLS[drill],()=>{drill=(drill+1)%3;paused=false;pause()}]]:[]),['Moves',()=>moves(me.id,()=>{paused=false;pause()})],['Start again',()=>{paused=false;begin4()}],['Change fighter',()=>{paused=false;toPick()}],...(typeof tell==='function'?[['Leave',()=>tell('leave')]]:[])])};
  const toPick=()=>{turn=0;reset4();pose2(0);showPick()};
+ // what the one we train against does: nothing, a blow now and then (to parry, to dodge), or he guards everything
+ const DRILLS=['stands still','strikes','guards'];let drill=0,drT=0;
+ const drill_=p=>{if(!drill||!free(p)&&p.st!=='block')return{dir:0};const D=Math.abs(me.x-p.x);if(drill===2)return{dir:me.st==='move'||shots.length?-p.f:0,down:!!(me.mv&&me.mv.low)};if(me.flurry>0||scene_)return{dir:0};if(D>p.c.mv.M.reach-60)return{dir:p.f};if(clk<drT)return{dir:0};drT=clk+1.3+Math.random()*1.1;return{dir:0,cmd:{id:pick(['M','H','K'])}}};
+ // the clock stops the fight: a phone has no Escape
+ clock.setAttribute('role','button');clock.setAttribute('aria-label','Pause');clock.onclick=()=>pause();
  // ── the fight's course ──
- let ai=brain(),ai2=brain();const reset4=()=>{shots=[];traps=[];fx=[];scene_=cine=null;hs=slowF=shk=ink=inkT=dim=dimT=wash_=redMoon=0;press.length=0;hist.length=0};
- const begin4=()=>{reset4();tipsF=0;round=1;me=makeFighter(mine,-900,1);him=makeFighter(foe,900,-1);pickE.hidden=true;hud.hidden=false;pad.hidden=!touch;panel.hidden=true;LS.name.textContent=me.c.name;RS.name.textContent=him.c.name;LS.v={};RS.v={};LS.show=RS.show=1;UI.marks();newRound(true)};
+ let ai=brain(),ai2=brain();const reset4=()=>{shots=[];traps=[];fx=[];scene_=cine=null;PP=[];post.waves=[];post.ab=post.rb=post.glow=0;imp=0;hs=slowF=shk=ink=inkT=dim=dimT=wash_=redMoon=0;coldA=bgA=0;cam.lk=0;cam.ro=0;press.length=0;hist.length=0};
+ const begin4=()=>{reset4();others();tipsF=0;round=1;me=makeFighter(mine,-900,1);him=makeFighter(foe,900,-1);pickE.hidden=true;hud.hidden=false;pad.hidden=!touch;panel.hidden=true;LS.name.textContent=me.c.name;RS.name.textContent=him.c.name;LS.v={};RS.v={};LS.show=RS.show=1;UI.marks();newRound(true)};
  const newRound=first=>{if(!first){const w=[me.wins,him.wins],k=[me.ki,him.ki];reset4();me=makeFighter(mine,-900,1);him=makeFighter(foe,900,-1);[me.wins,him.wins]=w;[me.ki,him.ki]=k}ai=brain();timer=90;phase='intro';pt=0;LS.show=RS.show=1;fin.hidden=true;for(const p of[me,him]){setSt(p,'intro',first?'intro':'stand',1);if(!first)setSt(p,'idle','stand',1)}SND.steel(.4);pop(big,mode==='train'?'Training':me.wins&&him.wins?'Final round':'Round '+round,1100)};
  const result=()=>{phase='over';const w=me.wins>him.wins;if(w&&typeof tell==='function')tell('won');const next=()=>{foe=ladder.shift();begin4()};
   if(mode==='tour'&&w&&ladder.length)menu4('Victory',`${him.c.name} bows. Next: ${CH[ladder[0]].name}.`,[['Next fight',next],['Choose another',toPick]]);
@@ -593,18 +1362,20 @@ GAMES.profil=(()=>{
  const update=(dt,t)=>{inT+=dt;pollPad();for(let i=fx.length;i--;){fx[i].a+=dt*(hs>0?.35:slowF>0?slowK:1);if(fx[i].a>fx[i].l)fx.splice(i,1)}
   shk*=Math.exp(-dt*9);cam.punch*=Math.exp(-dt*6);wash_*=Math.exp(-dt*7);dim+=((cine?.9:dimT)-dim)*Math.min(1,dt*(cine||dimT>dim?14:5));inkT+=(ink-inkT)*Math.min(1,dt*(ink?16:4));
   const c=phase==='pick'?{dir:0}:read();
+  // during a staged move his keys keep the beat
+  if(scene_&&c.cmd&&scene_.p===me){press_();c.cmd=null}
   if(cine){cine.t+=dt;if(cine.t>.8)cine=null;if(c.cmd)me.buf={...c.cmd,t:.2};return 0}
-  if(hs>0){hs-=dt*60;if(c.cmd)me.buf={...c.cmd,t:.2};return 0}
+  if(hs>0){hs-=dt*60;if(c.cmd){if(!(phase==='fight'&&me.st==='move'&&/^sp/.test(me.mv.key)&&c.cmd.k&&doCmd(me,c.cmd)))me.buf={...c.cmd,t:.2}}return 0}
   let d=dt;if(slowF>0){slowF-=dt;d*=slowK}const n=Math.max(1,Math.ceil(d/.0112)),h=d/n;
   for(let i=0;i<n;i++){clk+=h;pt+=h;const idle={dir:0};let a=i?{...c,cmd:null}:c,b=idle;
-   if(phase==='fight'){b=mode==='train'?idle:window.BOT2?window.BOT2(him):think(him,ai,h);if(window.BOT)a=think(me,ai2,h);if(mode!=='train'){timer-=h;if(timer<=0){timer=0;const k=me.hp/me.max-him.hp/him.max;endRound(k>=0?me:him,k>=0?him:me,{})}}else for(const p of[me,him]){if(free(p)&&p.st!=='guard'&&other(p).st!=='move')p.hp=p.max;p.ki=Math.min(KI_MAX,p.ki+h*40)}}
+   if(phase==='fight'){b=mode==='train'?drill_(him):window.BOT2?window.BOT2(him):think(him,ai,h);if(window.BOT1)a=window.BOT1(me);else if(window.BOT)a=think(me,ai2,h);if(mode!=='train'){if(!scene_&&!(me.flurry>0||him.flurry>0))timer-=h;if(timer<=0){timer=0;const k=me.hp/me.max-him.hp/him.max;endRound(k>=0?me:him,k>=0?him:me,{})}}else for(const p of[me,him]){if(free(p)&&p.st!=='guard'&&other(p).st!=='move')p.hp=p.max;p.ki=Math.min(KI_MAX,p.ki+h*40)}}
    else if(phase==='finish'){const w=me.st==='dizzy'?him:me,q=a.cmd||me.buf;if(w===me&&q&&(q.id[0]==='s'||q.id==='H'))w.fin=true;me.buf=null;const go=w===me?w.fin:pt>1.3;if(w===me){b=idle;if(window.BOT&&pt>.6)a={dir:0,cmd:{id:'sp1'}}}else{b={dir:0};a=idle}
     if((go||window.BOT&&w===me&&pt>.6)&&(free(w)||w.st==='move'||w.st==='land')&&!scene_){fin.hidden=true;startScene(w,'finish')}else if(!scene_&&pt>3.6){endRound(w,other(w),{})}if(a.cmd)a=idle}
    else a=b=idle;
-   if(!scene_){control(me,a,h);control(him,b,h)}
+   if(!scene_){control(me,a,h*rate(me));if(!scene_)control(him,b,h*rate(him))}
    if(scene_)stepScene(h*60);
-   stepF(me,h,t);stepF(him,h,t);stepShots(h);
-   const gap=him.x-me.x,thr=p=>p.mv&&(p.mv.through||p.mv.gone)||down_(p)||p.st==='scene'||p.st==='bdash';if(Math.abs(gap)<560&&me.y>-560&&him.y>-560&&!thr(me)&&!thr(him)){const s=(560-Math.abs(gap))/2*(gap<0?-1:1)*Math.min(1,h*34);me.x=cl(me.x-s,-ARENA,ARENA);him.x=cl(him.x+s,-ARENA,ARENA)}
+   for(const p of[me,him]){if(p.ts>0)p.ts-=h;stepF(p,h*rate(p),t)}stepShots(h);
+   const gap=him.x-me.x,thr=p=>p.mv&&(p.mv.through||p.mv.gone)||down_(p)||p.st==='scene'||p.st==='bdash';if(Math.abs(gap)<gapOf()&&me.y>-560&&him.y>-560&&!thr(me)&&!thr(him)){const s=(gapOf()-Math.abs(gap))/2*(gap<0?-1:1)*Math.min(1,h*34);me.x=cl(me.x-s,-ARENA,ARENA);him.x=cl(him.x+s,-ARENA,ARENA)}
    if(hs>0||cine)break}
   if(phase==='intro'&&pt>(round===1&&mode!=='train'?1.35:.9)){phase='fight';pt=0;for(const p of[me,him])if(p.st==='intro')setSt(p,'idle','stand',6);pop(big,'Fight!',650);SND.drum()}
   if(phase==='ko'&&!scene_){const W=me.hp<=0?him:him.hp<=0?me:wonBy;if(pt>1.4&&free(W)&&W.y===0){setSt(W,'win',W.c.saya?'noto':'win',10)}if(pt>3.1){if(mode==='train'){newRound(true);me.wins=him.wins=0;UI.marks()}else if(me.wins>1||him.wins>1)result();else{round++;newRound(false)}}}
@@ -613,7 +1384,7 @@ GAMES.profil=(()=>{
  let lastClock='';const bars=dt=>{for(const [p,s] of[[me,LS],[him,RS]]){const k=Math.max(0,p.hp/p.max);if(other(p).combo<1||p.hp<=0)s.show+=(k-s.show)*Math.min(1,dt*5);s.show=Math.max(k,s.show);bar_(s,'n',s.now,k);bar_(s,'l',s.lag,s.show);bar_(s,'g',s.gd,p.gd/100);for(let i=0;i<3;i++)bar_(s,'k'+i,s.ki[i],cl(p.ki/100-i));const f=p.ki>=200;if(s.v.f!==f){s.v.f=f;s.kiB.classList.toggle('full',f)}}const c=mode==='train'?'∞':String(Math.ceil(timer));if(c!==lastClock)clock.textContent=lastClock=c};
  // ── the picture ──
  let far=null,still_=false,Qk=1,slowMs=0,slowN=0,frN=0,frT=0;const base=()=>Math.min(devicePixelRatio||1,1.5);
- const fit=()=>{if(!opened)return;const d=base()*Qk;cv.width=innerWidth*d;cv.height=innerHeight*d;const e=Math.min(d,innerWidth<760?1.1:1.2);ov.width=innerWidth*e;ov.height=innerHeight*e;still_=false;if(far){gl.deleteTexture(far.t);gl.deleteFramebuffer(far.f)}far=null};addEventListener('resize',()=>fit());
+ const fit=()=>{if(!opened)return;const d=base()*Qk;cv.width=innerWidth*d;cv.height=innerHeight*d;const e=Math.min(d,innerWidth<760?1.1:1.2);ov.width=innerWidth*e;ov.height=innerHeight*e;still_=false;if(far)gl.deleteTexture(far.t);far=null};addEventListener('resize',()=>fit());
  // slower than the screen for a while: fewer points, never a slower fight
  const keepUp=raw=>{if(raw>.2||phase==='pick')return;frN++;frT+=raw;if(frN>=50){const ms=frT/frN*1000;
   // three steps down, then judged once: if they changed nothing (a screen at 30 Hz), sharp again for good
@@ -622,64 +1393,135 @@ GAMES.profil=(()=>{
  const solid=(c)=>{const k=mk(4,4),g=k.getContext('2d');g.fillStyle=c;g.fillRect(0,0,4,4);return tex(k)};
  const paper=()=>{const c=mk(1024,640),g=c.getContext('2d');g.fillStyle='#eee4d2';g.fillRect(0,0,1024,640);const r=R(5);for(let i=0;i<5200;i++){g.fillStyle=r()<.5?'rgba(120,90,60,.05)':'rgba(255,255,255,.10)';g.fillRect(r()*1024,r()*640,1+r()*26,1)}const v=g.createRadialGradient(512,300,200,512,320,640);v.addColorStop(0,'rgba(90,50,30,0)');v.addColorStop(1,'rgba(90,50,30,.36)');g.fillStyle=v;g.fillRect(0,0,1024,640);return tex(c)};
  const sun=()=>{const c=mk(512,512),g=c.getContext('2d'),r=R(9);g.fillStyle='#c8132b';g.beginPath();for(let i=0;i<=120;i++){const a=i/120*TAU,q=232+4*Math.sin(a*5)+r()*7;g.lineTo(256+Math.cos(a)*q,256+Math.sin(a)*q)}g.fill();g.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){g.globalAlpha=.10+r()*.16;g.fillRect(0,r()*512,512,1+r()*3)}return tex(c)};
- const backdrop=(W,H)=>{if(!far)far={t:gl.createTexture(),f:gl.createFramebuffer()};gl.bindTexture(gl.TEXTURE_2D,far.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindFramebuffer(gl.FRAMEBUFFER,far.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,far.t,0);
-  gl.viewport(0,0,W,H);const tall=H>W*1.1,cov=Math.max(W/1536,H/1024)*1.5;draw(X.sky,[cov,0,-W*.04-240*cov,0,cov,-370*cov],1536,1024,4);const mr=Math.min(H*.37,W*.42),mx=W/2,my=tall?H*.33:H*.40;far.moon=[mx,my,mr];draw(X.halo,[mr*3.4/256,0,mx-mr*1.7,0,mr*3.4/256,my-mr*1.7],256,256,0,{far:.001});draw(X.moon,[mr*2.1/640,0,mx-mr*1.05,0,mr*2.1/640,my-mr*1.05],640,640,0,{far:.001});gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
- const picture=(t,dt,d)=>{const W=cv.width,H=cv.height,q=H/810,tall=H>W*1.1,wide=scene_&&(scene_.name==='shiro'||scene_.name==='ronin');
-  const gap=Math.abs(him.x-me.x),hi=Math.max(0,-Math.min(me.y,him.y)-120),pick=phase==='pick';let v=Math.min(H/(2250+hi*1.12),W/(gap+(tall?1250:1650)+hi*.3));v=Math.max(v,W/7600);let tx=(me.x+him.x)/2,z=1+cam.punch*.075;if(cine){z=1.55;tx=cine.p.x+cine.p.f*160}else if(scene_&&scene_.name!=='finish')z*=wide?1.02:hi>700?1:1.1;if(pick){v=Math.min(H/2750,W/(tall?2050:3400));tx=0}
-  const k=Math.min(1,dt*(cine?12:phase==='fight'&&!scene_&&hi<200?7:13));cam.v+=(v*z-cam.v)*k;cam.x+=(tx-cam.x)*k;const V=cam.v,lim=Math.max(0,ARENA+520-W/2/V);cam.x=cl(cam.x,-lim,lim);
-  const gy=H*(pick?(tall?.56:.62):tall?.68:.87)+(cine?H*.10:0)+hi*V*.07,sx=Math.sin(t*71)*shk*q*.8,sy=Math.cos(t*83)*shk*q*.8,view=[V,0,W/2-cam.x*V+sx,0,V,gy-F0*V+sy],par=-cam.x*V;
-  CLIP=[2/W,0,-1,0,-2/H,1];gl.useProgram(pr);gl.uniform1f(U.t,t%3000);gl.uniform1f(U.wind,wind);gl.uniform1f(U.gust,0);gl.uniform1f(U.N,1);if(!far){far=null;backdrop(W,H)}gl.viewport(0,0,W,H);
-  if(inkT<.99){draw(far.t,[1.06,0,-W*.03+par*.03,0,-1.03,H*1.015],W,H,0,{far:.001});
-   const ms=Math.max(W*1.25,H*1.5)/1536;draw(X.mountains,[ms,0,W/2-768*ms+par*.10,0,ms,gy-680*ms],1536,1024,0,{far:.9});draw(X.sky,[1,0,-W*.3+par*.2,0,1,gy-170*q],W*1.6,200*q,5,{al:.55,far:.6});
-   const ts=Math.max(W,H*1.25)/1536;draw(X.tree,[ts,0,W-1240*ts+par*.3,0,ts,-300*ts],1536,1024,1,{m:P.tree})}
+ // the sky and its moon, drawn once for a size of the window: flat tones, as the moon of the sakura screen (js/skscene.js)
+ const SEAS=new Path2D('M-60-38C-44-62-12-60-6-42-2-28 14-34 18-20 22-4 2 2-8-6-20-14-26 4-42 2-60 0-70-22-60-38zM26 8C38-2 58 4 60 20 62 38 44 40 36 50 26 60 8 56 6 42 4 28 16 18 26 8zM-46 26C-38 18-24 22-24 34-24 46-40 50-48 42-54 36-52 30-46 26zM30-50C40-56 52-46 48-38 44-30 28-34 26-42 26-46 28-48 30-50z'),LIMB=new Path2D('M74-20C78 40 30 86-34 72 20 70 62 36 52-54 66-48 72-34 74-20z');
+ const backdrop=(W,H)=>{const tall=H>W*1.1,mr=Math.min(H*.37,W*.42),mx=W/2,my=tall?H*.33:H*.40,c=mk(W,H),g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,H),r=R(31);q.addColorStop(0,'#0e0f38');q.addColorStop(.42,'#26245f');q.addColorStop(.78,'#6a4a8c');g.fillStyle=q;g.fillRect(0,0,W,H);
+  g.fillStyle='#e6e4ff';for(let i=0;i<240;i++){const x=r()*W,y=Math.pow(r(),1.2)*H*.7,k=r(),z=(k>.9?1.7:.9)*H/810;g.globalAlpha=k>.9?1:.7;g.beginPath();g.arc(x,y,z,0,TAU);g.fill()}g.globalAlpha=1;
+  g.translate(mx,my);g.scale(mr/74,mr/74);const h=g.createRadialGradient(0,0,60,0,0,210);h.addColorStop(0,'rgba(255,196,220,.42)');h.addColorStop(.5,'rgba(229,154,208,.13)');h.addColorStop(1,'rgba(192,128,216,0)');g.fillStyle=h;g.fillRect(-210,-210,420,420);
+  const disc=(k,cc)=>{g.fillStyle=cc;g.beginPath();g.arc(0,0,k,0,TAU);g.fill()};disc(94,'rgba(255,215,230,.10)');disc(83,'rgba(255,215,230,.14)');disc(74,'#ffeef0');g.save();g.beginPath();g.arc(0,0,74,0,TAU);g.clip();g.fillStyle='#f9cfdc';g.fill(SEAS);g.globalAlpha=.55;g.fillStyle='#e9a3c4';g.fill(LIMB);g.restore();
+  far={t:tex(c),moon:[mx,my,mr]}};
+ const picture=(t,dt,d)=>{const W=cv.width,H=cv.height,q=H/810,tall=H>W*1.1,L_=scene_&&scene_.look;
+  const gap=Math.abs(him.x-me.x),hi=Math.max(0,-Math.min(me.y,him.y)-120),pick=phase==='pick';let v=Math.min(H/(2250+hi*1.12),W/(gap+(tall?1250:1650)+hi*.3));v=Math.max(v,W/7600);let tx=(me.x+him.x)/2,z=1+cam.punch*.075;if(cine){z=1.55;tx=cine.p.x+cine.p.f*160}else if(scene_&&scene_.name!=='finish')z*=hi>700?1:1.1;else if(me.flurry>0||him.flurry>0)z*=1.16;if(pick){v=Math.min(H/2750,W/(tall?2050:3400));tx=0}
+  // a super opens on his face
+  const face_=cine&&cine.p.b?{who:cine.p,y:F0-at2(cine.p,cine.p.b,ap(cine.p.b.HEAD,...cine.p.body.look.R.joints.neck))[1]+90,vh:cine.t<.55?860:1500,k:cine.t<.55?60:11,roll:cine.t<.55?-.05*cine.p.f:0}:null,L=face_||L_;let ly=0;
+  if(L){v=Math.min(H/L.vh,W/(L.vh*(tall?.8:.95)));z=1+cam.punch*.05;tx=typeof L.who==='number'?L.who:L.who==='mid'?(me.x+him.x)/2:L.who.x+(face_?L.who.f*60:0);ly=typeof L.y==='function'?L.y():L.y}
+  const k=Math.min(1,dt*(L?L.k:phase==='fight'&&!scene_&&hi<200?7:13));cam.v+=(v*z-cam.v)*k;cam.x+=(tx-cam.x)*k;cam.ly=(cam.ly||0)+((L?ly:760)-(cam.ly||0))*k;cam.lk=(cam.lk||0)+((L?1:0)-(cam.lk||0))*Math.min(1,dt*(L?L.k:9));cam.ro=(cam.ro||0)+((L?L.roll||0:0)-(cam.ro||0))*Math.min(1,k*1.4);const V=cam.v,lim=Math.max(0,ARENA+520-W/2/V);if(!L)cam.x=cl(cam.x,-lim,lim);
+  const gy0=H*(pick?(tall?.56:.62):tall?.68:.87)+hi*V*.07,gy=lerp(gy0,H/2+cam.ly*V,cam.lk),sx=Math.sin(t*71)*shk*q*.8,sy=Math.cos(t*83)*shk*q*.8,flat=[V,0,W/2-cam.x*V+sx,0,V,gy-F0*V+sy],view=Math.abs(cam.ro)>.002?mul(mul(mul(tr(W/2,H/2),ro(cam.ro)),tr(-W/2,-H/2)),flat):flat,par=-cam.x*V;cam.gy=gy/H;
+  CLIP=[2/W,0,-1,0,-2/H,1];gl.useProgram(pr);gl.uniform1f(U.t,t%3000);gl.uniform1f(U.wind,wind);gl.uniform1f(U.gust,0);gl.uniform1f(U.N,0);if(!far)backdrop(W,H);
+  post.pale=scene_&&scene_.bg&&scene_.bg.k==='moon'?.3:1;post.base=scene_&&scene_.name!=='throw'||cine?.6:me.flurry>0||him.flurry>0?.35:0;post.to=me.flurry>0||him.flurry>0?.62:1;post.vig+=((scene_||cine||me.flurry>0||him.flurry>0?.55:0)-post.vig)*Math.min(1,dt*6);const through=postStart(W,H);gl.viewport(0,0,W,H);
+  // the night, plane after plane (scene/): the clouds, the mountains, the pagoda on its rock before the moon, the great tree
+  if(inkT<.99){const bs=Math.max(W*1.12,H*1.42)/1536,bx=(k,x)=>W/2-x*bs+par*k,by=y=>gy-(y)*bs;
+   draw(far.t,[1.06,0,-W*.03+par*.03,0,1.03,-H*.015],W,H);draw(X.clouds,[bs,0,bx(.05,768),0,bs,by(880)],1536,700);
+   draw(X.far,[bs,0,bx(.09,768),0,bs,by(880-330)],1536,694);draw(X.peak,[bs,0,bx(.16,708),0,bs,by(880-239)],1536,785);
+   // the evening mist rises between the land and the two of them: they stand out
+   draw(X.haze,[W/4,0,0,0,gy*1.02/256,0],4,256);
+   const ts=Math.max(W,H*1.25)/1536;draw(X.tree,[ts,0,W-1240*ts+par*.3,0,ts,-150*ts],1536,800,1,{m:X.wind})}
   if(dim>.01&&inkT<.99)draw(X.dark,[W/4,0,0,0,H/4,0],4,4,0,{al:dim,far:.001});
-  if(inkT>.01){gl.uniform1f(U.N,0);draw(X.paper,[W/1024,0,0,0,H/640,0],1024,640,0,{al:inkT,far:.001});const r=Math.min(H*.36,W*.4);draw(X.sun,[r/256,0,W/2-r+par*.04,0,r/256,H*(tall?.33:.42)-r],512,512,0,{al:inkT,far:.001});gl.uniform1f(U.N,1)}
-  const gw=976,gs=Math.max(1.35*q,(H-gy)/132),k0=Math.floor((-W/2-par)/(gw*gs))-1;if(inkT<.99)for(let i=k0;i<k0+Math.ceil(W/(gw*gs))+4;i++){const x=W/2+par+(i-.42)*gw*gs+sx,o=((i%2)+2)%2;draw(X.ground,[o?-gs:gs,0,o?x+gw*gs:x,0,gs,gy-88*gs+sy],990,235,2,{m:P.ground,al:1-Math.max(inkT,dim*.55)})}
+  // slowed time is cold; a scene has its own backdrop
+  coldA+=((me.flurry>0||him.flurry>0||scene_&&scene_.name==='flurry'?.62:0)-coldA)*Math.min(1,dt*9);if(coldA>.01)draw(X.cold,[W/4,0,0,0,H/4,0],4,4,0,{al:coldA,far:.001});
+  backing(W,H,gy,t,dt,par);
+  if(inkT>.01){draw(X.paper,[W/1024,0,0,0,H/640,0],1024,640,0,{al:inkT,far:.001});const r=Math.min(H*.36,W*.4);draw(X.sun,[r/256,0,W/2-r+par*.04,0,r/256,H*(tall?.33:.42)-r],512,512,0,{al:inkT,far:.001})}
+  const gs=Math.max(1.1*q,(H-gy)/205),gw=1536*gs,k0=Math.floor((-W/2-par)/gw)-1;if(inkT<.99)for(let i=k0;i<k0+Math.ceil(W/gw)+3;i++)draw(X.ground,[gs,0,W/2+par+i*gw+sx,0,gs,gy-90*gs+sy],1536,300,2,{m:P.ground,al:1-Math.max(inkT,dim*.55,bgA*(bgNow&&bgNow.k==='lcd'?1:.86))});
   if(inkT>.01)draw(X.dark,[W/4,0,0,0,H/4,gy+6*q+sy],4,4,0,{al:inkT,far:.001});
   // shadows, then the two of them
-  if(inkT<.5)for(const p of[me,him])if(p.on){const h=cl(1+p.y/1900),w=620*p.c.size*(.6+.4*h);draw(X.shade,mul(view,[w/128,0,p.x-w/2,0,.5,F0-34]),128,128,0,{al:.62*h,far:.001})}
-  nT=mix(.36,0,Math.max(inkT,0));const order=me.st==='move'||scene_&&scene_.p===me?[him,me]:[me,him];
-  for(const p of order){const S1_=p.c.size,Mf=[-p.f*S1_,0,p.x+p.f*555*S1_,0,S1_,F0*(1-S1_)+p.y],o=p.body;setBones(o,p.b);simBody(o,p.b,t,Math.max(1e-4,d),wind,(p.x-(p.px===undefined?p.x:p.px))*p.f/S1_,(p.y-(p.py||0))/S1_);p.px=p.x;p.py=p.y;skinBody(o);
-   if(p.gT>0&&d){const g=p.pool&&p.pool.length?p.pool.pop():new Float32Array(o.out.length);g.set(o.out);const l=p.ghosts[p.ghosts.length-1];if(!l||clk-l.t>.022)p.ghosts.push({g,M:Mf,fl:o.flip.slice?o.flip.slice():o.flip,t:clk});else(p.pool=p.pool||[]).push(g)}
-   while(p.ghosts.length&&clk-p.ghosts[0].t>.2)(p.pool=p.pool||[]).push(p.ghosts.shift().g);
-   const rgb=p.c.glow.split(',').map(n=>n/255),fl=o.flip;for(const g of p.ghosts){o.flip=g.fl;drawBody(o,mul(view,g.M),g.g,.34*(1-(clk-g.t)/.2),inkT>.5?[.78,.07,.17,1]:[...rgb,.7])}o.flip=fl;
-   if(p.on){const f=p.flash||0;drawBody(o,mul(view,Mf),o.out,1,inkT>.05?[.045,.03,.06,inkT]:f>.02?[1,.94,.96,f*.75]:p.inv>0&&p.st==='rise'?[1,1,1,.18+.12*Math.sin(t*40)]:cine&&cine.p===p?[...rgb,.12]:[0,0,0,0])}}
-  nT=1;over(t,dt,W,H,view,q)};
+  const wh=imp>0?(imp>3?1:2):0,fdt=dt*(hs>0?.14:cine?.55:slowF>0?Math.max(.3,slowK):1);
+  if(wh)draw(wh===1?X.white:X.dark,[W/4,0,0,0,H/4,0],4,4,0,{far:.001});else drawFx(view,true);
+  if(inkT<.5&&!wh)for(const p of[me,him])if(p.on){const h=cl(1+p.y/1900),w=620*p.c.size*(.6+.4*h);draw(X.shade,mul(view,[w/128,0,p.x-w/2,0,.5,F0-34]),128,128,0,{al:.62*h,far:.001})}
+  nT=0;for(const p of[me,him])p.flash=Math.max(0,(p.flash||0)-dt*(cine?3:13));const order=me.st==='move'||scene_&&scene_.p===me?[him,me]:[me,him];
+  for(const p of order){const S1_=p.c.size,Mf=[-p.f*S1_,0,p.x+p.f*555*S1_,0,S1_,F0*(1-S1_)+p.y],o=p.body;setBones(o,p.b,p.c);simBody(o,p.b,t,Math.max(1e-4,d),wind,-(p.x-(p.px===undefined?p.x:p.px))*p.f/S1_,(p.y-(p.py||0))/S1_,1480-p.y/S1_);p.px=p.x;p.py=p.y;skinBody(o);if(p.rope)stepRope(p.rope,at2(p,p.b,ap(p.b.blade,...o.look.R.joints.butt)),at2(p,p.b,p.b.hands.N),p.lock&&scene_?p.lock:at2(p,p.b,p.b.weight),d,F0);
+   const last=p.ghosts[p.ghosts.length-1];if(p.gT>0&&d&&(!last||clk-last.t>.022)){const L=o.look,pts=L.pool.pop()||new Float32Array(o.out.length);pts.set(o.out);p.ghosts.push({look:L,order:o.order,flip:[...o.flip],vb:o.vb,pts,M:Mf,t:clk})}
+   while(p.ghosts.length&&clk-p.ghosts[0].t>.2){const g=p.ghosts.shift();g.look.pool.push(g.pts)}
+   const rgb=p.c.glow.split(',').map(n=>n/255);for(const g of p.ghosts)drawBody(g,mul(view,g.M),.34*(1-(clk-g.t)/.2),inkT>.5?[.78,.07,.17,1]:[...rgb,.7]);
+   // struck, he shakes while everything is stopped
+   if(p.on){const f=p.flash||0,jolt=hs>0&&!cine&&(p.st==='hit'||p.st==='juggle'||p.st==='block')?Math.sin(t*150)*(p.st==='block'?7:15)*Math.min(1,hs/6):0,V_=jolt?mul(view,tr(jolt,0)):view,tint=wh?(wh===1?(p===order[1]?[.02,.01,.05,1]:[...impRGB,1]):(p===order[1]?[...rgb,1]:[1,1,1,1])):inkT>.05?[.045,.03,.06,inkT]:bgNow&&bgNow.k==='lcd'&&bgA>.05&&p.c.id!=='tick'?[.09,.1,.122,.93*bgA]:f>.02?[1,.94,.96,f*.75]:p.inv>0&&p.st==='rise'?[1,1,1,.18+.12*Math.sin(t*40)]:cine?(cine.p===p?[...rgb,.08]:[.05,.03,.1,.86]):[0,0,0,0];
+    // charged: his own shape, larger, burning behind him
+    if(p.aura>0){p.aura-=fdt;if(!wh){fxAura(p,fdt,p.flurry>0?'150,205,255':p.c.glow,Math.min(1,p.aura*2));gl.blendFunc(gl.ONE,gl.ONE);const u=Math.min(1,p.aura*2.5);for(let i=0;i<3;i++){const z=1.02+.026*i+.012*Math.sin(t*31+i*2);drawBody(o,mul(V_,mul(Mf,mul(mul(tr(555,1000+i*14),sc(z,z*1.015)),tr(-555,-1000)))),.30*u/(1+i*.6),[...(p.flurry>0?[.58,.8,1]:rgb),1])}gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}}
+    drawBody(o,mul(V_,Mf),1,tint);if(p.rope)drawRope(p.rope,o,V_,1,tint,S1_)}}
+  if(!wh)drawFx(view,false);stepFx(fdt);stepPost(dt);if(through)postEnd(W,H,view);
+  over(t,dt,W,H,view,q,wh)};
+ // ── what is behind a staged move ──
+ let coldA=0,bgA=0,bgNow=null;const backs={};
+ const back_=(k,rgb)=>backs[k+rgb]||(backs[k+rgb]=(()=>{const r=R(k.length*7+rgb.length);
+  // streaks: long thin leaves of light on the dark, across the whole picture
+  if(k==='speed'){const c=mk(1024,512),g=c.getContext('2d');for(let i=0;i<190;i++){const y=r()*512,w=.6+Math.pow(r(),4)*15,l=160+r()*620,x=r()*1024,q=r();for(const dx of[-1024,0]){g.fillStyle=q<.16?'rgba(255,255,255,.85)':`rgba(${rgb},${.16+q*.5})`;g.beginPath();g.moveTo(x+dx,y);g.quadraticCurveTo(x+dx+l*.3,y-w,x+dx+l,y);g.quadraticCurveTo(x+dx+l*.3,y+w,x+dx,y);g.fill()}}return tex(c)}
+  // the same from the middle outwards
+  if(k==='burst'){const c=mk(1024,1024),g=c.getContext('2d');g.translate(512,512);for(let i=0;i<230;i++){const a=r()*TAU,q=r(),s=190+q*180,w=.004+Math.pow(r(),3)*.03;g.fillStyle=q<.2?'rgba(255,255,255,.9)':`rgba(${rgb},${.2+q*.5})`;g.beginPath();g.moveTo(Math.cos(a)*s,Math.sin(a)*s);g.lineTo(Math.cos(a-w)*760,Math.sin(a-w)*760);g.lineTo(Math.cos(a+w)*760,Math.sin(a+w)*760);g.fill()}return tex(c)}
+  // the moon filling the sky, its flat seas (the sky's own moon, much bigger)
+  if(k==='moon'){const c=mk(1024,1024),g=c.getContext('2d');g.translate(512,512);g.scale(512/92,512/92);const disc=(q,cc)=>{g.fillStyle=cc;g.beginPath();g.arc(0,0,q,0,TAU);g.fill()};disc(92,'rgba(255,215,230,.12)');disc(83,'rgba(255,215,230,.20)');disc(74,'#ffeef0');g.save();g.beginPath();g.arc(0,0,74,0,TAU);g.clip();g.fillStyle='#f9cfdc';g.fill(SEAS);g.globalAlpha=.55;g.fillStyle='#e9a3c4';g.fill(LIMB);g.restore();return tex(c)}
+  const c=mk(4,4);return tex(c)})());
+ // the glass of a pocket game: its pale green, the scenery printed on it in thin colours, a line for the ground
+ let lcdT=null;const lcdBack=(W,H,gy,al)=>{const w=1280,h=720;if(!lcdT){const c=mk(w,h),g=c.getContext('2d'),q=g.createLinearGradient(0,0,w,h),r=R(12);q.addColorStop(0,'#d3dcb8');q.addColorStop(.5,'#c6d0aa');q.addColorStop(1,'#b7c39c');g.fillStyle=q;g.fillRect(0,0,w,h);
+   g.lineJoin='round';const line=(cc,lw,f)=>{g.strokeStyle=cc;g.lineWidth=lw;g.beginPath();f();g.stroke()};
+   // hills, a tower and its clock, houses, a moon: printed, never lit
+   line('rgba(46,92,150,.5)',3,()=>{g.moveTo(0,520);g.quadraticCurveTo(150,380,320,500);g.quadraticCurveTo(470,360,660,505);g.quadraticCurveTo(860,390,1010,500);g.quadraticCurveTo(1150,420,1280,500)});
+   line('rgba(178,62,50,.55)',3,()=>{for(const [x,y,s] of[[90,560,1],[250,560,.8],[960,560,1.1],[1130,560,.85]]){g.moveTo(x-46*s,y);g.lineTo(x-46*s,y-60*s);g.lineTo(x,y-104*s);g.lineTo(x+46*s,y-60*s);g.lineTo(x+46*s,y);g.moveTo(x-14*s,y);g.lineTo(x-14*s,y-34*s);g.lineTo(x+14*s,y-34*s);g.lineTo(x+14*s,y)}});
+   line('rgba(46,92,150,.55)',3,()=>{g.moveTo(596,560);g.lineTo(596,250);g.lineTo(640,170);g.lineTo(684,250);g.lineTo(684,560);g.moveTo(596,330);g.lineTo(684,330);g.moveTo(668,290);g.arc(640,290,28,0,TAU);g.moveTo(640,290);g.lineTo(640,270);g.moveTo(640,290);g.lineTo(652,296)});
+   line('rgba(190,140,40,.55)',3,()=>{g.arc(1090,130,52,0,TAU)});
+   // the frame of the screen
+   g.strokeStyle='rgba(23,26,31,.75)';g.lineWidth=5;g.strokeRect(26,26,w-52,h-52);g.strokeStyle='rgba(23,26,31,.3)';g.lineWidth=2;g.strokeRect(38,38,w-76,h-76);
+   for(let i=0;i<2600;i++){g.fillStyle=r()<.5?'rgba(255,255,255,.05)':'rgba(40,50,20,.045)';g.fillRect(r()*w,r()*h,2,2)}
+   lcdT=tex(c)}
+  const s=Math.max(W/w,H/h);draw(lcdT,[s,0,(W-w*s)/2,0,s,(H-h*s)/2],w,h,0,{al,far:.001});draw(X.dark,[W/4,0,0,0,H*.006/4,gy+4],4,4,0,{al:al*.8,far:.001})};
+ const backing=(W,H,gy,t,dt,par)=>{const b=scene_&&scene_.bg;if(b&&(!bgNow||bgNow.k!==b.k||bgNow.rgb!==b.rgb))bgNow={...b,s:0};bgA+=((b?b.a:0)-bgA)*Math.min(1,dt*(b?16:7));if(bgA<.01||!bgNow)return;bgNow.s+=dt;const k=bgNow.k,rgb=bgNow.rgb||'255,170,214',s=bgNow.s,F=scene_?scene_.p.f:1;
+  if(k==='lcd'){lcdBack(W,H,gy,bgA);return}
+  draw(X.dark,[W/4,0,0,0,H/4,0],4,4,0,{al:bgA*(k==='moon'?.8:.93),far:.001});if(k==='void')return;const T=back_(k,rgb);
+  if(k==='speed'){const w=Math.max(W,H*1.6),x=-F*s*w*3.1%w;for(const i of[-1,0,1])draw(T,[w/1024,0,x+i*w,0,H/512,0],1024,512,0,{al:bgA,far:.001});return}
+  if(k==='burst'){const z=Math.hypot(W,H)*1.12/1024,a=Math.floor(t*22)*1.7,j=1+.06*Math.sin(a*3);draw(T,mul(mul(tr(W/2,H/2),ro(a)),mul(sc(z*j),tr(-512,-512))),1024,1024,0,{al:bgA,far:.001});return}
+  if(k==='moon'){const r=Math.min(H*.62,W*.75);draw(T,[r*2/1024,0,W/2-r+par*.05,0,r*2/1024,H*.44-r-s*14*H/810],1024,1024,0,{al:bgA,far:.001})}};
+ // the rings that close on him: press as they meet. Before the rush, how long the moment lasts, and what to press
+ const rhythm=(t,on)=>{const F=me.flurry>0?me:null;o2.textAlign='center';
+  const key=(x,y,s,a)=>{o2.globalAlpha=a;o2.font='700 74px system-ui,sans-serif';const w=Math.max(110,o2.measureText(s).width+54);o2.fillStyle='#101532';o2.strokeStyle='#dff0ff';o2.lineWidth=7;o2.beginPath();const r=24;o2.moveTo(x-w/2+r,y-58);o2.arcTo(x+w/2,y-58,x+w/2,y+58,r);o2.arcTo(x+w/2,y+58,x-w/2,y+58,r);o2.arcTo(x-w/2,y+58,x-w/2,y-58,r);o2.arcTo(x-w/2,y-58,x+w/2,y-58,r);o2.fill();o2.stroke();o2.fillStyle='#fff';o2.fillText(s,x,y+27);o2.globalAlpha=1};
+  if(F&&!scene_){const o=other(F),x=o.x,y=F0+o.y-820,k=cl(F.flurry/1.9);o2.lineWidth=12;o2.strokeStyle='rgba(200,232,255,.25)';o2.beginPath();o2.arc(x,y,300,0,TAU);o2.stroke();o2.strokeStyle='#dff0ff';o2.beginPath();o2.arc(x,y,300,-Math.PI/2,-Math.PI/2+TAU*k);o2.stroke();key(x,y-470,kb('L'),.75+.25*Math.sin(t*14));return}
+  if(!scene_||!scene_.beats)return;const v=scene_.v,x=v.x,y=F0+v.y-820,mineS=scene_.p===me;let shown_=0;
+  for(const b of scene_.beats){const d=b.t-scene_.t;if(d>24||d<-9||b.got)continue;const near=Math.abs(d)<=4,r=170+Math.max(0,d)*21,a=cl((24-d)/6)*(d<0?cl(1+d/9):1);o2.lineWidth=9;o2.strokeStyle=`rgba(255,255,255,${.5*a})`;o2.beginPath();o2.arc(x,y,170,0,TAU);o2.stroke();o2.lineWidth=near?22:13;o2.strokeStyle=near?`rgba(255,224,120,${a})`:`rgba(170,222,255,${a})`;o2.beginPath();o2.arc(x,y,r,0,TAU);o2.stroke();if(mineS&&d>-2&&!shown_){shown_=1;key(x,y-430,kb('L'),a)}}};
  // over them: trails, waves, sparks, petals
- const over=(t,dt,W,H,view,q)=>{const e=ov.width/W;o2.setTransform(1,0,0,1,0,0);o2.clearRect(0,0,ov.width,ov.height);const on=()=>o2.setTransform(view[0]*e,0,0,view[4]*e,view[2]*e,view[5]*e);on();
+ const over=(t,dt,W,H,view,q,wh)=>{const e=ov.width/W;o2.setTransform(1,0,0,1,0,0);o2.clearRect(0,0,ov.width,ov.height);const on=()=>o2.setTransform(view[0]*e,view[3]*e,view[1]*e,view[4]*e,view[2]*e,view[5]*e);on();
+  if(scene_&&scene_.D.back)scene_.D.back(o2,scene_.p,scene_.v,scene_.t);
   for(const p of[me,him]){const T=p.trail,I=inkT>.5,c=[[.06,I?'200,16,40':p.c.glow,.22],[.36,I?'200,16,40':p.c.glow,.34],[.66,I?'220,60,70':p.c.core,.4],[.88,'255,255,255',.85]];for(const [k0,cc,z] of c)for(let i=1;i<T.length;i++){const a=T[i-1],b=T[i];if(!a||!b||!b.j)continue;const ag=(clk-b.t)/.15,al=cl((b.sp-2400)/5000)*Math.pow(1-ag,1.4);if(al<.02)continue;const k=lerp(k0,1,ag*.8),r=1-k;o2.fillStyle=`rgba(${cc},${(al*z).toFixed(3)})`;o2.beginPath();o2.moveTo(a.a[0]*r+a.p[0]*k,a.a[1]*r+a.p[1]*k);o2.lineTo(a.p[0],a.p[1]);o2.lineTo(b.p[0],b.p[1]);o2.lineTo(b.a[0]*r+b.p[0]*k,b.a[1]*r+b.p[1]*k);o2.fill()}
    if(p.mv&&p.mv.counter&&p.s>p.mv.counter[0]&&p.s<p.mv.counter[1]||p.st==='parry'&&p.stT<(p.held?99:11)){o2.strokeStyle=`rgba(${p.c.glow},.75)`;o2.lineWidth=9;o2.beginPath();o2.arc(p.x+p.f*70,F0-780,560+16*Math.sin(t*22),p.f>0?-.95:Math.PI-.95,p.f>0?.95:Math.PI+.95);o2.stroke()}}
-  for(const s of shots)if(s.t<9){const c=s.own.c.glow,k=Math.min(1,s.t*9);if(s.kind==='wave'){o2.save();o2.translate(s.x,F0-740);o2.scale(s.f*(.92+.06*Math.sin(t*40)),1);for(const [w,cc,x] of[[250,`rgba(${c},.26)`,-70],[180,`rgba(${c},.55)`,-26],[88,'rgba(255,255,255,.96)',0]]){o2.fillStyle=cc;o2.beginPath();o2.moveTo(x-150,-430*k);o2.quadraticCurveTo(x+w+90,0,x-150,430*k);o2.quadraticCurveTo(x+90-w*.35,0,x-150,-430*k);o2.fill()}o2.restore();if(Math.random()<dt*40)spk(s.x-s.f*90,F0-740+rnd(-300,300),1,300,'petal',60,200)}
+  for(const s of shots)if(s.t<9){const c=s.own.c.glow,k=Math.min(1,s.t*9);if(s.own.c.shot&&s.own.c.shot(o2,s,t,k))continue;if(s.kind==='wave'){o2.save();o2.translate(s.x,F0-740);o2.scale(s.f*(.92+.06*Math.sin(t*40)),1);for(const [w,cc,x] of[[250,`rgba(${c},.26)`,-70],[180,`rgba(${c},.55)`,-26],[88,'rgba(255,255,255,.96)',0]]){o2.fillStyle=cc;o2.beginPath();o2.moveTo(x-150,-430*k);o2.quadraticCurveTo(x+w+90,0,x-150,430*k);o2.quadraticCurveTo(x+90-w*.35,0,x-150,-430*k);o2.fill()}o2.restore();if(Math.random()<dt*40)spk(s.x-s.f*90,F0-740+rnd(-300,300),1,300,'petal',60,200)}
    else{for(let i=0;i<6;i++){const x=s.x-s.f*i*72,h=(330-i*42)*(.75+.25*Math.sin(t*37+i*2))*k;o2.fillStyle=i%2?`rgba(${c},.7)`:'rgba(255,214,150,.9)';o2.beginPath();o2.moveTo(x-46,F0+8);o2.lineTo(x+s.f*36,F0-h);o2.lineTo(x+40,F0+8);o2.fill()}}}
-  for(const s of traps){const c=s.own.c.glow,g=s.t<.72,k=g?s.t/.72:1-(s.t-.72)/.38;o2.strokeStyle=`rgba(${c},${g?.4+.5*k:k})`;o2.lineWidth=g?7:16;o2.beginPath();o2.ellipse(s.x,F0,g?330-60*k:340,g?52:60,0,0,TAU);o2.stroke();for(let i=0;i<(g?9:26);i++){const a=t*(g?5:13)+i*TAU/(g?9:26)*3,h=g?60+40*Math.sin(a*2+i):i/26*1700,r=g?300-60*k:110+h*.17;o2.globalAlpha=g?.9:cl(k*1.5);const x=s.x+Math.cos(a)*r,y=F0-h+Math.sin(a)*r*.16,z=g?26:40;o2.drawImage(PET[i%4],x-z,y-z*.75,z*2,z*1.5)}o2.globalAlpha=1}
+  for(const s of traps){if(s.own.c.trap&&s.own.c.trap(o2,s,t))continue;const c=s.own.c.glow,g=s.t<.72,k=g?s.t/.72:1-(s.t-.72)/.38;o2.strokeStyle=`rgba(${c},${g?.4+.5*k:k})`;o2.lineWidth=g?7:16;o2.beginPath();o2.ellipse(s.x,F0,g?330-60*k:340,g?52:60,0,0,TAU);o2.stroke();for(let i=0;i<(g?9:26);i++){const a=t*(g?5:13)+i*TAU/(g?9:26)*3,h=g?60+40*Math.sin(a*2+i):i/26*1700,r=g?300-60*k:110+h*.17;o2.globalAlpha=g?.9:cl(k*1.5);const x=s.x+Math.cos(a)*r,y=F0-h+Math.sin(a)*r*.16,z=g?26:40;o2.drawImage(PET[i%4],x-z,y-z*.75,z*2,z*1.5)}o2.globalAlpha=1}
   for(const s of fx){const k=1-s.a/s.l;
    if(s.c==='line'){const L_=1150*s.k*(1-Math.pow(1-cl(s.a/.07),3)),w=30*Math.min(2.2,s.k)*k*k;o2.save();o2.translate(s.x,s.y);o2.rotate(s.an);for(const [m,cc] of[[2.4,`rgba(${s.rgb},${.42*k})`],[1,s.rgb==='211,18,43'?`rgba(211,18,43,${Math.min(1,k*2)})`:`rgba(255,255,255,${k})`]]){o2.fillStyle=cc;o2.beginPath();o2.moveTo(-L_/2,0);o2.quadraticCurveTo(0,-w*m,L_/2,0);o2.quadraticCurveTo(0,w*m,-L_/2,0);o2.fill()}o2.restore();continue}
+   if(s.c==='star'){const u=1-k,z=s.r*(.55+.75*Math.pow(u,.5)),n=s.P.length;o2.save();o2.translate(s.x,s.y);o2.rotate(s.an);for(const [m,cc] of[[1.22,`rgba(${s.rgb},${.75*Math.min(1,k*2)})`],[.8*Math.min(1,k*1.8),'#fff']]){o2.fillStyle=cc;o2.beginPath();for(let i=0;i<n;i+=2)o2.lineTo(s.P[i]*z*m,s.P[i+1]*z*m);o2.fill()}o2.restore();continue}
    if(s.c==='ring'){const r=s.r*(1-Math.pow(k,3));o2.strokeStyle=`rgba(${s.rgb},${k*.9})`;o2.lineWidth=2+34*k*k;o2.beginPath();o2.ellipse(s.x,s.y,r,r*s.flat,0,0,TAU);o2.stroke();continue}
    if(s.c==='crack'){o2.strokeStyle=`rgba(${s.rgb},${k})`;o2.lineWidth=16*k;const L_=s.k*(1-Math.pow(1-cl(s.a/.12),3));o2.beginPath();o2.moveTo(s.x,s.y);o2.lineTo(s.x+Math.cos(s.an)*L_*.5+30,s.y+Math.sin(s.an)*L_*.12);o2.lineTo(s.x+Math.cos(s.an)*L_,s.y+Math.sin(s.an)*L_*.2);o2.stroke();continue}
+   if(s.c==='lcd'){const z=s.z*(k>.8?1.25-(1-k)*1.2:1);lcdPic(o2,s.sp,s.x,s.y,z,s.ro||0,k>.25?1:(s.a*24&1));continue}
    if(s.c==='moon'){const r=760*(1-Math.pow(k,4)*.4);o2.save();o2.translate(s.x-s.f*160,s.y+190);o2.scale(s.f,1);for(const [i,cc] of[[1,`rgba(${s.rgb},${.4*k})`],[.55,`rgba(255,255,255,${.9*k})`]]){o2.fillStyle=cc;o2.beginPath();o2.arc(0,0,r,-1.65,1.15);o2.arc(-170*i,30*i,r-60*i*k,1.05,-1.6,true);o2.fill()}o2.restore();continue}
-   const h=hs>0||cine?dt*.12:dt;s.vy+=s.g*h;s.vx*=Math.exp(-h*2.4);s.vy*=Math.exp(-h*1.4);s.x+=s.vx*h;s.y+=s.vy*h;if(s.y>F0&&s.c!=='dust'){s.y=F0;s.vy*=-.3}
-   if(s.c==='hot'){o2.strokeStyle=`rgba(255,${200+40*k|0},${120+120*k|0},${k})`;o2.lineWidth=s.w*1.2;o2.beginPath();o2.moveTo(s.x,s.y);o2.lineTo(s.x-s.vx*.03,s.y-s.vy*.03);o2.stroke()}
-   else if(s.c==='petal'){const z=s.w*4.4;o2.globalAlpha=Math.min(1,k*1.6);const a=s.a*9+s.w,co=Math.cos(a),si=Math.sin(a);o2.setTransform(view[0]*e*co,view[4]*e*si,-view[0]*e*si,view[4]*e*co,(view[2]+s.x*view[0])*e,(view[5]+s.y*view[4])*e);o2.drawImage(PET[s.w%4|0],-z,-z*.75,2*z,1.5*z);on();o2.globalAlpha=1}
-   else if(s.c==='ink'){o2.fillStyle=`rgba(200,16,40,${k})`;o2.beginPath();o2.arc(s.x,s.y,s.w*2.2*k+2,0,TAU);o2.fill()}
-   else{const r=s.w*(10+28*(1-k));o2.globalAlpha=.36*k;o2.drawImage(PUFF,s.x-r,s.y-r*.7,2*r,1.4*r);o2.globalAlpha=1}}
+   const h=hs>0||cine?dt*.12:dt;s.vy+=s.g*h;s.vx*=Math.exp(-h*2.4);s.vy*=Math.exp(-h*1.4);s.x+=s.vx*h;s.y+=s.vy*h;if(s.y>F0){s.y=F0;s.vy*=-.3}
+   if(s.c==='drop'){const v=Math.hypot(s.vx,s.vy)||1,l=Math.min(170,v*.05),w=s.w*Math.min(1,k*1.7),ux=s.vx/v,uy=s.vy/v;o2.fillStyle=`rgba(${s.rgb},${Math.min(1,k*2.4)})`;o2.beginPath();o2.moveTo(s.x-ux*l,s.y-uy*l);o2.quadraticCurveTo(s.x-uy*w*1.3,s.y+ux*w*1.3,s.x+ux*w,s.y+uy*w);o2.quadraticCurveTo(s.x+uy*w*1.3,s.y-ux*w*1.3,s.x-ux*l,s.y-uy*l);o2.fill();continue}
+}
+  if(scene_&&scene_.D.over){on();scene_.D.over(o2,scene_.p,scene_.v,scene_.t)}
+  if(wh===1){o2.setTransform(1,0,0,1,0,0);o2.globalCompositeOperation='source-atop';o2.fillStyle='#0a0616';o2.fillRect(0,0,ov.width,ov.height);o2.globalCompositeOperation='source-over'}
+  rhythm(t,on);
   const w2=ov.width,h2=ov.height,n=innerWidth<760?22:40;for(let i=0;i<n;i++){const s=petals[i];s.x-=dt*(.03+s.v*.03)*s.z*1.6*H/W;s.y+=dt*(.03+s.v*.03)*s.z;if(s.x<-.03||s.y>1.03){s.y=s.y>1.03?-.03:Math.random()*.7;s.x=s.x<-.03?1.03:Math.random()*1.2}const z=(5+s.z*6)*h2/810*.85,a=t*(.6+s.v)+s.p,f=.3+.7*Math.abs(Math.sin(t*1.5+s.p)),c=Math.cos(a),n_=Math.sin(a);o2.setTransform(c,n_,-n_*f,c*f,s.x*w2,s.y*h2);o2.globalAlpha=1-dim*.6;o2.drawImage(PET[s.c],-z,-z*.75,z*2,z*1.5)}
   o2.globalAlpha=1;o2.setTransform(1,0,0,1,0,0);if(wash_>.012){o2.fillStyle=`rgba(${washRGB},${wash_})`;o2.fillRect(0,0,w2,h2)}
   if(cine){const k=Math.min(1,cine.t*9)*Math.min(1,(.8-cine.t)*8),c=cine.p.c.glow;o2.save();o2.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const y=((i*.137+cine.t*(1.2+i%5*.3))%1)*h2;o2.fillStyle=`rgba(${c},${.05+.10*(i%3)/2*k})`;o2.fillRect(0,y,w2,h2*(.002+.006*(i%4)))}o2.restore()}};
  // ── loading: the fighters' pictures, one after the other ──
- const IMGS={};let ready=null;const prep=()=>ready||(ready=(async()=>{
-  for(const id of IDS){const i=new Image;i.src=SKINS[id];await i.decode();IMGS[id]=i;const C=CH[id],W=WEAPONS[C.weapon];looks[id]=makeLook({places:SHEET_P,image:i,meta:PMETA,blade:{...W.blade,x:W.blade.x-8},hat:C.hat,mane:C.mane,saya:C.saya,noHilt:C.noHilt,weapon:W.draw});buildFighter(id);await new Promise(r=>setTimeout(r,8))}
+ // SHEETS: for each fighter and each of his sides, where the parts are in <fighter>-<side>.webp. The first
+ // side of all four comes before the game opens, the others of the two who fight once they are chosen
+ const SIDE0='front34',coming={};let ready=null,rest=null;
+ const bring=(id,side)=>coming[id+side]||(coming[id+side]=(async()=>{const i=new Image;i.src=SKIN(id,side);await i.decode();if(side===SIDE0)IMGS[id]=i;// a phone shows them small: half the drawing is a quarter of the memory
+  let pic=i;if(Math.min(innerWidth,innerHeight)<500&&(devicePixelRatio||1)*Math.max(innerWidth,innerHeight)<2700){pic=mk(i.width/2,i.height/2);pic.getContext('2d').drawImage(i,0,0,pic.width,pic.height)}(looks[id]=looks[id]||{})[side]=makeLook(RIGS[id][side],SHEETS[id][side],WEAPS[id],pic)})());
+ const others=()=>{for(const id of IDS)for(const side of Object.keys(SHEETS[id]))if(side!==SIDE0){if(id===mine||id===foe)bring(id,side).catch(()=>{});
+   // the graphics card's memory: only two fighters all round
+   else if(looks[id]&&looks[id][side]){freeLook(looks[id][side]);delete looks[id][side];delete coming[id+side]}}};
+ const prep=()=>ready||(ready=(async()=>{
+  const get=async id=>{await bring(id,SIDE0);buildFighter(id);await new Promise(r=>setTimeout(r,8))};
+  // two of them and the game opens; the others arrive while you choose, one at a time
+  await get(IDS[0]);await get(IDS[1]);rest=(async()=>{await new Promise(r=>setTimeout(r,400));for(const id of IDS.slice(2)){await get(id);if(opened&&phase==='pick'&&!pickE.hidden&&panel.hidden)showPick();await new Promise(r=>setTimeout(r,60))}})();rest.catch(()=>{});
   const c0=[cv.width,cv.height];gl.uniform4fv(U.B,boughs.flatMap(q=>q.B));gl.uniform1fv(U.Ba,boughs.map(()=>0));
-  const N=640,s=N/2/78;cv.width=cv.height=N;gl.viewport(0,0,N,N);CLIP=[2/N,0,-1,0,-2/N,1];gl.useProgram(pr);gl.uniform1f(U.N,1);gl.uniform1f(U.t,20);draw(X.sky,[s,0,N/2-190*s,0,s,N/2-300*s],1536,1024,4);const c=mk(N,N),g=c.getContext('2d');g.beginPath();g.arc(N/2,N/2,N/2*74/78,0,TAU);g.clip();g.drawImage(cv,0,0);X.moon=tex(c);[cv.width,cv.height]=c0;
-  const rad=(n,a,b)=>{const c=mk(n,n),g=c.getContext('2d'),q=g.createRadialGradient(n/2,n/2,n*.16,n/2,n/2,n/2);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,n,n);return tex(c)};X.halo=rad(256,'rgba(255,170,205,.6)','rgba(255,150,195,0)');X.shade=rad(128,'rgba(8,3,14,.9)','rgba(8,3,14,0)');X.dark=solid('#0d0714');X.paper=paper();X.sun=sun()})());
+  const rad=(n,a,b)=>{const c=mk(n,n),g=c.getContext('2d'),q=g.createRadialGradient(n/2,n/2,n*.16,n/2,n/2,n/2);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,n,n);return tex(c)};X.shade=rad(128,'rgba(8,3,14,.9)','rgba(8,3,14,0)');X.dark=solid('#0d0714');X.cold=solid('#0f2a5e');X.white=solid('#f6f1ff');{const c=mk(4,256),g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'rgba(44,36,104,.10)');q.addColorStop(.35,'rgba(50,40,112,.34)');q.addColorStop(.8,'rgba(62,50,130,.62)');q.addColorStop(1,'rgba(74,62,148,.74)');g.fillStyle=q;g.fillRect(0,0,4,256);X.haze=tex(c)};X.paper=paper();X.sun=sun()})());
  return{k:'決',title:'Le duel de profil',short:'Le jeu de combat : quatre combattants, combos, techniques et coups finaux.',own:true,
- enter(){night=1;nT=1;document.body.className='side fighting';root.hidden=false;opened=true;Qk=1;hud.hidden=pad.hidden=fin.hidden=panel.hidden=tips.hidden=true;pickE.hidden=false;pickE.innerHTML='<h2>Loading…</h2>';return prep().then(()=>{if(!opened)return;fit();toPick()})},
+ enter(){night=1;document.body.className='side fighting';root.hidden=false;opened=true;Qk=1;hud.hidden=pad.hidden=fin.hidden=panel.hidden=tips.hidden=true;pickE.hidden=false;pickE.innerHTML='<h2>Loading…</h2>';return prep().then(()=>{if(!opened)return;fit();toPick()})},
  leave(){opened=false;paused=false;phase='off';root.hidden=true;for(const k in held)held[k]=false;dispatchEvent(new Event('resize'))},
  playing:()=>phase!=='pick'&&phase!=='over'&&!paused,
  esc(){if(phase==='pick'){if(turn){turn=0;showPick();return true}return false}if(phase==='off'||phase==='over'&&typeof tell==='function')return false;pause();return true},
- key(c,d){const a=KEYS[c];if(c==='KeyP'&&d)return pause();if(!a)return;if(phase==='pick'&&d){if(a==='left'||a==='right'){const i=(IDS.indexOf(turn?foe:mine)+(a==='left'?3:1))%4;if(turn)foe=IDS[i];else mine=IDS[i];pose2(turn);showPick()}return}onKey(a,d)},
+ key(c,d){const a=KEYS[c];if(c==='KeyP'&&d)return pause();if(!a)return;if(phase==='pick'&&d){if(a==='left'||a==='right'){let i=IDS.indexOf(turn?foe:mine);do i=(i+(a==='left'?IDS.length-1:1))%IDS.length;while(!looks[IDS[i]]);if(turn)foe=IDS[i];else mine=IDS[i];pose2(turn);showPick()}return}onKey(a,d)},
  state:()=>me&&({phase,round,me:me.hp,him:him.hp,ki:me.ki,ki2:him.ki,mx:me.x,hx:him.x,my:me.y,hy:him.y,a:me.st+':'+(me.mv?me.mv.key:me.po),b:him.st+':'+(him.mv?him.mv.key:him.po),combo:me.combo,wins:[me.wins,him.wins],scene:scene_&&scene_.name,Qk}),
- api:{start(a,b,l=1,m='vs'){mine=a;foe=b;level=l;mode=m;begin4()},get me(){return me},get him(){return him},set phase(v){phase=v},startScene,get cam(){return cam},shotPose(p,k,s){p.po='';p.st='x';p.mv=null;p.anim=p.c.po[k]||p.c.mv[k].anim;p.s=s;p.bt=99;p.lastRx=0;p.f_=1},get fx(){return fx},draw:t=>GAMES.profil.scene(t,1/60),tick:t=>update(1/60,t),tickAt:(d,t)=>update(d,t)},
- scene(t,dt){if(phase==='off'||!me||!looks[me.id]){gl.clearColor(.05,.03,.08,1);gl.clear(gl.COLOR_BUFFER_BIT);return}if(paused&&still_&&!window.HOLD)return;still_=paused;wind=.7+.2*Math.sin(t*.4);const go=!paused&&!document.hidden&&!window.HOLD,d=go?update(dt,t):0;if(!me.b||!him.b){stepF(me,1e-4,t);stepF(him,1e-4,t)}if(window.HOLD){for(const p of[me,him]){posed(p,t,p.q);p.b=fkSam(p.q,t)}}picture(t,go?dt:0,d);if(phase!=='pick')bars(dt);showTips();keepUp(tickRaw)},
+ api:{get loaded(){return IDS.every(i=>looks[i])},moves:id=>buildFighter(id).mv,start(a,b,l=1,m='vs'){mine=a;foe=b;level=l;mode=m;begin4()},get me(){return me},get him(){return him},set phase(v){phase=v},startScene,super:p=>cineStart(p),get cam(){return cam},shotPose(p,k,s){p.po='';p.st='x';p.mv=null;p.anim=p.c.po[k]||p.c.mv[k].anim;p.s=s;p.bt=99;p.lastX=0;p.f_=1},startMove,setSt,act,get CH(){return CH},get fx(){return fx},get scene(){return scene_},press:()=>press_(),evade,get traps(){return traps},get shots(){return shots},draw:t=>GAMES.profil.scene(t,1/60),tick:t=>update(1/60,t),tickAt:(d,t)=>update(d,t)},
+ scene(t,dt){if(phase==='off'||!me||!looks[me.id]){gl.clearColor(.05,.03,.08,1);gl.clear(gl.COLOR_BUFFER_BIT);return}if(paused&&still_&&!window.HOLD)return;still_=paused;wind=.7+.2*Math.sin(t*.4);const go=!paused&&!document.hidden&&!window.HOLD,d=go?update(dt,t):0;if(!me.b||!him.b){stepF(me,1e-4,t);stepF(him,1e-4,t)}if(window.HOLD){for(const p of[me,him]){posed(p,t,p.q);p.b=face(p.body,p.q.v,p.q.flip).fk(p.q,t,p.c)}}picture(t,go?dt:0,d);if(phase!=='pick')bars(dt);showTips();keepUp(tickRaw)},
  frame(){}}})();
 
 }
@@ -694,6 +1536,7 @@ addEventListener('pointerdown',audio);
 cv.addEventListener('webglcontextlost',()=>tell('fail'));
 window.FIGHT=G.api;window.DUEL=()=>G.state();
 (async()=>{const I={};await Promise.all(Object.keys(IMG).map(async k=>{const i=new Image();i.src=IMG[k];await i.decode();I[k]=i;X[k]=tex(i)}));
- const pk=(r,g,b)=>cl((r-g-40)/70)*cl((b-g+10)/40),gr=(r,g,b)=>cl((g-b-12)/40)*cl((g-r+34)/30);
- P.tree=mask(I.tree,pk);P.ground=mask(I.ground,gr);await G.enter();requestAnimationFrame(tick);up=true;tell('ready')})().catch(e=>{console.error(e);tell('fail')});
+ // the ground's grass moves, less and less towards its foot
+ {const c=mk(4,64),g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,64);q.addColorStop(0,'#fff');q.addColorStop(.3,'#fff');q.addColorStop(.55,'#000');g.fillStyle=q;g.fillRect(0,0,4,64);P.ground=tex(c)}
+ await G.enter();requestAnimationFrame(tick);up=true;tell('ready')})().catch(e=>{console.error(e);tell('fail')});
 })();
