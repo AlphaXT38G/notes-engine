@@ -7,7 +7,7 @@ const lcdPic=(g,n,x,y,z=1,ro=0,al=1,f=1)=>{const S=SHEETS.tick&&SHEETS.tick.fron
 const lcdNum=(g,s,x,y,z,al=1)=>{s=String(s);for(let i=0;i<s.length;i++)lcdPic(g,'digit'+s[i],x+(i-(s.length-1)/2)*150*z,y,z,0,al)};
 const popLcd=(sp,x,y,z=1,l=.22,ro=0)=>fx.push({c:'lcd',sp,x,y,z,ro,a:0,l});
 CH.tick={name:'TICK',kanji:'時',style:'Tricks and time',line:'A dandy off an old pocket game: an umbrella, a hammer, a frying pan, and one second he can always take back.',superName:'Time up',
- size:1.05,hp:930,walk:760,back:700,jump:2440,w:470,tall:1330,glow:PALE_,core:'244,250,226',stars:[2,3,5],blunt:1,breath:0,step:3,past:1,face:.6,faceY:120,lieW:-150,
+ size:1.05,hp:1110,walk:760,back:700,jump:2440,w:470,tall:1330,glow:PALE_,core:'244,250,226',stars:[2,3,5],blunt:1,breath:0,step:3,past:1,face:.6,faceY:120,lieW:-150,
  weapon:{tip:[600,0],near:[260,0],tips:RIGS.tick&&RIGS.tick.front34.tips||{}},
  pop:(p,x,y,k)=>popLcd('impact',x+rnd(-60,60),y-60,.7+.55*k,.2,rnd(-.4,.4)),
  S:{y:-46,l:8,p:4,n:2,Lx:130,Rx:-110,Su:-52,Sf:78,prop:'cane',w:62,Nu:-128,Nf:-62,Nh:-20,N:'fist'},
@@ -36,13 +36,13 @@ CH.tick={name:'TICK',kanji:'時',style:'Tricks and time',line:'A dandy off an ol
  blows(S,C){const F=this,B=o=>blow(F,{ov:0,...o}),D=o=>blow(F,{ov:0,...o},C),J=o=>blow(F,{air:1,ov:0,...o});
  const food=['egg','fish','bacon'],toss=(p,i,v,vh)=>{shots.push({own:p,x:p.x+p.f*420,f:p.f,t:0,life:2.4,kind:'food',sp:food[i%3],v,h:900,vh,g:5200,dmg:34,hs:22,bs:13,bounce:1,ph:i,end:q=>popLcd('star',q.x,F0-60,.7)});SND.beep(620+i*150,.06,1.2)};
  return{
- L:B({st:6,ac:3,rc:9,dmg:28,hs:15,bs:11,keys:[[3,{prop:'bell',Su:20,Sf:110,w:110,l:0}],[6,{x:60,l:18,p:6,Lx:S.Lx+60,Su:6,Sf:12,w:8,y:-80,Nu:-160,Nf:20,N:'open',f:'shout'},'x'],[12,{Su:-8,w:-12}]],ev:[[6,()=>{tone(1318,.5,.2);tone(2637,.35,.1)}]]}),
- M:B({st:9,ac:4,rc:14,dmg:56,hs:20,bs:14,keys:[[4,{x:-10,prop:'umbrella',Su:-150,Sf:80,w:4,l:-2,y:-120}],[9,{x:130,y:-215,l:40,p:18,n:-26,tw:-.3,Lx:S.Lx+210,Rx:S.Rx-120,Rr:-26,Su:4,Sf:2,w:2,Nu:-168,Nf:8,N:'open',f:'shout'},'x'],[17,{l:38}]]}),
- H:B({st:18,ac:5,rc:23,dmg:98,hs:26,bs:17,big:1,push:1000,kd:1,keys:[[6,{prop:'hammer',y:20,l:-14,Su:80,Sf:50,w:130,Nu:120,Nf:60,N:'open',f:'shout',o:'up'}],[12,{w:146,l:-18}],[15,{x:60,Su:50,Sf:20,w:64,Lx:S.Lx+90}],[18,{x:130,y:-250,l:46,p:16,n:-22,Lx:S.Lx+210,Rx:S.Rx-60,Rr:-40,Su:-14,Sf:14,w:-24,Nu:178,Nf:10,o:'main'},'x'],[30,{y:-240}]],ev:[[18,p=>{quake(p,800,20);popLcd('boom',p.x+p.f*850,F0-170,1.2,.24)}]]}),
+ L:B({st:5,ac:3,rc:9,dmg:32,hs:15,bs:11,keys:[[3,{prop:'bell',Su:20,Sf:110,w:110,l:0}],[6,{x:60,l:18,p:6,Lx:S.Lx+60,Su:6,Sf:12,w:8,y:-80,Nu:-160,Nf:20,N:'open',f:'shout'},'x'],[12,{Su:-8,w:-12}]],ev:[[6,()=>{tone(1318,.5,.2);tone(2637,.35,.1)}]]}),
+ M:B({st:8,ac:4,rc:14,dmg:62,hs:20,bs:14,keys:[[4,{x:-10,prop:'umbrella',Su:-150,Sf:80,w:4,l:-2,y:-120}],[9,{x:130,y:-215,l:40,p:18,n:-26,tw:-.3,Lx:S.Lx+210,Rx:S.Rx-120,Rr:-26,Su:4,Sf:2,w:2,Nu:-168,Nf:8,N:'open',f:'shout'},'x'],[17,{l:38}]]}),
+ H:B({st:17,ac:5,rc:22,dmg:106,hs:26,bs:17,big:1,push:1000,kd:1,keys:[[6,{prop:'hammer',y:20,l:-14,Su:80,Sf:50,w:130,Nu:120,Nf:60,N:'open',f:'shout',o:'up'}],[12,{w:146,l:-18}],[15,{x:60,Su:50,Sf:20,w:64,Lx:S.Lx+90}],[18,{x:130,y:-250,l:46,p:16,n:-22,Lx:S.Lx+210,Rx:S.Rx-60,Rr:-40,Su:-14,Sf:14,w:-24,Nu:178,Nf:10,o:'main'},'x'],[30,{y:-240}]],ev:[[18,p=>{quake(p,800,20);popLcd('boom',p.x+p.f*850,F0-170,1.2,.24)}]]}),
  // the pointed shoe
  K:B({kick:1,hit:'L',st:8,ac:4,rc:14,dmg:50,hs:19,bs:13,push:850,keys:[[4,{x:20,y:-20,prop:'',S:'open',Lk:1,Lh:-10,Ln:100,l:-4,N:'open'}],[8,{x:80,y:0,l:-24,p:-16,n:12,Lh:20,Ln:0,Lr:14,Lz:1.12,Su:-160,Sf:20,Nu:178,Nf:10,f:'shout'},'x'],[15,{Lh:16}],[19,{Lh:-30,Ln:80}]]}),
  cL:D({low:1,st:5,ac:3,rc:9,dmg:26,hs:14,bs:10,keys:[[2,{prop:'cane',w:40,Su:-60,Sf:90}],[5,{x:40,l:34,Su:-24,Sf:8,w:-14,Lx:C.Lx+40},'x'],[10,{w:-20}]]}),
- cM:D({low:1,st:9,ac:4,rc:14,dmg:48,hs:20,bs:13,keys:[[4,{prop:'key',Su:-150,Sf:40,w:170,l:8}],[9,{x:90,l:44,p:16,Su:-28,Sf:6,w:-16,Lx:C.Lx+110,Rr:-46,f:'shout'},'x'],[16,{w:-24}]]}),
+ cM:D({low:1,st:8,ac:4,rc:14,dmg:54,hs:20,bs:13,keys:[[4,{prop:'key',Su:-150,Sf:40,w:170,l:8}],[9,{x:90,l:44,p:16,Su:-28,Sf:6,w:-16,Lx:C.Lx+110,Rr:-46,f:'shout'},'x'],[16,{w:-24}]]}),
  // the barbell of the strong man, thrown up at arm's length
  cH:D({up:1,st:9,ac:6,rc:24,dmg:88,hs:26,bs:16,launch:-2200,big:1,keys:[[4,{prop:'weight',Su:-10,Sf:120,w:4,wg:-60,y:-360,l:20,N:'fist',Nu:-10,Nf:110}],[9,{x:80,y:-20,l:-2,p:0,Su:50,Sf:30,w:10,wg:0,Lx:C.Lx+30,f:'shout',o:'up'},'x'],[12,{y:40,Su:84,Sf:6,w:6,Nu:92,Nf:10}],[22,{y:20}]]}),
  cK:D({kick:1,hit:'L',low:1,kd:1,st:8,ac:4,rc:17,dmg:50,hs:20,bs:12,keys:[[4,{y:-420,prop:'',S:'open',Lk:1,Lh:-40,Ln:90}],[8,{x:70,y:-450,l:6,p:-10,Lh:-14,Ln:0,Lr:60,Lz:1.1,Su:4,Sf:24,Nu:-150,Nf:30,f:'shout'},'x'],[16,{Lh:-14}],[20,{Lh:-50,Ln:80}]]}),

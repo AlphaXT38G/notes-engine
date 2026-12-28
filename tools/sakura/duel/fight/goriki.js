@@ -1,6 +1,6 @@
 // ── 鬼 Goriki: the giant and his iron club. Slow, armoured, and nothing under his blows stays where it was ──
 CH.goriki={name:'GORIKI',kanji:'鬼',style:'Giant iron club',line:'One blow of his is worth three of yours: he walks through hits, shakes the ground, throws you like a rag.',superName:'Jigoku-mon',
- size:1.07,hp:1320,walk:560,back:460,jump:2260,w:740,tall:1640,hurt:240,glow:'255,84,70',core:'255,214,170',stars:[5,1,3],weapon:{tip:[1070,0],near:[470,0]},blunt:1,leg:.86,lie:-160,lieW:-176,face:.72,faceY:30,eye:20,
+ size:1.07,hp:1120,walk:560,back:460,jump:2260,w:840,tall:1640,hurt:380,glow:'255,84,70',core:'255,214,170',stars:[5,1,3],weapon:{tip:[1070,0],near:[470,0]},blunt:1,leg:.86,lie:-160,lieW:-176,face:.72,faceY:30,eye:20,
  S:{y:-26,p:2,l:12,n:-4,tw:.05,Su:-38,Sf:100,w:151,Nu:-104,Nf:46,Lx:150,Rx:-170,Rr:-14},
  C:{y:-270,p:12,l:32,n:-10,Su:-26,Sf:96,w:148,Nu:-84,Nf:60,Lx:210,Rx:-200,Rr:-34},
  AIR:{l:14,p:4,Lh:-46,Ln:70,Rh:-98,Rn:66,Lr:-16,Rr:-40,Nu:-20,Nf:40},TUCK:{Lh:-16,Ln:96,Rh:-44,Rn:100,l:22},BALL:{Lh:0,Ln:112,Rh:-20,Rn:116,l:40,n:26,Nu:-40,Nf:90},DROP:{Lh:-68,Ln:30,Rh:-98,Rn:36,Lr:-20,Rr:-32,l:8},
@@ -27,11 +27,11 @@ CH.goriki={name:'GORIKI',kanji:'鬼',style:'Giant iron club',line:'One blow of h
  const dig=(p,at)=>{const x=p.x+p.f*at;fxGround(x,.9);for(let i=0;i<16;i++)P_('rock',x+rd(-160,160),F0-20,rd(.5,1.1),rd(50,130),40,{vx:p.f*rd(200,1800),vy:-rd(1200,3600),g:6200,add:0,vr:rd(-9,9),floor:1});smoke_(x,F0-30,14,1900,{s:150,up:600})};
  return{
  // the open hand, as wide as a door
- L:B({hit:'N',st:6,ac:4,rc:11,dmg:42,hs:17,bs:13,push:700,keys:[[3.4,{x:-10,tw:-.2,l:4,Nu:-130,Nf:110,N:'open'}],[6.8,{x:96,Lx:S.Lx+90,l:26,p:10,tw:.9,n:8,Nu:-14,Nf:6,Nz:1.12,y:-70,Rr:-30,N:'open',f:'shout'},'x'],[11,{l:24}]]}),
+ L:B({hit:'N',st:7,ac:4,rc:12,dmg:40,hs:17,bs:13,push:700,keys:[[3.4,{x:-10,tw:-.2,l:4,Nu:-130,Nf:110,N:'open'}],[6.8,{x:96,Lx:S.Lx+90,l:26,p:10,tw:.9,n:8,Nu:-14,Nf:6,Nz:1.12,y:-70,Rr:-30,N:'open',f:'shout'},'x'],[11,{l:24}]]}),
  // straight ahead, from the shoulder
  M:B({st:13,ac:4,rc:20,dmg:80,hs:22,bs:16,push:900,big:1,keys:[[8,{x:-20,y:-90,l:-4,p:-4,tw:.4,Su:-6,Sf:112,w:138,Nu:-60,Nf:70}],[11,{Lx:S.Lx+70,Ly:44}],[14,{x:130,Lx:S.Lx+170,Ly:0,y:-130,l:28,p:10,tw:-.4,Su:-6,Sf:10,w:6,Nu:-140,Nf:40,Rr:-36,o:'front',f:'shout'}],[17.5,{l:34,Su:-22,w:-24}],[24,{w:-30}],[30,{Su:0,Sf:70,w:60}],[33,{o:'main'}]]}),
  // both hands, over the head, into the ground
- H:B({st:19,ac:4,rc:29,dmg:142,hs:30,bs:20,push:1100,big:1,kd:1,armor:[9,20],keys:[[7,{y:-150,l:18,p:8,tw:.2,Su:-20,Sf:104,w:146}],[13,{x:0,y:6,l:-20,p:-8,n:14,tw:0,Su:72,Sf:54,w:128,Nk:1,Ng:-260,Lr:14,f:'shout'}],[16,{Lx:S.Lx+90,Ly:90,w:134}],[20,{x:180,Lx:S.Lx+230,Ly:0,Lr:0,y:-240,l:40,p:14,n:-10,Su:-12,Sf:10,w:-8,Rr:-44,o:'front'}],[22.4,{x:190,y:-300,l:54,Su:-34,w:-37},'x'],[34,{y:-280,l:50}],[42,{Nk:0,Su:-10,Sf:80,w:70,l:20}],[45,{o:'main'}]],ev:[[22,p=>{quake(p,1330,34);dig(p,1330)}]]}),
+ H:B({st:19,ac:4,rc:30,dmg:132,hs:30,bs:20,push:1100,big:1,kd:1,armor:[9,20],keys:[[7,{y:-150,l:18,p:8,tw:.2,Su:-20,Sf:104,w:146}],[13,{x:0,y:6,l:-20,p:-8,n:14,tw:0,Su:72,Sf:54,w:128,Nk:1,Ng:-260,Lr:14,f:'shout'}],[16,{Lx:S.Lx+90,Ly:90,w:134}],[20,{x:180,Lx:S.Lx+230,Ly:0,Lr:0,y:-240,l:40,p:14,n:-10,Su:-12,Sf:10,w:-8,Rr:-44,o:'front'}],[22.4,{x:190,y:-300,l:54,Su:-34,w:-37},'x'],[34,{y:-280,l:50}],[42,{Nk:0,Su:-10,Sf:80,w:70,l:20}],[45,{o:'main'}]],ev:[[22,p=>{quake(p,1330,34);dig(p,1330)}]]}),
  // a foot like a ram
  K:B({kick:1,hit:'R',st:10,ac:4,rc:19,dmg:74,hs:22,bs:16,push:1500,keys:[[6,{x:20,y:-20,l:-2,p:-4,Rk:1,Rh:0,Rn:104,Rr:0,Lx:S.Lx+30,o:'kick'}],[10.8,{x:210,y:0,l:-20,p:-16,n:10,Rh:14,Rn:2,Rr:84,Rz:1.3,Nu:-140,Nf:50,f:'shout'},'x'],[15,{Rh:0}],[21,{Rh:-46,Rn:90,Rr:10,l:16}],[27,{o:'main'}]]}),
  cL:D({hit:'N',low:1,st:6,ac:4,rc:11,dmg:36,hs:15,bs:12,keys:[[3.4,{Nu:-150,Nf:100,N:'open',tw:-.2}],[6.8,{x:70,l:50,p:18,tw:1,Nu:-32,Nf:4,N:'open',Nz:1.1,Lx:C.Lx+70},'x'],[11,{l:48}]]}),
@@ -70,8 +70,8 @@ CH.goriki={name:'GORIKI',kanji:'鬼',style:'Giant iron club',line:'One blow of h
  roar:B({noHit:1,st:10,ac:3,rc:60,dmg:0,keys:[[6,{y:-170,l:38,n:-20,Nu:-60,Nf:100,N:'fist'}],[13,{y:-10,l:-18,p:-8,n:26,tw:0,Su:14,Sf:50,w:112,Nu:24,Nf:60,N:'open',f:'shout'},'x'],[60,{l:-14}]]})}},
  scenes:{
  // the plain grab: over his head, then into the ground
- slam:{len:78,steps:o=>[[0,(p,v)=>{act(p,'lift',2);act(v,'held',2);v.f=-p.f;look_('mid',900,2100,10);SND.fist()}],[12,()=>{SND.wind();shk=8}],[26,(p,v)=>{act(p,'dash_',2);act(v,'fly',3);SND.swish(1.4)}],[33,(p,v,k)=>{v.y=0;act(v,'fall',1);v.s=3;k(o.dmg);quake(p,(v.x-p.x)*p.f,44);crash_(p,v.x,F0-120,.8,{hs:14,n:5})}],[56,()=>{}]],
-  each(p,v,t){if(t<=26){const u=sm01(3,14,t);v.x=p.x+p.f*lerp(560,150,u);v.y=-900*u;v.q.rot=0}else if(t<33){const u=(t-26)/7;v.x=p.x+p.f*(150+Math.sin(u*Math.PI*.5)*560);v.y=-1000*(1-u*u)}}},
+ slam:{len:78,steps:o=>[[0,(p,v)=>{act(p,'lift',2);act(v,'held',2);v.f=-p.f;look_('mid',1000,2300,10);SND.fist()}],[12,()=>{SND.wind();shk=8}],[26,(p,v)=>{act(p,'dash_',2);act(v,'fly',3);SND.swish(1.4)}],[33,(p,v,k)=>{v.y=0;act(v,'fall',1);v.s=3;k(o.dmg);quake(p,(v.x-p.x)*p.f,44);crash_(p,v.x,F0-120,.8,{hs:14,n:5})}],[56,()=>{}]],
+  each(p,v,t){if(t<=26){const u=sm01(3,14,t);v.x=p.x+p.f*lerp(760,560,u);v.y=-760*u;v.q.rot=0}else if(t<33){const u=(t-26)/7;v.x=p.x+p.f*(560+Math.sin(u*Math.PI*.5)*330);v.y=-860*(1-u*u)}}},
  // Onitsukami, stronger: a rag doll. Left, right, left, right, then the club
  oni:{len:196,beats:[128],k:2,steps:o=>{const T=[34,48,60,71,81];return steps_([0,(p,v)=>{act(p,'lift',2);act(v,'held',2);v.f=-p.f;stage_('void');look_('mid',1080,1250,14,.05*p.f);SND.fist();post.to=.5}],
    [10,p=>{P_('flare',p.x+p.f*150,F0-1350,.4,60,420,{rgb:'255,170,60'});SND.boom(.6);shk=14;wave_(p.x,F0-1300,.6,.6);fxAura(p,1,p.c.glow,2);say4(p,'Onitsukami')}],[24,()=>{look_('mid',820,2300,12);stage_('burst','160,20,30',.8)}],

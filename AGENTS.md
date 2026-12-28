@@ -160,7 +160,7 @@ who has both. Check a change without playing, each tool in a Chrome of its own (
 ```bash
 cd tools/sakura/duel
 node rules.mjs 0                                      # the rules through the real keys: 0 to 4 one fighter each, 5 the rest
-node sim.mjs 0/2 4 1 ; node sim.mjs 1/2 4 1           # the computer against itself, every pair: who wins, errors, moves never used
+node sim.mjs 0/2 4 1 ; node sim.mjs 1/2 4 1           # (ONLY=goriki DMG=1: his pairs, blow by blow) the computer against itself, every pair: who wins, errors, moves never used
 node match.mjs o/m ronin tetsu 20                     # a fight in real time, with pictures and the time of an image
 CELL=230 COLS=8 node strip.mjs o/s.jpg kage tetsu M@2-20/3     # a blow or a posture, image by image
 PRESS=1 node scene.mjs o/s.jpg goriki ronin super 0-420/15   # a staged move, as it is seen
