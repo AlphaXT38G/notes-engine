@@ -380,6 +380,8 @@ const SCENES = {
         p.y = -Z.leap * Math.sin(a * Math.PI);
         p.x = glide_(p.x, v.x - p.f * (Z.at || 560), 0.25, f);
       }
+      // back: he draws away from the one he struck, whose head must be alone before the sun
+      if (Z.back && t > 82 && t < 112) p.x = glide_(p.x, v.x - p.f * Z.back, 0.06, f);
       if (!H) return;
       // slow while it hangs before the sun, then it falls, bounces, rolls and stays there
       const d = (Math.min(2, t - H.t) / 60) * (t < 158 ? 0.6 : 1.15),

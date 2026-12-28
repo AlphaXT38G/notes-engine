@@ -246,6 +246,94 @@ const fuchiKit = {
     if (p.k.w === 0) say4(p, "Dish empty", "bad");
     return true;
   },
+  // his head is gone: it turns over in the air, and what was left in the dish falls out of it, then nothing more
+  headless(p, o, H) {
+    p.k.w = 0;
+    SND.water(1);
+    // from the middle of the head to its dish, when it is upright
+    const e = dishAt(p),
+      dx = e[0] - H.o.x,
+      dy = e[1] - H.o.y;
+    stand_({
+      x: H.o.x,
+      life: 30,
+      L: [],
+      n: 0,
+      step(q, d) {
+        const o = H.o,
+          st = scene_ ? scene_.t : 999,
+          k = q.st === undefined || !scene_ ? 0 : (Math.min(2, st - q.st) / 60) * (st < 158 ? 0.6 : 1.15), // (as slow as the head: scenes.js)
+          s = Math.sin(o.a),
+          c = Math.cos(o.a),
+          X = o.x + dx * c - dy * s,
+          Y = o.y + dx * s + dy * c;
+        q.st = st;
+        // a little at the blow, then all of it when the dish leans over
+        q.n += k * (st < 106 ? 160 : st < 152 ? 16 + 80 * Math.abs(s) : 0);
+        while (q.n > 1) {
+          q.n--;
+          const v = rnd(80, 900);
+          q.L.push({
+            x: X + rnd(-90, 90) * c,
+            y: Y + rnd(-90, 90) * s,
+            vx: H.vx * 0.6 + s * v + rnd(-320, 320),
+            vy: H.vy * rnd(0.4, 0.8) - c * v,
+            z: rnd(7, 21) * (Math.random() < 0.2 ? 1.7 : 1),
+            a: 0
+          });
+        }
+        for (const w of q.L) {
+          if (w.a) {
+            w.a += k * 3.4;
+            continue;
+          }
+          w.vy += 4300 * k;
+          w.x += w.vx * k;
+          w.y += w.vy * k;
+          if (w.y > F0) {
+            w.y = F0 + rnd(0, 34);
+            w.a = 0.01;
+          }
+        }
+        q.L = q.L.filter(w => w.a < 1);
+      },
+      draw(g, q) {
+        // drops of clear water with an edge of ink, drawn out along their way; each opens a ring on the ground
+        g.save();
+        for (const w of q.L) {
+          g.save();
+          g.translate(w.x, w.y);
+          if (w.a) {
+            g.strokeStyle = `rgba(${wet_(0)},${1 - w.a})`;
+            g.lineWidth = 7 * (1 - w.a) + 1;
+            g.beginPath();
+            g.ellipse(0, 0, w.z * (0.6 + 4 * w.a), w.z * (0.1 + 0.6 * w.a), 0, 0, TAU);
+            g.stroke();
+          } else {
+            const z = w.z,
+              L = z * (1.5 + Math.hypot(w.vx, w.vy) / 900);
+            g.rotate(Math.atan2(w.vy, w.vx));
+            g.beginPath();
+            g.moveTo(-L, 0);
+            g.bezierCurveTo(-L * 0.4, -z * 0.35, -z * 0.5, -z, z * 0.15, -z * 0.92);
+            g.bezierCurveTo(z * 1.25, -z * 0.7, z * 1.25, z * 0.7, z * 0.15, z * 0.92);
+            g.bezierCurveTo(-z * 0.5, z, -L * 0.4, z * 0.35, -L, 0);
+            g.lineWidth = 7;
+            g.strokeStyle = "rgb(10,14,26)";
+            g.stroke();
+            g.fillStyle = "rgb(" + wet_(0) + ")";
+            g.fill();
+            g.fillStyle = "rgb(" + wet_(1) + ")";
+            g.beginPath();
+            g.ellipse(-z * 0.1, z * 0.32, z * 0.75, z * 0.3, 0.15, 0, TAU);
+            g.fill();
+          }
+          g.restore();
+        }
+        g.restore();
+      }
+    });
+  },
   spill(p) {
     if (!fuchiKit.pay(p)) return;
     p.kitN.water--;
@@ -585,10 +673,26 @@ const deepStage = (W, H, gy, t, al, par) => {
   }
 };
 // silt: it rises slowly from the bottom, and hangs
+const MUD_ = [
+  [0.2, 0.2, 0.12],
+  [0.26, 0.29, 0.17]
+];
 const silt_ = (x, k = 1) => {
-  smoke_(x, F0 - 20, (16 * k) | 0, 1700 * k, { flat: 1, s: 210 * k, up: 260, l: 2, rgb: [0.2, 0.33, 0.35], back: 1 });
-  smoke_(x, F0, (8 * k) | 0, 1300 * k, { flat: 1, s: 105 * k, up: 60, l: 1.4, rgb: [0.15, 0.27, 0.3] });
-  smoke_(x, F0 - 60, (9 * k) | 0, 700 * k, { s: 260 * k, up: 700, l: 2.6, rgb: [0.27, 0.42, 0.42], back: 1 });
+  // a low cloud without edges, that runs along the bottom behind them both and thins away
+  for (let i = 0; i < 26 * k; i++) {
+    const z = rnd(90, 190) * Math.sqrt(k);
+    P_("glow", x + rnd(-170, 170), F0 - rnd(0, 90), rnd(0.8, 1.9), z * 0.6, z * 1.5, {
+      add: 0,
+      vx: (i % 2 ? 1 : -1) * rnd(200, 2600) * Math.sqrt(k),
+      vy: -rnd(10, 190),
+      drag: 3,
+      asp: rnd(1.5, 2.4),
+      rgb: MUD_[i % 3 ? 0 : 1],
+      al: 0.34,
+      in: 0.06,
+      back: 1
+    });
+  }
   bubbles_(x, F0 - 120, (26 * k) | 0, 420, 1);
   P_("shock", x, F0, 0.7, 120, 1300 * k, { flat: 0.2, rgb: wet_(1), al: 0.8 });
 };
@@ -731,11 +835,11 @@ const fuchiScenes = {
               x: scene_.x,
               life: 6,
               step(q) {
-                if (!scene_ || scene_.t > 80) q.t = q.life;
+                if (!scene_ || scene_.t > 89) q.t = q.life;
               },
               draw(g, q) {
-                const t = scene_ ? scene_.t : 80,
-                  u = cl((80 - t) / 9);
+                const t = scene_ ? scene_.t : 89,
+                  u = cl((89 - t) / 9);
                 eddyDraw(g, q.x, (1 + 2.3 * sm01(0, 28, t)) * (0.3 + 0.7 * u), clk * 0.9, cl(t / 7) * u);
               }
             });
@@ -756,24 +860,29 @@ const fuchiScenes = {
           (p, v, k) => {
             k(o.dmg * 0.12);
             crown_(scene_.x, 2.2);
-            p.on = v.on = false;
-            v.sunk = v.dip = p.dip = 0;
+            v.on = false;
+            v.sunk = v.dip = 0;
+            p.dip = 2600;
+            act(p, "lurk", 1);
             SND.boom(0.4);
-            look_({ x: scene_.x }, 420, 1700, 4);
+            look_({ x: scene_.x }, 420, 1500, 9);
           }
         ],
         [
           82,
           (p, v) => {
-            p.sunk = 0;
-            p.on = v.on = true;
+            p.sunk = p.dip = 0;
+            v.on = true;
             p.x = scene_.x - p.f * 420;
             v.x = scene_.x + p.f * 330;
             act(v, "fly", 1);
             act(p, "up", 1);
             pillar_({ x: scene_.x, h: 2500, w: 700, to: 122 });
             crown_(scene_.x, 2.6);
-            quake(p, 170, 34);
+            shk = Math.max(shk, 34);
+            jolt_(scene_.x, F0 - 200, 0.85);
+            P_("shock", scene_.x, F0, 0.5, 160, 1400, { flat: 0.17, rgb: p.c.glow, e: 0.4, back: 1 });
+            SND.drum(1);
             SND.water(2);
             SND.boom(1);
             look_("mid", () => -v.y + 500, 2700, 14);
@@ -817,14 +926,19 @@ const fuchiScenes = {
         if (t > 56) v.sunk = F0 + 8;
         v.dip = 900 * w * w;
         p.dip = 60 * Math.sin(t * 0.31) + 700 * w * w;
-      } else if (t >= 82 && t < 124) {
+      } else if (t < 82) {
+        // nothing is left on the water but his dish and his eyes
+        const u = sm01(67, 71, t) * (1 - sm01(80, 83, t));
+        p.x = c;
+        if (p.b) p.dip = F0 - 440 * u - dishAt(p)[1] + 8 * Math.sin(t * 0.5);
+      } else if (t < 124) {
         const u = sm01(82, 100, t),
           w = cl((t - 106) / 18);
         v.y = -(260 + 1750 * u) * (1 - w * w);
         p.y = -(120 + 2150 * u) * (1 - w * w) - 120 * w;
         v.x = glide_(v.x, c + p.f * 240, 0.06, f);
         p.x = glide_(p.x, v.x - p.f * lerp(640, 430, u), 0.1, f);
-      } else if (t >= 124) p.y = Math.min(0, p.y + 26 * f);
+      } else p.y = Math.min(0, p.y + 26 * f);
     }
   },
   // Nami, stronger: the wave takes the other one up on its shoulder, and Fuchi comes down with it
@@ -1010,7 +1124,7 @@ const fuchiScenes = {
           }
         ],
         ...T.map((t, i) =>
-          cut_(t, i % 2 ? "pN" : "L", { dmg: o.dmg * 0.065, lead: 4, hs: 2, shk: 6, d: 620, ghost: i % 3 ? 0 : 1, bl: 1 })
+          cut_(t, i % 2 ? "pN" : "pF", { dmg: o.dmg * 0.065, lead: 4, hs: 2, shk: 6, d: i % 2 ? 850 : 960, ghost: i % 3 ? 0 : 1, bl: 1 })
         ),
         [
           70,
@@ -1057,8 +1171,8 @@ const fuchiScenes = {
   },
   // Fuchi no Soko, the bottom of the pool. He bows, politely; what was in his dish covers the ground, and both of them go down
   super: {
-    len: 432,
-    beats: [152, 200, 252, 362],
+    len: 358,
+    beats: [152, 202, 308],
     k: 2,
     steps: () => {
       // one throw on the bottom, at image t: dir, where he is thrown from (1: in front); to: how high he was held
@@ -1143,12 +1257,12 @@ const fuchiScenes = {
             SND.slowIn();
           }
         ],
-        ...fling(152, 1, 24),
-        ...fling(200, -1, 26),
-        ...fling(252, 1, 34, 1),
+        // over one side, then over the other
+        ...fling(152, 1, 34),
+        ...fling(202, -1, 50, 1),
         // he takes him once more. The water draws itself in
         [
-          276,
+          224,
           (p, v) => {
             act(p, "belt", 8);
             act(v, "held", 8);
@@ -1158,7 +1272,7 @@ const fuchiScenes = {
           }
         ],
         [
-          300,
+          246,
           (p, v) => {
             act(p, "heave", 3);
             v.ts = 0;
@@ -1172,14 +1286,14 @@ const fuchiScenes = {
         ],
         // the whole pool goes up with them
         [
-          326,
+          272,
           (p, v) => {
             stage_("deep", "", 0);
             bgA = 0;
             scene_.under = 0;
             scene_.up = 0;
             washIt(wet_(0), 0.9);
-            pillar_({ x: (p.x + v.x) / 2, h: 2700, w: 760, to: 358 });
+            pillar_({ x: (p.x + v.x) / 2, h: 2700, w: 760, to: 304 });
             for (let i = -2; i < 3; i++) crown_(v.x + i * 420, 2.4);
             drops_(v.x, F0 - 1600, 70, 3200, { up: 900, w: 700, s: 1.6 });
             SND.water(2.4);
@@ -1187,9 +1301,9 @@ const fuchiScenes = {
             shk = 30;
           }
         ],
-        [340, p => (act(p, "dump", 4), (p.s = 1), slow_(0.22, 0.45))],
+        [286, p => (act(p, "dump", 4), (p.s = 1), slow_(0.22, 0.45))],
         [
-          362,
+          308,
           (p, v, k) => {
             v.y = 0;
             act(v, "fall", 1);
@@ -1206,7 +1320,7 @@ const fuchiScenes = {
             look_("mid", 800, 2600, 14);
           }
         ],
-        [370, p => act(p, "heavy", 6)]
+        [316, p => act(p, "heavy", 6)]
       );
     },
     // what stands before them: the black water that rises
@@ -1280,24 +1394,22 @@ const fuchiScenes = {
         p.y = -900 * (1 - sm01(94, 122, t));
         v.x = glide_(v.x, c + p.f * 300, 0.05, f);
         p.x = glide_(p.x, v.x - p.f * 420, 0.05, f);
-      } else if (hold(128, 139, c + p.f * 260, -120) || hold(176, 187, v.x, -120) || hold(228, 239, v.x, -160)) {
+      } else if (hold(128, 139, c + p.f * 260, -120) || hold(178, 189, v.x, -140)) {
         if (t > 128 && t < 129) look_("mid", 700, 2000, 5);
-      } else if ((t >= 139 && t < 152) || (t >= 239 && t < 252)) {
-        const a = t < 200 ? 139 : 239,
-          u = (t - a) / 13,
-          h = t < 200 ? 520 : 900;
+      } else if (t >= 139 && t < 152) {
+        const u = (t - 139) / 13;
         v.x = p.x + p.f * (400 + 330 * Math.sin((u * Math.PI) / 2));
-        v.y = -120 * (1 - u) - h * Math.sin(Math.pow(u, 0.8) * Math.PI);
-      } else if (t >= 187 && t < 200) {
-        const e = sm01(187, 200, t);
+        v.y = -120 * (1 - u) - 560 * Math.sin(Math.pow(u, 0.8) * Math.PI);
+      } else if (t >= 189 && t < 202) {
+        const e = sm01(189, 202, t);
         v.x = p.x + p.f * (400 * Math.cos(e * Math.PI) - 170 * e);
-        v.y = -Math.sin(e * Math.PI) * 620;
-      } else if (t >= 276 && t < 300) {
+        v.y = -Math.sin(e * Math.PI) * 860;
+      } else if (t >= 224 && t < 246) {
         v.x = glide_(v.x, c, 0.05, f);
         p.x = glide_(p.x, v.x - p.f * 330, 0.1, f);
         v.y = glide_(v.y, -60, 0.1, f);
-      } else if (t >= 300 && t < 326) {
-        const u = (t - 300) / 26;
+      } else if (t >= 246 && t < 272) {
+        const u = (t - 246) / 26;
         scene_.up = u * u;
         v.y = -720 * sm01(0, 0.3, u) - 1500 * u * u;
         p.y = -1500 * u * u;
@@ -1309,14 +1421,14 @@ const fuchiScenes = {
             run: 0.05,
             rgb: wet_(i)
           });
-      } else if (t >= 326 && t < 362) {
-        const u = sm01(326, 338, t),
-          w = cl((t - 346) / 16);
+      } else if (t >= 272 && t < 308) {
+        const u = sm01(272, 284, t),
+          w = cl((t - 292) / 16);
         v.y = -(2220 + 320 * u) * (1 - w * w);
         p.y = -(1500 + 420 * u) * (1 - w * w);
         v.x = glide_(v.x, p.x + p.f * lerp(560, 620, w), 0.08, f);
-      } else if (t >= 362) p.y = 0;
-      if (scene_.rain && t < 420)
+      } else if (t >= 308) p.y = 0;
+      if (scene_.rain && t < 352)
         for (let i = 0; i < 3; i++)
           P_("streak", v.x + rnd(-2200, 2200), F0 - rnd(1700, 2700), rnd(0.35, 0.6), rnd(12, 26), 10, {
             vy: rnd(3400, 4600),
@@ -1325,7 +1437,7 @@ const fuchiScenes = {
             asp: 0.4,
             add: 0,
             rgb: wet_(i % 2),
-            al: 0.8 * cl((420 - t) / 40)
+            al: 0.8 * cl((352 - t) / 30)
           });
     }
   }
@@ -1437,7 +1549,7 @@ CH.fuchi = {
   // he does not run: he charges, low, in small fast steps
   RUN: { y: -186, l: 44, p: 18, n: -18, Su: 12, Sf: 34, Nu: -16, Nf: 44 },
   stride: { tw: 0.3, bob: 12, a: { Nu: -28 }, b: { Nu: -4 } },
-  last: { move: "H", from: 1150, line: -0.2, quake: 420 },
+  last: { move: "H", from: 1150, line: -0.2, quake: 420, back: 2000 },
   ai: { far: ["sp1", "sp4", "sp1", "sp4"] },
   rush: { keys: ["L", "M", "L", "cM", "M", "K"], gap: 19, end: "cH", wait: 28 },
   // his wave on the ground
@@ -1451,8 +1563,9 @@ CH.fuchi = {
   },
   // what flies when he hits: water, more of it when his dish is full
   pop(p, x, y, k) {
-    P_("splash", x, y, 0.26, 150 * k, 380 * k, { rgb: wet_(0), al: 0.8, ro: rnd(0, 6), e: 0.25 });
-    P_("ring", x, y, 0.32, 90 * k, 430 * k, { rgb: wet_(1), al: 0.7, e: 0.35 });
+    // (the water opens behind the one who is struck: his face stays seen)
+    P_("splash", x + p.f * 90, y, 0.26, 150 * k, 360 * k, { rgb: wet_(0), al: 0.8, ro: rnd(0, 6), e: 0.25, back: 1 });
+    P_("ring", x + p.f * 60, y, 0.32, 90 * k, 430 * k, { rgb: wet_(1), al: 0.7, e: 0.35, back: 1 });
     drops_(x, y, ((5 + 3 * fuchiKit.left(p)) * k) | 0, 1900 * k, { an: p.f > 0 ? 0 : Math.PI, sp: 1.1, up: 260 });
   },
   po(S, C, c, back) {
@@ -1773,6 +1886,14 @@ CH.fuchi = {
       ),
       shut: c([[3, { ...SHELL_ }]], 1e4, air),
       // out of sight, down in the eddy
+      lurk: cycle(
+        { ...air, y: -300, l: 6, p: 0, n: -4, Su: -60, Sf: 30, Nu: -60, Nf: 30, f: "calm" },
+        [
+          [0, { n: -4 }],
+          [0.5, { n: 0 }]
+        ],
+        40
+      ),
       well: cycle(
         { ...air, y: -930, l: 0, p: 0, n: 16, Su: 66, Sf: 20, Nu: 60, Nf: 20, f: "shout" },
         [
@@ -1993,10 +2114,55 @@ CH.fuchi = {
         bs: 12,
         reach: 640,
         keys: [
-          [5, { y: -250, l: 0, p: -4, tw: -0.4, Rk: 1, Rh: -150, Rn: -60, Nu: -120, Nf: 10, Su: -6, Sf: 60, o: "kick" }],
-          [10, { x: 250, Lx: 190, y: -262, l: -34, p: -24, n: 14, tw: 0.4, Rh: -15, Rn: 0, Rr: 56, Nu: -132, Nf: 0, f: "shout" }],
-          [14, { x: 262, Rh: -10 }],
-          [20, { y: -250, Rh: -60, Rn: 60, Rr: 0, l: 0, p: 0 }]
+          [
+            5,
+            { y: -250, l: 0, p: -4, tw: -0.4, Lk: 1, Lh: -70, Ln: 60, Rk: 1, Rh: -96, Rn: 40, Nu: -120, Nf: 10, Su: -6, Sf: 60, o: "kick" }
+          ],
+          // (one leg under his shell, the other level and straight: it is short, nothing may hide it)
+          [
+            9,
+            {
+              x: 400,
+              Lk: 1,
+              Lh: -152,
+              Ln: 34,
+              Lr: -120,
+              y: -228,
+              l: -52,
+              p: -34,
+              n: 36,
+              tw: 0.4,
+              Rh: 5,
+              Rn: 0,
+              Rr: 20,
+              Rz: 1.3,
+              Nu: -146,
+              Nf: 0,
+              f: "shout"
+            },
+            "x"
+          ],
+          [17, { x: 426, Lk: 1, Rh: 3, l: -48, p: -34, n: 34, y: -230, Rz: 1.3, Rr: 20 }],
+          [23, { x: 330, y: -250, Lk: 0, Lx: C.Lx + 200, Lr: 0, Rz: 1, Rh: -60, Rn: 60, Rr: 0, l: -10, p: -6, n: 6 }]
+        ],
+        // the wet foot throws a sheet of water along the ground before it
+        ev: [
+          [
+            8,
+            p => {
+              for (let i = 0; i < 3; i++)
+                P_("splash", p.x + p.f * (420 + 60 * i), F0 - 50 - 40 * i, 0.26, 90, 40, {
+                  add: 0,
+                  vx: p.f * (2300 + 500 * i),
+                  vy: -120 * i,
+                  drag: 5,
+                  run: 0.12,
+                  asp: 0.4,
+                  rgb: wet_(i)
+                });
+              drops_(p.x + p.f * 520, F0 - 50, 9, 1900, { an: p.f > 0 ? -0.2 : Math.PI + 0.2, sp: 0.3, s: 0.9 });
+            }
+          ]
         ]
       }),
       // he lets himself fall on you, one hand flat: no guard of the legs holds that
@@ -2220,8 +2386,9 @@ CH.fuchi = {
           bs: 11,
           push: 420,
           big: 0,
+          mark: 0.5,
           reach: 640,
-          last: { dmg: 48 + 6 * s, hs: 28, big: 1, kd: 1, push: 1500, stage: 1 },
+          last: { dmg: 48 + 6 * s, hs: 28, big: 1, kd: 1, push: 1500, stage: 1, mark: 0.9 },
           cine: s === 2 ? "harite" : 0,
           keys: [
             [5, { x: -10, y: -190, l: 10, tw: 0.6, Su: -80, Sf: 126, Nu: -30, Nf: 50, Lx: S.Lx + 20 }],
@@ -2308,8 +2475,23 @@ CH.fuchi = {
         })
       ),
       // (the other palm, for his staged move)
+      pF: B({
+        hi: 1,
+        hit: "S",
+        mark: 0.4,
+        st: 6,
+        ac: 3,
+        rc: 12,
+        dmg: 38,
+        keys: [
+          [3, { x: 0, l: 6, tw: 0.6, Su: -80, Sf: 126, Sh: 20, Nu: -60, Nf: 90 }],
+          [6.6, { x: 80, Lx: S.Lx + 110, l: 28, p: 10, n: -8, tw: -0.8, Su: 16, Sf: 2, Sh: 70, Nu: -100, Nf: 80, f: "shout" }, "x"],
+          [10, { l: 26 }]
+        ]
+      }),
       pN: B({
         hi: 1,
+        mark: 0.4,
         hit: "N",
         st: 6,
         ac: 3,

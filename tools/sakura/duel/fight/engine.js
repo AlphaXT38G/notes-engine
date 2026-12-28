@@ -224,12 +224,13 @@ const bang = (p, x, y, k, m) => {
   const dir = p.f,
     h = [].concat(m.hit || "W")[0],
     blunt = (h !== "W" && h !== "C" && h !== "T") || p.c.blunt;
-  star_(x, y, (blunt ? 330 : 270) * k, p.c.glow, blunt ? 0 : -0.6 * dir);
+  // (mark: a flurry at the face makes smaller stars, so that the face stays seen)
+  star_(x, y, (blunt ? 330 : 270) * k * (m.mark || 1), p.c.glow, blunt ? 0 : -0.6 * dir);
   if (blunt) {
     SND.fist(k);
-    ring(x, y, 330 * k, "255,236,214", 0.28);
+    ring(x, y, 330 * k * (m.mark || 1), "255,236,214", 0.28);
     spk(x, y, (10 * k) | 0, 1500, "hot", 160);
-    spk(x, y, 6, 700, "dust", 160);
+    if (!m.mark) spk(x, y, 6, 700, "dust", 160);
   } else {
     SND.flesh();
     SND.steel(0.25 * k);
