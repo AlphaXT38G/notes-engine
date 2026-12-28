@@ -338,202 +338,216 @@
     step(30);
     ok("goriki: a blow breaks it", !stones().length, stones().length);
     // Silverine: the bow keeps him on the tines, the arrow held says where he goes
-    const bowed = (key, o = {}) => {
-      go("silverine", 640);
-      const far = me().c.mv[o.by || "H"].reach - 150;
-      go("silverine", Math.min(1900, far));
-      if (o.guard) window.BOT2 = () => ({ dir: -him().f });
-      tap(o.by ? "S" : "H");
-      const on = until(() => me().k.on && me().k.on.t > 0, 80);
-      if (key) dn(key);
-      if (o.off) once("BOT2", { id: "throw" });
-      let lift = 0,
-        x = 0,
-        h = 0;
-      until(() => {
-        if (!me().k.on) return true;
-        lift = Math.min(lift, him().y);
-        x = him().x;
-        h = him().hp;
-      }, 60);
-      const r = { on, lift, x, free: me().st === "idle" && him().st === "idle" };
-      let top = 0;
-      for (let i = 0; i < (o.n || 34); i++) {
-        step(1);
-        top = Math.min(top, him().y);
-      }
-      if (key) up(key);
-      return { ...r, top, d: h - him().hp, dx: him().x - x, at: him().x - me().x, st: him().st };
-    };
-    let t = bowed("", { n: 1 });
-    ok("silverine: her bow keeps him on the tines", t.on && t.lift < -250, Math.round(t.lift));
-    until(() => me().st === "idle", 90);
-    ok("silverine: no arrow, he is let down and she is the first to move", him().st === "hit" && him().y === 0, him().st);
-    ok("silverine: on his guard, nobody is caught", !bowed("", { guard: 1 }).on);
-    t = bowed("r");
-    ok("silverine: forward, he goes far", t.dx > 700, Math.round(t.dx));
-    t = bowed("l");
-    ok("silverine: back, he lands behind her", t.at < -200, Math.round(t.at));
-    t = bowed("d");
-    ok(
-      "silverine: down, he is slammed there, and it hurts more",
-      t.st === "down" && Math.abs(t.dx) < 200 && t.d > 30,
-      t.st + " " + Math.round(t.d)
-    );
-    t = bowed("u");
-    ok("silverine: up, he goes high", t.top < -900, Math.round(t.top));
-    bowed("u", { by: "sp10", n: 4 });
-    step(2);
-    tap("u");
-    ok("silverine: she follows him with a jump", until(() => me().st === "air", 24), me().st);
-    t = bowed("", { off: 1 });
-    ok("silverine: T in time, he gets off", t.on && t.free && t.d === 0, t.free + " " + Math.round(t.d));
-    ok("silverine: her long thrust keeps him too", bowed("d", { by: "sp10" }).on);
-    // a skill typed while she holds him: he falls, it comes
-    go("silverine", 640);
-    him().x = me().x + me().c.mv.H.reach - 150;
-    tap("H");
-    until(() => me().k.on && me().k.on.t > 4, 80);
-    tap("S");
-    step(3);
-    ok("silverine: a skill takes him off the tines", !me().k.on && me().mv && /^sp1/.test(me().mv.key), me().mv && me().mv.key);
-    // Arnaud: the measure, what comes from the air, the cape, the glove
-    const thrust = (D, guard) => {
-      go("arnaud", D);
-      if (guard) window.BOT2 = () => ({ dir: -him().f });
+    if (FIGHT.ids.includes("silverine")) {
+      const bowed = (key, o = {}) => {
+        go("silverine", 640);
+        const far = me().c.mv[o.by || "H"].reach - 150;
+        go("silverine", Math.min(1900, far));
+        if (o.guard) window.BOT2 = () => ({ dir: -him().f });
+        tap(o.by ? "S" : "H");
+        const on = until(() => me().k.on && me().k.on.t > 0, 80);
+        if (key) dn(key);
+        if (o.off) once("BOT2", { id: "throw" });
+        let lift = 0,
+          x = 0,
+          h = 0;
+        until(() => {
+          if (!me().k.on) return true;
+          lift = Math.min(lift, him().y);
+          x = him().x;
+          h = him().hp;
+        }, 60);
+        const r = { on, lift, x, free: me().st === "idle" && him().st === "idle" };
+        let top = 0;
+        for (let i = 0; i < (o.n || 34); i++) {
+          step(1);
+          top = Math.min(top, him().y);
+        }
+        if (key) up(key);
+        return { ...r, top, d: h - him().hp, dx: him().x - x, at: him().x - me().x, st: him().st };
+      };
+      let t = bowed("", { n: 1 });
+      ok("silverine: her bow keeps him on the tines", t.on && t.lift < -250, Math.round(t.lift));
+      until(() => me().st === "idle", 90);
+      ok("silverine: no arrow, he is let down and she is the first to move", him().st === "hit" && him().y === 0, him().st);
+      ok("silverine: on his guard, nobody is caught", !bowed("", { guard: 1 }).on);
+      t = bowed("r");
+      ok("silverine: forward, he goes far", t.dx > 700, Math.round(t.dx));
+      t = bowed("l");
+      ok("silverine: back, he lands behind her", t.at < -200, Math.round(t.at));
+      t = bowed("d");
+      ok(
+        "silverine: down, he is slammed there, and it hurts more",
+        t.st === "down" && Math.abs(t.dx) < 200 && t.d > 30,
+        t.st + " " + Math.round(t.d)
+      );
+      t = bowed("u");
+      ok("silverine: up, he goes high", t.top < -900, Math.round(t.top));
+      bowed("u", { by: "sp10", n: 4 });
       step(2);
-      const h = him().hp,
-        g = him().gd;
-      me().x = -D / 2;
-      him().x = D / 2;
-      tap("M");
-      until(() => me().touched, 40);
-      step(1);
-      const r = { d: h - him().hp, g: g - him().gd },
-        x = him().x;
-      step(26);
-      return { ...r, dx: Math.abs(him().x - x) };
-    };
-    go("arnaud", 900);
-    const len = me().c.kit.span(me()) + (him().c.hurt || 150),
-      end_ = thrust(len - 90),
-      near = thrust(len - 700);
-    ok("arnaud: at the measure, he hits harder", end_.d > near.d * 1.25 && near.d > 0, Math.round(near.d) + " " + Math.round(end_.d));
-    ok("arnaud: nearer, he only pushes, further", near.dx > end_.dx + 80, Math.round(near.dx) + " " + Math.round(end_.dx));
-    const g1 = thrust(len - 90, 1).g,
-      g0 = thrust(len - 700, 1).g;
-    ok("arnaud: at the measure, the guard wears twice", g1 > g0 * 1.7 && g0 > 0, g0.toFixed(1) + " " + g1.toFixed(1));
-    go("arnaud", 300);
-    tap("u");
-    until(() => me().y < -700, 40);
-    tap("S");
-    until(() => me().touched, 60);
-    until(() => me().st === "air", 20);
-    const y0 = me().y;
-    step(20); // (the hit stop, then up)
-    ok("arnaud: his boots bounce off the head", me().st === "air" && me().y < y0 - 60, me().st + " " + Math.round(me().y - y0));
-    go("arnaud", 800);
-    strike("H");
-    until(() => him().mv && him().s > him().mv.st - 6, 60);
-    h = me().hp;
-    once("BOT1", { id: "sp3", s: 0 });
-    until(() => him().st === "hit", 30);
-    ok("arnaud: the cape swallows a blow", him().st === "hit" && me().hp === h, him().st + " " + Math.round(h - me().hp));
-    until(() => me().st === "idle", 90);
-    ok("arnaud: and he is on the other side", me().x > him().x, Math.round(me().x - him().x));
-    const glove = theirs => {
-      go("arnaud", 1000);
-      once("BOT1", { id: "sp4", s: 0 });
-      const on = until(() => FIGHT.stand.some(q => q.glove && q.down), 90);
-      until(() => me().st === "idle", 60);
-      me().x = him().x - me().f * 700;
-      const v = theirs ? me() : him(),
-        h = v.hp;
-      window.BOT1 = still;
-      if (theirs) strike("M");
-      else once("BOT1", { id: "K", s: 0 });
-      until(() => v.hp < h, 60);
-      step(1);
-      return { on, d: h - v.hp, off: !FIGHT.stand.some(q => q.glove && q.t < q.life) };
-    };
-    const raw = (p, k) => p.c.mv[k].dmg * (p.c.power || 1) * 0.72, // (what hurt() takes for a first blow)
-      a0 = glove(0),
-      a1 = raw(me(), "K"),
-      b0 = glove(1),
-      b1 = raw(him(), "M");
-    ok(
-      "arnaud: the first to touch over the glove hits harder",
-      a0.on && a0.off && a0.d > a1 * 1.2,
-      Math.round(a1) + " " + Math.round(a0.d)
-    );
-    ok("arnaud: the other one too", b0.off && b0.d > b1 * 1.2, Math.round(b1) + " " + Math.round(b0.d));
+      tap("u");
+      ok(
+        "silverine: she follows him with a jump",
+        until(() => me().st === "air", 24),
+        me().st
+      );
+      t = bowed("", { off: 1 });
+      ok("silverine: T in time, he gets off", t.on && t.free && t.d === 0, t.free + " " + Math.round(t.d));
+      ok("silverine: her long thrust keeps him too", bowed("d", { by: "sp10" }).on);
+      // a skill typed while she holds him: he falls, it comes
+      go("silverine", 640);
+      him().x = me().x + me().c.mv.H.reach - 150;
+      tap("H");
+      until(() => me().k.on && me().k.on.t > 4, 80);
+      tap("S");
+      step(3);
+      ok("silverine: a skill takes him off the tines", !me().k.on && me().mv && /^sp1/.test(me().mv.key), me().mv && me().mv.key);
+    }
+    // Arnaud: the measure, what comes from the air, the cape, the glove
+    if (FIGHT.ids.includes("arnaud")) {
+      const thrust = (D, guard) => {
+        go("arnaud", D);
+        if (guard) window.BOT2 = () => ({ dir: -him().f });
+        step(2);
+        const h = him().hp,
+          g = him().gd;
+        me().x = -D / 2;
+        him().x = D / 2;
+        tap("M");
+        until(() => me().touched, 40);
+        step(1);
+        const r = { d: h - him().hp, g: g - him().gd },
+          x = him().x;
+        step(26);
+        return { ...r, dx: Math.abs(him().x - x) };
+      };
+      go("arnaud", 900);
+      const len = me().c.kit.span(me()) + (him().c.hurt || 150),
+        end_ = thrust(len - 90),
+        near = thrust(len - 700);
+      ok("arnaud: at the measure, he hits harder", end_.d > near.d * 1.25 && near.d > 0, Math.round(near.d) + " " + Math.round(end_.d));
+      ok("arnaud: nearer, he only pushes, further", near.dx > end_.dx + 80, Math.round(near.dx) + " " + Math.round(end_.dx));
+      const g1 = thrust(len - 90, 1).g,
+        g0 = thrust(len - 700, 1).g;
+      ok("arnaud: at the measure, the guard wears twice", g1 > g0 * 1.7 && g0 > 0, g0.toFixed(1) + " " + g1.toFixed(1));
+      go("arnaud", 300);
+      tap("u");
+      until(() => me().y < -700, 40);
+      tap("S");
+      until(() => me().touched, 60);
+      until(() => me().st === "air", 20);
+      const y0 = me().y;
+      step(20); // (the hit stop, then up)
+      ok("arnaud: his boots bounce off the head", me().st === "air" && me().y < y0 - 60, me().st + " " + Math.round(me().y - y0));
+      go("arnaud", 800);
+      strike("H");
+      until(() => him().mv && him().s > him().mv.st - 6, 60);
+      h = me().hp;
+      once("BOT1", { id: "sp3", s: 0 });
+      until(() => him().st === "hit", 30);
+      ok("arnaud: the cape swallows a blow", him().st === "hit" && me().hp === h, him().st + " " + Math.round(h - me().hp));
+      until(() => me().st === "idle", 90);
+      ok("arnaud: and he is on the other side", me().x > him().x, Math.round(me().x - him().x));
+      const glove = theirs => {
+        go("arnaud", 1000);
+        once("BOT1", { id: "sp4", s: 0 });
+        const on = until(() => FIGHT.stand.some(q => q.glove && q.down), 90);
+        until(() => me().st === "idle", 60);
+        me().x = him().x - me().f * 700;
+        const v = theirs ? me() : him(),
+          h = v.hp;
+        window.BOT1 = still;
+        if (theirs) strike("M");
+        else once("BOT1", { id: "K", s: 0 });
+        until(() => v.hp < h, 60);
+        step(1);
+        return { on, d: h - v.hp, off: !FIGHT.stand.some(q => q.glove && q.t < q.life) };
+      };
+      const raw = (p, k) => p.c.mv[k].dmg * (p.c.power || 1) * 0.72, // (what hurt() takes for a first blow)
+        a0 = glove(0),
+        a1 = raw(me(), "K"),
+        b0 = glove(1),
+        b1 = raw(him(), "M");
+      ok(
+        "arnaud: the first to touch over the glove hits harder",
+        a0.on && a0.off && a0.d > a1 * 1.2,
+        Math.round(a1) + " " + Math.round(a0.d)
+      );
+      ok("arnaud: the other one too", b0.off && b0.d > b1 * 1.2, Math.round(b1) + " " + Math.round(b0.d));
+    }
     // Fuchi: the water in his dish, the puddles, the eddy
-    const water = () => me().c.kit.left(me()),
-      pools = () => me().c.kit.pools(me()),
-      idle_ = n => until(() => me().st === "idle" && !S().scene, n || 200),
-      cast = id => (once("BOT1", { id, s: 0 }), step(3), idle_());
-    go("fuchi", 3600);
-    ok("fuchi: his dish is full when a round begins", water() === 3, water());
-    cast("sp1");
-    until(() => pools().length, 90);
-    ok("fuchi: the wave takes a third, and leaves a puddle where it dies", water() === 2 && pools().length === 1, water() + " " + pools().length);
-    cast("sp3");
-    ok("fuchi: his palms take none", water() === 2, water());
-    cast("sp1");
-    until(() => pools().length > 1, 90);
-    cast("sp1");
-    step(100);
-    ok("fuchi: two puddles at most", pools().length === 2 && water() === 0, pools().length + " " + water());
-    const walked = () => {
-      const x = me().x;
-      window.BOT1 = () => ({ dir: me().f });
-      step(30);
+    if (FIGHT.ids.includes("fuchi")) {
+      const water = () => me().c.kit.left(me()),
+        pools = () => me().c.kit.pools(me()),
+        idle_ = n => until(() => me().st === "idle" && !S().scene, n || 200),
+        cast = id => (once("BOT1", { id, s: 0 }), step(3), idle_());
+      go("fuchi", 3600);
+      ok("fuchi: his dish is full when a round begins", water() === 3, water());
+      cast("sp1");
+      until(() => pools().length, 90);
+      ok(
+        "fuchi: the wave takes a third, and leaves a puddle where it dies",
+        water() === 2 && pools().length === 1,
+        water() + " " + pools().length
+      );
+      cast("sp3");
+      ok("fuchi: his palms take none", water() === 2, water());
+      cast("sp1");
+      until(() => pools().length > 1, 90);
+      cast("sp1");
+      step(100);
+      ok("fuchi: two puddles at most", pools().length === 2 && water() === 0, pools().length + " " + water());
+      const walked = () => {
+        const x = me().x;
+        window.BOT1 = () => ({ dir: me().f });
+        step(30);
+        window.BOT1 = still;
+        step(12);
+        return Math.abs(me().x - x);
+      };
+      me().x = -1900;
+      let dry = walked();
+      ok("fuchi: empty, he hits less hard", me().weak < 0.9, me().weak);
+      me().x = pools()[0].x;
+      window.BOT1 = () => ({ dir: 0, down: true });
+      step(45);
+      ok("fuchi: crouched in a puddle, he fills it again", water() >= 1, water());
+      step(60);
       window.BOT1 = still;
-      step(12);
-      return Math.abs(me().x - x);
-    };
-    me().x = -1900;
-    let dry = walked();
-    ok("fuchi: empty, he hits less hard", me().weak < 0.9, me().weak);
-    me().x = pools()[0].x;
-    window.BOT1 = () => ({ dir: 0, down: true });
-    step(45);
-    ok("fuchi: crouched in a puddle, he fills it again", water() >= 1, water());
-    step(60);
-    window.BOT1 = still;
-    step(20);
-    ok("fuchi: a puddle fills it, no more", water() === 3 && me().weak === 1, water());
-    me().x = -1900;
-    ok("fuchi: empty, he is slower", walked() > dry * 1.12, Math.round(dry));
-    go("fuchi", 640);
-    once("BOT2", { id: "throw" });
-    until(() => me().st === "down", 200);
-    step(2);
-    ok("fuchi: thrown to the ground, he spills a third", water() === 2, water() + " " + me().st);
-    // the eddy: seen in time, no guard holds it, a jump does
-    const eddy = how => {
-      go("fuchi", 1900);
-      once("BOT1", { id: "sp4", s: 0 });
-      let n = 0;
-      const h = him().hp;
-      if (how === "guard") window.BOT2 = () => ({ dir: -him().f });
-      until(() => FIGHT.stand.some(q => q.eddy), 60);
-      if (how === "jump") {
-        until(() => (n++, FIGHT.stand.some(q => q.eddy && q.t > 0.26)), 60);
-        once("BOT2", { id: "jump", s: 0, dir: 0 });
-      }
-      until(() => (n++, S().scene || (me().mv && me().s >= me().mv.st)), 90);
-      until(() => S().scene || me().st === "idle", 90);
-      const got = !!S().scene;
-      idle_(300);
-      return { n, got, d: h - him().hp };
-    };
-    let e_ = eddy("guard");
-    ok("fuchi: the eddy is seen 22 images before his hands", e_.n >= 22, e_.n);
-    ok("fuchi: no guard holds it", e_.got && e_.d > 60, Math.round(e_.d));
-    e_ = eddy("jump");
-    ok("fuchi: a jump avoids it", !e_.got && e_.d === 0, e_.got + " " + Math.round(e_.d));
-    free_();
+      step(20);
+      ok("fuchi: a puddle fills it, no more", water() === 3 && me().weak === 1, water());
+      me().x = -1900;
+      ok("fuchi: empty, he is slower", walked() > dry * 1.12, Math.round(dry));
+      go("fuchi", 640);
+      once("BOT2", { id: "throw" });
+      until(() => me().st === "down", 200);
+      step(2);
+      ok("fuchi: thrown to the ground, he spills a third", water() === 2, water() + " " + me().st);
+      // the eddy: seen in time, no guard holds it, a jump does
+      const eddy = how => {
+        go("fuchi", 1900);
+        once("BOT1", { id: "sp4", s: 0 });
+        let n = 0;
+        const h = him().hp;
+        if (how === "guard") window.BOT2 = () => ({ dir: -him().f });
+        until(() => FIGHT.stand.some(q => q.eddy), 60);
+        if (how === "jump") {
+          until(() => (n++, FIGHT.stand.some(q => q.eddy && q.t > 0.26)), 60);
+          once("BOT2", { id: "jump", s: 0, dir: 0 });
+        }
+        until(() => (n++, S().scene || (me().mv && me().s >= me().mv.st)), 90);
+        until(() => S().scene || me().st === "idle", 90);
+        const got = !!S().scene;
+        idle_(300);
+        return { n, got, d: h - him().hp };
+      };
+      let e_ = eddy("guard");
+      ok("fuchi: the eddy is seen 22 images before his hands", e_.n >= 22, e_.n);
+      ok("fuchi: no guard holds it", e_.got && e_.d > 60, Math.round(e_.d));
+      e_ = eddy("jump");
+      ok("fuchi: a jump avoids it", !e_.got && e_.d === 0, e_.got + " " + Math.round(e_.d));
+      free_();
+    }
   }
   if (/^edge/.test(PART)) {
     if (PART === "edge2") {
@@ -812,7 +826,11 @@
       up("r");
       INN.pause(false);
       step(20);
-      ok("a key let go during the pause: he does not walk on by himself", !INN.held.right && me().st === "idle", me().st + " " + INN.held.right);
+      ok(
+        "a key let go during the pause: he does not walk on by himself",
+        !INN.held.right && me().st === "idle",
+        me().st + " " + INN.held.right
+      );
       // ── pictures that do not come, or come late. The textures are counted: made less given back ──
       const card = document.getElementById("sc").getContext("webgl"),
         { createTexture, deleteTexture } = card,
