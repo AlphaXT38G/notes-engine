@@ -45,7 +45,7 @@ GAMES.profil=(()=>{
  const showPick=()=>{pickE.hidden=false;pickE.innerHTML='';hud.hidden=true;pad.hidden=true;fin.hidden=true;panel.hidden=true;H_('h2','',turn?'Against whom?':'Choose your fighter',pickE);const row=H_('div','cards','',pickE);
   for(const id of IDS){const C=CH[id],b=H_('button','card'+((turn?foe:mine)===id?' sel':''),'',row);b.append(IMGS[id]?ports[id]||(ports[id]=portrait(id)):mk(300,260));if(!looks[id])b.disabled=true;H_('b','',C.name,b);H_('span','',C.style,b);b.onclick=()=>{audio();SND.swish(.6);if(turn)foe=id;else{mine=id;if(foe===id)foe=IDS[(IDS.indexOf(id)+1)%IDS.length]}pose2(turn);showPick()}}
   const C=CH[turn?foe:mine];H_('div','about',`<p>${C.line}</p><div class="st">${stars(C)}</div>`,pickE);const a=H_('div','acts','',pickE),bt=(s,f,cls)=>{const b=H_('button',cls||'',s,a);b.onclick=()=>{audio();f()};return b};
-  if(!turn){bt('Choose the opponent',()=>{turn=1;pose2(1);showPick()},'main');bt('Face them all',async()=>{await rest;mode='tour';ladder=IDS.filter(i=>i!==mine);foe=ladder.shift();begin4()});bt('Train',()=>{mode='train';begin4()});bt('Moves',()=>moves(mine,showPick))}
+  if(!turn){bt('Choose the opponent',()=>{turn=1;pose2(1);showPick()},'main');bt('Face them all',async()=>{await rest;mode='tour';ladder=IDS.filter(i=>i!==mine);foe=ladder.shift();begin4()});bt('Train',()=>{mode='train';begin4()});bt('Moves',()=>moves(mine,showPick));if(ART.length)bt(art?'Look: each his own':'Look: one film',()=>{setArt(art?0:1);showPick()})}
   else{['Easy','Normal','Hard'].forEach((n,i)=>bt(n,()=>{level=i;b2()},level===i?'lv on':'lv'));const b2=()=>showPick();bt('Fight',()=>{mode='vs';begin4()},'main');bt('Back',()=>{turn=0;showPick()})}};
  const pose2=(t)=>{round=1;me=makeFighter(mine,-560,1);him=makeFighter(foe,560,-1);const p=t?him:me;setSt(p,'win','intro',1);phase='pick';kanji(p.c.kanji,'rgb('+p.c.glow+')',420)};
  const NUM={sp1:'↓ ↘ → + blow',sp2:'→ ↓ ↘ + blow',sp3:'↓ ↙ ← + blow',sp4:'↓ ↓ + blow'},SH={sp1:'',sp2:'↓ ',sp3:'→ ',sp4:'← '};
@@ -64,7 +64,7 @@ GAMES.profil=(()=>{
  clock.setAttribute('role','button');clock.setAttribute('aria-label','Pause');clock.onclick=()=>pause();
  // ── the fight's course ──
  let ai=brain(),ai2=brain();const reset4=()=>{shots=[];traps=[];fx=[];scene_=cine=null;PP=[];post.waves=[];post.ab=post.rb=post.glow=0;imp=0;hs=slowF=shk=ink=inkT=dim=dimT=wash_=redMoon=0;coldA=bgA=0;cam.lk=0;cam.ro=0;press.length=0;hist.length=0};
- const begin4=()=>{reset4();others();tipsF=0;round=1;me=makeFighter(mine,-900,1);him=makeFighter(foe,900,-1);pickE.hidden=true;hud.hidden=false;pad.hidden=!touch;panel.hidden=true;LS.name.textContent=me.c.name;RS.name.textContent=him.c.name;LS.v={};RS.v={};LS.show=RS.show=1;UI.marks();newRound(true)};
+ const begin4=()=>{reset4();tipsF=0;round=1;me=makeFighter(mine,-900,1);him=makeFighter(foe,900,-1);pickE.hidden=true;hud.hidden=false;pad.hidden=!touch;panel.hidden=true;LS.name.textContent=me.c.name;RS.name.textContent=him.c.name;LS.v={};RS.v={};LS.show=RS.show=1;UI.marks();newRound(true)};
  const newRound=first=>{if(!first){const w=[me.wins,him.wins],k=[me.ki,him.ki];reset4();me=makeFighter(mine,-900,1);him=makeFighter(foe,900,-1);[me.wins,him.wins]=w;[me.ki,him.ki]=k}ai=brain();timer=90;phase='intro';pt=0;LS.show=RS.show=1;fin.hidden=true;for(const p of[me,him]){setSt(p,'intro',first?'intro':'stand',1);if(!first)setSt(p,'idle','stand',1)}SND.steel(.4);pop(big,mode==='train'?'Training':me.wins&&him.wins?'Final round':'Round '+round,1100)};
  const result=()=>{phase='over';const w=me.wins>him.wins;if(w&&typeof tell==='function')tell('won');const next=()=>{foe=ladder.shift();begin4()};
   if(mode==='tour'&&w&&ladder.length)menu4('Victory',`${him.c.name} bows. Next: ${CH[ladder[0]].name}.`,[['Next fight',next],['Choose another',toPick]]);
@@ -189,7 +189,7 @@ GAMES.profil=(()=>{
  // over them: trails, waves, sparks, petals
  const over=(t,dt,W,H,view,q,wh)=>{const e=ov.width/W;o2.setTransform(1,0,0,1,0,0);o2.clearRect(0,0,ov.width,ov.height);const on=()=>o2.setTransform(view[0]*e,view[3]*e,view[1]*e,view[4]*e,view[2]*e,view[5]*e);on();
   if(scene_&&scene_.D.back)scene_.D.back(o2,scene_.p,scene_.v,scene_.t);
-  for(const p of[me,him]){const T=p.trail,I=inkT>.5,c=[[.06,I?'200,16,40':p.c.glow,.22],[.36,I?'200,16,40':p.c.glow,.34],[.66,I?'220,60,70':p.c.core,.4],[.88,'255,255,255',.85]];for(const [k0,cc,z] of c)for(let i=1;i<T.length;i++){const a=T[i-1],b=T[i];if(!a||!b||!b.j)continue;const ag=(clk-b.t)/.15,al=cl((b.sp-2400)/5000)*Math.pow(1-ag,1.4);if(al<.02)continue;const k=lerp(k0,1,ag*.8),r=1-k;o2.fillStyle=`rgba(${cc},${(al*z).toFixed(3)})`;o2.beginPath();o2.moveTo(a.a[0]*r+a.p[0]*k,a.a[1]*r+a.p[1]*k);o2.lineTo(a.p[0],a.p[1]);o2.lineTo(b.p[0],b.p[1]);o2.lineTo(b.a[0]*r+b.p[0]*k,b.a[1]*r+b.p[1]*k);o2.fill()}
+  for(const p of[me,him]){const T=p.trail,I=inkT>.5;if(p.c.brush&&!I){brushTrail(o2,T,clk);continue}const c=[[.06,I?'200,16,40':p.c.glow,.22],[.36,I?'200,16,40':p.c.glow,.34],[.66,I?'220,60,70':p.c.core,.4],[.88,'255,255,255',.85]];for(const [k0,cc,z] of c)for(let i=1;i<T.length;i++){const a=T[i-1],b=T[i];if(!a||!b||!b.j)continue;const ag=(clk-b.t)/.15,al=cl((b.sp-2400)/5000)*Math.pow(1-ag,1.4);if(al<.02)continue;const k=lerp(k0,1,ag*.8),r=1-k;o2.fillStyle=`rgba(${cc},${(al*z).toFixed(3)})`;o2.beginPath();o2.moveTo(a.a[0]*r+a.p[0]*k,a.a[1]*r+a.p[1]*k);o2.lineTo(a.p[0],a.p[1]);o2.lineTo(b.p[0],b.p[1]);o2.lineTo(b.a[0]*r+b.p[0]*k,b.a[1]*r+b.p[1]*k);o2.fill()}
    if(p.mv&&p.mv.counter&&p.s>p.mv.counter[0]&&p.s<p.mv.counter[1]||p.st==='parry'&&p.stT<(p.held?99:11)){o2.strokeStyle=`rgba(${p.c.glow},.75)`;o2.lineWidth=9;o2.beginPath();o2.arc(p.x+p.f*70,F0-780,560+16*Math.sin(t*22),p.f>0?-.95:Math.PI-.95,p.f>0?.95:Math.PI+.95);o2.stroke()}}
   for(const s of shots)if(s.t<9){const c=s.own.c.glow,k=Math.min(1,s.t*9);if(s.own.c.shot&&s.own.c.shot(o2,s,t,k))continue;if(s.kind==='wave'){o2.save();o2.translate(s.x,F0-740);o2.scale(s.f*(.92+.06*Math.sin(t*40)),1);for(const [w,cc,x] of[[250,`rgba(${c},.26)`,-70],[180,`rgba(${c},.55)`,-26],[88,'rgba(255,255,255,.96)',0]]){o2.fillStyle=cc;o2.beginPath();o2.moveTo(x-150,-430*k);o2.quadraticCurveTo(x+w+90,0,x-150,430*k);o2.quadraticCurveTo(x+90-w*.35,0,x-150,-430*k);o2.fill()}o2.restore();if(Math.random()<dt*40)spk(s.x-s.f*90,F0-740+rnd(-300,300),1,300,'petal',60,200)}
    else{for(let i=0;i<6;i++){const x=s.x-s.f*i*72,h=(330-i*42)*(.75+.25*Math.sin(t*37+i*2))*k;o2.fillStyle=i%2?`rgba(${c},.7)`:'rgba(255,214,150,.9)';o2.beginPath();o2.moveTo(x-46,F0+8);o2.lineTo(x+s.f*36,F0-h);o2.lineTo(x+40,F0+8);o2.fill()}}}
@@ -211,21 +211,24 @@ GAMES.profil=(()=>{
   o2.globalAlpha=1;o2.setTransform(1,0,0,1,0,0);if(wash_>.012){o2.fillStyle=`rgba(${washRGB},${wash_})`;o2.fillRect(0,0,w2,h2)}
   if(cine){const k=Math.min(1,cine.t*9)*Math.min(1,(.8-cine.t)*8),c=cine.p.c.glow;o2.save();o2.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const y=((i*.137+cine.t*(1.2+i%5*.3))%1)*h2;o2.fillStyle=`rgba(${c},${.05+.10*(i%3)/2*k})`;o2.fillRect(0,y,w2,h2*(.002+.006*(i%4)))}o2.restore()}};
  // ── loading: the fighters' pictures, one after the other ──
- // SHEETS: for each fighter and each of his sides, where the parts are in <fighter>-<side>.webp. The first
- // side of all four comes before the game opens, the others of the two who fight once they are chosen
- const SIDE0='front34',coming={};let ready=null,rest=null;
- const bring=(id,side)=>coming[id+side]||(coming[id+side]=(async()=>{const i=new Image;i.src=SKIN(id,side);await i.decode();if(side===SIDE0)IMGS[id]=i;// a phone shows them small: half the drawing is a quarter of the memory
-  let pic=i;if(Math.min(innerWidth,innerHeight)<500&&(devicePixelRatio||1)*Math.max(innerWidth,innerHeight)<2700){pic=mk(i.width/2,i.height/2);pic.getContext('2d').drawImage(i,0,0,pic.width,pic.height)}(looks[id]=looks[id]||{})[side]=makeLook(RIGS[id][side],SHEETS[id][side],WEAPS[id],pic)})());
- const others=()=>{for(const id of IDS)for(const side of Object.keys(SHEETS[id]))if(side!==SIDE0){if(id===mine||id===foe)bring(id,side).catch(()=>{});
-   // the graphics card's memory: only two fighters all round
-   else if(looks[id]&&looks[id][side]){freeLook(looks[id][side]);delete looks[id][side];delete coming[id+side]}}};
+ // SHEETS: where a fighter's pieces are in <fighter>-front34.webp. ART: who has a second sheet, -art, the same pieces at the
+ // same places but in a drawing that is his alone (ink, print, lacquer...): the game moves both the same way.
+ const SIDE0='front34',coming={},sets={};let ready=null,rest=null,art=/[?&]art=1/.test(location.search)?1:0;try{if(!art)art=+localStorage.getItem('duel-art')||0}catch(e){}
+ const suf=id=>art&&ART.indexOf(id)>=0?'-art':'';
+ const use=id=>{const s=sets[id+suf(id)];if(s){wear(id,!!suf(id));looks[id]=s.look;IMGS[id]=s.img;ports[id]=null}};
+ const bring=id=>{const a=suf(id),k=id+a;return coming[k]||(coming[k]=(async()=>{const i=new Image;i.src=SKIN(id,SIDE0+a);await i.decode();// a phone shows them small: half the drawing is a quarter of the memory
+  let pic=i;if(Math.min(innerWidth,innerHeight)<500&&(devicePixelRatio||1)*Math.max(innerWidth,innerHeight)<2700){pic=mk(i.width/2,i.height/2);pic.getContext('2d').drawImage(i,0,0,pic.width,pic.height)}
+  sets[k]={img:i,look:{[SIDE0]:makeLook(RIGS[id][SIDE0],SHEETS[id][SIDE0],WEAPS[id],pic)}};use(id)})())};
+ // the other drawing: the one on screen stays until its own is there, then leaves the graphics card
+ const setArt=async v=>{art=v;try{localStorage.setItem('duel-art',v)}catch(e){}await rest;for(const id of ART){await bring(id);if(art!==v)return;use(id);const o=id+(v?'':'-art');// a fight began meanwhile: its two fighters keep the drawing they have until the next round
+  if(phase==='pick'&&sets[o]){const l=sets[o].look[SIDE0];delete sets[o];delete coming[o];pose2(turn);freeLook(l)}}if(phase==='pick'){pose2(turn);if(panel.hidden)showPick()}};
  const prep=()=>ready||(ready=(async()=>{
-  const get=async id=>{await bring(id,SIDE0);buildFighter(id);await new Promise(r=>setTimeout(r,8))};
+  const get=async id=>{await bring(id);buildFighter(id);await new Promise(r=>setTimeout(r,8))};
   // two of them and the game opens; the others arrive while you choose, one at a time
   await get(IDS[0]);await get(IDS[1]);rest=(async()=>{await new Promise(r=>setTimeout(r,400));for(const id of IDS.slice(2)){await get(id);if(opened&&phase==='pick'&&!pickE.hidden&&panel.hidden)showPick();await new Promise(r=>setTimeout(r,60))}})();rest.catch(()=>{});
   const c0=[cv.width,cv.height];gl.uniform4fv(U.B,boughs.flatMap(q=>q.B));gl.uniform1fv(U.Ba,boughs.map(()=>0));
   const rad=(n,a,b)=>{const c=mk(n,n),g=c.getContext('2d'),q=g.createRadialGradient(n/2,n/2,n*.16,n/2,n/2,n/2);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,n,n);return tex(c)};X.shade=rad(128,'rgba(8,3,14,.9)','rgba(8,3,14,0)');X.dark=solid('#0d0714');X.cold=solid('#0f2a5e');X.white=solid('#f6f1ff');{const c=mk(4,256),g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'rgba(44,36,104,.10)');q.addColorStop(.35,'rgba(50,40,112,.34)');q.addColorStop(.8,'rgba(62,50,130,.62)');q.addColorStop(1,'rgba(74,62,148,.74)');g.fillStyle=q;g.fillRect(0,0,4,256);X.haze=tex(c)};X.paper=paper();X.sun=sun()})());
- return{k:'決',title:'Le duel de profil',short:'Le jeu de combat : quatre combattants, combos, techniques et coups finaux.',own:true,
+ return{
  enter(){night=1;document.body.className='side fighting';root.hidden=false;opened=true;Qk=1;hud.hidden=pad.hidden=fin.hidden=panel.hidden=tips.hidden=true;pickE.hidden=false;pickE.innerHTML='<h2>Loading…</h2>';return prep().then(()=>{if(!opened)return;fit();toPick()})},
  leave(){opened=false;paused=false;phase='off';root.hidden=true;for(const k in held)held[k]=false;dispatchEvent(new Event('resize'))},
  playing:()=>phase!=='pick'&&phase!=='over'&&!paused,

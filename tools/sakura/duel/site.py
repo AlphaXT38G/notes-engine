@@ -28,9 +28,9 @@ def parts(text, starts):
 
 rig = parts(read("../rig/all.js"), [
     "const BW=", "const mk=", "const R=", "const cl=", "const cv=", "const VS=", "const FS=", "const pr=", "gl.bindBuffer(", "const U=",
-    "const tex=", "let sam_=", "const mul=", "let CLIP;", "const petals=", "const PET=", "const sm01=", "const ap=", "const REST=", "const EZ=", "const ik=",
-    "const NX=", "const cr=", "const netW=", "const P2=", "const U2=", "const quadBuf=", "const PUFF=", "const boughs="])
-common = parts(read("common.js"), ["const rnd=", "const S=", "let ac=", "const noise=", "const tone=", "const SND=", "const kanji="])
+    "const tex=", "let sam_=", "const mul=", "let CLIP;", "const petals=", "const PET=", "const sm01=", "const ap=",
+    "const NX=", "const cr=", "const P2=", "const U2=", "const quadBuf=", "const boughs="])
+common = parts(read("common.js"), ["const rnd=", "let ac=", "const noise=", "const tone=", "const SND=", "const kanji="])
 
 # no antialiasing (the edges are in the pictures) and no WebGL worked out by the processor
 a = "gl=cv.getContext('webgl',{alpha:false,antialias:true})"
@@ -61,11 +61,12 @@ window.FIGHT=G.api;window.DUEL=()=>G.state();
 """
 bodies = json.loads(read("skins/bodies.json"))
 bodies = {k: {who: v for who, v in d.items() if (here / f"fight/{who}.js").exists()} for k, d in bodies.items()}
+art = [who for who in bodies["rigs"] if (here / f"skins/{who}-front34-art.webp").exists()]  # who also has a drawing of his own
 scene = sorted((here / "scene").glob("*.*"))  # the planes of the night, by ../anime/pack.py
 data = ("const IMG=" + json.dumps({f.stem: "scene/" + f.name for f in scene})
-        + ",SKIN=(id,side)=>id+'-'+side+'.webp',RIGS=" + json.dumps(bodies["rigs"]) + ",SHEETS=" + json.dumps(bodies["sheets"]) + ",WEAPS=" + json.dumps(bodies["weapons"]) + ",SITE=true;")
+        + ",SKIN=(id,side)=>id+'-'+side+'.webp',RIGS=" + json.dumps(bodies["rigs"]) + ",SHEETS=" + json.dumps(bodies["sheets"]) + ",WEAPS=" + json.dumps(bodies["weapons"]) + ",ART=" + json.dumps(art) + ",SITE=true;")
 head = "// Made by tools/sakura/duel/site.py from tools/sakura/duel/fight/: change it there, not here.\n(()=>{\n'use strict';\n"
-fight = "\n".join(read(f"fight/{n}.js") for n in ("effects", "body", "pose", "chain", "postures", *bodies["rigs"], "engine", "scenes", "main"))
+fight = "\n".join(read(f"fight/{n}.js") for n in ("effects", "body", "pose", "chain", "postures", *bodies["rigs"], "arts", "engine", "scenes", "main"))
 js = head + "\n".join([data, core, rig, common, "{", fight, "}", boot]) + "})();\n"
 (out / "duel.js").write_text(js, encoding="utf-8", newline="\n")
 
@@ -89,6 +90,8 @@ for f in list(out.glob("*.webp")):
 for who, sides in bodies["sheets"].items():
     for side in sides:
         shutil.copyfile(here / f"skins/{who}-{side}.webp", out / f"{who}-{side}.webp")
+        if who in art:
+            shutil.copyfile(here / f"skins/{who}-{side}-art.webp", out / f"{who}-{side}-art.webp")
 (out / "scene").mkdir(exist_ok=True)
 for f in (out / "scene").iterdir():
     f.unlink()

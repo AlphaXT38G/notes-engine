@@ -5,7 +5,8 @@
 //   blur away from the blow. Only while something asks for it: the rest of the time the picture goes straight to the screen;
 // - an impact image (impact): for a few images all is black, white and one colour, as in animated films.
 const SPR={glow:0,streak:1,flame:2,smoke:3,ring:4,flare:5,petal:6,rock:7,crack:8,arc:9,bolt:10,dot:11,splash:12,burst:13,leaf:14,shock:15};
-const atlas_=()=>{const Z=256,c=mk(Z*4,Z*4),g=c.getContext('2d'),r=R(77),at=(n,f)=>{const i=SPR[n];g.save();g.beginPath();g.rect(i%4*Z,(i>>2)*Z,Z,Z);g.clip();g.translate(i%4*Z+Z/2,(i>>2)*Z+Z/2);f();g.restore()},
+// the big ones fill the screen in a super: twice as fine, but on a phone
+const atlas_=()=>{const Z=Math.min(innerWidth,innerHeight)<500?256:512,c=mk(Z*4,Z*8),g=c.getContext('2d'),r=R(77),at=(n,f)=>{const i=SPR[n];g.save();g.beginPath();g.rect(i%4*Z,(i>>2)*Z,Z,Z);g.clip();g.translate(i%4*Z+Z/2,(i>>2)*Z+Z/2);g.scale(Z/256,Z/256);f();g.restore()},
   grad=(L,q=124)=>{const h=g.createRadialGradient(0,0,0,0,0,q);for(const [k,a] of L)h.addColorStop(k,`rgba(255,255,255,${a})`);g.fillStyle=h;g.fillRect(-128,-128,256,256)},poly=(P,cc)=>{g.fillStyle=cc;g.beginPath();P.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.fill()};
  at('glow',()=>grad([[0,1],[.12,.72],[.35,.28],[.68,.07],[1,0]]));
  at('streak',()=>{g.fillStyle='#fff';g.beginPath();g.moveTo(-122,0);g.quadraticCurveTo(40,-15,122,0);g.quadraticCurveTo(40,15,-122,0);g.fill()});
@@ -26,7 +27,7 @@ const atlas_=()=>{const Z=256,c=mk(Z*4,Z*4),g=c.getContext('2d'),r=R(77),at=(n,f
  at('burst',()=>{const P=[];for(let i=0;i<32;i++){const a=i/32*TAU,q=i%2?34+r()*10:78+r()*46;P.push([Math.cos(a)*q,Math.sin(a)*q])}poly(P,'#fff')});
  at('leaf',()=>{poly([[-124,0],[0,-5],[124,0],[0,5]],'#fff')});
  at('shock',()=>grad([[0,0],[.62,0],[.8,.35],[.9,.95],[.95,.3],[1,0]],126));
- return tex(c)};
+ artSprites(g,at,r);return tex(c)};
 const FX_=(()=>{const mkp=(V,F)=>{const p=gl.createProgram();for(const [k,s] of[[gl.VERTEX_SHADER,V],[gl.FRAGMENT_SHADER,F]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}['a','c','e'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);return p},un=(p,L)=>Object.fromEntries(L.map(n=>[n,gl.getUniformLocation(p,n)]));
  const part=mkp('attribute vec2 a,c;attribute vec4 e;varying vec2 v;varying vec4 q;void main(){v=c;q=e;gl_Position=vec4(a,0.,1.);}','precision mediump float;varying vec2 v;varying vec4 q;uniform sampler2D T;void main(){vec4 c=texture2D(T,v);gl_FragColor=vec4(c.rgb*q.rgb,c.a*q.a);}');
  const full='attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a*2.-1.,0.,1.);}';
@@ -47,9 +48,9 @@ const stepFx=dt=>{for(let i=PP.length;i--;){const p=PP[i];p.a+=dt;if(p.a>=p.l){P
   if(p.to){const u=p.a/p.l,t=p.to;p.x=lerp(p.x0,t[0],u*u);p.y=lerp(p.y0,t[1],u*u)}
   if(p.floor&&p.y>F0-p.floor){p.y=F0-p.floor;p.vy*=-.42;p.vx*=.6;p.vr*=.5}}};
 const drawFx=(view,back)=>{let n=0;const m=mul(CLIP,view);for(const p of PP){if(!!p.back!==back||p.a<0)continue;const u=p.a/p.l,z=p.pop?p.s1*(u<.3?.45+.55*Math.sin(u/.3*Math.PI/2):1-Math.pow((u-.3)/.7,1.7)):lerp(p.s0,p.s1,Math.pow(u,p.e)),al=p.al*Math.min(1,(1-u)*(p.fade===1?1.6:p.fade))*(p.in?Math.min(1,p.a/p.in):1);if(al<.004||z<.5)continue;
-  let ro=p.ro,sx=z*p.asp,sy=z;if(p.run){const v=Math.hypot(p.vx,p.vy);ro=Math.atan2(p.vy,p.vx);sx=z+v*p.run;sy=z*p.asp}const c=Math.cos(ro),s=Math.sin(ro),fl=p.flat||1,U0=(p.k%4)/4+.0015,V0=(p.k>>2)/4+.0015,W=.247,// in the picture of ink, smoke and stones are ink too
+  let ro=p.ro,sx=z*p.asp,sy=z;if(p.run){const v=Math.hypot(p.vx,p.vy);ro=Math.atan2(p.vy,p.vx);sx=z+v*p.run;sy=z*p.asp}const c=Math.cos(ro),s=Math.sin(ro),fl=p.flat||1,U0=(p.k%4)/4+.0015,V0=(p.k>>2)/8+.0008,W=.247,H_=.1234,// in the picture of ink, smoke and stones are ink too
    I_=inkT>.5&&!p.add&&p.k!==SPR.petal,R_=(I_?.13:p.rgb[0])*al,G_=(I_?.09:p.rgb[1])*al,B_=(I_?.14:p.rgb[2])*al,A_=p.add?0:al;
-  for(const [i,j] of QUAD){const x=(i-.5)*2*sx,y=(j-.5)*2*sy,X_=p.x+c*x-s*y,Y_=p.y+(s*x+c*y)*fl,o=n*8;PV[o]=m[0]*X_+m[1]*Y_+m[2];PV[o+1]=m[3]*X_+m[4]*Y_+m[5];PV[o+2]=U0+i*W;PV[o+3]=V0+j*W;PV[o+4]=R_;PV[o+5]=G_;PV[o+6]=B_;PV[o+7]=A_;n++}}
+  for(const [i,j] of QUAD){const x=(i-.5)*2*sx,y=(j-.5)*2*sy,X_=p.x+c*x-s*y,Y_=p.y+(s*x+c*y)*fl,o=n*8;PV[o]=m[0]*X_+m[1]*Y_+m[2];PV[o+1]=m[3]*X_+m[4]*Y_+m[5];PV[o+2]=U0+i*W;PV[o+3]=V0+j*H_;PV[o+4]=R_;PV[o+5]=G_;PV[o+6]=B_;PV[o+7]=A_;n++}}
  if(!n)return;if(!FX_.tex)FX_.tex=atlas_();gl.useProgram(FX_.part);gl.uniform1i(FX_.pU.T,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,FX_.tex);gl.bindBuffer(gl.ARRAY_BUFFER,FX_.vb);gl.bufferData(gl.ARRAY_BUFFER,PV.subarray(0,n*8),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(0,2,gl.FLOAT,false,32,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,32,8);gl.vertexAttribPointer(2,4,gl.FLOAT,false,32,16);gl.drawArrays(gl.TRIANGLES,0,n);
  gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)};
 const QUAD=[[0,0],[1,0],[0,1],[1,0],[1,1],[0,1]];

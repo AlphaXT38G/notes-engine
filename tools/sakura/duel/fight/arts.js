@@ -1,0 +1,38 @@
+// ── Each in his own art: what his blows are made of when he wears it ──
+// The second sheet of a fighter (<id>-front34-art.webp) is another way of drawing him; his light and what flies when he hits go
+// with it. wear(id, on) lays these over his own figures (CH[id]), or gives them back.
+Object.assign(SPR,{ink:16,brush:17,flake:18,scrap:19,pow:20,tone:21,don:22,gan:23});
+const artSprites=(g,at,r)=>{const blot=(n,a,b,w)=>{g.beginPath();for(let i=0;i<=n;i++){const t=i/n*TAU,q=a+b*Math.pow(r(),w);i?g.quadraticCurveTo(Math.cos(t-Math.PI/n)*a*.86,Math.sin(t-Math.PI/n)*a*.86,Math.cos(t)*q,Math.sin(t)*q):g.moveTo(Math.cos(t)*q,Math.sin(t)*q)}g.fill()};
+ // a blot of ink: its heart, the points it threw, drops around
+ at('ink',()=>{g.fillStyle='#fff';blot(17,50,46,2.4);for(let i=0;i<26;i++){const a=r()*TAU,d=70+r()*50,z=2+r()*r()*11;g.beginPath();g.ellipse(Math.cos(a)*d,Math.sin(a)*d,z*1.7,z,a,0,TAU);g.fill()}});
+ // one stroke of a loaded brush, dry at its end
+ at('brush',()=>{for(let i=0;i<46;i++){const y=(i/45-.5)*2,h=40*Math.sqrt(1-y*y*.8),l=122-Math.pow(r(),.6)*(60+50*Math.abs(y)),x0=-116+18*y*y+r()*8;g.strokeStyle=`rgba(255,255,255,${.55+.45*r()})`;g.lineWidth=2.2;g.beginPath();g.moveTo(x0,y*34);g.quadraticCurveTo(0,y*h-8,l,y*22+10);g.stroke()}});
+ // gold leaf, creased
+ at('flake',()=>{g.fillStyle='#fff';g.beginPath();[[-70,-30],[-20,-84],[34,-60],[88,-22],[52,18],[66,64],[6,50],[-34,82],[-60,30],[-96,8]].forEach(([x,y])=>g.lineTo(x,y));g.fill();g.fillStyle='rgba(120,90,40,.55)';g.beginPath();[[-20,-84],[10,-10],[-34,82],[-4,0]].forEach(([x,y])=>g.lineTo(x,y));g.fill();g.beginPath();[[10,-10],[88,-22],[52,18]].forEach(([x,y])=>g.lineTo(x,y));g.fill()});
+ // a scrap of lit paper: a dyed edge, a bright middle, its wire
+ at('scrap',()=>{const P=[[-92,-34],[-30,-70],[56,-52],[98,6],[44,60],[-52,66]];g.fillStyle='#b9b0a8';g.beginPath();P.forEach(([x,y])=>g.lineTo(x,y));g.fill();const q=g.createRadialGradient(0,0,0,0,0,80);q.addColorStop(0,'#fff');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();P.forEach(([x,y])=>g.lineTo(x*.92,y*.92));g.fill();g.strokeStyle='#2a1410';g.lineWidth=7;g.beginPath();g.moveTo(-92,-34);g.quadraticCurveTo(0,-14,98,6);g.stroke()});
+ // the burst of a printed page: white, its black edge
+ at('pow',()=>{const star=(k,cc)=>{g.fillStyle=cc;g.beginPath();for(let i=0;i<34;i++){const a=i/34*TAU,q=(i%2?56:88+34*Math.abs(Math.sin(i*2.7)))*k;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.fill()};star(1,'#0c0b10');star(.86,'#fff')});
+ // printed dots, smaller towards the edge
+ at('tone',()=>{g.fillStyle='#fff';for(let i=-9;i<=9;i++)for(let j=-9;j<=9;j++){const x=(i+j)*9.6,y=(i-j)*9.6,d=Math.hypot(x,y)/122;if(d>1)continue;g.beginPath();g.arc(x,y,7.2*Math.sqrt(1-d),0,TAU);g.fill()}});
+ // what a blow sounds like, in big brushed kana
+ for(const [n,s,z] of[['don','ドン',118],['gan','ガッ',118]])at(n,()=>{g.rotate(-.14);g.font=`900 ${z}px "Yu Gothic UI","Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=26;g.strokeStyle='#fff';g.strokeText(s,0,0);g.lineWidth=9;g.strokeStyle='#0c0b10';g.strokeText(s,0,0);g.fillStyle='#0c0b10';g.fillText(s,0,0)})};
+const ARTS={
+ // ink: the paper shows for an instant, the brush crosses it, drops run along the blow
+ ronin:{glow:'150,178,255',core:'246,240,226',brush:1,pop(p,x,y,k){const d=p.f,L={add:0,fade:4};P_('ink',x,y,.45,400*k,560*k,{...L,rgb:'244,238,222',ro:rd(0,6),e:.3,back:1});P_('ink',x+d*90,y-60,.5,240*k,370*k,{...L,rgb:'26,31,78',ro:rd(0,6),e:.3,back:1});P_('brush',x+d*40,y+60,.32,330*k,430*k,{...L,rgb:'244,238,222',ro:(d>0?0:Math.PI)+rd(-.8,-.3),asp:1.6,e:.2,back:1});P_('brush',x+d*60,y+80,.32,300*k,400*k,{...L,rgb:'30,38,92',ro:(d>0?0:Math.PI)+rd(-.7,-.4),asp:1.5,e:.2,back:1});
+  for(let i=0;i<12*k;i++){const a=rd(-.9,.7)+(d>0?0:Math.PI),v=rd(900,3000),w=i%4===0;P_('splash',x,y,rd(.35,.8),rd(9,30)*k,4,{add:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-300,g:3400,run:.03,asp:.7,rgb:w?'214,52,38':i%2?'244,238,222':'34,42,104',floor:6})}}},
+ // a printed page: the white burst and its edge, dots, the sound written over it
+ tetsu:{glow:'255,255,255',core:'248,244,234',lines:'221,47,28',pop(p,x,y,k){const L={add:0,fade:6};P_('tone',x,y,.4,620*k,760*k,{...L,rgb:'12,11,16',ro:.3,e:.3,al:.9,back:1});P_('pow',x,y,.3,440*k,560*k,{...L,ro:rd(0,6),e:.3,back:1});if(!(p.wordT>clk)&&(k>1.15||Math.random()<.35)){p.wordT=clk+.5;P_(k>1.15?'don':'gan',x+p.f*rd(420,520),y-rd(330,430),.55,150*k,235*k,{...L,e:.12,fade:7,ro:rd(-.12,.12)})}
+  for(let i=0;i<9*k;i++){const a=rd(0,TAU),q=rd(300,460)*k;P_('leaf',x+Math.cos(a)*q,y+Math.sin(a)*q,.2,rd(90,190)*k,rd(30,60),{add:0,asp:1.1,ro:a,rgb:i%2?'255,255,255':'12,11,16',vx:Math.cos(a)*900,vy:Math.sin(a)*900})}
+  if(k>1.15)for(let i=0;i<14*k;i++){const a=rd(-1,.6)+(p.f>0?0:Math.PI),v=rd(900,2800);P_('splash',x,y,rd(.35,.75),rd(10,30)*k,4,{add:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-300,g:3400,run:.03,asp:.7,rgb:i%3?'12,11,16':'221,47,28',floor:6})}}},
+ // gold leaf and dust: it hangs in the air, turns, catches the light
+ kage:{glow:'255,196,92',core:'255,242,204',steel:['#b57d2e','#fff0b8'],lines:'226,172,72',pop(p,x,y,k){const d=p.f;P_('arc',x,y,.26,200*k,360*k,{rgb:'255,206,110',ro:(d>0?0:Math.PI)+rd(-.6,.6),e:.25});for(let i=0;i<13*k;i++){const a=rd(-1.2,1)+(d>0?0:Math.PI),v=rd(400,2100);P_('flake',x,y,rd(.6,1.5),rd(12,38)*k,rd(8,20),{add:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-200,g:420,drag:2.6,ro:rd(0,6),vr:rd(-9,9),asp:rd(.4,1),fade:3,rgb:i%6===0?'214,58,44':i%5===0?'150,240,236':i%5===1?'255,176,220':i%3?'242,190,84':'255,232,160'})}
+  for(let i=0;i<22*k;i++){const a=rd(0,TAU),v=rd(100,1300);P_('dot',x,y,rd(.4,1.3),rd(3,7),1,{vx:Math.cos(a)*v,vy:Math.sin(a)*v,drag:3,g:120,rgb:i%7===0?'150,240,230':'255,214,120'})}}},
+ // the lantern shakes: its light swells, scraps of dyed paper, embers of its candles
+ goriki:{glow:'255,150,60',core:'255,236,170',pop(p,x,y,k){const C=['255,92,56','255,206,84','84,150,255','120,214,130','255,112,190'];P_('glow',x,y,.45,320*k,760*k,{rgb:'255,176,84',al:.8,e:.3});for(let i=0;i<11*k;i++){const a=rd(-1.3,.9)+(p.f>0?0:Math.PI),v=rd(500,2300);P_('scrap',x,y,rd(.7,1.5),rd(20,52)*k,rd(14,30),{add:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-420,g:900,drag:2,ro:rd(0,6),vr:rd(-8,8),asp:rd(.5,1),fade:3,rgb:pick(C)})}embers_(x,y,16*k,'255,170,80',{w:200*k,h:200*k})}}};
+// the way of a blade as one stroke of the brush: paper under it, then the bristles, each one dry after its own while
+const DRY=[...Array(26)].map((_,i)=>.3+.7*Math.abs(Math.sin(i*12.9898)*43758.5453%1));
+const brushTrail=(g,T,clk)=>{const run=[];let L=[];for(const q of T){if(!q||!q.j&&L.length){if(L.length>1)run.push(L);L=[]}if(q&&(q.sp>2400||!L.length))L.push(q)}if(L.length>1)run.push(L);g.lineCap='round';g.lineJoin='round';
+ for(const R of run){const e=R[R.length-1],w=Math.hypot(e.p[0]-e.a[0],e.p[1]-e.a[1]),fade=1-(clk-e.t)/.12;if(fade<=0)continue;for(let i=0;i<DRY.length;i++){const k=.56+.44*i/(DRY.length-1),P=R.filter(q=>(clk-q.t)/.12<DRY[i]*(.35+.65*k));if(P.length<2)continue;const h=DRY[(i*7+3)%26],edge=i>DRY.length-3,wet=edge||h>.93&&i>4;
+  g.strokeStyle=wet?`rgba(246,240,226,${(.92*fade).toFixed(3)})`:h<.42?`rgba(52,66,150,${(.9*fade).toFixed(3)})`:`rgba(20,18,34,${(.93*fade).toFixed(3)})`;g.lineWidth=w*.46/DRY.length*(wet&&!edge?.5:.7+1.5*DRY[(i*5)%26]);g.beginPath();P.forEach((q,j)=>{const x=q.a[0]+(q.p[0]-q.a[0])*k,y=q.a[1]+(q.p[1]-q.a[1])*k;j?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}};
+const wear=(id,on)=>{const F=CH[id],A=ARTS[id];if(!A)return;if(!F.plain){F.plain={};for(const k in A)F.plain[k]=F[k]}Object.assign(F,on?A:F.plain)};

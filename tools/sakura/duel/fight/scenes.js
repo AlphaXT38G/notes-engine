@@ -12,7 +12,8 @@ Object.assign(SND,{
 // the camera: on whom (a fighter, both of them, a place), at what height, how many pixels of the room from top to bottom, how fast, how tilted
 const look_=(who,y=760,vh=1900,k=10,roll=0)=>{if(scene_)scene_.look={who,y,vh,k,roll}};
 // behind them: 'void', 'speed' (streaks along the way), 'burst' (streaks from the middle), 'moon', 'lcd'
-const stage_=(k,rgb,a=1)=>{if(scene_)scene_.bg={k,rgb,a,t0:scene_.t}};
+// lines: the colour of his speed lines and rays, when his own art asks for another
+const stage_=(k,rgb,a=1)=>{if(scene_)scene_.bg={k,rgb:scene_.p.c.lines&&(k==='speed'||k==='burst')?scene_.p.c.lines:rgb,a,t0:scene_.t}};
 // the one blow everything was for: an impact image, the shock, the explosion
 const crash_=(p,x,y,k=1,o={})=>{impact(o.n||6,o.rgb||p.c.glow);fxBoom(x,y,k,o.glow||p.c.glow,o);shk=Math.max(shk,26*k);hs=Math.max(hs,o.hs===undefined?16:o.hs);SND.boom(k)};
 const slow_=(sec,k)=>{slowF=Math.max(slowF,sec);slowK=k};

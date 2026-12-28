@@ -4,6 +4,7 @@ scene: o/night/*.png -> ../duel/scene/*.webp, the planes of the duel's night, fa
   clouds; far (the mountains, the slopes of the valley); peak (the pagoda on its rock, the near forest);
   tree; ground; and wind.png, what the wind moves in the tree (red), from the mask blossoms.png.
 bodies: o/bodies/*.png -> ../duel/skins/<fighter>-<side>.webp and bodies.json (where their pieces and joints are).
+  bodies <fighter>...: only theirs; bodies <fighter> art: only the drawing that is his alone (bodies.mjs --art), put into the site at once.
 ../duel/site.py copies them into the site.
 """
 import json
@@ -42,7 +43,18 @@ bodies = here / "o/bodies/bodies.json"
 if bodies.exists() and (not only or "bodies" in only):
     B, skins = json.loads(bodies.read_text(encoding="utf-8")), here / "../duel/skins"
     skins.mkdir(exist_ok=True)
+    who_only, site = only & set(B["sheets"]), here / "../../../notes_engine/site/duel"
     for who, sides in B["sheets"].items():
+        if who_only and who not in who_only:
+            continue
         for side in sides:
-            save(Image.open(here / f"o/bodies/{who}-{side}.png").convert("RGBA"), skins / f"{who}-{side}.webp", 86)
-    (skins / "bodies.json").write_text(json.dumps(B), encoding="utf-8", newline="\n")
+            if "art" not in only:
+                save(Image.open(here / f"o/bodies/{who}-{side}.png").convert("RGBA"), skins / f"{who}-{side}.webp", 86)
+            own = here / f"o/bodies/{who}-{side}-art.png"
+            if own.exists():
+                to = skins / f"{who}-{side}-art.webp"
+                save(Image.open(own).convert("RGBA"), to, 86)
+                if "art" in only:  # straight into the game, to try it
+                    (site / to.name).write_bytes(to.read_bytes())
+    if "art" not in only:
+        (skins / "bodies.json").write_text(json.dumps(B), encoding="utf-8", newline="\n")

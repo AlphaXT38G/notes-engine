@@ -1,6 +1,6 @@
 // ── 影 Kage: a sickle, and a weight at the end of a long chain. She strikes from where no one reaches, binds, pulls, vanishes ──
 CH.kage={name:'KAGE',kanji:'影',style:'Sickle and chain',line:'She holds you at the end of her chain, pulls you in, and is already behind you.',superName:'Senja',
- size:1,hp:980,walk:800,back:720,jump:2480,w:480,tall:1330,glow:'176,132,255',core:'236,222,255',stars:[2,4,5],weapon:{tip:[160,-332],near:[262,-60]},chain:1,spin:21,faceY:20,
+ size:1,steel:['#8f88b8','#e4e0f8'],hp:980,walk:800,back:720,jump:2480,w:480,tall:1330,glow:'176,132,255',core:'236,222,255',stars:[2,4,5],weapon:{tip:[160,-332],near:[262,-60]},chain:1,spin:21,faceY:20,
  S:{y:-176,p:14,l:20,n:-4,tw:-.1,Su:-62,Sf:74,w:38,Nu:104,Nf:14,Lx:190,Rx:-215,Rr:-34,ca:0,cr:225,cs:1},
  C:{y:-400,p:20,l:34,n:2,Su:-44,Sf:60,w:26,Nu:110,Nf:12,Lx:215,Rx:-190,Rr:-44,cr:205},
  AIR:{l:14,p:6,Lh:-30,Ln:88,Rh:-100,Rn:70,Lr:-24,Rr:-50,cs:1},TUCK:{Lh:6,Ln:120,Rh:-20,Rn:124,l:24},BALL:{Lh:18,Ln:132,Rh:4,Rn:134,l:54,n:40,Su:-60,Sf:110,w:80,Nu:-60,Nf:100},DROP:{Lh:-62,Ln:36,Rh:-94,Rn:44,Lr:-34,Rr:-44,l:8},
@@ -59,7 +59,7 @@ CH.kage={name:'KAGE',kanji:'影',style:'Sickle and chain',line:'She holds you at
  spread:B({noHit:1,st:8,ac:3,rc:60,dmg:0,keys:[[8,{y:-60,l:-14,p:-8,n:-12,tw:0,Su:20,Sf:20,w:60,Nu:150,Nf:20,cs:0,ca:120,cr:300,f:'shout'},'x'],[60,{l:-12}]]}),
  tug:B({noHit:1,st:7,ac:3,rc:40,dmg:0,keys:[[3,{l:34,tw:.8,Nu:0,Nf:10,cs:0}],[8,{y:-250,l:-30,p:-10,tw:-.7,Nu:-160,Nf:90,Rx:S.Rx-80,ca:0,cr:900,f:'shout'},'x'],[36,{l:-26}]]})}},
  // the web that comes out of the ground
- trap(g,q,t){const c=q.own.c.glow,on=q.t<.72,k=on?q.t/.72:cl(1-(q.t-.72)/.38);g.lineCap='round';for(let i=0;i<9;i++){const a=(i-4)/4,h=on?30+k*90*Math.abs(Math.sin(t*23+i)):1500*(1-Math.pow(1-cl((q.t-.72)/.09),2)),x0=q.x+a*330,x1=q.x+a*(on?300:120)+Math.sin(i*3)*40;for(const [w,cc] of[[22,'#1a1138'],[11,on?`rgba(${c},.9)`:'#c9c4e6']]){g.strokeStyle=cc;g.globalAlpha=on?.95:k;g.lineWidth=w;g.setLineDash([26,16]);g.beginPath();g.moveTo(x0,F0+8);g.quadraticCurveTo(x0+a*90,F0-h*.5,x1,F0-h);g.stroke()}}g.setLineDash([]);
+ trap(g,q,t){const c=q.own.c.glow,on=q.t<.72,k=on?q.t/.72:cl(1-(q.t-.72)/.38);g.lineCap='round';for(let i=0;i<9;i++){const a=(i-4)/4,h=on?30+k*90*Math.abs(Math.sin(t*23+i)):1500*(1-Math.pow(1-cl((q.t-.72)/.09),2)),x0=q.x+a*330,x1=q.x+a*(on?300:120)+Math.sin(i*3)*40;for(const [w,cc] of[[22,'#1a1138'],[11,on?`rgba(${c},.9)`:q.own.c.steel[1]]]){g.strokeStyle=cc;g.globalAlpha=on?.95:k;g.lineWidth=w;g.setLineDash([26,16]);g.beginPath();g.moveTo(x0,F0+8);g.quadraticCurveTo(x0+a*90,F0-h*.5,x1,F0-h);g.stroke()}}g.setLineDash([]);
   g.strokeStyle=`rgba(${c},${on?.35+.5*k:k})`;g.lineWidth=on?8:18;g.beginPath();g.ellipse(q.x,F0,on?360-90*k:380,on?54:62,0,0,TAU);g.stroke();g.globalAlpha=1;return true},
  scenes:{
  // Hebi, stronger: the chain holds, lightning runs along it, she reels him in to the blade
@@ -92,6 +92,6 @@ CH.kage={name:'KAGE',kanji:'影',style:'Sickle and chain',line:'She holds you at
    each(p,v,t){if(t<214){v.y=-460*sm01(20,60,t)-20*Math.sin(t*.12);if(t>176&&p.s>3)p.s=3}
     p.lock=t<16?[v.x,F0+v.y-860]:null},
    // the chains themselves, over the picture
-   over(g,p,v,t){const C=scene_.C||[],q=scene_.cut?cl((t-scene_.cut)/14):0;if(q>=1)return;g.lineCap='round';for(const c of C){const u=cl((t-c.t+2)/3),dy=v.y+0,x=c.x,y=c.y+(scene_.cut?0:(v.y-(c.v0===undefined?(c.v0=v.y):c.v0))),X=lerp(c.X,x,q),Y=lerp(c.Y,y,q),ex=lerp(X,x,u),ey=lerp(Y,y,u);g.globalAlpha=1-q*q;for(const [w,cc,d] of[[30,'#1a1138',[]],[17,'#8f88b8',[34,20]],[8,'#e4e0f8',[34,20]]]){g.strokeStyle=cc;g.lineWidth=w;g.setLineDash(d);g.beginPath();g.moveTo(X,Y);g.lineTo(ex,ey);g.stroke()}}g.setLineDash([]);g.globalAlpha=1}}}};
+   over(g,p,v,t){const C=scene_.C||[],q=scene_.cut?cl((t-scene_.cut)/14):0;if(q>=1)return;g.lineCap='round';for(const c of C){const u=cl((t-c.t+2)/3),dy=v.y+0,x=c.x,y=c.y+(scene_.cut?0:(v.y-(c.v0===undefined?(c.v0=v.y):c.v0))),X=lerp(c.X,x,q),Y=lerp(c.Y,y,q),ex=lerp(X,x,u),ey=lerp(Y,y,u);g.globalAlpha=1-q*q;for(const [w,cc,d] of[[30,'#1a1138',[]],[17,p.c.steel[0],[34,20]],[8,p.c.steel[1],[34,20]]]){g.strokeStyle=cc;g.lineWidth=w;g.setLineDash(d);g.beginPath();g.moveTo(X,Y);g.lineTo(ex,ey);g.stroke()}}g.setLineDash([]);g.globalAlpha=1}}}};
 // she goes, or comes: a burst of violet smoke and a few leaves of light
 const vanish=(p,back)=>{const y=F0+p.y-720;smoke_(p.x,y+300,back?6:12,1500,{s:back?130:190,rgb:'120,92,190',back:1});for(let i=0;i<10;i++)P_('leaf',p.x+rd(-120,120),y+rd(-500,500),.25,rd(100,380),60,{ro:Math.PI/2,rgb:p.c.glow,al:.8});P_('glow',p.x,y,.3,300,620,{rgb:p.c.glow,al:.8});SND.swish(1);noise(.3,700,'lowpass',.4,0,.8,.5)};
