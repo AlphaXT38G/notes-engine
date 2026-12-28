@@ -17216,6 +17216,19 @@ mgLine(x - c, y - s, x + c, y + s, 14, { ...ink, ti: 0.45, to: 0.5 });
 let mgHit = null,
 mgA = 0,
 mgWhite = false;
+// does the page hide all that is behind it, now and until the end of this image? (view.js asks before backing turns the page)
+const mgCovers = () => {
+const b = scene_ && scene_.bg,
+c = b && scene_.p.c;
+return (
+!!(c && c.manga && bgNow && bgNow.manga && !bgNow.own) &&
+bgA > 0.99 &&
+b.a === 1 &&
+!(c.stages || {})[b.k] &&
+!PLACES[b.k] &&
+b.k !== "lcd"
+);
+};
 // the ring of a beat (view.js, scenes.js) on his page: ink or bare paper, whichever is seen, and red when it is time
 const mgBeat = near => (near ? "217,38,26" : mgWhite ? "12,11,16" : "248,244,234");
 // focus lines are drawn in bunches, close together then further and further apart, some of them going deeper: three drawings that take turns
@@ -17408,6 +17421,75 @@ round(run ? MG_R6 : MG_R8, z, MG_BARE);
 if (pen) round(MG_R6, z * 0.42, MG_INK);
 mgBody(o, M, 1, [0, 0, 0, 0], 0, [[A, from, n]]);
 };
+// the same for a whole one in the room, at each image: his shape is drawn once, in a picture kept aside, and one pass lays it all round him,
+// where mgFigure draws him 8 times over, or 14 (a figure can fill the screen: that was a third of the time of an image)
+let mgST = null;
+const mgRim = (() => {
+let G = null;
+const all = (L, w) => L.map(([x, y]) => `k(vec2(${(x * w).toFixed(4)},${(-y * w).toFixed(4)}))`).join("*");
+return () => {
+if (G) return G;
+const p = FX_.mkp(
+"attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}",
+// what each pass left of what was under it: first the paper, then the ink over it
+`precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 z;uniform float pen;const vec3 INK=vec3(${MG_INK}),BARE=vec3(${MG_BARE});
+float k(vec2 d){return 1.-texture2D(T,v-d*z).a;}
+void main(){float p=${all(MG_R8, 1)},i=1.;if(pen>.5)i=${all(MG_R6, 0.42)};gl_FragColor=vec4(BARE,1.)*(1.-p)*i+vec4(INK,1.)*(1.-i);}`
+);
+return (G = { p, u: FX_.un(p, ["T", "z", "pen"]), q: new Float32Array(8) });
+};
+})();
+const mgStanding = (o, M, z, pen) => {
+const W = cv.width,
+H = cv.height,
+G = mgRim(),
+A = mul(M, o.flip),
+P = o.out;
+// where he is in the picture
+let x0 = 1e9,
+y0 = 1e9,
+x1 = -1e9,
+y1 = -1e9;
+for (let i = 0; i < P.length; i += 2) {
+const a = P[i],
+b = P[i + 1];
+if (!a && !b) continue;
+const x = A[0] * a + A[1] * b + A[2],
+y = A[3] * a + A[4] * b + A[5];
+if (x < x0) x0 = x;
+if (x > x1) x1 = x;
+if (y < y0) y0 = y;
+if (y > y1) y1 = y;
+}
+if (x1 <= x0 || y1 <= y0) return;
+const e = Math.ceil(z) + 2,
+box = e =>
+gl.scissor(Math.floor(x0 - e), Math.floor(H - y1 - e), Math.ceil(x1 - x0 + 2 * e) + 1, Math.ceil(y1 - y0 + 2 * e) + 1);
+mgST = mgAside(mgST, W, H);
+gl.bindFramebuffer(gl.FRAMEBUFFER, mgST.f);
+gl.viewport(0, 0, W, H);
+gl.enable(gl.SCISSOR_TEST);
+box(2 * e); // (the pass looks a little further than where it draws: the one before must not be there any more)
+gl.clearColor(0, 0, 0, 0);
+gl.clear(gl.COLOR_BUFFER_BIT);
+drawPieces(o, M, 1, [0, 0, 0, 0]);
+gl.bindFramebuffer(gl.FRAMEBUFFER, PXV.fb);
+gl.useProgram(G.p);
+gl.uniform1i(G.u.T, 0);
+gl.uniform2f(G.u.z, z / W, z / H);
+gl.uniform1f(G.u.pen, pen ? 1 : 0);
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D, mgST.t);
+box(e);
+G.q.set([-1, -1, 1, -1, -1, 1, 1, 1]);
+gl.bindBuffer(gl.ARRAY_BUFFER, MG_().vb);
+gl.bufferData(gl.ARRAY_BUFFER, G.q, gl.DYNAMIC_DRAW);
+gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+gl.disable(gl.SCISSOR_TEST);
+quads_();
+mgBody(o, M, 1, [0, 0, 0, 0]);
+};
 // is he printed now, and how: false, or the L of the shader
 const mgPrinted = p => (mgWorld() && mgA > 0.5) || p.print > 0;
 const mgBone = (B, n) => B.subarray(BI[n] * 6, BI[n] * 6 + 6);
@@ -17487,11 +17569,13 @@ const mgPanels = (L, l) => {
 mgK = { L, l, a: 0, T: null };
 };
 let mgKT = null;
-const mgKeep = (W, H) => {
-if (mgKT && mgKT.W === W && mgKT.H === H) return mgKT;
-if (mgKT) {
-gl.deleteTexture(mgKT.t);
-gl.deleteFramebuffer(mgKT.f);
+const mgKeep = (W, H) => (mgKT = mgAside(mgKT, W, H));
+// a picture kept aside, as large as the screen: K, or another one if the screen changed
+const mgAside = (K, W, H) => {
+if (K && K.W === W && K.H === H) return K;
+if (K) {
+gl.deleteTexture(K.t);
+gl.deleteFramebuffer(K.f);
 }
 const t = gl.createTexture();
 gl.bindTexture(gl.TEXTURE_2D, t);
@@ -17506,7 +17590,7 @@ gl.texParameteri(gl.TEXTURE_2D, k, v);
 const f = gl.createFramebuffer();
 gl.bindFramebuffer(gl.FRAMEBUFFER, f);
 gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-return (mgKT = { t, f, W, H });
+return { t, f, W, H };
 };
 // the box a panel stands in, and its corner of the picture kept aside: the first on the left, the others one over the other on the right
 const mgBoxOf = P => {
@@ -17818,7 +17902,10 @@ mgA = 0;
 // before anything is drawn: is there a page at all? raw: seconds of the clock, not of the fight
 const mgFrame = dt => {
 // the shaders and the sheet are made as the fight opens, not at the first blow (it would stop the picture for half a second)
-if (me.c.manga || him.c.manga) MG_();
+if (me.c.manga || him.c.manga) {
+MG_();
+mgRim();
+}
 mgA = 0;
 for (const p of [me, him]) {
 p.print = Math.max(0, (p.print || 0) - dt);
@@ -21034,6 +21121,7 @@ RS.sup.textContent = "Super";
 tally = { t: 0, best: 0, dmg: 0, dodge: 0, parry: 0 };
 rounds = [];
 tried = {};
+ladder = ladder.filter(i => i !== foe);
 root.classList.toggle("training", mode === "train");
 backB.hidden = true;
 if (document.activeElement) document.activeElement.blur();
@@ -21368,8 +21456,11 @@ showPick();
 audio();
 const n = begun;
 acts4[b.dataset.do]();
-// the fight waits for the pictures of its place (begin4): the button says so
-if (begun !== n) b.textContent = "Loading…";
+// the fight waits for the pictures of its place (begin4): the button says so, and is not pressed twice
+if (begun !== n) {
+b.textContent = "Loading…";
+b.disabled = true;
+}
 }
 });
 panel.setAttribute("role", "dialog");
@@ -21436,7 +21527,9 @@ b = a && a.tagName === "BUTTON" ? a : layer().querySelector(".main");
 if (b) b.click();
 };
 // a key while a menu is open (main.js); a is what it does in a fight. A button that has the focus is pressed by the browser itself
+let menuHeld = "";
 const menuKey = (c, a) => {
+menuHeld = c;
 const w = (/^Arrow(.+)$/.exec(c) || [])[1],
 to = WAY[w ? w.toLowerCase() : a];
 if (to) go_(...to);
@@ -21444,6 +21537,19 @@ else if (c === "Enter") {
 if (document.activeElement.tagName !== "BUTTON") enter_();
 } else if (a === "pause") GAMES.profil.esc();
 };
+// in a sheet: an arrow held down goes on (not one held since the fight), and Tab stays among its buttons, not those behind it
+addEventListener("keydown", e => {
+if (panel.hidden || waitK) return;
+const w = (/^Arrow(.+)$/.exec(e.code) || [])[1];
+if (w && e.repeat && e.code === menuHeld) go_(...WAY[w.toLowerCase()]);
+if (e.code !== "Tab") return;
+const L = [...panel.querySelectorAll("button:not(:disabled)")].filter(b => b.getClientRects().length),
+i = L.indexOf(document.activeElement),
+to = e.shiftKey ? i <= 0 && L[L.length - 1] : i === L.length - 1 && L[0];
+if (!to) return;
+e.preventDefault();
+to.focus();
+});
 // a button of the gamepad that changed (input.js): true when a menu took it. "yes" and "no" are its A and B, whatever they do in a fight
 const WAY = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 const menuPad = (k, on) => {
@@ -21474,7 +21580,7 @@ for (const w of Object.values(R.swaps || {}))
 Object.values(w).forEach((n, i) => {
 if (i) alt[n] = 1;
 });
-const L = (R.order.sheathed || Object.values(R.order)[0]).filter(n => D.places[n] && !alt[n] && R.pieces[n]),
+const L = (R.order.sheathed || R.order.main || Object.values(R.order)[0]).filter(n => D.places[n] && !alt[n] && R.pieces[n]),
 on = n => R.pieces[n].b || (R.chains[R.pieces[n].chain] || {}).on,
 // his head, without what floats from it: it fills the top of the leaf, whoever he is
 H = L.filter(n => R.pieces[n].b && /^(HEAD|HAT)$/.test(on(n))).map(n => D.places[n]),
@@ -21534,23 +21640,26 @@ const next = L.find(e => e.dataset.k === k) || L.find(e => !tried[e.dataset.k]);
 for (const e of L) e.className = (e.dataset.k === k ? "on " : "") + (tried[e.dataset.k] ? "did " : "") + (e === next ? "next" : "");
 }
 };
+// the next fighter whose drawing is there: the others may still be on their way
+const after = (id, d) => {
+let i = IDS.indexOf(id);
+do i = (i + d + IDS.length) % IDS.length;
+while (!looks[IDS[i]]);
+return IDS[i];
+};
 const choose = id => {
 audio();
 SND.swish(0.6);
 if (turn) foe = id;
 else {
 mine = id;
-if (foe === id) foe = IDS[(IDS.indexOf(id) + 1) % IDS.length];
+if (foe === id) foe = after(id, 1);
 }
 pose2(turn);
 showPick();
 };
-// the next fighter whose drawing is there
 const nextOne = d => {
-let i = IDS.indexOf(turn ? foe : mine);
-do i = (i + d + IDS.length) % IDS.length;
-while (!looks[IDS[i]]);
-choose(IDS[i]);
+choose(after(turn ? foe : mine, d));
 pickE.querySelector(".sel").focus();
 };
 // the one above or under him, when they stand on two rows: false when there is none
@@ -21601,10 +21710,17 @@ const look = tray.querySelector("[data-do=look]");
 if (look) look.textContent = art ? "Look: each his own" : "Look: one film";
 };
 const step = n => {
+begun++; // a fight that was loading does not begin over the choice
 turn = n;
 pose2(n);
 showPick();
 pickE.querySelector(".sel").focus();
+},
+// all the others, one after the other. The one we fight leaves the list when the fight opens (openFight), not before: while its
+// place loads, the sheet can be made again
+climb = () => {
+ladder = IDS.filter(i => i !== mine && looks[i]);
+foe = ladder[0];
 },
 fight = m => {
 mode = m;
@@ -21612,11 +21728,15 @@ begin4();
 };
 const PICK = {
 foe: () => step(1),
-back: () => (begun++, step(0)), // (a fight that was loading does not begin)
+back: () => step(0),
+// everybody is waited for, except one whose drawing never came
 async tour() {
+const n = ++begun;
+try {
 await rest;
-ladder = IDS.filter(i => i !== mine);
-foe = ladder.shift();
+} catch (e) {}
+if (n !== begun) return;
+climb();
 fight("tour");
 },
 train: () => fight("train"),
@@ -21743,6 +21863,7 @@ row = a => [a, ACTS[a] + (a === "pause" ? " <small>(Esc too)</small>" : ""), key
 sheet_(MENUS.keys({ cols: [A.slice(0, 5).concat("pause").map(row), A.slice(5, -1).map(row)], note, pad: !!g }), "", {
 shut: end,
 first() {
+stop(); // the key that was waited for is not any more
 mineK = { ...KEYS0 };
 mineP = { ...PADS0 };
 saveKeys();
@@ -21837,14 +21958,11 @@ acts: [more ? ["next", "Next fight"] : ["again", "Rematch"], ["other", "Choose a
 "over " + ((w ? me : him).x > (w ? him : me).x ? "left" : "right"),
 {
 next() {
-foe = ladder.shift();
+foe = ladder[0];
 begin4();
 },
 again() {
-if (mode === "tour" && w) {
-ladder = IDS.filter(i => i !== mine);
-foe = ladder.shift();
-}
+if (mode === "tour" && w) climb();
 begin4();
 },
 moves: () => moves(mine, showResult),
@@ -21905,15 +22023,22 @@ placeT[id] || id === "sakura"
 ? Promise.resolve(true)
 : placing[id] ||
 (placing[id] = (async () => {
-const T = {};
-await Promise.all(
-Object.keys(PLANES).map(async k => {
+const T = {},
+K = Object.keys(PLANES),
+// all four of them, or none on the graphics card
+I = await Promise.all(
+K.map(async k => {
 const i = new Image();
 i.src = `arenas/${id}/${k}.webp`;
 await i.decode();
-T[k] = tex(smaller(i));
+return i;
 })
 );
+for (let n = 0; n < K.length; n++) {
+// one at a time: the fight may have begun
+if (n) await new Promise(r => setTimeout(r, 8));
+T[K[n]] = tex(smaller(I[n]));
+}
 placeT[id] = T;
 return true;
 })()
@@ -21941,13 +22066,22 @@ return L[(Math.random() * L.length) | 0];
 const goPlace = async id => {
 if (await bringPlace(id)) place = id;
 };
-// chosen in the menu: remembered, and shown at once behind it
+// chosen in the menu: remembered, and shown at once behind it. The one shown before it stays too (one looks at two of them in turn), no other
+let before = "sakura";
 const choosePlace = id => {
 placeSel = id;
 try {
 localStorage.setItem("duel-arena", id);
 } catch (e) {}
-if (id !== "random") bringPlace(id).then(ok => ok && phase === "pick" && placeSel === id && (place = id));
+if (id === "random") return;
+bringPlace(id).then(ok => {
+const pick = phase === "pick";
+if (ok && pick && placeSel === id && place !== id) {
+before = place;
+place = id;
+}
+leavePlaces(pick ? [place, before] : [place, me.c.place, him.c.place]);
+});
 };
 
 const hazes = {};
@@ -22536,8 +22670,10 @@ PXV.all = CH.tick.px && bgNow && bgNow.k === "lcd" && bgA > 0.4 ? CH.tick.px : 0
 PXV.fb = through ? FX_.buf.A.f : null;
 gl.viewport(0, 0, W, H);
 // the night, plane after plane (scene/): the clouds, the mountains, the pagoda on its rock before the moon, the great tree
-if (inkT < 0.99 && place !== "sakura") drawPlace(place, W, H, gy, par, 1);
-else if (inkT < 0.99) {
+// (under a printed page nothing of it is seen)
+const seen = inkT < 0.99 && !mgCovers();
+if (seen && place !== "sakura") drawPlace(place, W, H, gy, par, 1);
+else if (seen) {
 const bs = Math.max(W * 1.12, H * 1.42) / 1536,
 bx = (k, x) => W / 2 - x * bs + par * k,
 by = y => gy - y * bs;
@@ -22566,10 +22702,11 @@ k0 = Math.floor((-W / 2 - par) / gw) - 1;
 if (inkT < 0.99) {
 // a staged move that goes to another place takes its ground too
 const to = bgNow && PLACES[bgNow.k] && placeT[bgNow.k] && bgNow.k !== place ? bgNow.k : null,
-here = bgNow && PLACES[bgNow.k] ? (to ? bgA : 0) : bgA * (bgNow && bgNow.k === "lcd" ? 1 : 0.86);
+here = bgNow && PLACES[bgNow.k] ? (to ? bgA : 0) : bgA * (bgNow && bgNow.k === "lcd" ? 1 : 0.86),
+al = 1 - Math.max(inkT, dim * 0.55, here, mgA);
 for (let i = k0; i < k0 + Math.ceil(W / gw) + 3; i++) {
 const m = [gs, 0, W / 2 + par + i * gw + sx, 0, gs, gy - 90 * gs + sy];
-drawGround(place, m, 1 - Math.max(inkT, dim * 0.55, here, mgA));
+if (al > 0.004) drawGround(place, m, al);
 if (to) drawGround(to, m, bgA * (1 - Math.max(inkT, dim * 0.55)));
 }
 }
@@ -22598,7 +22735,7 @@ back_ = front === me ? him : me,
 order = front.c.under && !scene_ && back_.st !== "held" ? [front, back_] : [back_, front];
 for (const p of order) {
 const S1_ = p.c.size,
-Mf = [-p.f * S1_, 0, p.x + p.f * 555 * S1_, 0, S1_, F0 * (1 - S1_) + p.y],
+Mf = [-p.f * S1_, 0, p.x + p.f * 555 * S1_, 0, S1_, F0 * (1 - S1_) + p.y + (p.dip || 0)],
 o = p.body;
 setBones(o, p.b, p.c);
 simBody(
@@ -22700,8 +22837,16 @@ gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 if (p.c.manga && !wh) mgTrail(p, V_);
 if (mgPrinted(p) && !wh) {
 if (p.arms > 0) mgArms(p, V_, 6);
-mgFigure(o, mul(V_, Mf), Math.max(3, H / 170), !p.c.manga);
-} else drawBody(o, mul(V_, Mf), 1, tint);
+mgStanding(o, mul(V_, Mf), Math.max(3, H / 170), !p.c.manga);
+} else {
+// (sunk: gone down in his own water, fuchi.js: nothing of him is seen under that height of the room; dip: how deep)
+if (p.sunk) {
+gl.enable(gl.SCISSOR_TEST);
+gl.scissor(0, Math.max(0, Math.round(H - view[4] * p.sunk - view[5])), W, H);
+}
+drawBody(o, mul(V_, Mf), 1, tint);
+if (p.sunk) gl.disable(gl.SCISSOR_TEST);
+}
 if (p.rope) drawRope(p.rope, o, V_, 1, tint, S1_);
 }
 }
@@ -23073,6 +23218,7 @@ const start4 = () => {
 reset4();
 tipsF = 0;
 round = 1;
+for (const id of [mine, foe]) use(id, true);
 me = makeFighter(mine, -900, 1);
 him = makeFighter(foe, 900, -1);
 pickE.hidden = true;
@@ -23096,6 +23242,7 @@ if (!first) {
 const w = [me.wins, him.wins],
 k = [me.ki, him.ki];
 reset4();
+for (const id of [mine, foe]) use(id, true);
 me = makeFighter(mine, -900, 1);
 him = makeFighter(foe, 900, -1);
 [me.wins, him.wins] = w;
@@ -23277,22 +23424,24 @@ return d;
 // same places but in a drawing that is his alone (ink, print, lacquer...): the game moves both the same way.
 const SIDE0 = "front34",
 coming = {},
-sets = {};
+sets = {},
+lost = {}; // whose own art did not come
 let ready = null,
 rest = null,
 art = /[?&]art=1/.test(location.search) ? 1 : 0;
 try {
 if (!art) art = +localStorage.getItem("duel-art") || 0;
 } catch (e) {}
-const suf = id => (art && ART.indexOf(id) >= 0 ? "-art" : "");
-const use = id => {
-const s = sets[id + suf(id)];
-if (s) {
+const suf = id => (art && !lost[id] && ART.indexOf(id) >= 0 ? "-art" : "");
+// one who is fighting keeps his drawing, and the light that goes with it, until the next round (now)
+const use = (id, now) => {
+const s = sets[id + suf(id)],
+busy = !now && phase !== "pick" && phase !== "off" && (id === mine || id === foe);
+if (!s || busy || looks[id] === s.look) return;
 wear(id, !!suf(id));
 looks[id] = s.look;
 IMGS[id] = s.img;
 ports[id] = null;
-}
 };
 // a phone shows the drawings small: half the size is a quarter of the memory
 const smaller = i => {
@@ -23314,39 +23463,50 @@ const px = (a && ARTS[id].px) || 0;
 const pic = px ? i : smaller(i);
 sets[k] = { img: i, look: { [SIDE0]: makeLook(RIGS[id][SIDE0], SHEETS[id][SIDE0], WEAPS[id], pic, px) } };
 use(id);
-})())
+})().catch(e => {
+delete coming[k];
+if (!a) throw e;
+lost[id] = 1; // his own art does not come: he alone stays as in the film
+return bring(id);
+}))
 );
 };
 // the other drawing: the one on screen stays until its own is there, then leaves the graphics card
 // the drawings nobody wears are given back. Not during a fight: its two fighters keep theirs until the next round
 const tidy = () => {
 if (phase !== "pick") return;
+const L = [];
 for (const id of ART) {
-const o = id + (art ? "" : "-art");
-if (!sets[o] || !sets[id + (art ? "-art" : "")]) continue;
-const l = sets[o].look[SIDE0];
+const o = id + (suf(id) ? "" : "-art");
+if (!sets[o] || !sets[id + suf(id)]) continue;
+use(id); // (he was fighting when it came)
+L.push(sets[o].look[SIDE0]);
 delete sets[o];
 delete coming[o];
-pose2(turn);
-freeLook(l);
 }
+// the one on the screen begins again only when it is his that changes
+const seen = turn ? him : me,
+other_ = turn ? me : him;
+if (seen.body.sides !== looks[seen.id]) pose2(turn);
+else if (other_.body.sides !== looks[other_.id]) other_.body = makeBody(looks[other_.id]);
+L.forEach(freeLook);
 };
 const setArt = async v => {
 art = v;
+for (const id in lost) delete lost[id];
 try {
 localStorage.setItem("duel-art", v);
 } catch (e) {}
 await rest;
 for (const id of ART) {
+try {
 await bring(id);
+} catch (e) {} // not even the film's: he cannot be chosen
 if (art !== v) return;
 use(id);
 tidy();
 }
-if (phase === "pick") {
-pose2(turn);
-if (panel.hidden) showPick();
-}
+if (phase === "pick" && panel.hidden) showPick();
 };
 const prep = () =>
 ready ||
@@ -23362,12 +23522,15 @@ await get(IDS[1]);
 rest = (async () => {
 await new Promise(r => setTimeout(r, 400));
 for (const id of IDS.slice(2)) {
+try {
 await get(id);
+} catch (e) {
+continue; // no picture: he cannot be chosen, the ones after him come all the same
+}
 if (opened && phase === "pick" && !pickE.hidden && panel.hidden) showPick();
 await new Promise(r => setTimeout(r, 60));
 }
 })();
-rest.catch(() => {});
 const c0 = [cv.width, cv.height];
 gl.uniform4fv(
 U.B,
@@ -23406,6 +23569,17 @@ X.haze = tex(c);
 X.paper = paper();
 X.sun = sun();
 })());
+// What a browser does once and that stops the picture for a second or more, done while it loads: the programs it prepares to draw a sheet
+// of paper (the first pause of all), and the sound (the first click). The sheet is there, too faint to be seen: hidden, it would not be drawn
+const warmUp = () => {
+const e = H_("div", "panel");
+e.style.cssText = "opacity:.01;pointer-events:none";
+e.setAttribute("aria-hidden", "true");
+e.innerHTML = MENUS.list({ mark: "待", title: "Pause", text: "", acts: [["resume", "Resume"], ["moves", "Moves"]] });
+root.append(e);
+setTimeout(audio, 0);
+return e;
+};
 GAMES.profil = {
 enter() {
 night = 1;
@@ -23416,7 +23590,9 @@ Qk = 1;
 hud.hidden = pad.hidden = fin.hidden = panel.hidden = tips.hidden = true;
 pickE.hidden = false;
 pickE.innerHTML = MENUS.loading;
+const cold = warmUp();
 return prep().then(() => {
+cold.remove();
 if (!opened) return;
 fit();
 toPick();
@@ -23458,6 +23634,7 @@ return;
 const a = KEYS[c];
 if (inMenu()) {
 if (d) menuKey(c, a);
+else if (a) held[a] = false; // held since the fight, let go here
 return;
 }
 if (a === "pause") {
@@ -23553,7 +23730,7 @@ tick: t => update(1 / 60, t),
 tickAt: (d, t) => update(d, t)
 },
 scene(t, dt) {
-if (phase === "off" || !me || !looks[me.id]) {
+if (phase === "off" || !me || !looks[me.id] || !looks[him.id]) {
 gl.clearColor(0.05, 0.03, 0.08, 1);
 gl.clear(gl.COLOR_BUFFER_BIT);
 return;

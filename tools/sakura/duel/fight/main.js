@@ -37,6 +37,7 @@ const start4 = () => {
   reset4();
   tipsF = 0;
   round = 1;
+  for (const id of [mine, foe]) use(id, true);
   me = makeFighter(mine, -900, 1);
   him = makeFighter(foe, 900, -1);
   pickE.hidden = true;
@@ -60,6 +61,7 @@ const newRound = first => {
     const w = [me.wins, him.wins],
       k = [me.ki, him.ki];
     reset4();
+    for (const id of [mine, foe]) use(id, true);
     me = makeFighter(mine, -900, 1);
     him = makeFighter(foe, 900, -1);
     [me.wins, him.wins] = w;
@@ -241,22 +243,24 @@ const update = (dt, t) => {
 // same places but in a drawing that is his alone (ink, print, lacquer...): the game moves both the same way.
 const SIDE0 = "front34",
   coming = {},
-  sets = {};
+  sets = {},
+  lost = {}; // whose own art did not come
 let ready = null,
   rest = null,
   art = /[?&]art=1/.test(location.search) ? 1 : 0;
 try {
   if (!art) art = +localStorage.getItem("duel-art") || 0;
 } catch (e) {}
-const suf = id => (art && ART.indexOf(id) >= 0 ? "-art" : "");
-const use = id => {
-  const s = sets[id + suf(id)];
-  if (s) {
-    wear(id, !!suf(id));
-    looks[id] = s.look;
-    IMGS[id] = s.img;
-    ports[id] = null;
-  }
+const suf = id => (art && !lost[id] && ART.indexOf(id) >= 0 ? "-art" : "");
+// one who is fighting keeps his drawing, and the light that goes with it, until the next round (now)
+const use = (id, now) => {
+  const s = sets[id + suf(id)],
+    busy = !now && phase !== "pick" && phase !== "off" && (id === mine || id === foe);
+  if (!s || busy || looks[id] === s.look) return;
+  wear(id, !!suf(id));
+  looks[id] = s.look;
+  IMGS[id] = s.img;
+  ports[id] = null;
 };
 // a phone shows the drawings small: half the size is a quarter of the memory
 const smaller = i => {
@@ -278,39 +282,50 @@ const bring = id => {
       const pic = px ? i : smaller(i);
       sets[k] = { img: i, look: { [SIDE0]: makeLook(RIGS[id][SIDE0], SHEETS[id][SIDE0], WEAPS[id], pic, px) } };
       use(id);
-    })())
+    })().catch(e => {
+      delete coming[k];
+      if (!a) throw e;
+      lost[id] = 1; // his own art does not come: he alone stays as in the film
+      return bring(id);
+    }))
   );
 };
 // the other drawing: the one on screen stays until its own is there, then leaves the graphics card
 // the drawings nobody wears are given back. Not during a fight: its two fighters keep theirs until the next round
 const tidy = () => {
   if (phase !== "pick") return;
+  const L = [];
   for (const id of ART) {
-    const o = id + (art ? "" : "-art");
-    if (!sets[o] || !sets[id + (art ? "-art" : "")]) continue;
-    const l = sets[o].look[SIDE0];
+    const o = id + (suf(id) ? "" : "-art");
+    if (!sets[o] || !sets[id + suf(id)]) continue;
+    use(id); // (he was fighting when it came)
+    L.push(sets[o].look[SIDE0]);
     delete sets[o];
     delete coming[o];
-    pose2(turn);
-    freeLook(l);
   }
+  // the one on the screen begins again only when it is his that changes
+  const seen = turn ? him : me,
+    other_ = turn ? me : him;
+  if (seen.body.sides !== looks[seen.id]) pose2(turn);
+  else if (other_.body.sides !== looks[other_.id]) other_.body = makeBody(looks[other_.id]);
+  L.forEach(freeLook);
 };
 const setArt = async v => {
   art = v;
+  for (const id in lost) delete lost[id];
   try {
     localStorage.setItem("duel-art", v);
   } catch (e) {}
   await rest;
   for (const id of ART) {
-    await bring(id);
+    try {
+      await bring(id);
+    } catch (e) {} // not even the film's: he cannot be chosen
     if (art !== v) return;
     use(id);
     tidy();
   }
-  if (phase === "pick") {
-    pose2(turn);
-    if (panel.hidden) showPick();
-  }
+  if (phase === "pick" && panel.hidden) showPick();
 };
 const prep = () =>
   ready ||
@@ -326,12 +341,15 @@ const prep = () =>
     rest = (async () => {
       await new Promise(r => setTimeout(r, 400));
       for (const id of IDS.slice(2)) {
-        await get(id);
+        try {
+          await get(id);
+        } catch (e) {
+          continue; // no picture: he cannot be chosen, the ones after him come all the same
+        }
         if (opened && phase === "pick" && !pickE.hidden && panel.hidden) showPick();
         await new Promise(r => setTimeout(r, 60));
       }
     })();
-    rest.catch(() => {});
     const c0 = [cv.width, cv.height];
     gl.uniform4fv(
       U.B,
@@ -370,6 +388,17 @@ const prep = () =>
     X.paper = paper();
     X.sun = sun();
   })());
+// What a browser does once and that stops the picture for a second or more, done while it loads: the programs it prepares to draw a sheet
+// of paper (the first pause of all), and the sound (the first click). The sheet is there, too faint to be seen: hidden, it would not be drawn
+const warmUp = () => {
+  const e = H_("div", "panel");
+  e.style.cssText = "opacity:.01;pointer-events:none";
+  e.setAttribute("aria-hidden", "true");
+  e.innerHTML = MENUS.list({ mark: "待", title: "Pause", text: "", acts: [["resume", "Resume"], ["moves", "Moves"]] });
+  root.append(e);
+  setTimeout(audio, 0);
+  return e;
+};
 GAMES.profil = {
   enter() {
     night = 1;
@@ -380,7 +409,9 @@ GAMES.profil = {
     hud.hidden = pad.hidden = fin.hidden = panel.hidden = tips.hidden = true;
     pickE.hidden = false;
     pickE.innerHTML = MENUS.loading;
+    const cold = warmUp();
     return prep().then(() => {
+      cold.remove();
       if (!opened) return;
       fit();
       toPick();
@@ -422,6 +453,7 @@ GAMES.profil = {
     const a = KEYS[c];
     if (inMenu()) {
       if (d) menuKey(c, a);
+      else if (a) held[a] = false; // held since the fight, let go here
       return;
     }
     if (a === "pause") {
@@ -517,7 +549,7 @@ GAMES.profil = {
     tickAt: (d, t) => update(d, t)
   },
   scene(t, dt) {
-    if (phase === "off" || !me || !looks[me.id]) {
+    if (phase === "off" || !me || !looks[me.id] || !looks[him.id]) {
       gl.clearColor(0.05, 0.03, 0.08, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       return;

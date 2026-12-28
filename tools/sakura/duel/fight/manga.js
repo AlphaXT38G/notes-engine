@@ -858,6 +858,19 @@ const mgLight = (k, x, y, l, s0, s1, o) => {
 let mgHit = null,
   mgA = 0,
   mgWhite = false;
+// does the page hide all that is behind it, now and until the end of this image? (view.js asks before backing turns the page)
+const mgCovers = () => {
+  const b = scene_ && scene_.bg,
+    c = b && scene_.p.c;
+  return (
+    !!(c && c.manga && bgNow && bgNow.manga && !bgNow.own) &&
+    bgA > 0.99 &&
+    b.a === 1 &&
+    !(c.stages || {})[b.k] &&
+    !PLACES[b.k] &&
+    b.k !== "lcd"
+  );
+};
 // the ring of a beat (view.js, scenes.js) on his page: ink or bare paper, whichever is seen, and red when it is time
 const mgBeat = near => (near ? "217,38,26" : mgWhite ? "12,11,16" : "248,244,234");
 // focus lines are drawn in bunches, close together then further and further apart, some of them going deeper: three drawings that take turns
@@ -1050,6 +1063,75 @@ const mgFigure = (o, M, z, pen, run) => {
   if (pen) round(MG_R6, z * 0.42, MG_INK);
   mgBody(o, M, 1, [0, 0, 0, 0], 0, [[A, from, n]]);
 };
+// the same for a whole one in the room, at each image: his shape is drawn once, in a picture kept aside, and one pass lays it all round him,
+// where mgFigure draws him 8 times over, or 14 (a figure can fill the screen: that was a third of the time of an image)
+let mgST = null;
+const mgRim = (() => {
+  let G = null;
+  const all = (L, w) => L.map(([x, y]) => `k(vec2(${(x * w).toFixed(4)},${(-y * w).toFixed(4)}))`).join("*");
+  return () => {
+    if (G) return G;
+    const p = FX_.mkp(
+      "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}",
+      // what each pass left of what was under it: first the paper, then the ink over it
+      `precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 z;uniform float pen;const vec3 INK=vec3(${MG_INK}),BARE=vec3(${MG_BARE});
+float k(vec2 d){return 1.-texture2D(T,v-d*z).a;}
+void main(){float p=${all(MG_R8, 1)},i=1.;if(pen>.5)i=${all(MG_R6, 0.42)};gl_FragColor=vec4(BARE,1.)*(1.-p)*i+vec4(INK,1.)*(1.-i);}`
+    );
+    return (G = { p, u: FX_.un(p, ["T", "z", "pen"]), q: new Float32Array(8) });
+  };
+})();
+const mgStanding = (o, M, z, pen) => {
+  const W = cv.width,
+    H = cv.height,
+    G = mgRim(),
+    A = mul(M, o.flip),
+    P = o.out;
+  // where he is in the picture
+  let x0 = 1e9,
+    y0 = 1e9,
+    x1 = -1e9,
+    y1 = -1e9;
+  for (let i = 0; i < P.length; i += 2) {
+    const a = P[i],
+      b = P[i + 1];
+    if (!a && !b) continue;
+    const x = A[0] * a + A[1] * b + A[2],
+      y = A[3] * a + A[4] * b + A[5];
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+  }
+  if (x1 <= x0 || y1 <= y0) return;
+  const e = Math.ceil(z) + 2,
+    box = e =>
+      gl.scissor(Math.floor(x0 - e), Math.floor(H - y1 - e), Math.ceil(x1 - x0 + 2 * e) + 1, Math.ceil(y1 - y0 + 2 * e) + 1);
+  mgST = mgAside(mgST, W, H);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, mgST.f);
+  gl.viewport(0, 0, W, H);
+  gl.enable(gl.SCISSOR_TEST);
+  box(2 * e); // (the pass looks a little further than where it draws: the one before must not be there any more)
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  drawPieces(o, M, 1, [0, 0, 0, 0]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, PXV.fb);
+  gl.useProgram(G.p);
+  gl.uniform1i(G.u.T, 0);
+  gl.uniform2f(G.u.z, z / W, z / H);
+  gl.uniform1f(G.u.pen, pen ? 1 : 0);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, mgST.t);
+  box(e);
+  G.q.set([-1, -1, 1, -1, -1, 1, 1, 1]);
+  gl.bindBuffer(gl.ARRAY_BUFFER, MG_().vb);
+  gl.bufferData(gl.ARRAY_BUFFER, G.q, gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.disable(gl.SCISSOR_TEST);
+  quads_();
+  mgBody(o, M, 1, [0, 0, 0, 0]);
+};
 // is he printed now, and how: false, or the L of the shader
 const mgPrinted = p => (mgWorld() && mgA > 0.5) || p.print > 0;
 const mgBone = (B, n) => B.subarray(BI[n] * 6, BI[n] * 6 + 6);
@@ -1129,11 +1211,13 @@ const mgPanels = (L, l) => {
   mgK = { L, l, a: 0, T: null };
 };
 let mgKT = null;
-const mgKeep = (W, H) => {
-  if (mgKT && mgKT.W === W && mgKT.H === H) return mgKT;
-  if (mgKT) {
-    gl.deleteTexture(mgKT.t);
-    gl.deleteFramebuffer(mgKT.f);
+const mgKeep = (W, H) => (mgKT = mgAside(mgKT, W, H));
+// a picture kept aside, as large as the screen: K, or another one if the screen changed
+const mgAside = (K, W, H) => {
+  if (K && K.W === W && K.H === H) return K;
+  if (K) {
+    gl.deleteTexture(K.t);
+    gl.deleteFramebuffer(K.f);
   }
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
@@ -1148,7 +1232,7 @@ const mgKeep = (W, H) => {
   const f = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, f);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-  return (mgKT = { t, f, W, H });
+  return { t, f, W, H };
 };
 // the box a panel stands in, and its corner of the picture kept aside: the first on the left, the others one over the other on the right
 const mgBoxOf = P => {
@@ -1460,7 +1544,10 @@ const mgReset = () => {
 // before anything is drawn: is there a page at all? raw: seconds of the clock, not of the fight
 const mgFrame = dt => {
   // the shaders and the sheet are made as the fight opens, not at the first blow (it would stop the picture for half a second)
-  if (me.c.manga || him.c.manga) MG_();
+  if (me.c.manga || him.c.manga) {
+    MG_();
+    mgRim();
+  }
   mgA = 0;
   for (const p of [me, him]) {
     p.print = Math.max(0, (p.print || 0) - dt);

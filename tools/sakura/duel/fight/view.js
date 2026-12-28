@@ -139,8 +139,10 @@ const picture = (t, dt, d) => {
   PXV.fb = through ? FX_.buf.A.f : null;
   gl.viewport(0, 0, W, H);
   // the night, plane after plane (scene/): the clouds, the mountains, the pagoda on its rock before the moon, the great tree
-  if (inkT < 0.99 && place !== "sakura") drawPlace(place, W, H, gy, par, 1);
-  else if (inkT < 0.99) {
+  // (under a printed page nothing of it is seen)
+  const seen = inkT < 0.99 && !mgCovers();
+  if (seen && place !== "sakura") drawPlace(place, W, H, gy, par, 1);
+  else if (seen) {
     const bs = Math.max(W * 1.12, H * 1.42) / 1536,
       bx = (k, x) => W / 2 - x * bs + par * k,
       by = y => gy - y * bs;
@@ -169,10 +171,11 @@ const picture = (t, dt, d) => {
   if (inkT < 0.99) {
     // a staged move that goes to another place takes its ground too
     const to = bgNow && PLACES[bgNow.k] && placeT[bgNow.k] && bgNow.k !== place ? bgNow.k : null,
-      here = bgNow && PLACES[bgNow.k] ? (to ? bgA : 0) : bgA * (bgNow && bgNow.k === "lcd" ? 1 : 0.86);
+      here = bgNow && PLACES[bgNow.k] ? (to ? bgA : 0) : bgA * (bgNow && bgNow.k === "lcd" ? 1 : 0.86),
+      al = 1 - Math.max(inkT, dim * 0.55, here, mgA);
     for (let i = k0; i < k0 + Math.ceil(W / gw) + 3; i++) {
       const m = [gs, 0, W / 2 + par + i * gw + sx, 0, gs, gy - 90 * gs + sy];
-      drawGround(place, m, 1 - Math.max(inkT, dim * 0.55, here, mgA));
+      if (al > 0.004) drawGround(place, m, al);
       if (to) drawGround(to, m, bgA * (1 - Math.max(inkT, dim * 0.55)));
     }
   }
@@ -201,7 +204,7 @@ const picture = (t, dt, d) => {
     order = front.c.under && !scene_ && back_.st !== "held" ? [front, back_] : [back_, front];
   for (const p of order) {
     const S1_ = p.c.size,
-      Mf = [-p.f * S1_, 0, p.x + p.f * 555 * S1_, 0, S1_, F0 * (1 - S1_) + p.y],
+      Mf = [-p.f * S1_, 0, p.x + p.f * 555 * S1_, 0, S1_, F0 * (1 - S1_) + p.y + (p.dip || 0)],
       o = p.body;
     setBones(o, p.b, p.c);
     simBody(
@@ -303,8 +306,16 @@ const picture = (t, dt, d) => {
       if (p.c.manga && !wh) mgTrail(p, V_);
       if (mgPrinted(p) && !wh) {
         if (p.arms > 0) mgArms(p, V_, 6);
-        mgFigure(o, mul(V_, Mf), Math.max(3, H / 170), !p.c.manga);
-      } else drawBody(o, mul(V_, Mf), 1, tint);
+        mgStanding(o, mul(V_, Mf), Math.max(3, H / 170), !p.c.manga);
+      } else {
+        // (sunk: gone down in his own water, fuchi.js: nothing of him is seen under that height of the room; dip: how deep)
+        if (p.sunk) {
+          gl.enable(gl.SCISSOR_TEST);
+          gl.scissor(0, Math.max(0, Math.round(H - view[4] * p.sunk - view[5])), W, H);
+        }
+        drawBody(o, mul(V_, Mf), 1, tint);
+        if (p.sunk) gl.disable(gl.SCISSOR_TEST);
+      }
       if (p.rope) drawRope(p.rope, o, V_, 1, tint, S1_);
     }
   }

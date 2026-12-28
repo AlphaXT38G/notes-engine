@@ -117,6 +117,7 @@ const openFight = () => {
   tally = { t: 0, best: 0, dmg: 0, dodge: 0, parry: 0 };
   rounds = [];
   tried = {};
+  ladder = ladder.filter(i => i !== foe);
   root.classList.toggle("training", mode === "train");
   backB.hidden = true;
   if (document.activeElement) document.activeElement.blur();

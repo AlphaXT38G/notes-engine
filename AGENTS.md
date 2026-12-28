@@ -179,6 +179,7 @@ node rules.mjs                                        # the rules through the re
                                                       # kits (what only one can do), edge (the wrong moment), rest; one: node rules.mjs edge; CHROME=1: in a real one
 node sim.mjs 0/2 4 1 ; node sim.mjs 1/2 4 1           # the computer against itself, every pair: who wins, errors (ONLY=goriki DMG=1: his pairs, blow by blow)
 node tour.mjs o/t desk ; node tour.mjs o/t up          # every screen of the interface (desk, phone lying or upright), on one sheet
+node menus.mjs ; node menus.mjs fit mouse ; node menus.mjs sizes phone   # the menus: keys, gamepad, slow pictures; every window; contrast and size of what is read
 node match.mjs o/m ronin tetsu 20                     # a fight in real time, with pictures and the time of an image
 CELL=230 COLS=8 node strip.mjs o/s.jpg kage tetsu M@2-20/3     # a blow or a posture, image by image
 PRESS=1 node scene.mjs o/s.jpg goriki ronin super 0-420/15   # a staged move, as it is seen

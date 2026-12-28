@@ -22,8 +22,11 @@ for (const box of [pickE, panel])
       audio();
       const n = begun;
       acts4[b.dataset.do]();
-      // the fight waits for the pictures of its place (begin4): the button says so
-      if (begun !== n) b.textContent = "Loading…";
+      // the fight waits for the pictures of its place (begin4): the button says so, and is not pressed twice
+      if (begun !== n) {
+        b.textContent = "Loading…";
+        b.disabled = true;
+      }
     }
   });
 panel.setAttribute("role", "dialog");
@@ -90,7 +93,9 @@ const enter_ = () => {
   if (b) b.click();
 };
 // a key while a menu is open (main.js); a is what it does in a fight. A button that has the focus is pressed by the browser itself
+let menuHeld = "";
 const menuKey = (c, a) => {
+  menuHeld = c;
   const w = (/^Arrow(.+)$/.exec(c) || [])[1],
     to = WAY[w ? w.toLowerCase() : a];
   if (to) go_(...to);
@@ -98,6 +103,19 @@ const menuKey = (c, a) => {
     if (document.activeElement.tagName !== "BUTTON") enter_();
   } else if (a === "pause") GAMES.profil.esc();
 };
+// in a sheet: an arrow held down goes on (not one held since the fight), and Tab stays among its buttons, not those behind it
+addEventListener("keydown", e => {
+  if (panel.hidden || waitK) return;
+  const w = (/^Arrow(.+)$/.exec(e.code) || [])[1];
+  if (w && e.repeat && e.code === menuHeld) go_(...WAY[w.toLowerCase()]);
+  if (e.code !== "Tab") return;
+  const L = [...panel.querySelectorAll("button:not(:disabled)")].filter(b => b.getClientRects().length),
+    i = L.indexOf(document.activeElement),
+    to = e.shiftKey ? i <= 0 && L[L.length - 1] : i === L.length - 1 && L[0];
+  if (!to) return;
+  e.preventDefault();
+  to.focus();
+});
 // a button of the gamepad that changed (input.js): true when a menu took it. "yes" and "no" are its A and B, whatever they do in a fight
 const WAY = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 const menuPad = (k, on) => {
@@ -128,7 +146,7 @@ const portrait = id => {
     Object.values(w).forEach((n, i) => {
       if (i) alt[n] = 1;
     });
-  const L = (R.order.sheathed || Object.values(R.order)[0]).filter(n => D.places[n] && !alt[n] && R.pieces[n]),
+  const L = (R.order.sheathed || R.order.main || Object.values(R.order)[0]).filter(n => D.places[n] && !alt[n] && R.pieces[n]),
     on = n => R.pieces[n].b || (R.chains[R.pieces[n].chain] || {}).on,
     // his head, without what floats from it: it fills the top of the leaf, whoever he is
     H = L.filter(n => R.pieces[n].b && /^(HEAD|HAT)$/.test(on(n))).map(n => D.places[n]),
@@ -188,23 +206,26 @@ const showTips = () => {
     for (const e of L) e.className = (e.dataset.k === k ? "on " : "") + (tried[e.dataset.k] ? "did " : "") + (e === next ? "next" : "");
   }
 };
+// the next fighter whose drawing is there: the others may still be on their way
+const after = (id, d) => {
+  let i = IDS.indexOf(id);
+  do i = (i + d + IDS.length) % IDS.length;
+  while (!looks[IDS[i]]);
+  return IDS[i];
+};
 const choose = id => {
   audio();
   SND.swish(0.6);
   if (turn) foe = id;
   else {
     mine = id;
-    if (foe === id) foe = IDS[(IDS.indexOf(id) + 1) % IDS.length];
+    if (foe === id) foe = after(id, 1);
   }
   pose2(turn);
   showPick();
 };
-// the next fighter whose drawing is there
 const nextOne = d => {
-  let i = IDS.indexOf(turn ? foe : mine);
-  do i = (i + d + IDS.length) % IDS.length;
-  while (!looks[IDS[i]]);
-  choose(IDS[i]);
+  choose(after(turn ? foe : mine, d));
   pickE.querySelector(".sel").focus();
 };
 // the one above or under him, when they stand on two rows: false when there is none
@@ -255,10 +276,17 @@ const showPick = () => {
   if (look) look.textContent = art ? "Look: each his own" : "Look: one film";
 };
 const step = n => {
+    begun++; // a fight that was loading does not begin over the choice
     turn = n;
     pose2(n);
     showPick();
     pickE.querySelector(".sel").focus();
+  },
+  // all the others, one after the other. The one we fight leaves the list when the fight opens (openFight), not before: while its
+  // place loads, the sheet can be made again
+  climb = () => {
+    ladder = IDS.filter(i => i !== mine && looks[i]);
+    foe = ladder[0];
   },
   fight = m => {
     mode = m;
@@ -266,11 +294,15 @@ const step = n => {
   };
 const PICK = {
   foe: () => step(1),
-  back: () => (begun++, step(0)), // (a fight that was loading does not begin)
+  back: () => step(0),
+  // everybody is waited for, except one whose drawing never came
   async tour() {
-    await rest;
-    ladder = IDS.filter(i => i !== mine);
-    foe = ladder.shift();
+    const n = ++begun;
+    try {
+      await rest;
+    } catch (e) {}
+    if (n !== begun) return;
+    climb();
     fight("tour");
   },
   train: () => fight("train"),
@@ -397,6 +429,7 @@ const keysPanel = back => {
     sheet_(MENUS.keys({ cols: [A.slice(0, 5).concat("pause").map(row), A.slice(5, -1).map(row)], note, pad: !!g }), "", {
       shut: end,
       first() {
+        stop(); // the key that was waited for is not any more
         mineK = { ...KEYS0 };
         mineP = { ...PADS0 };
         saveKeys();
@@ -491,14 +524,11 @@ const showResult = () => {
     "over " + ((w ? me : him).x > (w ? him : me).x ? "left" : "right"),
     {
       next() {
-        foe = ladder.shift();
+        foe = ladder[0];
         begin4();
       },
       again() {
-        if (mode === "tour" && w) {
-          ladder = IDS.filter(i => i !== mine);
-          foe = ladder.shift();
-        }
+        if (mode === "tour" && w) climb();
         begin4();
       },
       moves: () => moves(mine, showResult),

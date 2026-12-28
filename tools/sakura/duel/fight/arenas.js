@@ -25,15 +25,22 @@ const bringPlace = id =>
     ? Promise.resolve(true)
     : placing[id] ||
       (placing[id] = (async () => {
-        const T = {};
-        await Promise.all(
-          Object.keys(PLANES).map(async k => {
-            const i = new Image();
-            i.src = `arenas/${id}/${k}.webp`;
-            await i.decode();
-            T[k] = tex(smaller(i));
-          })
-        );
+        const T = {},
+          K = Object.keys(PLANES),
+          // all four of them, or none on the graphics card
+          I = await Promise.all(
+            K.map(async k => {
+              const i = new Image();
+              i.src = `arenas/${id}/${k}.webp`;
+              await i.decode();
+              return i;
+            })
+          );
+        for (let n = 0; n < K.length; n++) {
+          // one at a time: the fight may have begun
+          if (n) await new Promise(r => setTimeout(r, 8));
+          T[K[n]] = tex(smaller(I[n]));
+        }
         placeT[id] = T;
         return true;
       })()
@@ -61,13 +68,22 @@ const nextPlace = () => {
 const goPlace = async id => {
   if (await bringPlace(id)) place = id;
 };
-// chosen in the menu: remembered, and shown at once behind it
+// chosen in the menu: remembered, and shown at once behind it. The one shown before it stays too (one looks at two of them in turn), no other
+let before = "sakura";
 const choosePlace = id => {
   placeSel = id;
   try {
     localStorage.setItem("duel-arena", id);
   } catch (e) {}
-  if (id !== "random") bringPlace(id).then(ok => ok && phase === "pick" && placeSel === id && (place = id));
+  if (id === "random") return;
+  bringPlace(id).then(ok => {
+    const pick = phase === "pick";
+    if (ok && pick && placeSel === id && place !== id) {
+      before = place;
+      place = id;
+    }
+    leavePlaces(pick ? [place, before] : [place, me.c.place, him.c.place]);
+  });
 };
 
 const hazes = {};
