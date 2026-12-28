@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), req = createRequire(import.meta.url), art = process.argv.includes('--art'), args = process.argv.slice(2).filter(a => a !== '--art');
-const { sheet } = req('./sheet.js'), IDS = ['ronin', 'tetsu', 'kage', 'goriki', 'tick', 'utsubo', 'hyoga'], SIDES = ['front34', 'back34', 'side', 'front', 'back'];
+const { sheet } = req('./sheet.js'), IDS = ['ronin', 'tetsu', 'kage', 'goriki', 'tick', 'utsubo', 'hyoga', 'silverine', 'fuchi', 'arnaud'], SIDES = ['front34', 'back34', 'side', 'front', 'back'];
 const ids = IDS.filter(i => !args.some(a => IDS.includes(a)) || args.includes(i)), sides = SIDES.filter(s => !args.some(a => SIDES.includes(a)) || args.includes(s));
 const dir = resolve(here, 'o/bodies'), file = resolve(dir, 'bodies.json');
 mkdirSync(dir, { recursive: true });
@@ -59,6 +59,11 @@ for (const id of ids) for (const side of sides) {
   out.rigs[id][side] = slim(RIG); out.sheets[id][side] = { size: s.size, places: slim(s.places) };
   console.log(`${id}-${side}`, pw + 'x' + ph, 'scale ' + (pw / s.size[0]).toFixed(2), Object.keys(rects).length + ' pieces', b.logs.splice(0).join(' | '));
 }
-if (!art) writeFileSync(file, JSON.stringify(out));
+if (!art) {
+  // somebody else may have made his own meanwhile: only what was drawn here is changed
+  const last = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+  for (const k of ['rigs', 'sheets', 'weapons']) { last[k] = last[k] || {}; for (const id of ids) if (out[k][id]) last[k][id] = out[k][id]; }
+  writeFileSync(file, JSON.stringify(last));
+}
 await b.close();
 process.exit(0);
