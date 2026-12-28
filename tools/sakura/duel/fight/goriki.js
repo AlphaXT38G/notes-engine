@@ -1,6 +1,6 @@
 // ── 鬼 Goriki: the giant and his iron club. Slow, armoured, and nothing under his blows stays where it was ──
 CH.goriki={name:'GORIKI',kanji:'鬼',style:'Giant iron club',line:'One blow of his is worth three of yours: he walks through hits, shakes the ground, throws you like a rag.',superName:'Jigoku-mon',
- size:1.07,hp:1120,walk:560,back:460,jump:2260,w:840,tall:1640,hurt:380,glow:'255,84,70',core:'255,214,170',stars:[5,1,3],weapon:{tip:[1070,0],near:[470,0]},blunt:1,leg:.86,lie:-160,lieW:-176,face:.72,faceY:30,eye:20,
+ size:1.07,under:1,hp:1120,walk:560,back:460,jump:2260,w:840,tall:1640,hurt:380,glow:'255,84,70',core:'255,214,170',stars:[5,1,3],weapon:{tip:[1070,0],near:[470,0]},blunt:1,leg:.86,lie:-160,lieW:-176,face:.72,faceY:30,eye:20,
  S:{y:-26,p:2,l:12,n:-4,tw:.05,Su:-38,Sf:100,w:151,Nu:-104,Nf:46,Lx:150,Rx:-170,Rr:-14},
  C:{y:-270,p:12,l:32,n:-10,Su:-26,Sf:96,w:148,Nu:-84,Nf:60,Lx:210,Rx:-200,Rr:-34},
  AIR:{l:14,p:4,Lh:-46,Ln:70,Rh:-98,Rn:66,Lr:-16,Rr:-40,Nu:-20,Nf:40},TUCK:{Lh:-16,Ln:96,Rh:-44,Rn:100,l:22},BALL:{Lh:0,Ln:112,Rh:-20,Rn:116,l:40,n:26,Nu:-40,Nf:90},DROP:{Lh:-68,Ln:30,Rh:-98,Rn:36,Lr:-20,Rr:-32,l:8},

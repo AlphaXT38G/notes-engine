@@ -151,7 +151,8 @@ const posed=(p,t,out)=>{const q=out,F=p.c,st_=F.step,b_=p.anim.hitAt||0,s_=st_?M
  if(on||p.st==='land'||p.st==='crouch'||p.st==='skid'){q.y-=p.dip||0;q.l+=(p.dip||0)*.034+(p.lean||0)*57;q.p+=(p.lean||0)*26}
  // turning round: the body goes through its profile
  if(p.turn>0&&p.st!=='scene'){const u=1-p.turn;q.flip*=u<.5?-(1-2*u):2*u-1;q.y-=26*Math.sin(u*Math.PI)}
- if(F.chain&&q.cs>0){let d=p.whirl-q.ca;d-=360*Math.round(d/360);q.ca+=d*q.cs}
+ // the weight whirls by itself in her guard only: between two poses it goes to one or to the other, or a blow would tremble
+ if(F.chain&&q.cs>.8){let d=p.whirl-q.ca;d-=360*Math.round(d/360);q.ca+=d*(q.cs-.8)*5}
  const x=q.x;q.x=0;q.Lx-=x;q.Rx-=x;
  if(p.bt<p.bl&&!st_){const u=1-p.bt/p.bl,k=u*u*(1.6-.6*u),f=p.qf;for(const n of PK){if(n==='flip')continue;let d=f[n]-q[n];if(TURNS.indexOf(n)>=0)d-=360*Math.round(d/360);if((n==='Lx'||n==='Rx')&&Math.abs(d)>40&&q[n[0]+'k']<.5&&q[n[0]+'y']<8)q[n[0]+'y']+=Math.sin(u*Math.PI)*Math.min(46,Math.abs(d)*.2);q[n]+=d*k}}
  return x};
@@ -161,8 +162,10 @@ const qt={...FULL},spdOf=.0019;
 // what leaves a trail behind it: the blade from its middle to its tip, or a fist, a foot, a weight, as wide as it is
 const traceOf=p=>{const m=p.mv||(p.st==='scene'?p.shown:null);if(m){if(p.s<m.st-3.5||p.s>m.st+(m.ac||0)+3.5||m.noHit&&!m.trace)return'';return m.trace||[].concat(m.hit)[0]}return p.st==='beat'&&p.c.weapon?'W':''};
 const leave=(p,b,k,t,dt)=>{const l=p.trail[p.trail.length-1],W=p.c.weapon;let A,B;if(k==='W'){if(b.q.vis<.5)return;A=at2(p,b,ap(b.blade,...nearOf(b,W)));B=at2(p,b,ap(b.blade,...tipOf(b,W)))}
- else{const c=at2(p,b,strikeAt(b,k,W)),o=l?l.c:c,dx=c[0]-o[0],dy=c[1]-o[1],d=Math.hypot(dx,dy)||1,w=(k==='C'?46:k==='L'||k==='R'?74:60)*p.c.size,n=l&&d<1?l.n:[-dy/d*w,dx/d*w];A=[c[0]-n[0],c[1]-n[1]];B=[c[0]+n[0],c[1]+n[1]];
-  p.trail.push({a:A,p:B,c,n,t,sp:l?d/dt*(k==='C'?.8:1.5):0,j:!!l&&t-l.t<.05,limb:1});return}
+ else{const c=at2(p,b,strikeAt(b,k,W)),o=l?l.c:c,dx=c[0]-o[0],dy=c[1]-o[1],d=Math.hypot(dx,dy)||1,w=(k==='C'?46:k==='L'||k==='R'?74:60)*p.c.size,m0=[-dy/d*w,dx/d*w],dot=l&&l.n?(m0[0]*l.n[0]+m0[1]*l.n[1])/w/w:1,
+  // it turns back (a weight at the end of its chain): the trail stops there, its sides would cross
+  back=!!l&&d>=1&&dot<.2,q=back||!l||!l.n||!(l.n[0]||l.n[1])?0:.45,n=l&&d<1?l.n:[lerp(m0[0],l?l.n[0]:0,q),lerp(m0[1],l?l.n[1]:0,q)];A=[c[0]-n[0],c[1]-n[1]];B=[c[0]+n[0],c[1]+n[1]];
+  p.trail.push({a:A,p:B,c,n,t,sp:l?d/dt*(k==='C'?.8:1.5):0,j:!!l&&!back&&t-l.t<.05,limb:1});return}
  p.trail.push({a:A,p:B,c:B,t,sp:l?Math.hypot(B[0]-l.p[0],B[1]-l.p[1])/dt:0,j:!!l&&t-l.t<.05&&Math.hypot(B[0]-l.p[0],B[1]-l.p[1])<900})};
 const gapOf=()=>(me.c.w+him.c.w)/2;
 const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.turn=Math.max(0,(p.turn||0)-f/7);p.dipV=(p.dipV||0)-((p.dip||0)*330+(p.dipV||0)*17)*Math.min(d,.02);p.dip=(p.dip||0)+p.dipV*d;p.vs=(p.vs||0)+(p.vx-(p.vs||0))*Math.min(1,d*8);p.lean=cl((p.vx-p.vs)*p.f/1100,-1,1)*.17;p.inv-=d;p.cd-=d;p.gT-=d;if(p.free>0)p.free-=f;if(p.flurry>0){p.flurry-=d;if(p.flurry<=0){o.ts=0;SND.slowOut()}}if(p.st!=='block')p.gd=Math.min(100,p.gd+d*11);
