@@ -2980,13 +2980,13 @@ if (k.cuts.length && held_ && p.st === "move" && k.last && m.key !== "noto_" && 
 startMove(p, p.c.mv.noto_);
 did(p, "sheathe");
 }
-// they open one after the other
+// they open one after the other (`wave`: those there were as the blade went home)
 if (k.open > 0) {
 k.open += d * 60;
-k.cuts.forEach((q, i) => {
+k.wave.forEach((q, i) => {
 if (k.open < 1 + i * 5 || q.gone) return;
 q.gone = 1;
-const last = i === k.cuts.length - 1;
+const last = i === k.wave.length - 1;
 fxSlash(q.x, q.y, q.an, 1500, p.c.glow, 1.3);
 line_(q.x, q.y, q.an, 1.5, "255,255,255", 0.3);
 SND.steel(0.8 + i * 0.15);
@@ -2999,13 +2999,13 @@ bs: 16,
 rank: 3,
 big: last ? 1 : 0,
 push: 120,
-launch: last && k.cuts.length > 1 ? -1500 : 0,
+launch: last && k.wave.length > 1 ? -1500 : 0,
 hit: "W"
 };
 if (land(p, o, hit, { x: q.x - p.f, f: p.f })) did(p, "opened");
 }
 });
-if (!k.cuts.some(q => !q.gone)) k.open = 0;
+if (!k.wave.some(q => !q.gone)) k.open = 0;
 }
 },
 // struck: the thread is lost
@@ -3068,14 +3068,17 @@ kanji: "浪",
 style: "Balanced",
 line: "A wave from afar, a rising cut against jumps, a blade that turns blows back.",
 superName: "Senbonzakura",
-// what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+// what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two); did: what he counts once he has done it
+// (did(), engine.js), which ticks it in training. Without it, anything he counts does
 own: {
 name: "Cuts left in the air",
 keys: ["~hold", "H"],
-text: "His heavy cuts stay in the air. Keep the key down after one: the blade goes home, and they all open."
+text: "His heavy cuts stay in the air. Keep the key down after one: the blade goes home, and they all open.",
+did: "sheathe"
 },
 size: 1,
-hp: 1080,
+hp: 980,
+power: 0.82, // the quickest and the longest: each cut bites less
 walk: 700,
 back: 560,
 jump: 2380,
@@ -3955,6 +3958,7 @@ SND.steel(1.2);
 SND.bell();
 P_("flare", p.x - p.f * 60, F0 - 640, 0.2, 60, 260, { e: 0.4 });
 p.k.open = 0.5;
+p.k.wave = (p.k.cuts || []).slice();
 }
 ]
 ],
@@ -5238,8 +5242,11 @@ SND.chain(1.2);
 did(p, "zip");
 return true;
 }
-// the chain is out: nothing else can be done with it
-return /^(M|H|sp[1-4]|super)$/.test(c.id) && !(p.c0 && p.c0.down && c.id === "H");
+// the chain is out: nothing else can be done with it. As it comes back, what is typed waits for it, without growing old
+const chain = /^(M|H|sp[1-4]|super)$/.test(c.id) && !(p.c0 && p.c0.down && c.id === "H");
+if (!chain || !T.back) return chain;
+if (c.t) c.t = Math.max(c.t, 0.1);
+return "wait";
 },
 step(p, o, d, r) {
 const k = p.k,
@@ -5247,6 +5254,7 @@ m = p.mv,
 b = p.st === "move" && m && TIE_KEY[m.key],
 H = (p.c0 && p.c0.hold) || {};
 let T = k.tie;
+if (!p.combo) k.struck = 0;
 if (!T) {
 if (b && H[b] && p.y === 0 && p.s >= m.st + (m.ac || 0) && p.s < m.st + (m.ac || 0) + 3) {
 // (just behind him when he is within reach: it stays in the picture, on a phone held upright too)
@@ -5267,6 +5275,7 @@ if (Math.abs(T.x - p.x) < 160 || p.st !== "dash") kageKit.drop(p);
 return;
 }
 if (!T.back) {
+p.lock = p.lock || [T.x, F0 - 40]; // (a scene of hers lets go of the chain)
 T.t += d;
 if (!H[T.key] || T.t > 2.5) {
 T.back = 1;
@@ -5287,7 +5296,15 @@ const h = heights(o);
 if (!T.hit && h && h[0] < 900 && (o.x - was) * (o.x - T.x) <= 0) {
 T.hit = 1;
 const s = Math.sign(p.x - T.from) || 1;
-if (land(p, o, { dmg: 66, hs: 32, bs: 14, rank: 3, big: 1, push: 260, pull: 620, behind: 1, hit: "W" }, { x: o.x - s * 90, f: s }))
+// (the second one of a combo stuns less: the same key again and again held him for ever)
+if (
+land(
+p,
+o,
+{ dmg: 66, hs: k.struck++ ? 14 : 32, bs: 14, rank: 3, big: 1, push: 260, pull: 620, behind: 1, hit: "W" },
+{ x: o.x - s * 90, f: s }
+)
+)
 did(p, "back-hit");
 }
 if (u >= 1) kageKit.drop(p);
@@ -5360,7 +5377,8 @@ superName: "Senja",
 own: {
 name: "The planted weight",
 keys: ["~hold", "M"],
-text: "Medium or heavy kept down: the weight bites the ground behind the other. Let go, it comes back through."
+text: "Medium or heavy kept down: the weight bites the ground behind the other. Let go, it comes back through.",
+did: "plant"
 },
 size: 1,
 steel: ["#8f88b8", "#e4e0f8"],
@@ -6604,7 +6622,12 @@ style: "Giant iron club",
 line: "One blow of his is worth three of yours: he walks through hits, shakes the ground, throws you like a rag.",
 superName: "Jigoku-mon",
 // what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
-own: { name: "The stones he raises", keys: ["H", "~then", "K"], text: "A heavy blow leaves a stone standing. Kick it, and it flies." },
+own: {
+name: "The stones he raises",
+keys: ["H", "~then", "K"],
+text: "A heavy blow leaves a stone standing. Kick it, and it flies.",
+did: "kick"
+},
 size: 1.07,
 under: 1,
 hp: 1120,
@@ -8507,6 +8530,7 @@ text: "Medium or heavy kept down: he stops before the blow, and it grows. Parry 
 },
 size: 1.05,
 hp: 1110,
+power: 1.1,
 walk: 760,
 back: 700,
 jump: 2440,
@@ -8741,7 +8765,9 @@ B = o => blow(F, { ov: 0, ...o }),
 D = o => blow(F, { ov: 0, ...o }, C),
 J = o => blow(F, { air: 1, ov: 0, ...o });
 const food = ["egg", "fish", "bacon"],
-toss = (p, i, v, vh) => {
+// what each plate takes of a guard: one, two, or three and the pan
+PLATE = [24, 18, 9],
+toss = (p, i, v, vh, gd) => {
 shots.push({
 own: p,
 x: p.x + p.f * 420,
@@ -8755,6 +8781,7 @@ h: 900,
 vh,
 g: 5200,
 dmg: 34,
+gd,
 hs: 22,
 bs: 13,
 bounce: 1,
@@ -9037,6 +9064,7 @@ keys: [
 B({
 name: "Breakfast",
 noHit: s < 2,
+gd: PLATE[s],
 st: 12 - s,
 ac: 3,
 rc: 22 + 3 * s,
@@ -9062,7 +9090,7 @@ shots = shots.filter(q => q.own !== p);
 ],
 ...[...Array(s + 1)].map((_, i) => [
 12 - s + i * 7,
-p => toss(p, i + ((Math.random() * 3) | 0), 1150 + 520 * (i % 3) + 200 * s, 900 - i * 160)
+p => toss(p, i + ((Math.random() * 3) | 0), 1150 + 520 * (i % 3) + 200 * s, 900 - i * 160, PLATE[s])
 ])
 ]
 })
@@ -9234,7 +9262,7 @@ ring(q.x, F0 - 500, 900, PALE_, 0.4);
 wave_(q.x, F0 - 500, 0.7, 0.6);
 const v = other(q.own),
 h = heights(v);
-const safe = scene_ || v.inv > 0 || v.flurry > 0 || v.st === "block" || v.st === "parry";
+const safe = phase !== "fight" || scene_ || v.inv > 0 || v.flurry > 0 || v.st === "block" || v.st === "parry";
 if (Math.abs(v.x - q.x) < 520 && h && h[0] < 1300 && !safe) {
 v.ts = q.slow;
 v.tk = 0.22;
@@ -9875,7 +9903,8 @@ superName: "Hyakka",
 own: { name: "The seeds", keys: ["S"], text: "They open into jaws on the ground. She drinks the life of whoever is held in one." },
 place: "garden", // her arena (arenas.js)
 size: 1.02,
-hp: 960,
+hp: 1100,
+power: 1.35, // a short jab, slow blows: what lands hurts
 walk: 640,
 back: 600,
 jump: 2420,
@@ -10894,7 +10923,7 @@ act(v, "held", 3);
 k(56);
 crash_(p, v.x, F0 - 700, 1, { n: 7 });
 for (let i = 0; i < 5; i++) chips_(scene_.x + (i - 2) * 120, F0 - 300 - i * 260, 26, 3000, { up: 900 });
-STAND = [];
+STAND = STAND.filter(q => q.own); // his ice: the other one's stones stay
 SND.ice(2);
 act(v, "fly", 1);
 v.y = Math.min(v.y, -300);
@@ -11049,7 +11078,7 @@ SND.drum(0.6);
 (p, v, k) => {
 v.ts = 0;
 v.tk = 1;
-STAND = [];
+STAND = STAND.filter(q => q.own); // his ice: the other one's stones stay
 k(118);
 kanji("渡", "#bfe8ff", 900);
 stage_("burst", ICE_);
@@ -14107,7 +14136,7 @@ const cam = { x: 0, y: 0, v: 0.36, fx: 0, fy: 760, z: 0, punch: 0 };
 const other = p => (p === me ? him : me),
 looks = {};
 // ── what only he can do: `kit` in his file, all of it optional ──
-//   ask(p, o, c)          a command he gives, before the common rules: true when it was his own
+//   ask(p, o, c)          a command he gives, before the common rules: true when it was his own, "wait" to keep the key for the images to come
 //   step(p, o, d, r)      once per step: d in his own time, r the real one (never during a staged move)
 //   touch(p, o, m, g)     a blow of his met the other one (g: on his guard); hurt(p, o, m): one met him
 //   draw(p, o, g, t)      over the picture
@@ -14394,7 +14423,7 @@ o.jug = 0;
 };
 const hurt = (p, o, dmg, raw) => {
 const k = raw ? 1 : Math.max(0.28, 1 - 0.1 * Math.max(0, p.combo - 2));
-const d = Math.max(1, Math.round(dmg * k * (raw ? 0.8 : 0.72)));
+const d = Math.max(1, Math.round(dmg * k * (p.c.power || 1) * (raw ? 0.8 : 0.72)));
 if (mode !== "train" || o === me) o.hp -= d;
 p.comboDmg += d;
 if (mode === "train" && o === me) o.hp = Math.max(o.hp, 1);
@@ -14460,7 +14489,8 @@ return true;
 if (canGuard(o, m)) {
 const big = m.big || m.super,
 poor = m.low && !o.low;
-o.gd -= (m.multi ? 36 / m.multi : big ? 24 : m.rank > 1 ? 14 : 8) * (poor ? 2 : 1);
+// (gd: what one blow of a throw in several parts takes, so that together they take what a `multi` does)
+o.gd -= (m.gd || (m.multi ? 36 / m.multi : big ? 24 : m.rank > 1 ? 14 : 8)) * (poor ? 2 : 1);
 hs = big ? 7 : 4;
 shk = big ? 10 : 5;
 const y = m.low ? F0 - 300 : F0 - 880;
@@ -14799,7 +14829,8 @@ const doCmd = (p, c) => {
 const o = other(p),
 air = p.y < 0,
 sp = /^sp\d/.test(c.id);
-if (phase === "fight" && !scene_ && kit_(p, "ask", c)) return true;
+const own = phase === "fight" && !scene_ && kit_(p, "ask", c);
+if (own) return own !== "wait";
 // the same key again after a blow that landed: what this blow leads to (`next`)
 if (c.id === "H" && p.st === "move" && p.mv.next && p.touched && p.s <= p.mv.st + p.mv.ac + 14) {
 const m = p.c.mv[p.mv.next];
@@ -15612,6 +15643,7 @@ q.own,
 o,
 {
 dmg: q.dmg,
+gd: q.gd,
 hs: q.hs,
 bs: q.bs,
 rank: 4,
@@ -15858,6 +15890,15 @@ cmd("H");
 a.hold = rnd(0.2, 0.5);
 a.lowG = Math.random() < 0.5;
 } else a.dir = -p.f;
+}
+// a blow too short for where he stands: he steps in instead (a beginner swings at the air)
+if (level && c.cmd && free(p) && /^[LMK]$/.test(c.cmd.id)) {
+const m = p.c.mv[(c.down ? "c" : "") + c.cmd.id];
+if (D > m.reach + (o.c.hurt || 150) - 40) {
+c.cmd = null;
+c.down = false;
+a.dir = p.f;
+}
 }
 if (!c.dir && !c.down) c.dir = D < 680 && a.dir === p.f ? 0 : a.dir;
 // something of the other one's stands in his way: he cuts it, jumps over it, or did not see it
@@ -16443,7 +16484,8 @@ const stars = C =>
 // menus.js, which also puts each fighter's picture in his leaf ──
 const about = C =>
 `${seal(C.kanji)}<div class="who"><h3>${C.name}</h3><em>${C.style}</em></div><p>${C.line}</p><div class="st">${stars(C)}</div>`;
-// the places (PLACES, arenas.js), as a scroll painted from one to the next: the chosen one is unrolled wider
+// the places (PLACES, arenas.js), as a scroll painted from one to the next: the chosen one is unrolled wider. The lot shows
+// three of them: there is no room for more in its card
 const strip = places =>
 `<div class="places" role="group" aria-label="Where">${Object.keys(places)
 .map(
@@ -16455,6 +16497,7 @@ id =>
 )}<button type="button" data-at="random" class="chance" aria-label="Random" title="Often where the opponent comes from">${Object.keys(
 places
 )
+.slice(0, 3)
 .map(id => `<i style="background-image:url(arenas/${id}/card.webp)"></i>`)
 .join("")}<b>Random</b></button></div>`;
 // how many leaves in a row: above eight, the folding screen stands on two rows
@@ -16876,8 +16919,13 @@ lastTap.d = 0;
 }
 if (up && !(l && l.n > 6)) press.push("J");
 }
-const c = { dir: x, down, parry: held.P, hold: held };
+const c = { dir: x, down, parry: held.P, hold: held },
+late = []; // one blow an image: those that went down with it come at the next ones
 for (const a of press) {
+if (c.cmd && rankOf(c.cmd) && "LMHKSU".includes(a)) {
+late.push(a);
+continue;
+}
 let m = null;
 if (a === "J") m = { id: "jump", dir: x };
 else if (a === "fd") m = { id: "dash" };
@@ -16903,7 +16951,7 @@ if (!m) m = { id: a };
 }
 if (m) c.cmd = m;
 }
-press.length = 0;
+press = late;
 return c;
 };
 const gamepad = () => navigator.getGamepads && [...navigator.getGamepads()].find(q => q && q.connected);
@@ -17266,7 +17314,7 @@ begin4();
 };
 const PICK = {
 foe: () => step(1),
-back: () => step(0),
+back: () => (begun++, step(0)), // (a fight that was loading does not begin)
 async tour() {
 await rest;
 ladder = IDS.filter(i => i !== mine);
@@ -17539,7 +17587,8 @@ clock.onclick = () => pause();
 const PLACES = {
 sakura: { name: "Blossom Hill", text: "The pagoda, under the pink moon" },
 ice: { name: "Frozen Strait", text: "A boat the winter never gave back", haze: "46,70,150", air: "snow" },
-garden: { name: "Lost Garden", text: "The temple the plants took over", haze: "34,72,96", air: "glow" }
+garden: { name: "Lost Garden", text: "The temple the plants took over", haze: "34,72,96", air: "glow" },
+pool: { name: "Deep Pool", text: "Lights set adrift under the falls", haze: "30,70,110", air: "glow" }
 };
 const PLANES = { back: [2048, 1096], main: [2048, 1096], near: [2048, 1152], ground: [2304, 450] },
 placeT = {}, // the pictures of the places that are loaded
@@ -18679,6 +18728,7 @@ o2.restore();
 let ai = brain(),
 ai2 = brain();
 const reset4 = () => {
+begun++; // a fight still waiting for its pictures is not wanted any more
 shots = [];
 traps = [];
 STAND = [];
@@ -18698,16 +18748,17 @@ cam.ro = 0;
 press.length = 0;
 hist.length = 0;
 };
+let begun = 0; // the last fight asked for: one that loads its pictures for longer gives way to it
 const begin4 = async to => {
-const at = to || nextPlace();
+const n = ++begun,
+at = to || nextPlace();
 if (at !== place) {
-const n = ++begun;
-await goPlace(at);
+const ok = await bringPlace(at);
 if (n !== begun) return;
+if (ok) place = at;
 }
 start4();
 };
-let begun = 0; // a fight asked for while another one was still loading its pictures
 const start4 = () => {
 reset4();
 tipsF = 0;
@@ -18715,6 +18766,7 @@ round = 1;
 me = makeFighter(mine, -900, 1);
 him = makeFighter(foe, 900, -1);
 pickE.hidden = true;
+pickE.innerHTML = ""; // (made again next time: one of its buttons may still say that it loads)
 hud.hidden = false;
 pad.hidden = !touch;
 panel.hidden = true;
@@ -18873,7 +18925,7 @@ stepShots(h);
 stepKits(h);
 stepMarks(h);
 const gap = him.x - me.x,
-thr = p => (p.mv && (p.mv.through || p.mv.gone)) || down_(p) || p.st === "scene" || p.st === "bdash";
+thr = p => (p.mv && (p.mv.through || p.mv.gone)) || down_(p) || p.st === "scene" || p.st === "bdash" || (p.k.tie && p.k.tie.zip);
 if (Math.abs(gap) < gapOf() && me.y > -560 && him.y > -560 && !thr(me) && !thr(him)) {
 const s = ((gapOf() - Math.abs(gap)) / 2) * (gap < 0 ? -1 : 1) * Math.min(1, h * 34);
 me.x = cl(me.x - s, -ARENA, ARENA);
@@ -19074,6 +19126,7 @@ return true;
 }
 if (phase === "pick") {
 if (turn) {
+begun++;
 turn = 0;
 showPick();
 return true;

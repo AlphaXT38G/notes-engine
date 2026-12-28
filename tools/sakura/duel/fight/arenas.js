@@ -5,7 +5,8 @@
 const PLACES = {
   sakura: { name: "Blossom Hill", text: "The pagoda, under the pink moon" },
   ice: { name: "Frozen Strait", text: "A boat the winter never gave back", haze: "46,70,150", air: "snow" },
-  garden: { name: "Lost Garden", text: "The temple the plants took over", haze: "34,72,96", air: "glow" }
+  garden: { name: "Lost Garden", text: "The temple the plants took over", haze: "34,72,96", air: "glow" },
+  pool: { name: "Deep Pool", text: "Lights set adrift under the falls", haze: "30,70,110", air: "glow" }
 };
 const PLANES = { back: [2048, 1096], main: [2048, 1096], near: [2048, 1152], ground: [2304, 450] },
   placeT = {}, // the pictures of the places that are loaded

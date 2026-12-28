@@ -467,3 +467,147 @@ export const cloth = (S, top, len, m, { rows = 6, wave = 0.2, dir = [0, 0, -1], 
     A = B;
   }
 };
+
+// ── what several arenas are built of ──
+// a wall of rock: along a line of points on the ground [x, z], from y0 to top(k). It stands in columns, set back at each ledge; where it is
+//   flat something grows (mTop). out: +1 or -1, the side it comes towards. Gives back the ledges, to plant them
+export const crag = (S, path, { y0 = -1, top, n = 40, rows = 14, m, m2 = m, mTop = m, deep = 2, back = 0.18, ledges = 4, out = 1, r = S.r, N }) => {
+  const L = [],
+    P = [],
+    on = k => {
+      const q = clamp(k) * (path.length - 1),
+        i = Math.min(path.length - 2, Math.floor(q)),
+        a = path[i],
+        b = path[i + 1],
+        t = q - i,
+        d = unit([b[0] - a[0], 0, b[1] - a[1]]);
+      return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), d[2] * out, -d[0] * out];
+    },
+    seed = r() * 90;
+  for (let j = 0; j <= rows; j++) {
+    P.push([]);
+    for (let i = 0; i <= n; i++) {
+      const k = (i + (j && j < rows ? (r() - 0.5) * 0.6 : 0)) / n,
+        [x, z, nx, nz] = on(k),
+        T = top(k),
+        v = j / rows,
+        y = lerp(y0, T, v) + (j && j < rows ? ((r() - 0.5) * (T - y0) * 0.5) / rows : 0),
+        // columns, then the ledges: a step back every so often, not at the same height everywhere
+        col = (Math.abs(N(k * n * 0.31 + seed, 2.5) * 2 - 1) * 1.5 - 0.4) * deep,
+        lv = v * ledges + N(k * 5 + seed, 7) * 1.3,
+        st = (Math.floor(lv) + Math.pow(lv - Math.floor(lv), 4)) / ledges,
+        q = col - st * back * (T - y0) + (N(k * n * 0.7 + seed, v * 9) - 0.5) * deep * 0.9;
+      P[j].push([x + nx * q, y, z + nz * q]);
+    }
+  }
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < n; i++) {
+      const Q = [P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]];
+      for (const T of S.r() < 0.5
+        ? [
+            [0, 1, 2],
+            [0, 2, 3]
+          ]
+        : [
+            [0, 1, 3],
+            [1, 2, 3]
+          ]) {
+        const [a, b, c] = T.map(i => Q[i]),
+          nn = unit(cross(sub(b, a), sub(c, a))),
+          g = mul(add(add(a, b), c), 1 / 3),
+          flat = Math.abs(nn[1]) > 0.5;
+        S.tri(a, b, c, flat ? mTop : N(g[0] * 0.13 + seed, g[1] * 0.2 + g[2] * 0.05) > 0.52 ? m2 : m);
+        if (flat || j === rows - 1) L.push(g);
+      }
+    }
+  return L;
+};
+// a roof of two sides, of shingles, slates or straw: ridge along x, w long, d deep. sag: how it curves; lap: how much each row stands out
+export const gable = (
+  S,
+  f,
+  { w, d, y0, y1, rows = 9, cols = 26, m, m2 = m, moss, N, sag = 1, lap = 0.07, rag = 0.3, ends = true, mEnd = m, gone = () => false, ridge = m2 }
+) => {
+  const yy = v => lerp(y0, y1, Math.pow(v, sag)),
+    pt = (s, u, v, up = 0) => f([(u - 0.5) * w, yy(v) + up, (s * d * (1 - v)) / 2]);
+  for (const s of [-1, 1])
+    for (let j = 0; j < rows; j++)
+      for (let i = 0; i < cols; i++) {
+        const o = j % 2 ? 0.5 : 0,
+          u0 = clamp((i + o) / cols),
+          u1 = clamp((i + 1 + o) / cols - 0.004),
+          v0 = Math.max(0, (j - S.r() * rag) / rows),
+          v1 = (j + 1) / rows;
+        if (u1 - u0 < 0.002 || (s < 0 && gone((u0 + u1) / 2, v0))) continue;
+        const k = N ? N(u0 * 9 + s, v0 * 6) : 0.5,
+          mm = moss && k > 0.6 ? moss : S.r() < 0.3 ? m2 : m,
+          a = pt(s, u0, v0, lap),
+          b = pt(s, u1, v0, lap * (0.8 + S.r() * 0.5));
+        quad(S, a, b, pt(s, u1, v1, 0.01), pt(s, u0, v1, 0.01), mm);
+        quad(S, a, b, add(b, [0, -lap, 0]), add(a, [0, -lap, 0]), m2);
+      }
+  // the ridge, in lengths that overlap
+  const q = Math.max(4, Math.round(cols / 2));
+  for (let i = 0; i < q; i++) {
+    const a = i / q - 0.006,
+      b = (i + 1) / q + 0.006,
+      e = (d / rows) * 0.3;
+    for (const s of [-1, 1])
+      quad(
+        S,
+        f([(a - 0.5) * w, y1 + 0.12 + (i % 2) * 0.03, 0]),
+        f([(b - 0.5) * w, y1 + 0.12 + (i % 2) * 0.03, 0]),
+        f([(b - 0.5) * w, y1 - 0.1, s * e]),
+        f([(a - 0.5) * w, y1 - 0.1, s * e]),
+        ridge
+      );
+  }
+  if (ends)
+    for (const u of [0.02, 0.98])
+      for (const s of [-1, 1])
+        for (let j = 0; j < 4; j++)
+          S.tri(pt(s, u, j / 4, -0.04), pt(s, u, (j + 1) / 4, -0.04), f([(u - 0.5) * w, y0, (s * d * (1 - j / 4)) / 2]), mEnd),
+            S.tri(
+              pt(s, u, (j + 1) / 4, -0.04),
+              f([(u - 0.5) * w, y0, (s * d * (1 - j / 4)) / 2]),
+              f([(u - 0.5) * w, y0, (s * d * (1 - (j + 1) / 4)) / 2]),
+              mEnd
+            );
+};
+// stones that fit one another: a pattern of cells that closes on itself every P along x. pts: [x, z]; gap: the joint; round: how worn its corners
+export const cells = (pts, P, [z0, z1], { gap = 0.02, round = 0.22, near = 1.6 } = {}) =>
+  pts.map(([x, z], me) => {
+    let c = [
+      [x - near, z0],
+      [x + near, z0],
+      [x + near, z1],
+      [x - near, z1]
+    ];
+    pts.forEach(([X, Z], you) => {
+      for (const d of [-P, 0, P]) {
+        const dx = X + d - x,
+          dz = Z - z,
+          l = Math.hypot(dx, dz);
+        if ((you === me && !d) || l > near * 2) continue;
+        // keep what is closer to me than to you, less half a joint
+        const D = l / 2 - gap / 2,
+          side = p => ((p[0] - x) * dx + (p[1] - z) * dz) / l - D,
+          q = [];
+        c.forEach((p, i) => {
+          const n = c[(i + 1) % c.length],
+            a = side(p),
+            b = side(n);
+          if (a <= 0) q.push(p);
+          if (a <= 0 !== b <= 0) q.push([lerp(p[0], n[0], a / (a - b)), lerp(p[1], n[1], a / (a - b))]);
+        });
+        c = q;
+      }
+    });
+    const o = [];
+    c.forEach((p, i) => {
+      const n = c[(i + 1) % c.length];
+      if (Math.hypot(n[0] - p[0], n[1] - p[1]) < gap * 0.8) return;
+      o.push([lerp(p[0], n[0], round), lerp(p[1], n[1], round)], [lerp(n[0], p[0], round), lerp(n[1], p[1], round)]);
+    });
+    return { x, z, c: o };
+  });

@@ -140,7 +140,12 @@ CH.goriki = {
   line: "One blow of his is worth three of yours: he walks through hits, shakes the ground, throws you like a rag.",
   superName: "Jigoku-mon",
   // what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
-  own: { name: "The stones he raises", keys: ["H", "~then", "K"], text: "A heavy blow leaves a stone standing. Kick it, and it flies." },
+  own: {
+    name: "The stones he raises",
+    keys: ["H", "~then", "K"],
+    text: "A heavy blow leaves a stone standing. Kick it, and it flies.",
+    did: "kick"
+  },
   size: 1.07,
   under: 1,
   hp: 1120,

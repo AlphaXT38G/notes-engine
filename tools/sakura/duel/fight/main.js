@@ -2,6 +2,7 @@
 let ai = brain(),
   ai2 = brain();
 const reset4 = () => {
+  begun++; // a fight still waiting for its pictures is not wanted any more
   shots = [];
   traps = [];
   STAND = [];
@@ -21,16 +22,17 @@ const reset4 = () => {
   press.length = 0;
   hist.length = 0;
 };
+let begun = 0; // the last fight asked for: one that loads its pictures for longer gives way to it
 const begin4 = async to => {
-  const at = to || nextPlace();
+  const n = ++begun,
+    at = to || nextPlace();
   if (at !== place) {
-    const n = ++begun;
-    await goPlace(at);
+    const ok = await bringPlace(at);
     if (n !== begun) return;
+    if (ok) place = at;
   }
   start4();
 };
-let begun = 0; // a fight asked for while another one was still loading its pictures
 const start4 = () => {
   reset4();
   tipsF = 0;
@@ -38,6 +40,7 @@ const start4 = () => {
   me = makeFighter(mine, -900, 1);
   him = makeFighter(foe, 900, -1);
   pickE.hidden = true;
+  pickE.innerHTML = ""; // (made again next time: one of its buttons may still say that it loads)
   hud.hidden = false;
   pad.hidden = !touch;
   panel.hidden = true;
@@ -196,7 +199,7 @@ const update = (dt, t) => {
     stepKits(h);
     stepMarks(h);
     const gap = him.x - me.x,
-      thr = p => (p.mv && (p.mv.through || p.mv.gone)) || down_(p) || p.st === "scene" || p.st === "bdash";
+      thr = p => (p.mv && (p.mv.through || p.mv.gone)) || down_(p) || p.st === "scene" || p.st === "bdash" || (p.k.tie && p.k.tie.zip);
     if (Math.abs(gap) < gapOf() && me.y > -560 && him.y > -560 && !thr(me) && !thr(him)) {
       const s = ((gapOf() - Math.abs(gap)) / 2) * (gap < 0 ? -1 : 1) * Math.min(1, h * 34);
       me.x = cl(me.x - s, -ARENA, ARENA);
@@ -397,6 +400,7 @@ GAMES.profil = {
     }
     if (phase === "pick") {
       if (turn) {
+        begun++;
         turn = 0;
         showPick();
         return true;

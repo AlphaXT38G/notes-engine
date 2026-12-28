@@ -38,7 +38,7 @@ const cam = { x: 0, y: 0, v: 0.36, fx: 0, fy: 760, z: 0, punch: 0 };
 const other = p => (p === me ? him : me),
   looks = {};
 // ── what only he can do: `kit` in his file, all of it optional ──
-//   ask(p, o, c)          a command he gives, before the common rules: true when it was his own
+//   ask(p, o, c)          a command he gives, before the common rules: true when it was his own, "wait" to keep the key for the images to come
 //   step(p, o, d, r)      once per step: d in his own time, r the real one (never during a staged move)
 //   touch(p, o, m, g)     a blow of his met the other one (g: on his guard); hurt(p, o, m): one met him
 //   draw(p, o, g, t)      over the picture
@@ -325,7 +325,7 @@ const endCombo = p => {
 };
 const hurt = (p, o, dmg, raw) => {
   const k = raw ? 1 : Math.max(0.28, 1 - 0.1 * Math.max(0, p.combo - 2));
-  const d = Math.max(1, Math.round(dmg * k * (raw ? 0.8 : 0.72)));
+  const d = Math.max(1, Math.round(dmg * k * (p.c.power || 1) * (raw ? 0.8 : 0.72)));
   if (mode !== "train" || o === me) o.hp -= d;
   p.comboDmg += d;
   if (mode === "train" && o === me) o.hp = Math.max(o.hp, 1);
@@ -391,7 +391,8 @@ const land = (p, o, m, shot) => {
   if (canGuard(o, m)) {
     const big = m.big || m.super,
       poor = m.low && !o.low;
-    o.gd -= (m.multi ? 36 / m.multi : big ? 24 : m.rank > 1 ? 14 : 8) * (poor ? 2 : 1);
+    // (gd: what one blow of a throw in several parts takes, so that together they take what a `multi` does)
+    o.gd -= (m.gd || (m.multi ? 36 / m.multi : big ? 24 : m.rank > 1 ? 14 : 8)) * (poor ? 2 : 1);
     hs = big ? 7 : 4;
     shk = big ? 10 : 5;
     const y = m.low ? F0 - 300 : F0 - 880;
@@ -730,7 +731,8 @@ const doCmd = (p, c) => {
   const o = other(p),
     air = p.y < 0,
     sp = /^sp\d/.test(c.id);
-  if (phase === "fight" && !scene_ && kit_(p, "ask", c)) return true;
+  const own = phase === "fight" && !scene_ && kit_(p, "ask", c);
+  if (own) return own !== "wait";
   // the same key again after a blow that landed: what this blow leads to (`next`)
   if (c.id === "H" && p.st === "move" && p.mv.next && p.touched && p.s <= p.mv.st + p.mv.ac + 14) {
     const m = p.c.mv[p.mv.next];
@@ -1543,6 +1545,7 @@ const stepShots = d0 => {
             o,
             {
               dmg: q.dmg,
+              gd: q.gd,
               hs: q.hs,
               bs: q.bs,
               rank: 4,
@@ -1789,6 +1792,15 @@ const think = (p, a, d) => {
       a.hold = rnd(0.2, 0.5);
       a.lowG = Math.random() < 0.5;
     } else a.dir = -p.f;
+  }
+  // a blow too short for where he stands: he steps in instead (a beginner swings at the air)
+  if (level && c.cmd && free(p) && /^[LMK]$/.test(c.cmd.id)) {
+    const m = p.c.mv[(c.down ? "c" : "") + c.cmd.id];
+    if (D > m.reach + (o.c.hurt || 150) - 40) {
+      c.cmd = null;
+      c.down = false;
+      a.dir = p.f;
+    }
   }
   if (!c.dir && !c.down) c.dir = D < 680 && a.dir === p.f ? 0 : a.dir;
   // something of the other one's stands in his way: he cuts it, jumps over it, or did not see it

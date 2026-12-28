@@ -138,8 +138,13 @@ const read = () => {
     }
     if (up && !(l && l.n > 6)) press.push("J");
   }
-  const c = { dir: x, down, parry: held.P, hold: held };
+  const c = { dir: x, down, parry: held.P, hold: held },
+    late = []; // one blow an image: those that went down with it come at the next ones
   for (const a of press) {
+    if (c.cmd && rankOf(c.cmd) && "LMHKSU".includes(a)) {
+      late.push(a);
+      continue;
+    }
     let m = null;
     if (a === "J") m = { id: "jump", dir: x };
     else if (a === "fd") m = { id: "dash" };
@@ -165,7 +170,7 @@ const read = () => {
     }
     if (m) c.cmd = m;
   }
-  press.length = 0;
+  press = late;
   return c;
 };
 const gamepad = () => navigator.getGamepads && [...navigator.getGamepads()].find(q => q && q.connected);

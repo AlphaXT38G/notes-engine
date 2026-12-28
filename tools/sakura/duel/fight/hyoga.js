@@ -182,7 +182,7 @@ CH.hyoga = {
               k(56);
               crash_(p, v.x, F0 - 700, 1, { n: 7 });
               for (let i = 0; i < 5; i++) chips_(scene_.x + (i - 2) * 120, F0 - 300 - i * 260, 26, 3000, { up: 900 });
-              STAND = [];
+              STAND = STAND.filter(q => q.own); // his ice: the other one's stones stay
               SND.ice(2);
               act(v, "fly", 1);
               v.y = Math.min(v.y, -300);
@@ -337,7 +337,7 @@ CH.hyoga = {
             (p, v, k) => {
               v.ts = 0;
               v.tk = 1;
-              STAND = [];
+              STAND = STAND.filter(q => q.own); // his ice: the other one's stones stay
               k(118);
               kanji("渡", "#bfe8ff", 900);
               stage_("burst", ICE_);

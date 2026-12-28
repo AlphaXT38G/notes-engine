@@ -151,6 +151,7 @@ CH.tick = {
   },
   size: 1.05,
   hp: 1110,
+  power: 1.1,
   walk: 760,
   back: 700,
   jump: 2440,
@@ -385,7 +386,9 @@ CH.tick = {
       D = o => blow(F, { ov: 0, ...o }, C),
       J = o => blow(F, { air: 1, ov: 0, ...o });
     const food = ["egg", "fish", "bacon"],
-      toss = (p, i, v, vh) => {
+      // what each plate takes of a guard: one, two, or three and the pan
+      PLATE = [24, 18, 9],
+      toss = (p, i, v, vh, gd) => {
         shots.push({
           own: p,
           x: p.x + p.f * 420,
@@ -399,6 +402,7 @@ CH.tick = {
           vh,
           g: 5200,
           dmg: 34,
+          gd,
           hs: 22,
           bs: 13,
           bounce: 1,
@@ -681,6 +685,7 @@ CH.tick = {
         B({
           name: "Breakfast",
           noHit: s < 2,
+          gd: PLATE[s],
           st: 12 - s,
           ac: 3,
           rc: 22 + 3 * s,
@@ -706,7 +711,7 @@ CH.tick = {
             ],
             ...[...Array(s + 1)].map((_, i) => [
               12 - s + i * 7,
-              p => toss(p, i + ((Math.random() * 3) | 0), 1150 + 520 * (i % 3) + 200 * s, 900 - i * 160)
+              p => toss(p, i + ((Math.random() * 3) | 0), 1150 + 520 * (i % 3) + 200 * s, 900 - i * 160, PLATE[s])
             ])
           ]
         })
@@ -878,7 +883,7 @@ CH.tick = {
                     wave_(q.x, F0 - 500, 0.7, 0.6);
                     const v = other(q.own),
                       h = heights(v);
-                    const safe = scene_ || v.inv > 0 || v.flurry > 0 || v.st === "block" || v.st === "parry";
+                    const safe = phase !== "fight" || scene_ || v.inv > 0 || v.flurry > 0 || v.st === "block" || v.st === "parry";
                     if (Math.abs(v.x - q.x) < 520 && h && h[0] < 1300 && !safe) {
                       v.ts = q.slow;
                       v.tk = 0.22;

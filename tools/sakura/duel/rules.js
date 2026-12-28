@@ -1,6 +1,7 @@
-// The rules checked through the real keys, frame by frame, run by rules.mjs in the open page. PART: a fighter (his own blows, chains, skills),
-// `kits` (what only one of them can do), `edge` (what happens at the wrong moment), or `rest` (what all of them share)
-(() => {
+// The rules checked through the real keys, frame by frame, run by rules.mjs in the open page. PART: a fighter (his own blows, chains, skills, scenes),
+// `kits` (what only one of them can do), `edge` (what happens at the wrong moment), `edge2` (the same, with what the game keeps to itself:
+// window.INNER, given by bare.mjs only), or `rest` (what all of them share)
+(async () => {
   let T = 90;
   const out = [],
     ko = [],
@@ -52,13 +53,158 @@
   };
   const IDS = FIGHT.ids,
     PART = window.PART;
-  // what each of them alone can do (`kit`): the key kept down, let go, pressed on the impact, and how one answers it
-  if (PART === "kits") {
-    const until = (f, n = 200) => {
+  const still = () => ({ dir: 0 }),
+    until = (f, n = 300) => {
       let i = 0;
       while (i++ < n && !f()) step(1);
       return i <= n;
-    };
+    },
+    // an order given once to one side, whatever the keys: w is BOT1 or BOT2
+    once = (w, cmd, more = {}) => {
+      let n = 0;
+      window[w] = () => (n++ ? { dir: 0, ...more } : { dir: 0, ...more, cmd });
+    },
+    free_ = () => {
+      window.BOT1 = null;
+      window.BOT2 = still;
+    },
+    beaten = () => S().phase !== "fight";
+  // ── what is looked at for each of them, in his own part ──
+  // his scenes: their steps in order, at any pace of the screen, and nobody left outside or in the air
+  const scenes = a => {
+    // (those they share, once: `flurry` leaps as Tetsu's scenes do, `finish` ends a round and is looked at apart)
+    const L = [...Object.keys(FIGHT.CH[a].scenes), "throw", ...(a === "ronin" ? ["flurry"] : [])],
+      bad = [];
+    for (const n of L) {
+      const at = [];
+      for (const fps of [30, 144]) {
+        go(a, 700, a === "tetsu" ? "ronin" : "tetsu");
+        him().x = 1900;
+        me().x = 1300;
+        him().y = -400;
+        FIGHT.startScene(me(), n, { dmg: 40 });
+        if (!S().scene) break;
+        const order = FIGHT.scene.steps.every((q, i, B) => !i || B[i - 1][0] <= q[0]);
+        if (!order) bad.push(n + " out of order");
+        let i = 0,
+          x = him().x;
+        for (; i < fps * 14 && S().scene; i++) {
+          x = him().x;
+          FIGHT.tickAt(1 / fps, (T += 1 / fps));
+        }
+        if (S().scene) bad.push(n + " never ends");
+        at.push(him().x);
+        if (Math.abs(him().x - x) > 200) bad.push(n + " jumps " + Math.round(him().x - x));
+        for (let j = 0; j < fps * 3; j++) FIGHT.tickAt(1 / fps, (T += 1 / fps));
+        if (me().st !== "idle" || me().y !== 0 || him().y !== 0 || Math.abs(him().x) > 2101)
+          bad.push(
+            n +
+              " leaves " +
+              me().st +
+              " " +
+              Math.round(me().y) +
+              ", him " +
+              him().st +
+              " " +
+              Math.round(him().y) +
+              " " +
+              Math.round(him().x)
+          );
+      }
+      if (at.length === 2 && Math.abs(at[0] - at[1]) > 110) bad.push(n + " ends " + Math.round(at[0]) + " or " + Math.round(at[1]));
+    }
+    ok(a + ": his " + L.length + " scenes, at 30 and 144 images a second", !bad.length, bad.join(", "));
+  };
+  // what the fingers feel
+  const fingers = a => {
+    const F = FIGHT.CH[a],
+      name = F.name;
+    go(a, 640);
+    // the picture that stays when a blow lands is the one where it touches (Tick moves by steps, on purpose)
+    if (a !== "tick") {
+      const late = [];
+      for (const k of ["L", "M", "H", "K"]) {
+        go(a, 640);
+        him().x = me().x + Math.min(900, me().c.mv[k].reach - 120);
+        step(2);
+        tap(k);
+        until(() => him().hp < him().max, 60);
+        step(5);
+        const m = me().mv;
+        if (m && !m.multi && him().hp < him().max && !(me().s >= m.at - 0.06)) late.push(k + " " + me().s.toFixed(1) + "/" + m.at);
+      }
+      ok(a + ": the stop shows the blow touching", !late.length, late.join(", "));
+    }
+    // typed ahead, all of them come, in their order
+    const lost = [];
+    for (const n of [3, 5, 6, 8, 10]) {
+      go(a, 640, a === "ronin" ? "tetsu" : "ronin");
+      me().ki = 300;
+      const out_ = [];
+      let last = null,
+        s = 0;
+      for (let i = 0; i < 170; i++) {
+        const k = i / n;
+        if (k === Math.floor(k) && k < 4) dn("LMHS"[k]);
+        if ((i - 2) / n === Math.floor((i - 2) / n) && (i - 2) / n < 4 && i > 1) up("LMHS"[(i - 2) / n]);
+        step(1);
+        const m = me().mv;
+        if (m && (m !== last || me().s < s) && (!last || m.key !== last.key)) {
+          out_.push(m.key.replace(/^sp.*/, "S"));
+          last = m;
+        }
+        s = me().s;
+        if (S().scene) break;
+      }
+      if (!/L.*M.*H.*S/.test(out_.join(""))) lost.push(n + ": " + out_.join(">"));
+    }
+    ok(a + ": light, medium, heavy, skill typed fast all come", !lost.length, lost.join(", "));
+    // no skill breaks a whole guard by itself
+    const broke = [];
+    let most = 0;
+    for (const k in me().c.mv)
+      if (/^sp\d\d$/.test(k) && !me().c.mv[k].noHit && !me().c.mv[k].counter) {
+        go(a, 640);
+        me().ki = 300;
+        window.BOT2 = () => ({ dir: -him().f });
+        step(4);
+        FIGHT.startMove(me(), me().c.mv[k]);
+        for (let i = 0; i < 110; i++) {
+          step(1);
+          most = Math.max(most, 100 - him().gd);
+          if (him().st === "hit" && him().stunT > 50) {
+            broke.push(k);
+            break;
+          }
+        }
+      }
+    ok(a + ": no skill breaks a whole guard alone", !broke.length && most < 75, broke.join(", ") || Math.round(most));
+    // a jump forward, the arrow let go as he leaves the ground (kept down, it carries him a fifth further)
+    go(a);
+    me().x = -1400;
+    him().x = 2000;
+    step(2);
+    dn("r");
+    dn("u");
+    until(() => me().y < 0, 20);
+    up("u");
+    up("r");
+    const x0 = me().x;
+    let air = 0,
+      top = 0;
+    for (; me().y < 0 && air < 120; air++) {
+      top = Math.max(top, -me().y);
+      step(1);
+    }
+    const far = me().x - x0;
+    ok(
+      a + ": a jump of 45 to 53 images, over 1000 high, about 1000 long",
+      air >= 45 && air <= 53 && top > 1000 && far > 950 && far < 1100,
+      [air, top, far].map(Math.round).join(" ")
+    );
+  };
+  // what each of them alone can do (`kit`): the key kept down, let go, pressed on the impact, and how one answers it
+  if (PART === "kits") {
     // the ronin: a heavy cut stays; H kept down, the click opens it
     const cuts = () => (me().k.cuts || []).length;
     go("ronin", 900);
@@ -192,23 +338,278 @@
     step(30);
     ok("goriki: a blow breaks it", !stones().length, stones().length);
   }
-  if (PART === "edge") {
-    const still = () => ({ dir: 0 }),
-      until = (f, n = 300) => {
-        let i = 0;
-        while (i++ < n && !f()) step(1);
-        return i <= n;
-      },
-      // an order given once to one side, whatever the keys: w is BOT1 or BOT2
-      once = (w, cmd, more = {}) => {
-        let n = 0;
-        window[w] = () => (n++ ? { dir: 0, ...more } : { dir: 0, ...more, cmd });
-      },
-      free_ = () => {
+  if (/^edge/.test(PART)) {
+    if (PART === "edge2") {
+      const INN = window.INNER,
+        hit = (p, o, m) => INN.land(p, o, { dmg: 20, hs: 20, bs: 10, rank: 1, ...m }),
+        scene = (n, o, p = me()) => FIGHT.startScene(p, n, o || {}),
+        over = (n = 900) => until(() => !S().scene, n);
+      // ── beaten where nobody looks: by the first blow of a super, by a throw, on a beat of the drum ──
+      go("ronin", 640);
+      me().ki = 300;
+      him().hp = 1;
+      tap("U");
+      until(beaten, 120);
+      step(150);
+      ok("beaten by the first blow of a super: he falls", beaten() && him().st === "down", him().st + " " + Math.round(him().y));
+      go("ronin", 560);
+      him().hp = 5;
+      scene("throw", { dmg: 60 });
+      over();
+      let high = 0;
+      for (let i = 0; i < 90; i++) {
+        step(1);
+        high = Math.min(high, him().y);
+      }
+      ok("beaten by a throw: he stays on the ground", S().phase === "ko" && high === 0, S().phase + " " + Math.round(high));
+      go("ronin", 640);
+      scene("super");
+      until(() => FIGHT.scene && FIGHT.scene.beats && FIGHT.scene.t > FIGHT.scene.beats[0].t - 3, 600);
+      him().hp = 1;
+      tap("L", 1);
+      ok("a beat in a scene: never under zero", him().hp === 0, him().hp);
+      go("ronin", 900, "goriki");
+      him().hp = 1;
+      hit(me(), him());
+      until(() => INN.hs <= 0, 60);
+      const left_ = me().hp;
+      ok("nothing touches the winner afterwards", beaten() && !hit(him(), me()) && me().hp === left_, S().phase);
+      // ── what is owed for one blow only ──
+      go("tetsu", 700);
+      hit(me(), him(), { wall: 1 });
+      const owed = him().wallT;
+      until(() => him().st === "idle", 120);
+      ok("the bounce off the wall is forgotten once he stands", owed === 1 && !him().wallT, owed + " " + him().wallT);
+      go("ronin", 640);
+      him().free = 9;
+      hit(me(), him());
+      ok("struck, he loses what his parry gave", !(him().free > 0), him().free);
+      // ── Tick: his trap when one dodges it, Again pressed twice ──
+      go("ronin", 900, "tick");
+      FIGHT.traps.push({ own: him(), t: 0.1, kind: "bomb", x: me().x, r: 400, dmg: 80 });
+      him().x = me().x + him().c.mv.H.reach - 160;
+      strike("H");
+      step(2);
+      until(() => !him().mv || him().s >= him().mv.st - 8, 60);
+      dn("l");
+      step(1);
+      tap("D", 1);
+      up("l");
+      step(2);
+      ok("dodged: his trap goes away", me().st === "evade" && !FIGHT.traps.length, me().st + " " + FIGHT.traps.length);
+      const back = twice => {
+        go("tick", 900);
+        me().ki = 300;
+        window.BOT1 = () => ({ dir: -1 });
+        step(75);
         window.BOT1 = null;
-        window.BOT2 = still;
-      },
-      beaten = () => S().phase !== "fight";
+        dn("r");
+        step(1);
+        tap("S", 1);
+        up("r");
+        if (twice) {
+          until(() => me().mv && me().s >= 6, 20);
+          tap("S", 1);
+        }
+        step(18);
+        return Math.round(me().x);
+      };
+      const once_ = back(0),
+        twice_ = back(1);
+      ok("tick: Again pressed twice goes back once", Math.abs(once_ - twice_) < 150, once_ + " " + twice_);
+      // ── what a scene interrupts: his image goes on, her weight comes home, the ice breaks ──
+      for (const [a, key, f] of [
+        ["tick", "H", () => me().still],
+        ["kage", "M", () => me().k.tie]
+      ]) {
+        go(a, 700);
+        dn(key);
+        until(f, 60);
+        const had = !!f();
+        scene("throw", { dmg: 10 }, him());
+        const has = !!f();
+        over();
+        up(key);
+        ok(a + ": thrown while his key is down, he is free of it", had && !has && !f(), had + " " + has);
+      }
+      const freeze = () => {
+        go("ronin", 640);
+        for (let i = 0; i < 4 && !(him().iced > 0); i++) {
+          him().warmT = 0;
+          hit(me(), him(), { frost: 1 });
+          if (!(him().iced > 0)) until(() => him().st === "idle", 90);
+        }
+        return him().hp;
+      };
+      freeze();
+      him().ts = 3;
+      him().tk = 0.3;
+      until(() => !(him().iced > 0), 600);
+      step(2);
+      ok(
+        "slowed in the ice: it lasts as long as he cannot move",
+        him().st !== "hit" || him().stunT < 3,
+        him().st + " " + Math.round(him().stunT)
+      );
+      const cold = freeze();
+      scene("throw", { dmg: 10 });
+      ok("a scene breaks the ice first", !(him().iced > 0) && him().hp < cold, him().iced + " " + (cold - him().hp));
+      go("ronin", 640);
+      let ends = 0;
+      for (let i = 0; i < 75; i++) INN.stand_({ x: 0, life: 0.2, draw() {}, end: () => ends++ });
+      step(60);
+      ok("75 things on the ground: each ends once", ends === 75, ends);
+      for (const n of ["berg", "super"]) {
+        go("hyoga", 700, "goriki");
+        INN.stand_({ x: 1500, own: him(), life: 90, stone: 1, draw() {} });
+        scene(n, { dmg: 10 });
+        over();
+        ok("hyoga: his " + n + " leaves the other one his stones", INN.STAND.filter(q => q.stone).length === 1, INN.STAND.length);
+      }
+      // ── what is drawn (the pad is read there) ──
+      const paint = () => FIGHT.draw((T += 1 / 60)),
+        pads = navigator.getGamepads,
+        g = { connected: true, axes: [0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) },
+        start = () => {
+          for (const on of [true, false]) {
+            g.buttons[9].pressed = on;
+            for (let i = 0; i < 3; i++) paint();
+          }
+          return INN.paused;
+        };
+      navigator.getGamepads = () => [g];
+      go("ronin", 640);
+      const stops = start(),
+        goes = !start();
+      ok("the pad's Start pauses, then goes on", stops && goes, stops + " " + goes);
+      navigator.getGamepads = pads;
+      if (INN.paused) INN.pause(false);
+      go("goriki", 1500);
+      me().ki = 300;
+      once("BOT1", { id: "sp5", s: 1 });
+      let thin = 9;
+      for (let i = 0; i < 150; i++) {
+        paint();
+        const m = me().mv;
+        if (me().beam && INN.hs > 1 && m && m.beam && me().s >= m.st + 3 && me().s < m.st + m.ac) thin = Math.min(thin, me().beam.k);
+      }
+      free_();
+      ok("the beam stays open while its blows stop the picture", thin > 0.9 && thin <= 1, thin.toFixed(2));
+      // ── the ronin's cuts, Kage's weight ──
+      go("ronin", 700);
+      me().k.cuts = [0, 1, 2].map(i => ({ x: him().x + i * 40, y: 620, an: 0.6, t: 0, id: 0 }));
+      FIGHT.startMove(me(), me().c.mv.noto_);
+      const at = [];
+      let lift = 0,
+        moving = 0;
+      for (let i = 0, life = him().hp; i < 140; i++) {
+        if (INN.hs <= 0) moving++;
+        step(1);
+        if (him().hp < life) at.push(moving);
+        life = him().hp;
+        lift = Math.max(lift, -him().y);
+      }
+      ok("ronin: his cuts open one after the other", at.length === 3 && at[1] - at[0] > 3 && at[2] - at[1] > 3, at.join(" "));
+      ok("ronin: the last of his cuts lifts", lift > 100, Math.round(lift));
+      const planted = D => {
+        go("kage", D);
+        me().ki = 300;
+        dn("M");
+        until(() => me().k.tie && me().st === "idle", 90);
+      };
+      for (const k of "MHSU") {
+        planted(900);
+        const h = him().hp;
+        up("M");
+        until(() => him().hp < h, 60);
+        step(3);
+        tap(k);
+        let out_ = "";
+        for (let i = 0; i < 40 && !out_; i++) {
+          step(1);
+          if (me().mv) out_ = me().mv.key;
+        }
+        ok("kage: " + k + " pressed as her weight comes back is not lost", !!out_, out_ || "lost");
+      }
+      planted(900);
+      tap("D");
+      step(40);
+      up("M");
+      ok("kage: drawn to her weight, she passes behind him", me().x > him().x, Math.round(me().x) + " " + Math.round(him().x));
+      planted(900);
+      scene("throw", { dmg: 10 });
+      over();
+      step(2);
+      ok("kage: after her throw the chain still holds the weight", !me().k.tie === !me().lock, !!me().k.tie + " " + !!me().lock);
+      up("M");
+      go("kage", 800);
+      let most = 0;
+      window.BOT1 = p => {
+        const c = { dir: 0, hold: { M: p.st === "move" && p.mv && p.mv.key === "M" && !p.k.tie } };
+        if (["idle", "guard", "run"].includes(p.st) && !p.k.tie) c.cmd = { id: "M" };
+        return c;
+      };
+      window.BOT2 = p => ({ dir: p.hp < p.max ? -p.f : 0 });
+      for (let i = 0; i < 600; i++) {
+        step(1);
+        most = Math.max(most, me().combo);
+      }
+      free_();
+      ok("kage: medium and its weight do not hold him for ever", most > 1 && most < 8, most);
+      // ── the keys: several going down in the same image ──
+      go("ronin", 560, "tetsu");
+      for (const k of "LMH") dn(k);
+      step(2);
+      for (const k of "LMH") up(k);
+      let row = "",
+        last = "";
+      for (let i = 0; i < 120; i++) {
+        step(1);
+        const k = me().mv ? me().mv.key : "";
+        if (k && k !== last) row += last = k;
+      }
+      ok("light, medium, heavy in the same image: all come", row === "LMH", row);
+      // ── a fight that waits for the pictures of its place: the last one asked for is the one that begins, and leaving forgets it ──
+      // the pictures are held here and let through one place after the other: a time to wait would depend on how busy the machine is
+      const turn = () => new Promise(r => setTimeout(r, 0)),
+        decode = Image.prototype.decode,
+        held_ = {},
+        let_ = async id => {
+          for (const go_ of (held_[id] || []).splice(0)) go_();
+          while (INN.placing[id]) await turn();
+          await turn();
+        },
+        all_ = async () => {
+          for (const id in INN.placing) await let_(id);
+        };
+      await all_(); // (what the fights before this one asked for)
+      Image.prototype.decode = function () {
+        const id = (/arenas\/(\w+)/.exec(this.src) || [])[1];
+        return id ? new Promise(r => (held_[id] = held_[id] || []).push(r)) : Promise.resolve();
+      };
+      for (const [n, f, end] of [
+        ["another place asked for meanwhile", () => INN.begin4("garden"), "intro garden"],
+        ["the place already there asked for meanwhile", () => INN.begin4("sakura"), "intro sakura"],
+        ["Back meanwhile", () => INN.PICK.back(), "pick sakura"],
+        ["the menu asked for meanwhile", () => INN.toPick(), "pick sakura"],
+        ["nothing else", () => {}, "intro ice"]
+      ]) {
+        INN.toPick();
+        INN.PICK.foe();
+        for (const k in INN.placeT) delete INN.placeT[k];
+        INN.place = "sakura";
+        INN.begin4("ice");
+        f();
+        await let_("garden");
+        await let_("ice");
+        const r = S().phase + " " + INN.place;
+        await all_();
+        ok("a fight is loading, " + n, r === end, r);
+      }
+      Image.prototype.decode = decode;
+      window.BOT2 = null;
+      return JSON.stringify({ KO: ko, ok: out, ER: window.ER });
+    }
     // nobody goes on fighting without life: through his guard, through his armour
     go("ronin", 620);
     him().hp = 2;
@@ -230,22 +631,27 @@
       free_();
     }
     ok("struck through his armour: he is beaten", seen && seen !== "fight", seen || "never struck");
-    // one killed in the air waits for the final blow on the ground; no round is won twice
-    go("ronin", 640);
-    me().wins = 1;
-    him().hp = 1;
-    him().y = -500;
-    him().vy = -200;
-    FIGHT.setSt(him(), "air", "up", 1);
-    once("BOT1", { id: "jump", dir: 0 });
-    step(4);
-    once("BOT1", { id: "M" });
-    until(beaten, 120);
-    free_();
-    step(20);
-    ok("beaten in the air, he waits on the ground", !beaten() || him().y === 0, S().phase + " " + Math.round(him().y));
     // the clock: the one who has less loses without flying off; level, ten seconds more
     if (window.INNER) {
+      // beaten on his way up, in the last round: the final blow finds him standing on the ground, and he stands until it falls
+      go("ronin", 640);
+      me().wins = 1;
+      him().hp = 1;
+      him().y = -200;
+      him().vy = -900;
+      FIGHT.setSt(him(), "air", "up", 1);
+      INNER.land(me(), him(), { dmg: 20, hs: 20, bs: 10, rank: 1 });
+      until(() => INNER.hs <= 0);
+      step(10);
+      tap("S");
+      until(() => S().scene === "finish", 60);
+      const F_ = FIGHT.scene;
+      let off = 0;
+      while (F_ && FIGHT.scene === F_ && F_.t < 100) {
+        step(1);
+        if (him().po === "lie" || (him().y < -5 && F_.t < 90)) off++;
+      }
+      ok("beaten on his way up, he waits standing for the final blow", F_ && !off, off);
       go("ronin");
       him().hp = 500;
       INNER.timer = 0.05;
@@ -294,124 +700,62 @@
     up("P");
     free_();
     ok("a parry kept down too long is beaten", me().hp < h0, Math.round(h0 - me().hp));
-    // the trap he has just dodged, and the slow time, do nothing to one who is in a scene
-    go("tick", 900);
+    // (and one sees it: its pose does not outlive its protection)
+    go("ronin", 900);
     me().ki = 300;
-    dn("l");
-    step(1);
-    tap("S");
-    up("l");
-    step(4);
-    FIGHT.startScene(me(), "throw", { dmg: 10 });
-    step(50);
-    ok("his alarm does not slow one held in a scene", !(him().ts > 0));
-    // the scenes: their steps in order, at any pace of the screen, and nobody left outside or in the air
-    for (const a of IDS) {
-      const L = Object.entries({ ...FIGHT.CH[a].scenes, ...(window.INNER ? { throw: INNER.SCENES.throw } : {}) }),
-        bad = [];
-      for (const [n] of L) {
-        const at = [];
-        for (const fps of [30, 144]) {
-          go(a, 700, a === "tetsu" ? "ronin" : "tetsu");
-          him().x = 1900;
-          me().x = 1300;
-          him().y = -400;
-          FIGHT.startScene(me(), n, { dmg: 40 });
-          if (!S().scene) break;
-          const order = FIGHT.scene.steps.every((q, i, B) => !i || B[i - 1][0] <= q[0]);
-          if (!order) bad.push(n + " out of order");
-          let i = 0,
-            x = him().x;
-          for (; i < fps * 14 && S().scene; i++) {
-            x = him().x;
-            FIGHT.tickAt(1 / fps, (T += 1 / fps));
-          }
-          if (S().scene) bad.push(n + " never ends");
-          at.push(him().x);
-          if (Math.abs(him().x - x) > 200) bad.push(n + " jumps " + Math.round(him().x - x));
-          for (let j = 0; j < fps * 3; j++) FIGHT.tickAt(1 / fps, (T += 1 / fps));
-          if (me().st !== "idle" || me().y !== 0 || him().y !== 0 || Math.abs(him().x) > 2101)
-            bad.push(
-              n +
-                " leaves " +
-                me().st +
-                " " +
-                Math.round(me().y) +
-                ", him " +
-                him().st +
-                " " +
-                Math.round(him().y) +
-                " " +
-                Math.round(him().x)
-            );
-        }
-        if (at.length === 2 && Math.abs(at[0] - at[1]) > 260) bad.push(n + " ends " + Math.round(at[0]) + " or " + Math.round(at[1]));
-      }
-      ok(a + ": his " + L.length + " scenes, at 30 and 144 images a second", !bad.length, bad.join(", "));
+    dn("P");
+    until(() => me().st === "parry", 10);
+    const long = (step(30), me().st);
+    up("P");
+    ok("the pose of a parry kept down ends with its protection", long !== "parry", long);
+    // the alarm of Tick: laid for good, then rung at each of the moments when it must do nothing, and once when it must
+    const alarm = (set = () => {}) => {
+      go("tick", 900);
+      me().ki = 300;
+      dn("l");
+      step(1);
+      tap("S");
+      up("l");
+      until(() => FIGHT.traps.length, 60);
+      const q = FIGHT.traps[0];
+      if (!q) return "no alarm";
+      until(() => me().st === "idle", 60);
+      q.x = him().x;
+      set();
+      q.boom(q);
+      return him().ts || 0;
+    };
+    ok("tick: his alarm slows", alarm() > 0);
+    for (const [n, set] of [
+      ["one held in a scene", () => FIGHT.startScene(me(), "throw", { dmg: 10 })],
+      ["one who cannot be touched", () => (him().inv = 1)],
+      ["one who strikes back after a dodge", () => (him().flurry = 1)],
+      ["the winner, once he is beaten", () => (FIGHT.phase = "finish")]
+    ]) {
+      const t = alarm(set);
+      ok("tick: his alarm does not slow " + n, t === 0, t);
     }
-    // ── what the fingers feel ──
-    for (const a of IDS) {
-      const F = FIGHT.CH[a],
-        name = F.name;
-      go(a, 640);
-      // the picture that stays when a blow lands is the one where it touches (Tick moves by steps, on purpose)
-      if (a !== "tick") {
-        const late = [];
-        for (const k of ["L", "M", "H", "K"]) {
-          go(a, 640);
-          him().x = me().x + Math.min(900, me().c.mv[k].reach - 120);
-          step(2);
-          tap(k);
-          until(() => him().hp < him().max, 60);
-          step(5);
-          const m = me().mv;
-          if (m && !m.multi && him().hp < him().max && !(me().s >= m.at - 0.06)) late.push(k + " " + me().s.toFixed(1) + "/" + m.at);
-        }
-        ok(a + ": the stop shows the blow touching", !late.length, late.join(", "));
-      }
-      // typed ahead, all of them come, in their order
-      const lost = [];
-      for (const n of [3, 5, 6, 8, 10]) {
-        go(a, 640, a === "ronin" ? "tetsu" : "ronin");
-        me().ki = 300;
-        const out_ = [];
-        let last = null,
-          s = 0;
-        for (let i = 0; i < 170; i++) {
-          const k = i / n;
-          if (k === Math.floor(k) && k < 4) dn("LMHS"[k]);
-          if ((i - 2) / n === Math.floor((i - 2) / n) && (i - 2) / n < 4 && i > 1) up("LMHS"[(i - 2) / n]);
-          step(1);
-          const m = me().mv;
-          if (m && (m !== last || me().s < s) && (!last || m.key !== last.key)) {
-            out_.push(m.key.replace(/^sp.*/, "S"));
-            last = m;
-          }
-          s = me().s;
-          if (S().scene) break;
-        }
-        if (!/L.*M.*H.*S/.test(out_.join(""))) lost.push(n + ": " + out_.join(">"));
-      }
-      ok(a + ": light, medium, heavy, skill typed fast all come", !lost.length, lost.join(", "));
-      // no skill breaks a whole guard by itself
-      const broke = [];
-      for (const k in me().c.mv)
-        if (/^sp\d\d$/.test(k) && !me().c.mv[k].noHit && !me().c.mv[k].counter) {
-          go(a, 640);
-          me().ki = 300;
-          window.BOT2 = () => ({ dir: -him().f });
-          step(4);
-          FIGHT.startMove(me(), me().c.mv[k]);
-          for (let i = 0; i < 110; i++) {
-            step(1);
-            if (him().st === "hit" && him().stunT > 50) {
-              broke.push(k);
-              break;
-            }
-          }
-        }
-      ok(a + ": no skill breaks a whole guard alone", !broke.length, broke.join(", "));
+    // (in the order they are played: once sorted by hand, one of its steps came after its end)
+    go("ronin", 700);
+    FIGHT.startScene(me(), "finish", {});
+    const P_ = FIGHT.scene.steps;
+    ok(
+      "the final blow: its steps in order, none after its end",
+      P_.every((q, i) => (!i || P_[i - 1][0] <= q[0]) && q[0] < FIGHT.scene.len),
+      P_.length
+    );
+    // taken in the air by the flurry: he lies down at its end, not in the middle
+    go("ronin", 640);
+    him().y = -300;
+    him().vy = 200;
+    FIGHT.setSt(him(), "air", "up", 1);
+    FIGHT.startScene(me(), "flurry", {});
+    let laid = 0;
+    while (FIGHT.scene && FIGHT.scene.t < 110) {
+      step(1);
+      if (him().po === "lie") laid++;
     }
+    ok("caught in the air by the flurry, he does not lie down", !laid, laid);
     // a throw is escaped once it is seen, not later
     const held_ = n => {
       go("ronin", 560);
@@ -589,6 +933,8 @@
           st + " " + sc + " " + Math.round(hh - him().hp)
         );
       }
+    scenes(a);
+    fingers(a);
   }
   if (PART !== "rest") {
     window.BOT2 = null;

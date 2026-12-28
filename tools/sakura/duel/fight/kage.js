@@ -22,8 +22,11 @@ const kageKit = {
       did(p, "zip");
       return true;
     }
-    // the chain is out: nothing else can be done with it
-    return /^(M|H|sp[1-4]|super)$/.test(c.id) && !(p.c0 && p.c0.down && c.id === "H");
+    // the chain is out: nothing else can be done with it. As it comes back, what is typed waits for it, without growing old
+    const chain = /^(M|H|sp[1-4]|super)$/.test(c.id) && !(p.c0 && p.c0.down && c.id === "H");
+    if (!chain || !T.back) return chain;
+    if (c.t) c.t = Math.max(c.t, 0.1);
+    return "wait";
   },
   step(p, o, d, r) {
     const k = p.k,
@@ -31,6 +34,7 @@ const kageKit = {
       b = p.st === "move" && m && TIE_KEY[m.key],
       H = (p.c0 && p.c0.hold) || {};
     let T = k.tie;
+    if (!p.combo) k.struck = 0;
     if (!T) {
       if (b && H[b] && p.y === 0 && p.s >= m.st + (m.ac || 0) && p.s < m.st + (m.ac || 0) + 3) {
         // (just behind him when he is within reach: it stays in the picture, on a phone held upright too)
@@ -51,6 +55,7 @@ const kageKit = {
       return;
     }
     if (!T.back) {
+      p.lock = p.lock || [T.x, F0 - 40]; // (a scene of hers lets go of the chain)
       T.t += d;
       if (!H[T.key] || T.t > 2.5) {
         T.back = 1;
@@ -71,7 +76,15 @@ const kageKit = {
     if (!T.hit && h && h[0] < 900 && (o.x - was) * (o.x - T.x) <= 0) {
       T.hit = 1;
       const s = Math.sign(p.x - T.from) || 1;
-      if (land(p, o, { dmg: 66, hs: 32, bs: 14, rank: 3, big: 1, push: 260, pull: 620, behind: 1, hit: "W" }, { x: o.x - s * 90, f: s }))
+      // (the second one of a combo stuns less: the same key again and again held him for ever)
+      if (
+        land(
+          p,
+          o,
+          { dmg: 66, hs: k.struck++ ? 14 : 32, bs: 14, rank: 3, big: 1, push: 260, pull: 620, behind: 1, hit: "W" },
+          { x: o.x - s * 90, f: s }
+        )
+      )
         did(p, "back-hit");
     }
     if (u >= 1) kageKit.drop(p);
@@ -144,7 +157,8 @@ CH.kage = {
   own: {
     name: "The planted weight",
     keys: ["~hold", "M"],
-    text: "Medium or heavy kept down: the weight bites the ground behind the other. Let go, it comes back through."
+    text: "Medium or heavy kept down: the weight bites the ground behind the other. Let go, it comes back through.",
+    did: "plant"
   },
   size: 1,
   steel: ["#8f88b8", "#e4e0f8"],

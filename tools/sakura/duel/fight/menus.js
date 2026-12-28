@@ -266,7 +266,7 @@ const step = n => {
   };
 const PICK = {
   foe: () => step(1),
-  back: () => step(0),
+  back: () => (begun++, step(0)), // (a fight that was loading does not begin)
   async tour() {
     await rest;
     ladder = IDS.filter(i => i !== mine);

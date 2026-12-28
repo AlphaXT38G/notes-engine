@@ -53,13 +53,13 @@ const roninKit = {
       startMove(p, p.c.mv.noto_);
       did(p, "sheathe");
     }
-    // they open one after the other
+    // they open one after the other (`wave`: those there were as the blade went home)
     if (k.open > 0) {
       k.open += d * 60;
-      k.cuts.forEach((q, i) => {
+      k.wave.forEach((q, i) => {
         if (k.open < 1 + i * 5 || q.gone) return;
         q.gone = 1;
-        const last = i === k.cuts.length - 1;
+        const last = i === k.wave.length - 1;
         fxSlash(q.x, q.y, q.an, 1500, p.c.glow, 1.3);
         line_(q.x, q.y, q.an, 1.5, "255,255,255", 0.3);
         SND.steel(0.8 + i * 0.15);
@@ -72,13 +72,13 @@ const roninKit = {
             rank: 3,
             big: last ? 1 : 0,
             push: 120,
-            launch: last && k.cuts.length > 1 ? -1500 : 0,
+            launch: last && k.wave.length > 1 ? -1500 : 0,
             hit: "W"
           };
           if (land(p, o, hit, { x: q.x - p.f, f: p.f })) did(p, "opened");
         }
       });
-      if (!k.cuts.some(q => !q.gone)) k.open = 0;
+      if (!k.wave.some(q => !q.gone)) k.open = 0;
     }
   },
   // struck: the thread is lost
@@ -141,14 +141,17 @@ CH.ronin = {
   style: "Balanced",
   line: "A wave from afar, a rising cut against jumps, a blade that turns blows back.",
   superName: "Senbonzakura",
-  // what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+  // what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two); did: what he counts once he has done it
+  // (did(), engine.js), which ticks it in training. Without it, anything he counts does
   own: {
     name: "Cuts left in the air",
     keys: ["~hold", "H"],
-    text: "His heavy cuts stay in the air. Keep the key down after one: the blade goes home, and they all open."
+    text: "His heavy cuts stay in the air. Keep the key down after one: the blade goes home, and they all open.",
+    did: "sheathe"
   },
   size: 1,
-  hp: 1080,
+  hp: 980,
+  power: 0.82, // the quickest and the longest: each cut bites less
   walk: 700,
   back: 560,
   jump: 2380,
@@ -1028,6 +1031,7 @@ CH.ronin = {
               SND.bell();
               P_("flare", p.x - p.f * 60, F0 - 640, 0.2, 60, 260, { e: 0.4 });
               p.k.open = 0.5;
+              p.k.wave = (p.k.cuts || []).slice();
             }
           ]
         ],

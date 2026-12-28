@@ -125,12 +125,13 @@ class Element {
   get firstElementChild() {
     return this.firstChild;
   }
-  // whatever is looked for is found, and stays the same
+  // whatever is looked for is found, and stays the same (but what closes a list: there is none open, or a pause would never end)
   querySelector(s) {
+    if (/data-shut/.test(s)) return null;
     return this.found[s] || (this.found[s] = new Element());
   }
   querySelectorAll(s) {
-    const n = /ki/.test(s) ? 3 : /wins/.test(s) ? 2 : 0;
+    const n = s === "i" ? 3 : /wins/.test(s) ? 2 : 0; // (the energy, the rounds: hud.js)
     return this.found["*" + s] || (this.found["*" + s] = Array.from({ length: n }, () => new Element()));
   }
 }
@@ -145,7 +146,8 @@ class Picture extends Element {
 }
 const INNER = `INNER:{get phase(){return phase},get paused(){return paused},pause,held,get timer(){return timer},set timer(v){timer=v},
  get hs(){return hs},set hs(v){hs=v},get cine(){return cine},get clk(){return clk},get STAND(){return STAND},get round(){return round},
- get drill(){return drill},set drill(v){drill=v},CH,SCENES,land,gapOf,danger},`;
+ get drill(){return drill},set drill(v){drill=v},CH,SCENES,land,gapOf,danger,stand_,
+ get place(){return place},set place(v){place=v},placeT,placing,begin4,toPick,PICK},`;
 
 export const bare = async ({ js = process.env.DUEL_DIR ? resolve(process.env.DUEL_DIR, "duel.js") : undefined, pads = [] } = {}) => {
   const heard = {},

@@ -99,7 +99,8 @@ CH.utsubo = {
   own: { name: "The seeds", keys: ["S"], text: "They open into jaws on the ground. She drinks the life of whoever is held in one." },
   place: "garden", // her arena (arenas.js)
   size: 1.02,
-  hp: 960,
+  hp: 1100,
+  power: 1.35, // a short jab, slow blows: what lands hurts
   walk: 640,
   back: 600,
   jump: 2420,

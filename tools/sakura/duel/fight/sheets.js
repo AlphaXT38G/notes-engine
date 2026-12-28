@@ -20,7 +20,8 @@ const MENUS = (() => {
   // menus.js, which also puts each fighter's picture in his leaf ──
   const about = C =>
     `${seal(C.kanji)}<div class="who"><h3>${C.name}</h3><em>${C.style}</em></div><p>${C.line}</p><div class="st">${stars(C)}</div>`;
-  // the places (PLACES, arenas.js), as a scroll painted from one to the next: the chosen one is unrolled wider
+  // the places (PLACES, arenas.js), as a scroll painted from one to the next: the chosen one is unrolled wider. The lot shows
+  // three of them: there is no room for more in its card
   const strip = places =>
     `<div class="places" role="group" aria-label="Where">${Object.keys(places)
       .map(
@@ -32,6 +33,7 @@ const MENUS = (() => {
       )}<button type="button" data-at="random" class="chance" aria-label="Random" title="Often where the opponent comes from">${Object.keys(
       places
     )
+      .slice(0, 3)
       .map(id => `<i style="background-image:url(arenas/${id}/card.webp)"></i>`)
       .join("")}<b>Random</b></button></div>`;
   // how many leaves in a row: above eight, the folding screen stands on two rows
