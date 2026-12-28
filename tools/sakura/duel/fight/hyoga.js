@@ -280,10 +280,11 @@ CH.hyoga = {
                 dx = [-250, 260, -110, 130, 0][i];
               stand_({
                 x: v.x + dx,
-                life: (250 - t) / 60,
-                draw(g, q) {
+                // the first ones melt into the great one: he is seen in it, stopped in his gesture
+                life: ((i < 4 ? 112 + i * 3 : 250) - t) / 60,
+                draw(g, q, u) {
                   const up = 1 - Math.pow(1 - cl(q.t / 0.12), 3);
-                  shard_(g, q.x + (q.t * 60 > 249 - t - 26 ? rnd(-5, 5) : 0), F0 + 40, h * up, w, a, 0.62);
+                  shard_(g, q.x + (q.t * 60 > 249 - t - 26 ? rnd(-5, 5) : 0), F0 + 40, h * up, w, a, i < 4 ? cl(u * 4) : 1, i < 4 ? 0.5 : 0.3);
                 }
               });
               chips_(v.x, F0 - 300 - i * 200, 16, 1700);

@@ -25,12 +25,13 @@ const extra_ = (id, g, n, x, y, z, ro_ = 0, al = 1, f = 1) => {
 };
 // ── ice ──
 // a crystal standing at x, y: h high, w wide, leaning by a; three faces and the ink line of the drawings
-const shard_ = (g, x, y, h, w, a = 0, al = 1) => {
+// (thin: how much of its faces is left, for one who must be seen inside it; its line stays)
+const shard_ = (g, x, y, h, w, a = 0, al = 1, thin = 1) => {
   if (h < 4 || al < 0.01) return;
   g.save();
   g.translate(x, y);
   g.rotate(a);
-  g.globalAlpha = al;
+  g.globalAlpha = al * thin;
   const P = [
       [-w * 0.42, 0],
       [-w * 0.55, -h * 0.4],
@@ -48,11 +49,13 @@ const shard_ = (g, x, y, h, w, a = 0, al = 1) => {
   face_("#8fd0f2", P);
   face_("#e6f7ff", [P[0], P[1], P[2], M, [0, 0]]);
   face_("#4f86c9", [P[2], P[3], P[4], [w * 0.16, 0], M]);
+  g.globalAlpha = al * Math.sqrt(thin);
   face_("rgba(255,255,255,.95)", [
     [-w * 0.34, -h * 0.34],
     [-w * 0.1, -h * 0.86],
     [-w * 0.2, -h * 0.36]
   ]);
+  g.globalAlpha = al;
   g.strokeStyle = "#1a1138";
   g.lineWidth = 7;
   g.lineJoin = "round";
