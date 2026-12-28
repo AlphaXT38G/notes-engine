@@ -63,6 +63,11 @@ const skinBody=o=>{const L=o.look,B=o.B,O=o.out,V=L.car;
   if(r.c<0){const m=r.b,m0=B[m],m1=B[m+1],m2=B[m+2],m3=B[m+3],m4=B[m+4],m5=B[m+5];for(let v=a;v<z;v++){const x=V[4*v+2],y=V[4*v+3];O[2*v]=m0*x+m1*y+m2;O[2*v+1]=m3*x+m4*y+m5}continue}
   const c=L.chains[r.c],s=o.ch[c.n];
   for(let v=a;v<z;v++){const j=V[4*v],w=V[4*v+1],x=V[4*v+2],y=V[4*v+3],d1=s.a[j]-c.rest[j],d0=j?s.a[j-1]-c.rest[j-1]:d1,q=d0+wrap(d1-d0)*w,C=Math.cos(q),S=Math.sin(q);O[2*v]=s.x[j]+C*x-S*y;O[2*v+1]=s.y[j]+S*x+C*y}}};
+// The final blow takes the head: its pieces, and the hair that hangs from it, leave the body as one and are put, stiff, where
+// `cutAt` says (x, y in the room, a its turn since the cut, from the angle a0 it had). The body itself is left as it is
+const headAt=o=>{const J=o.look.R.joints.neck,h=BI.HEAD*6,B=o.B,x=J[0]-20,y=J[1]-90;return[B[h]*x+B[h+1]*y+B[h+2],B[h+3]*x+B[h+4]*y+B[h+5],Math.atan2(B[h+3],B[h])]};
+const cutHead=(p,o)=>{const K=o.cutAt,[cx,cy,an]=headAt(o),z=p.c.size,r=-K.a*p.f-(an-K.a0),c=Math.cos(r),s=Math.sin(r),X=555-(K.x-p.x)*p.f/z,Y=(K.y-p.y-F0)/z+F0,h=BI.HEAD*6,L=o.look,O=o.out;
+ for(const q of L.lists[o.order].parts){if(q.c<0?q.b!==h&&q.b!==BI.HAT*6:L.chains[q.c].on!==h)continue;for(let v=q.v[0];v<q.v[1];v++){const x=O[2*v],y=O[2*v+1];if(!x&&!y)continue;O[2*v]=X+c*(x-cx)-s*(y-cy);O[2*v+1]=Y+s*(x-cx)+c*(y-cy)}}};
 // a body as it is now, or as it was a moment ago (his ghosts): {look, order, flip, pts}
 const drawBody=(s,M_,al,tint)=>{const m=mul(CLIP,mul(M_,s.flip)),L=s.look,l=L.lists[s.order];gl.useProgram(P2);gl.enableVertexAttribArray(1);gl.uniform3f(U2.m0,m[0],m[1],m[2]);gl.uniform3f(U2.m1,m[3],m[4],m[5]);gl.uniform4f(U2.tint,tint[0],tint[1],tint[2],tint[3]);gl.uniform1f(U2.N,0);gl.uniform1i(U2.T,0);gl.uniform1f(U2.al,al);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L.tex);
  gl.bindBuffer(gl.ARRAY_BUFFER,s.vb);gl.bufferData(gl.ARRAY_BUFFER,s.pts||s.out,gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,L.ub);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,L.ib);gl.drawElements(gl.TRIANGLES,l.n,gl.UNSIGNED_SHORT,l.from*2);

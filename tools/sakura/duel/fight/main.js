@@ -32,7 +32,7 @@ GAMES.profil=(()=>{
    if(up&&!(l&&l.n>6))press.push('J')}
   const c={dir:x,down,parry:held.P};for(const a of press){let m=null;
    if(a==='J')m={id:'jump',dir:x};else if(a==='fd')m={id:'dash'};else if(a==='bd')m={id:'bdash'};else if(a==='D')m={id:x===p.f||p.st==='move'?'dash':'bdash'};else if(a==='P')m={id:'parry'};else if(a==='T')m={id:'throw'};else if(a==='U')m={id:'super'};
-   else if(a==='S')m={id:down?'sp2':x===p.f?'sp3':x===-p.f?'sp4':'sp1',s:1,k:1};
+   else if(a==='S')m={id:down?x===p.f&&p.c.mv.sp50?'sp5':'sp2':x===p.f?'sp3':x===-p.f?'sp4':'sp1',s:1,k:1};
    else if('LMHK'.includes(a)){const s={L:0,M:1,H:2}[a];if(s!==undefined&&p.y===0){const cur=n;if(had([2,6,2,6],.75))m={id:'super'};else if(cur!==6&&had([6,2,3],.42))m={id:'sp2',s};else if(had([2,3,6],.36))m={id:'sp1',s};else if(had([2,1,4],.36))m={id:'sp3',s};else if(down&&had([2,5,2],.36))m={id:'sp4',s};if(m)hist.length=0}if(!m)m={id:a}}
    if(m)c.cmd=m}
   press.length=0;return c};
@@ -49,7 +49,7 @@ GAMES.profil=(()=>{
  const portrait=(id)=>{const c=mk(300,260),g=c.getContext('2d'),I=IMGS[id],D=SHEETS[id][SIDE0],R=RIGS[id][SIDE0],k=I.width/D.size[0],Z=.62*(CH[id].face||1),alt={};for(const w of Object.values(R.swaps||{}))Object.values(w).forEach((n,i)=>{if(i)alt[n]=1});g.scale(Z,Z);g.translate(150/Z-R.joints.neck[0],93/Z-R.joints.neck[1]+(CH[id].faceY||0));for(const n of R.order.sheathed||Object.values(R.order)[0]){const r=D.places[n];if(r&&!alt[n]&&/^(BELLY|CHEST|HEAD|HAT|S1|N1|S2|N2)$/.test(R.pieces[n]&&(R.pieces[n].b||R.chains[R.pieces[n].chain].on)))g.drawImage(I,r[0]*k,r[1]*k,r[2]*k,r[3]*k,...r.slice(4))}return c};
  // while training: what each key does, lit as it comes out
  const tips=H_('div','tips','',root);let tipsF=0,tipsK='';
- const TIPS=()=>{const f=me.f>0?['→','←']:['←','→'],V=me.c.mv,s=kb('S');return[['sp1',s,V.sp10.name],['sp2','↓ + '+s,V.sp20.name],['sp3',f[0]+' + '+s,V.sp30.name],['sp4',f[1]+' + '+s,V.sp40.name],['jS','↑ then '+s,V.jS.name],['super',kb('U'),'Super']]};
+ const TIPS=()=>{const f=me.f>0?['→','←']:['←','→'],V=me.c.mv,s=kb('S');return[['sp1',s,V.sp10.name],['sp2','↓ + '+s,V.sp20.name],['sp3',f[0]+' + '+s,V.sp30.name],['sp4',f[1]+' + '+s,V.sp40.name],...(V.sp50?[['sp5','↓'+f[0]+' + '+s,V.sp50.name]]:[]),['jS','↑ then '+s,V.jS.name],['super',kb('U'),'Super']]};
  const showTips=()=>{tips.hidden=mode!=='train'||phase==='pick'||phase==='off';if(tips.hidden)return;if(tipsF!==me.f){tipsF=me.f;tipsK='';tips.innerHTML=TIPS().map(([k,c,n])=>`<span data-k="${k}"><kbd>${c}</kbd>${n}</span>`).join('')}const k=me.st==='move'&&me.mv?me.mv.key.replace(/^(sp\d)\d$/,'$1'):'';if(k!==tipsK){tipsK=k;for(const e of tips.children)e.className=e.dataset.k===k?'on':''}};
  const stars=C=>['Strength','Speed','Reach'].map((n,i)=>`<span>${n}<em>${'●'.repeat(C.stars[i])}<i>${'●'.repeat(5-C.stars[i])}</i></em></span>`).join('');
  const showPick=()=>{pickE.hidden=false;pickE.innerHTML='';hud.hidden=true;pad.hidden=true;fin.hidden=true;panel.hidden=true;H_('h2','',turn?'Against whom?':'Choose your fighter',pickE);const row=H_('div','cards','',pickE);
@@ -58,8 +58,8 @@ GAMES.profil=(()=>{
   if(!turn){bt('Choose the opponent',()=>{turn=1;pose2(1);showPick()},'main');bt('Face them all',async()=>{await rest;mode='tour';ladder=IDS.filter(i=>i!==mine);foe=ladder.shift();begin4()});bt('Train',()=>{mode='train';begin4()});bt('Moves',()=>moves(mine,showPick));if(!touch||gamepad())bt('Keys',()=>keysPanel(showPick));if(ART.length)bt(art?'Look: each his own':'Look: one film',()=>{setArt(art?0:1);showPick()})}
   else{['Easy','Normal','Hard'].forEach((n,i)=>bt(n,()=>{level=i;b2()},level===i?'lv on':'lv'));const b2=()=>showPick();bt('Fight',()=>{mode='vs';begin4()},'main');bt('Back',()=>{turn=0;showPick()})}};
  const pose2=(t)=>{round=1;me=makeFighter(mine,-560,1);him=makeFighter(foe,560,-1);const p=t?him:me;setSt(p,'win','intro',1);phase='pick';kanji(p.c.kanji,'rgb('+p.c.glow+')',420)};
- const NUM={sp1:'↓ ↘ → + blow',sp2:'→ ↓ ↘ + blow',sp3:'↓ ↙ ← + blow',sp4:'↓ ↓ + blow'},SH={sp1:'',sp2:'↓ ',sp3:'→ ',sp4:'← '};
- const moves=(id,back)=>{const C=buildFighter(id),k=kb;panel.hidden=false;const sp=['sp1','sp2','sp3','sp4'].map(s=>`<tr><td>${C.mv[s+'1'].name}</td><td>${NUM[s]}</td><td><kbd>${SH[s]}${k('S')}</kbd></td></tr>`).join('');
+ const NUM={sp1:'↓ ↘ → + blow',sp2:'→ ↓ ↘ + blow',sp3:'↓ ↙ ← + blow',sp4:'↓ ↓ + blow',sp5:'heavy, then heavy again'},SH={sp1:'',sp2:'↓ ',sp3:'→ ',sp4:'← ',sp5:'↓ → '};
+ const moves=(id,back)=>{const C=buildFighter(id),k=kb;panel.hidden=false;const sp=['sp1','sp2','sp3','sp4','sp5'].filter(s=>C.mv[s+'1']).map(s=>`<tr><td>${C.mv[s+'1'].name}</td><td>${NUM[s]}</td><td><kbd>${SH[s]}${k('S')}</kbd></td></tr>`).join('');
   panel.innerHTML=`<div><h2>${C.name}</h2><table><tr><th>Skill</th><th>The old way</th><th>Shortcut</th></tr>${sp}<tr><td>${C.mv.jS.name}</td><td>in the air, skill</td><td><kbd>↑ then ${k('S')}</kbd></td></tr><tr><td>Super (2 bars)</td><td>↓ → ↓ → + blow</td><td><kbd>${k('U')}</kbd></td></tr></table>
   <h3>The basics</h3><ul><li><kbd>${k('L')}</kbd> light, <kbd>${k('M')}</kbd> medium, <kbd>${k('H')}</kbd> heavy, <kbd>${k('K')}</kbd> kick. They change when crouching (↓) and in the air (↑).</li><li><b>Crouch</b> (↓): high blows and high shots go over your head. Strike back at once, it hits harder. Low blows, throws and <b>→ + heavy</b> still reach you.</li><li><b>Guard</b>: hold back. As long as you step back you are behind your guard. Crouch against low blows, or it wears out twice as fast; stand against jumps and <b>→ + heavy</b>.</li><li><b>Perfect dodge</b>: ${touch?'the stick twice backwards':'<kbd>Space</kbd>, or back twice,'} at the very last moment before a blow. Time slows for him: strike, and a whole flurry is yours.</li><li><kbd>${k('P')}</kbd> parry: right before the impact it is perfect, and leaves him open.</li><li><kbd>${k('T')}</kbd> throw, against one who guards everything. The same key escapes it.</li><li>${touch?'The stick twice':'<kbd>Space</kbd> or the arrow twice'} : dash. Hold the arrow and he runs.</li></ul>
   <h3>Combos</h3><ul><li>light → medium → heavy → skill → super</li><li><kbd>${k('S')}</kbd> twice: the skill at its strongest (1 bar), with its own scene if it lands</li><li>When a ring closes on the opponent, strike as it meets the circle: that blow hurts more</li><li>↓ heavy sends him up, then ↑ and light, medium, heavy</li><li>Dash forward during a blow that lands: <b>Break</b> (1 bar), the combo goes on</li><li>Parry while guarding: <b>Guard counter</b> (1 bar)</li></ul></div>`;
@@ -163,7 +163,7 @@ GAMES.profil=(()=>{
   nT=0;for(const p of[me,him])p.flash=Math.max(0,(p.flash||0)-dt*(cine?3:13));const front=me.st==='move'||scene_&&scene_.p===me?me:him,back_=front===me?him:me,
    // the one who strikes is drawn over the other; not the giant: up against his belly nobody would be seen
    order=front.c.under&&!scene_&&back_.st!=='held'?[front,back_]:[back_,front];
-  for(const p of order){const S1_=p.c.size,Mf=[-p.f*S1_,0,p.x+p.f*555*S1_,0,S1_,F0*(1-S1_)+p.y],o=p.body;setBones(o,p.b,p.c);simBody(o,p.b,t,Math.max(1e-4,d),wind,-(p.x-(p.px===undefined?p.x:p.px))*p.f/S1_,(p.y-(p.py||0))/S1_,1480-p.y/S1_);p.px=p.x;p.py=p.y;skinBody(o);inkFollow(p,o,d);if(p.rope)stepRope(p.rope,at2(p,p.b,ap(p.b.blade,...o.look.R.joints.butt)),at2(p,p.b,p.b.hands.N),p.lock&&scene_?p.lock:at2(p,p.b,p.b.weight),d,F0);
+  for(const p of order){const S1_=p.c.size,Mf=[-p.f*S1_,0,p.x+p.f*555*S1_,0,S1_,F0*(1-S1_)+p.y],o=p.body;setBones(o,p.b,p.c);simBody(o,p.b,t,Math.max(1e-4,d),wind,-(p.x-(p.px===undefined?p.x:p.px))*p.f/S1_,(p.y-(p.py||0))/S1_,1480-p.y/S1_);p.px=p.x;p.py=p.y;skinBody(o);if(o.cutAt)cutHead(p,o);inkFollow(p,o,d);if(p.rope)stepRope(p.rope,at2(p,p.b,ap(p.b.blade,...o.look.R.joints.butt)),at2(p,p.b,p.b.hands.N),p.lock&&scene_?p.lock:at2(p,p.b,p.b.weight),d,F0);
    const last=p.ghosts[p.ghosts.length-1];if(p.gT>0&&d&&(!last||clk-last.t>.022)){const L=o.look,pts=L.pool.pop()||new Float32Array(o.out.length);pts.set(o.out);p.ghosts.push({look:L,order:o.order,flip:[...o.flip],vb:o.vb,pts,M:Mf,t:clk})}
    while(p.ghosts.length&&clk-p.ghosts[0].t>.2){const g=p.ghosts.shift();g.look.pool.push(g.pts)}
    const rgb=p.c.glow.split(',').map(n=>n/255),sm=p.c.smear;for(const g of p.ghosts)drawBody(g,mul(view,g.M),(sm?scene_?.16:.42:.34)*(1-(clk-g.t)/.2),inkT>.5?[.78,.07,.17,1]:sm?[...sm,.92]:[...rgb,.7]);
@@ -172,7 +172,7 @@ GAMES.profil=(()=>{
     // charged: his own shape, larger, burning behind him
     if(p.aura>0){p.aura-=fdt;if(!wh){fxAura(p,fdt,p.flurry>0?'150,205,255':p.c.glow,Math.min(1,p.aura*2));gl.blendFunc(gl.ONE,gl.ONE);const u=Math.min(1,p.aura*2.5);for(let i=0;i<3;i++){const z=1.02+.026*i+.012*Math.sin(t*31+i*2);drawBody(o,mul(V_,mul(Mf,mul(mul(tr(555,1000+i*14),sc(z,z*1.015)),tr(-555,-1000)))),.30*u/(1+i*.6),[...(p.flurry>0?[.58,.8,1]:rgb),1])}gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}}
     drawBody(o,mul(V_,Mf),1,tint);if(p.rope)drawRope(p.rope,o,V_,1,tint,S1_)}}
-  if(!wh){drawStrokes(view,false);drawFx(view,false)}stepFx(fdt);stepPost(dt);if(through)postEnd(W,H,view);
+  if(!wh){for(const p of order)drawBeam(view,p,fdt);drawStrokes(view,false);drawFx(view,false)}stepFx(fdt);stepPost(dt);if(through)postEnd(W,H,view);
   over(t,dt,W,H,view,q,wh)};
  // ── what is behind a staged move ──
  let coldA=0,bgA=0,bgNow=null;const backs={};

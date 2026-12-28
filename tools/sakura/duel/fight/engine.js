@@ -39,7 +39,7 @@ const bang=(p,x,y,k,m)=>{const dir=p.f,h=[].concat(m.hit||'W')[0],blunt=h!=='W'&
 const heights=o=>{const y=-o.y;if(down_(o)||o.st==='held')return null;const T=o.c.tall||1420;return[y,y+(o.st==='crouch'||o.po==='cguard'||o.po==='cblock'||o.mv&&o.mv.key[0]==='c'?T*(o.c.duck||.7):T)]};
 const band=(p,m)=>{const y=-p.y;return m.hi?[y+1100,y+1900]:m.air?[y-420,y+1150]:m.low?[0,170]:m.up?[250,2300]:m.over?[0,1500]:m.kick?[y+300,y+1250]:[y+260,y+1330]};
 // a blow that goes through him hits all it crossed since it started (fromX), even in one image
-const touches=(p,o,m)=>{let d=(o.x-p.x)*p.f;if(m.through&&d<0&&(o.x-p.fromX)*p.f>0)d=0;const h=heights(o),b=band(p,m);return h&&d>-140&&d<(m.reach||900)+(o.c.hurt||150)&&h[0]<b[1]&&h[1]>b[0]};
+const touches=(p,o,m)=>{if(m.beam)return beamHits(p,o,m);let d=(o.x-p.x)*p.f;if(m.through&&d<0&&(o.x-p.fromX)*p.f>0)d=0;const h=heights(o),b=band(p,m);return h&&d>-140&&d<(m.reach||900)+(o.c.hurt||150)&&h[0]<b[1]&&h[1]>b[0]};
 const facing=(o,x)=>(x-o.x)*o.f>=-60;
 // whoever holds back is behind his guard. Only what comes from above gets over one who crouches; a low blow under one who stands wears his guard out
 // it went over his head: he ducks a little lower, and what he answers with in the next moment hits harder
@@ -98,11 +98,13 @@ const evade=p=>{const o=other(p);setSt(p,'evade','evade',1);p.inv=.6;p.flurry=1.
 const startMove=(p,m)=>{p.fromX=p.x;p.st='move';p.po='';p.mv=m;p.stT=0;p.hits=0;p.over=0;p.touched=false;p.arm=false;p.evI=0;play_(p,m.anim,m.rank>1?4:2);if(p.y===0)p.vx=0;if(m.inv)p.inv=0;if(m.name&&m.rank===4){UI.move(p,m.name);SND.swish(.5)}if(m.ghost||m.rank>=4)p.gT=.3;
  // the stronger form costs a bar
  if(m.ex&&!m.cut){p.ki=Math.max(0,p.ki-100);p.flash=1;p.gT=.6;hs=Math.max(hs,5);dim=Math.max(dim,.55);ring(p.x,F0+p.y-780,760,p.c.glow,.36);spk(p.x,F0+p.y-700,22,1500,'hot',300);SND.star(3);SND.drum(.6);p.aura=.8;fxCharge(p.x,F0+p.y-760,26,p.c.glow,.22);P_('flare',p.x,F0+p.y-900,.3,420,520,{rgb:p.c.glow});wave_(p.x,F0+p.y-760,.5,.4);jolt_(p.x,F0+p.y-760,.6)}};
-const pickMove=(p,c)=>{const d=p.c0,b=c.id,V=p.c.mv;if(b==='sp1'||b==='sp2'||b==='sp3'||b==='sp4')return p.y<0?V.jS:V[b+(c.s||0)];if(p.y<0)return b==='S'?V.jS:V['j'+b]||(b==='jL'?V.jL:null);if(b==='H'&&d.dir===p.f&&!d.down)return V.fH;return V[(d.down?'c':'')+b]||V[b]};
+const pickMove=(p,c)=>{const d=p.c0,b=c.id,V=p.c.mv;if(/^sp\d$/.test(b))return p.y<0?V.jS:V[b+(c.s||0)];if(p.y<0)return b==='S'?V.jS:V['j'+b]||(b==='jL'?V.jL:null);if(b==='H'&&d.dir===p.f&&!d.down)return V.fH;return V[(d.down?'c':'')+b]||V[b]};
 const cancels=(p,m)=>{const a=p.mv;if(!a||a.noHit||a.rank>=4)return false;
  // a technique also comes out of a blow that met nothing, once it is over
  if(!p.touched)return m.rank===4&&p.s>a.st+a.ac;if(p.s>a.st+a.ac+(m.rank>3?12:9))return false;return m.rank>a.rank||m.rank===a.rank&&(a.rank===1?p.chain<3&&m.key!==a.key||a.key==='L'&&p.chain<3:!!a.kick!==!!m.kick&&p.chain<2)};
 const doCmd=(p,c)=>{const o=other(p),air=p.y<0,sp=/^sp\d/.test(c.id);
+ // the same key again after a blow that landed: what this blow leads to (`next`)
+ if(c.id==='H'&&p.st==='move'&&p.mv.next&&p.touched&&p.s<=p.mv.st+p.mv.ac+14){const m=p.c.mv[p.mv.next];startMove(p,m);jumpTo(p,m.st-10);return true}
  // his moment: any blow after a perfect dodge
  if(p.flurry>0&&!air&&phase==='fight'&&(sp||/^[LMHK]$/.test(c.id))&&(free(p)||p.st==='evade'&&p.stT>5)){p.f=o.x>p.x?1:-1;startScene(p,'flurry');return true}
  // the skill key twice: the stronger form (1 bar), decided while it winds up
@@ -162,6 +164,7 @@ const posed=(p,t,out)=>{const q=out,F=p.c,st_=F.step,b_=p.anim.hitAt||0,s_=st_?M
  if(p.turn>0&&p.st!=='scene'){const u=1-p.turn;q.flip*=u<.5?-(1-2*u):2*u-1;q.y-=26*Math.sin(u*Math.PI)}
  // the weight whirls by itself in her guard only: between two poses it goes to one or to the other, or a blow would tremble
  if(F.chain&&q.cs>.8){let d=p.whirl-q.ca;d-=360*Math.round(d/360);q.ca+=d*(q.cs-.8)*5}
+ if(p.beam)q.n+=cl(p.beam.a*50,-16,34);
  const x=q.x;q.x=0;q.Lx-=x;q.Rx-=x;
  if(p.bt<p.bl&&!st_){const u=1-p.bt/p.bl,k=u*u*(1.6-.6*u),f=p.qf;for(const n of PK){if(n==='flip')continue;let d=f[n]-q[n];if(TURNS.indexOf(n)>=0)d-=360*Math.round(d/360);if((n==='Lx'||n==='Rx')&&Math.abs(d)>40&&q[n[0]+'k']<.5&&q[n[0]+'y']<8)q[n[0]+'y']+=Math.sin(u*Math.PI)*Math.min(46,Math.abs(d)*.2);q[n]+=d*k}}
  return x};
@@ -214,6 +217,7 @@ const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.turn=Mat
   if(Math.abs(p.x)>ARENA&&(p.st==='hit'||p.st==='block')&&o.y===0&&k){o.x-=Math.sign(p.x)*Math.abs(p.push)*d*.8}}
  p.x=cl(p.x,-ARENA,ARENA)};
 const stepMove=(p,m,was,d)=>{const o=other(p),s=p.s;
+ if(m.beam)stepBeam(p,o,s,d,m);
  if(m.ev)while(p.evI<m.ev.length&&s>=m.ev[p.evI][0]){m.ev[p.evI][1](p);p.evI++;if(p.mv!==m)return}
  p.on=!(m.gone&&s>=m.gone[0]&&s<m.gone[1]);
  if(m.jump&&was<m.jump[0]&&s>=m.jump[0]){p.vy=m.jump[1];p.y=Math.min(p.y,-1);p.vx=p.f*m.jump[2]}
@@ -252,7 +256,7 @@ const think=(p,a,d)=>{const L_=LV[level],o=other(p),c={dir:0},D=Math.abs(o.x-p.x
  if(p.st==='block'){c.dir=-p.f;c.down=a.lowG;if(level===2&&p.ki>=100&&Math.random()<d*1.2)cmd('parry');return c}
  if(a.hold>0){c.dir=-p.f;c.down=a.lowG;return c}
  // what he started, he carries on
- if(p.st==='move'&&p.touched&&o.st!=='block'&&Math.random()<L_.combo*d*45){const r=p.mv.rank;if(p.mv.key==='cH'&&Math.random()<.7){cmd('jump');c.cmd.dir=p.f}else if(p.y<0)cmd(r===1?'M':'H');else if(p.ki>=200&&r>=2&&Math.random()<L_.sup*.5)cmd('super');else if(r===1)cmd('M');else if(r===2)Math.random()<.45?(c.down=true,cmd('H')):Math.random()<.5?cmd('H'):cmd('sp'+pick([1,2,3]),1);else if(r===3&&p.mv.key!=='cH')cmd('sp'+pick([1,3]),2);return c}
+ if(p.st==='move'&&p.touched&&o.st!=='block'&&Math.random()<L_.combo*d*45){const r=p.mv.rank;if(p.mv.key==='cH'&&Math.random()<.7){cmd('jump');c.cmd.dir=p.f}else if(p.y<0)cmd(r===1?'M':'H');else if(p.ki>=200&&r>=2&&Math.random()<L_.sup*.5)cmd('super');else if(r===1)cmd('M');else if(r===2)Math.random()<.45?(c.down=true,cmd('H')):Math.random()<.5?cmd('H'):cmd('sp'+pick([1,2,3]),1);else if(p.mv.next&&p.s<=p.mv.st+p.mv.ac+14&&Math.random()<.5)cmd('H');else if(r===3&&p.mv.key!=='cH')cmd('sp'+pick([1,3]),2);return c}
  if(p.st==='air'){if(p.vy>-300&&D<1250&&Math.random()<d*14)cmd(o.y<0?pick(['L','M']):pick(['M','H','K']));c.dir=p.f;return c}
  if(!free(p)&&p.st!=='beat')return c;
  if(p.st==='beat'||o.po==='recoil'||o.po==='stun'&&o.st==='hit'){if(D<near+200)cmd(p.ki>=200&&Math.random()<L_.sup?'super':pick(['H','M']));else c.dir=p.f;return c}
