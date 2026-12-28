@@ -532,6 +532,44 @@ const ARTS = {
       P_("ink", x + p.f * 40, y + 20, 0.45, 210 * k, 330 * k, { ...L, rgb: "36,80,143", al: 0.85, ro: rnd(0, 6), e: 0.22, back: 1 });
       drops_(x, y, ((9 + 3 * fuchiKit.left(p)) * k) | 0, 2100 * k, { an: p.f > 0 ? 0 : Math.PI, sp: 1.1, up: 280, s: 1.2 });
     }
+  },
+  // black lacquer: mother of pearl set in it, gold dust over it (`brine`: his sea in these colours, heike.js)
+  heike: {
+    glow: "150,226,214",
+    core: "255,246,220",
+    lines: "214,170,92",
+    brine: ["#100c18", "#33304a", "#7fb4ae", "#f3e2b4"],
+    pop(p, x, y, k) {
+      const L = { add: 0, fade: 4 };
+      P_("glow", x, y, 0.45, 260 * k, 620 * k, { rgb: "255,206,120", al: 0.6, e: 0.3 });
+      for (let i = 0; i < 12 * k; i++) {
+        const a = rnd(-1.2, 1) + (p.f > 0 ? 0 : Math.PI),
+          v = rnd(600, 2500);
+        P_("flake", x, y, rnd(0.45, 1), rnd(16, 44) * k, 12, {
+          ...L,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v - 320,
+          g: 2300,
+          drag: 1.7,
+          ro: rnd(0, 6),
+          vr: rnd(-10, 10),
+          asp: rnd(0.4, 1),
+          rgb: ["176,240,226", "240,196,226", "250,240,214", "28,20,34"][i % 4]
+        });
+      }
+      for (let i = 0; i < 26 * k; i++) {
+        const a = rnd(0, TAU),
+          v = rnd(200, 1500);
+        P_("glow", x + rnd(-60, 60), y + rnd(-60, 60), rnd(0.5, 1.3), rnd(8, 18), 5, {
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v - 200,
+          g: 500,
+          drag: 2.6,
+          rgb: i % 4 ? "255,206,112" : "255,244,210",
+          al: 0.95
+        });
+      }
+    }
   }
 };
 const wear = (id, on) => {

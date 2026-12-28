@@ -589,10 +589,13 @@
       let d = take("M");
       ok("heike: standing still, a blow from the front breaks on his shell", d === 0 && me().k.cr === 1, Math.round(d) + " " + me().k.cr);
       ok("heike: and it is seen", me().body.mark === "1" && me().st === "idle", me().body.mark);
-      step(6);
+      go("heike", 560);
+      step(20);
+      take("L");
       me().x = him().x - 560;
-      d = take("L");
-      ok("heike: the blow right after it hurts", d > 0, Math.round(d));
+      window.BOT2 = () => ({ dir: 0, cmd: { id: "M" } });
+      until(() => me().hp < me().max, 40);
+      ok("heike: the next blow of the string hurts", me().k.cr === 1 && me().hp < me().max, Math.round(me().max - me().hp));
       go("heike", 600);
       step(20);
       d = take("M", () => ({ dir: me().f }));
@@ -659,7 +662,11 @@
       c = held("M", { by: "M" });
       ok("heike: so does the medium one, less hard", c.on && c.way === "shutM_" && c.d > 20 && c.d < big, c.way + " " + Math.round(c.d));
       c = held("T");
-      ok("heike: the throw key sends him over his shoulders", c.way === "over_" && c.x < 0 && c.d > 20, c.way + " " + Math.round(c.x) + " " + Math.round(c.d));
+      ok(
+        "heike: the throw key sends him over his shoulders",
+        c.way === "over_" && c.x < 0 && c.d > 20,
+        c.way + " " + Math.round(c.x) + " " + Math.round(c.d)
+      );
       c = held("");
       ok("heike: nothing asked, he lets him down", c.way === "let_" && c.e && c.d === 0 && c.free, c.way + " " + Math.round(c.d));
       c = held("", { off: 1 });
