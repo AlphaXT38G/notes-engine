@@ -117,7 +117,10 @@ const half_ = (p, n, x, y, z, o = {}) => {
   let vx = o.vx || 0,
     vy = o.vy || 0,
     w = o.w || 0,
-    rest = 0;
+    rest = 0,
+    gone = 0; // since when it rolls away
+  const f = p.f, // (as she faces now: they do not turn over with her)
+    way = Math.sign(vx) || f;
   stand_({
     half: 1,
     of: p,
@@ -125,16 +128,23 @@ const half_ = (p, n, x, y, z, o = {}) => {
     y: y - H.up * z,
     ro: o.ro || 0,
     life: o.life || 1.5,
-    draw: (g, q, u) => !rest && !o.behind && extra_("varvara", g, n, q.x, q.y, z * H.k, q.ro, cl(u * 4), -p.f),
+    draw: (g, q, u) => !rest && !gone && !o.behind && extra_("varvara", g, n, q.x, q.y, z * H.k, q.ro, cl(u * 4), -f),
     under(view, u) {
-      if (rest || o.behind) extraUnder_(view, n, this.x, this.y, z * H.k, this.ro, cl(u * 3), -p.f);
+      if (rest || gone || o.behind) extraUnder_(view, n, this.x, this.y, z * H.k, this.ro, cl(u * 3) * (1 - sm01(0.2, 0.34, gone)), -f);
     },
     step(q, d) {
+      // it has met him, or it is about to stop: it goes on behind them and is out of the way in twenty images
+      if (o.hit && (gone || q.met || (q.t > 0.12 && Math.abs(vx) < 700))) {
+        gone += d;
+        vx = way * Math.max(Math.abs(vx), 2100);
+        w = (vx / r) * 0.8;
+        if (gone > 0.34) q.t = q.life;
+      }
       vy += 4600 * d;
       q.x = cl(q.x + vx * d, -ARENA - 500, ARENA + 500);
       q.y += vy * d;
       q.ro += w * d;
-      const lo = F0 - (o.lies || r);
+      const lo = F0 - (o.lies ? lerp(o.lies, r, cl(gone * 9)) : r);
       if (q.y > lo) {
         if (vy > 500) {
           SND.wood(0.7, 0.8);
@@ -142,17 +152,27 @@ const half_ = (p, n, x, y, z, o = {}) => {
         }
         q.y = lo;
         vy *= -0.3;
-        w *= Math.exp(-d * 9);
-        vx *= Math.exp(-d * 3.4);
+        if (!gone) {
+          w *= Math.exp(-d * 9);
+          vx *= Math.exp(-d * 3.4);
+        }
         if (Math.abs(vx) < 260 && Math.abs(vy) < 200) rest = 1;
       }
       const v = other(p),
         h = heights(v),
         up = F0 - q.y;
-      if (o.hit && !q.met && !rest && h && Math.abs(v.x - q.x) < 210 * z + (v.c.hurt || 150) && h[0] < up + 260 * z && h[1] > up - 260 * z)
-        if (land(p, v, { hs: 22, bs: 14, rank: 2, hit: "S", push: 900, ...o.hit }, { x: q.x, f: Math.sign(vx) || p.f })) {
+      if (
+        o.hit &&
+        !q.met &&
+        !rest &&
+        !gone &&
+        h &&
+        Math.abs(v.x - q.x) < 210 * z + (v.c.hurt || 150) &&
+        h[0] < up + 260 * z &&
+        h[1] > up - 260 * z
+      )
+        if (land(p, v, { hs: 22, bs: 14, rank: 2, hit: "S", push: 900, ...o.hit }, { x: q.x, f: way })) {
           q.met = 1;
-          vx *= -0.25;
           flecks_(q.x, q.y, 12, 1500);
         }
     }
@@ -162,8 +182,215 @@ const half_ = (p, n, x, y, z, o = {}) => {
 const seam_ = p => [p.x, F0 + p.y - (768 + p.q.y) * p.c.size];
 // ── the painted bird: she throws it, it turns round and comes home. Pressed again while it is out, the skill calls it back ──
 const birdOf_ = p => shots.filter(q => q.own === p && q.kind === "bird" && q.t < 9)[0];
-const birdDraw_ = (g, x, y, f, t, z = 1, al = 1, an = 0) =>
-  extra_("varvara", g, "bird", x, y + 16 * Math.sin(t * 13), z * (1 + 0.05 * Math.sin(t * 26)), an + 0.16 * Math.sin(t * 13 + 1), al, -f);
+// The bird is painted once in pieces (body, wing, two tail feathers), then put together at each image: its wings beat, its tail trails
+// behind it and waves. It is made here and not with her other pieces: nothing of it would move there
+let birdT_ = {};
+const birdPics_ = () => {
+  const gold = !!CH.varvara.lines, // (as an icon: leaf, cinnabar, and no blue)
+    key = gold ? "gold" : "lacquer";
+  if (birdT_[key]) return birdT_[key];
+  const C = gold
+      ? { ink: "#2a1408", red: "#b8341c", deep: "#6f1a10", or: "#e6ae48", pale: "#fff0c0", eye: "#7a5a26" }
+      : { ink: "#150d26", red: "#e23a22", deep: "#8c1414", or: "#f6b23c", pale: "#ffeaae", eye: "#2f7f96" },
+    make = (w, h, x, y, fn) => {
+      const c = mk(w, h),
+        g = c.getContext("2d");
+      g.translate(x, y);
+      g.lineJoin = g.lineCap = "round";
+      fn(g);
+      return { c, x, y };
+    },
+    fill = (g, a, b, x0, y0, x1, y1) => {
+      const q = g.createLinearGradient(x0, y0, x1, y1);
+      q.addColorStop(0, a);
+      q.addColorStop(1, b);
+      g.fillStyle = q;
+      g.fill();
+      g.strokeStyle = C.ink;
+      g.lineWidth = 6;
+      g.stroke();
+    },
+    // a feather from 0, 0 along +x: its blade, its spine, a fine white light on its upper edge
+    feather = (g, l, w, a, b) => {
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(l * 0.3, -w, l * 0.8, -w * 0.9, l, 0);
+      g.bezierCurveTo(l * 0.8, w * 0.7, l * 0.3, w * 0.8, 0, 0);
+      fill(g, a, b, 0, 0, l, 0);
+      g.strokeStyle = C.pale;
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.moveTo(l * 0.12, -w * 0.3);
+      g.quadraticCurveTo(l * 0.55, -w * 0.78, l * 0.9, -w * 0.18);
+      g.stroke();
+    },
+    // a long feather of the tail: a bent stem with barbs, and an eye at its end
+    plume = (l, k) => g => {
+      const Y = x => -62 * k * Math.sin((x / l) * 2.7),
+        side = (s, w) => {
+          for (let i = 0; i <= 12; i++) {
+            const u = s > 0 ? 1 - i / 12 : i / 12,
+              x = u * (l - 70);
+            g.lineTo(x, Y(x) + s * (8 + w * Math.sin(u * Math.PI)));
+          }
+        };
+      g.beginPath();
+      side(-1, 11 * k);
+      side(1, 11 * k);
+      g.closePath();
+      fill(g, C.red, C.or, 0, 0, l, 0);
+      g.lineWidth = 4;
+      for (let x = 60; x < l - 90; x += 22) {
+        g.strokeStyle = x % 44 ? C.or : C.red;
+        for (const s of [-1, 1]) {
+          g.beginPath();
+          g.moveTo(x, Y(x));
+          g.quadraticCurveTo(x + 24, Y(x + 24) + s * 14, x + 48, Y(x + 48) + s * 31 * k);
+          g.stroke();
+        }
+      }
+      g.translate(l - 96, Y(l - 96));
+      g.rotate(0.24 * k);
+      feather(g, 96, 50 * k, C.red, C.or);
+      for (const [r, c] of [
+        [25, C.ink],
+        [19, C.or],
+        [12, C.eye],
+        [4, C.pale]
+      ]) {
+        g.fillStyle = c;
+        g.beginPath();
+        g.ellipse(44, 0, r * 1.15, r * k, 0, 0, TAU);
+        g.fill();
+      }
+    };
+  return (birdT_[key] = {
+    // seven long feathers opened like a hand, the short ones laid over them, gold dots on the black of the shoulder
+    wing: make(420, 330, 50, 180, g => {
+      for (let i = 0; i < 7; i++) {
+        g.save();
+        g.rotate(0.62 - i * 0.17);
+        feather(g, 205 + i * 24, 27, i % 2 ? C.or : C.red, i % 2 ? C.red : C.deep);
+        g.restore();
+      }
+      for (let i = 0; i < 5; i++) {
+        g.save();
+        g.rotate(0.5 - i * 0.22);
+        feather(g, 118 + i * 14, 25, C.ink, C.or);
+        g.restore();
+      }
+      g.beginPath();
+      g.ellipse(26, -8, 52, 35, -0.35, 0, TAU);
+      fill(g, C.ink, C.deep, 0, -30, 60, 30);
+      g.fillStyle = C.or;
+      for (let i = 0; i < 6; i++) {
+        g.beginPath();
+        g.arc(26 + 30 * Math.cos(i * 1.05), -8 + 18 * Math.sin(i * 1.05), 4.5, 0, TAU);
+        g.fill();
+      }
+    }),
+    long: make(620, 220, 20, 140, plume(570, 1)),
+    short: make(440, 190, 20, 120, plume(390, 0.86)),
+    body: make(420, 260, 170, 140, g => {
+      // the crest, then the body in one line from the beak to the tail
+      for (let i = 0; i < 3; i++) {
+        g.save();
+        g.translate(128, -58);
+        g.rotate(-2.05 - i * 0.36);
+        feather(g, 74 - i * 7, 12, C.or, C.red);
+        g.restore();
+      }
+      g.beginPath();
+      g.moveTo(-150, 6);
+      g.bezierCurveTo(-80, -44, 10, -52, 72, -58);
+      g.bezierCurveTo(92, -86, 150, -88, 166, -48);
+      g.lineTo(166, -18);
+      g.bezierCurveTo(140, 24, 76, 74, 0, 62);
+      g.bezierCurveTo(-60, 52, -110, 32, -150, 6);
+      fill(g, C.red, C.deep, 0, -60, 0, 70);
+      // the beak
+      g.beginPath();
+      g.moveTo(163, -52);
+      g.quadraticCurveTo(212, -52, 222, -6);
+      g.quadraticCurveTo(198, -26, 161, -20);
+      g.closePath();
+      fill(g, C.or, C.pale, 160, 0, 224, 0);
+      // scales of gold on its breast
+      g.strokeStyle = C.or;
+      g.lineWidth = 4;
+      for (let j = 0; j < 4; j++)
+        for (let i = 0; i < 3 - (j > 2); i++) {
+          g.beginPath();
+          g.arc(92 - j * 36 - (i % 2) * 8, -10 + i * 24, 14, -0.6, 2.2);
+          g.stroke();
+        }
+      // the eye: long, dark, a point of light in it
+      g.fillStyle = C.ink;
+      g.beginPath();
+      g.moveTo(112, -58);
+      g.quadraticCurveTo(136, -68, 156, -42);
+      g.quadraticCurveTo(134, -36, 112, -58);
+      g.fill();
+      g.fillStyle = C.or;
+      g.beginPath();
+      g.arc(136, -50, 6.5, 0, TAU);
+      g.fill();
+      g.fillStyle = C.ink;
+      g.beginPath();
+      g.arc(137, -50, 3, 0, TAU);
+      g.fill();
+      g.strokeStyle = C.pale;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(-110, -14);
+      g.quadraticCurveTo(-10, -40, 74, -46);
+      g.stroke();
+    })
+  });
+};
+// x, y its breast, f where it goes, t its time in seconds, an: how it leans; fold: its wings closed (in her hand)
+const birdDraw_ = (g, x, y, f, t, z = 1, al = 1, an = 0, fold = 0) => {
+  if (al < 0.01) return;
+  const T = birdPics_(),
+    b = t * 17,
+    beat = Math.sin(b), // 1: wings up
+    put = (n, X, Y, a, sx = 1, sy = 1) => {
+      g.save();
+      g.translate(X, Y);
+      g.rotate(a);
+      g.scale(sx, sy);
+      g.drawImage(T[n].c, -T[n].x, -T[n].y);
+      g.restore();
+    },
+    // up and back, then down; edge on for a moment as it passes the level
+    wing = (o, k) => {
+      const u = Math.sin(b - o),
+        l = 1.05 * Math.max(0.2, Math.abs(u));
+      if (fold) put("wing", 20 - k * 16, -20, 3.02, 0.82, -0.6);
+      else put("wing", 20 - k * 22, -24, u > 0 ? -1.95 : 1.9, l, u > 0 ? 1 : -0.9);
+    };
+  g.save();
+  g.translate(x, y - (fold ? 0 : 20 * beat * z));
+  g.scale(z * f, z);
+  g.rotate(an * f);
+  g.globalAlpha = al;
+  // the far wing in the shade
+  wing(0.25, 1);
+  for (let i = 0; i < 5; i++) {
+    const w = Math.sin(t * 9 - i * 0.9);
+    put(
+      i % 2 ? "short" : "long",
+      -128,
+      4,
+      Math.PI + (i - 2) * (fold ? 0.06 : 0.17) + 0.08 * w + (fold ? -0.5 : 0.04),
+      fold ? 0.72 : 1,
+      (i > 1 ? 1 : -1) * (0.85 + 0.35 * w)
+    );
+  }
+  put("body", 0, 0, 0);
+  wing(0, 0);
+  g.restore();
+};
 const birdTrail_ = (x, y, f, z = 1) => {
   P_("flame", x - f * 90 * z, y + rnd(-26, 26), 0.32, 120 * z, 26, {
     vx: -f * 300,
@@ -180,7 +407,7 @@ const birdHome_ = (p, x, y) =>
     x,
     y,
     life: 1.6,
-    draw: (g, q, u) => birdDraw_(g, q.x, q.y, p.x > q.x ? 1 : -1, q.t, 0.95 * p.c.size, cl(u * 6)),
+    draw: (g, q, u) => birdDraw_(g, q.x, q.y, p.x > q.x ? 1 : -1, q.t, 1.05 * p.c.size, cl(u * 6)),
     step(q, d) {
       const X = p.x - q.x,
         Y = F0 + p.y - 820 * p.c.size - q.y,
@@ -235,7 +462,7 @@ const varvaraKit = {
       now = varvaraKit.form(p);
     // ── the doll within ──
     const by = p.hp < p.max / 3 ? 2 : p.hp < (p.max * 2) / 3 ? 1 : 0;
-    if (phase === "fight" && p.hp > 0 && by > now && key !== "open_" && p.st !== "held") return varvaraKit.open(p, o, now + 1);
+    if (phase === "fight" && p.hp > 0 && by > now && key !== "open_") return varvaraKit.open(p, o, now + 1);
     if (p.c0.parry && phase === "fight" && now < LAST_ && p.y === 0 && (free(p) || p.st === "parry")) {
       K.hold = (K.hold || 0) + d;
       if (Math.random() < d * (12 + 40 * K.hold)) {
@@ -413,7 +640,7 @@ const varvaraKit = {
     // it sits on her palm before it goes
     if (m.bird && p.s < m.st - 1 && p.b && !birdOf_(p)) {
       const c = at2(p, p.b, p.b.hands.N);
-      birdDraw_(g, c[0] + p.f * 20, c[1] - 70 * z, p.f, t, 0.85 * z * cl(p.s / 4));
+      birdDraw_(g, c[0] + p.f * 20, c[1] - 70 * z, p.f, t, 0.75 * z * cl(p.s / 4), 1, 0, 1);
     }
     if (m.roll && !p.on) shell_(tumble_(g, p.x, F0 - 440 * z, K.roll || 0), p.x, F0 - 440 * z + 630 * z * 0.72, z * 0.72, p.f);
     if (m.key === "open_" && !p.on) {
@@ -433,7 +660,11 @@ const varvaraKit = {
   // far away and whole, it sometimes opens her itself
   play(p, o, a, c, d) {
     const K = p.k,
-      D = Math.abs(o.x - p.x);
+      D = Math.abs(o.x - p.x),
+      m = c.cmd;
+    // (what `think` knows by heart are sp1 and sp3 at their strongest: near him, any of the four, and more often the two it knows less. An empty shell is left from afar, never thrown there)
+    if (m && m.s === 2 && (m.id === "sp1" || m.id === "sp3") && D < 720) m.id = pick(["sp1", "sp2", "sp2", "sp3", "sp4", "sp4"]);
+    else if (m && m.id === "sp4" && D > 900) m.s = Math.min(m.s, 1);
     if (K.will > 0) {
       K.will -= d;
       if (D < 900 || p.st === "hit" || p.st === "block" || varvaraKit.form(p) === LAST_) K.will = 0;
@@ -794,6 +1025,21 @@ const hallPics_ = () => {
         bloom(g, 512 + Math.cos(a) * 372, 64 + Math.sin(a) * 45, 0.3, "#f6e3b4");
       }
     }),
+    // a shaft of light, narrow above, wide below, soft at its edges
+    lamp: pic(256, 512, (g, w, h) => {
+      for (let y = 0; y < h; y += 2) {
+        const e = 34 + 90 * (y / h),
+          q = g.createLinearGradient(128 - e, 0, 128 + e, 0),
+          a = 0.28 + 0.5 * (y / h);
+        q.addColorStop(0, "rgba(255,214,140,0)");
+        q.addColorStop(0.3, `rgba(255,222,160,${0.6 * a})`);
+        q.addColorStop(0.5, `rgba(255,238,204,${a})`);
+        q.addColorStop(0.7, `rgba(255,222,160,${0.6 * a})`);
+        q.addColorStop(1, "rgba(255,214,140,0)");
+        g.fillStyle = q;
+        g.fillRect(0, y, w, 2);
+      }
+    }),
     glow: pic(256, 256, (g, w) => {
       const f = g.createRadialGradient(128, 128, 0, 128, 128, 128);
       f.addColorStop(0, "rgba(255,170,80,.75)");
@@ -852,12 +1098,13 @@ const hallStage_ = (W, H, gy, t, al, par, view) => {
   draw(T.rug, [g, 0, view[0] * (c.x || 0) + view[2] - 512 * g, 0, g * 0.9, gy - 52 * g], 1024, 128, 0, o);
   if (c.dark) draw(X_dark_(), [W / 4, 0, 0, 0, H / 4, 0], 4, 4, 0, { al: al * 0.66 * c.dark, far: 0.001 });
   for (const s of c.ring || []) if (s.back) sisterDraw_(view, s, t);
+  c.upright = H > W;
 };
 const X_dark_ = () => X.dark;
 // ── her sisters: her own drawing, each with a body of her own, at her size ──
 const sisters_ = [];
 // s: { i, z its size, x, y, f, anim, s the image of it, al, lit }
-const sisterDraw_ = (view, s, t) => {
+const sisterDraw_ = (view, s, t, wh = 0) => {
   const F = CH.varvara,
     L = looks.varvara;
   if (!L || !s.anim || s.al < 0.02) return;
@@ -880,7 +1127,13 @@ const sisterDraw_ = (view, s, t) => {
     { look: o.look, order: o.order, flip: o.flip, vb: o.vb, out: o.out },
     mul(view, [-s.f * z, 0, s.x + s.f * 555 * z, 0, z, F0 * (1 - z) + s.y]),
     s.al,
-    s.back ? [0.05, 0.05, 0.14, 0.42 - 0.3 * (s.lit || 0)] : [0, 0, 0, 0]
+    wh === 1
+      ? [0.02, 0.01, 0.05, 1]
+      : wh
+        ? [1, 0.77, 0.36, 1]
+        : s.lit
+          ? [0, 0, 0, 0]
+          : [0.05, 0.04, 0.13, lerp(s.row ? 0.12 : s.back ? 0.42 : 0, 0.66, scene_ ? scene_.dark || 0 : 0)]
   );
 };
 // ── her staged moves ──
@@ -903,9 +1156,27 @@ const PASSES_ = [16, 28, 39, 49],
   KNOCKS_ = [30, 44, 58];
 // when each of the seven strikes; then the last one again
 const SEVEN_ = [112, 132, 150, 166, 180, 192, 204],
-  LASTLY_ = 292,
+  LASTLY_ = 312,
+  LEAP_ = 26, // how long the last one is in the air
+  HOME_ = 344,
   SIZES_ = [1, 0.86, 0.74, 0.63, 0.53, 0.44, 0.36],
   STEPS_ = ["", "M", "fH", "cM", "H", "K", "jS"];
+// how far from him the i-th of the row stands, at size 1: her own skirt, a gap, the skirts of all the smaller ones
+const rowAt_ = i => {
+  let x = 900;
+  for (let j = 5; j > i; j--) x += 800 * SIZES_[j] + 80;
+  return x + 400 * SIZES_[i];
+};
+// the light on the last one: it comes down from the roof, and lies on the rug at her feet
+const lampOn_ = (view, s, k) => {
+  const T = hallPics_(),
+    w = 620,
+    h = 3400;
+  gl.blendFunc(gl.ONE, gl.ONE);
+  draw(T.lamp, mul(view, [w / 256, 0, s.x - w / 2, 0, h / 512, F0 - h + 20]), 256, 512, 0, { al: 0.5 * k, far: 0.001 });
+  draw(T.glow, mul(view, [900 / 256, 0, s.x - 450, 0, 150 / 256, F0 - 70]), 256, 256, 0, { al: 0.9 * k, far: 0.001 });
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+};
 // where the shell of `skittles` is at image t: through him and out, back from there, back again, then one great bounce.
 // (Told by the time alone: the rules need it on images that nobody draws)
 const bounce_ = (p, t) => {
@@ -1060,11 +1331,11 @@ const varvaraScenes = {
       PASSES_.forEach((T, i) => {
         const A = [X - f * side * (i ? 900 : 200), Y(T) + (i % 2 ? -260 : 200)],
           B = [X + f * side * 900, Y(T) + (i % 2 ? 260 : -200)];
-        flight_(g, t, i ? T - 6 : 0, T + 6, A, B, 0, 1.15 + 0.12 * i);
+        flight_(g, t, i ? T - 6 : 0, T + 6, A, B, 0, 1.1 + 0.08 * i);
         side = -side;
       });
       // up out of sight, then straight down, alight
-      if (t > 55 && t < 78) flight_(g, t, 55, 78, [X - f * 900, F0 - 900], [X - f * 80, F0 - 3300], 0, 1.5);
+      if (t > 55 && t < 78) flight_(g, t, 55, 78, [X - f * 900, F0 - 900], [X - f * 80, F0 - 3300], 0, 1.4);
       if (t > 82 && t < 98) {
         const u = (t - 82) / 16,
           y = lerp(F0 - 3500, F0 - 700, u * u);
@@ -1075,9 +1346,9 @@ const varvaraScenes = {
             ro: rnd(0, 6),
             al: 0.8
           });
-        birdDraw_(g, X, y, f, t / 9, 1.9, 1, 1.35 * f);
+        birdDraw_(g, X, y, f, t / 9, 1.8, 1, 1.35 * f);
       }
-      if (t > 104 && t < 136) flight_(g, t, 104, 136, [X, F0 - 300], [p.x, F0 - 860 * p.c.size], 700, 0.95);
+      if (t > 104 && t < 136) flight_(g, t, 104, 136, [X, F0 - 300], [p.x, F0 - 860 * p.c.size], 700, 0.8);
     }
   },
   // the spindle, stronger: the rings leave her skirt, take him in the air one above the other, and she comes up through them
@@ -1424,6 +1695,8 @@ const varvaraScenes = {
     len: 384,
     beats: [204, LASTLY_],
     k: 2.4,
+    // a carpet, no dust: chips of lacquer
+    dust: (x, y, n, v) => flecks_(x, y, Math.ceil(n * 0.4), v * 1.4, { s: 0.8, up: 300 }),
     steps: () =>
       steps_(
         [
@@ -1440,6 +1713,8 @@ const varvaraScenes = {
             scene_.side = -p.f;
             scene_.ring = [];
             scene_.dark = 0;
+            // where the camera is: he is always in it, and the row as it forms
+            scene_.eye = { x: scene_.x };
             act(p, "whirl_", 6);
             look_("mid", 800, 2100, 9);
             SND.lathe(1.6, 1.2);
@@ -1453,7 +1728,7 @@ const varvaraScenes = {
             SND.gong();
             SND.wind();
             kanji("娃", "#ffd48a", 900);
-            look_({ x: scene_.x }, 900, 2700, 7);
+            look_(scene_.eye, 900, 2700, 7);
           }
         ],
         // out of one another
@@ -1481,10 +1756,17 @@ const varvaraScenes = {
             });
           }
         ]),
-        [84, p => (act(p, "dance_", 8), look_({ x: scene_.x }, 860, 2500, 5))],
+        [84, p => (act(p, "dance_", 8), look_(scene_.eye, 860, 2500, 5))],
         // the eldest first
         cut_(SEVEN_[0], "H", { dmg: 12, lead: 9, hs: 4, shk: 11, fx: () => SND.wood(1.4, 0.55) }),
-        [SEVEN_[0] + 16, p => act(p, "dance_", 9)],
+        // (from here she is drawn as her sisters are: the row is longer than the place where they fight, and she is its head)
+        [
+          SEVEN_[0] + 14,
+          p => {
+            p.on = false;
+            scene_.ring.push({ i: 0, t0: 0, at: SEVEN_[0], z: p.c.size, x: p.x, y: 0, f: p.f, al: 1, s: 0, lit: 0, x0: p.x });
+          }
+        ],
         // then the six others, faster and faster, each smaller
         ...[1, 2, 3, 4, 5, 6].map(i => [
           SEVEN_[i],
@@ -1505,22 +1787,34 @@ const varvaraScenes = {
             SND.toybox(i, 1.6);
           }
         ]),
-        // all stop. The lights go down; the last one looks at him
+        // the row is whole, from the tallest to the smallest. All stop, and the lights go down but for one
+        [205, () => look_(scene_.eye, 820, 3060, 6)],
         [
-          222,
+          224,
           (p, v) => {
-            act(p, "curtsy_", 12);
             act(v, "stun", 8);
             v.f = -p.f;
             v.tk = 0.5;
             SND.wind();
           }
         ],
-        [232, (p, v) => look_({ x: v.x - p.f * 190 }, 560, 1500, 4)],
-        [246, () => SND.toybox(0, 1.6)],
-        [256, () => SND.toybox(2, 1.6)],
-        [266, () => (SND.toybox(7, 2), SND.lathe(1.2, 0.5))],
-        [284, () => slow_(0.22, 0.35)],
+        // low, near her: the last one looks up at him
+        [246, () => look_(scene_.eye, 330, 1180, 4.5)],
+        [254, () => SND.toybox(0, 1.6)],
+        [263, () => SND.toybox(2, 1.6)],
+        [272, () => (SND.toybox(7, 2), SND.lathe(1.2, 0.5))],
+        // she leaps
+        [
+          LASTLY_ - LEAP_,
+          p => {
+            const s = scene_.ring[5];
+            SND.wood(1.2, 1.5);
+            SND.swish(1.4);
+            if (s) flecks_(s.x, F0 - 20, 12, 1200, { s: 0.7, up: 500 });
+            look_(scene_.eye, 940, 2080, 9);
+          }
+        ],
+        [LASTLY_ - 13, () => slow_(0.3, 0.32)],
         [
           LASTLY_,
           (p, v, k) => {
@@ -1530,10 +1824,12 @@ const varvaraScenes = {
             k(120);
             kanji("七", "#ffd48a", 900);
             stage_("burst", VERM_);
-            crash_(p, v.x, F0 - 820, 1.6, { n: 10, hs: 24 });
-            quake(p, (v.x - p.x) * p.f, 34);
+            crash_(p, v.x, F0 - 880, 1.6, { n: 10, hs: 24, clean: 1 });
+            jolt_(v.x, F0 - 200, 0.9);
+            SND.drum(1);
             curls_(v.x, F0 - 700, 14, 2400, 2200);
-            flecks_(v.x, F0 - 760, 80, 4600, { up: 700 });
+            flecks_(v.x, F0 - 800, 90, 4600, { up: 700 });
+            for (let i = 0; i < 9; i++) flung_("shard", v.x, F0 - 800, rnd(-1, 1) * 2600, -rnd(500, 2300), rnd(0.5, 0.9), rnd(0.6, 1));
             embers_(v.x, F0 - 700, 40, "255,190,90", { w: 900, h: 900 });
             SND.wood(2.2, 0.4);
             SND.gong();
@@ -1543,41 +1839,68 @@ const varvaraScenes = {
             v.y = -4;
             v.vy = -2200;
             v.vx = p.f * 900;
-            look_("mid", 1000, 2900, 14);
+            look_(scene_.eye, 1000, 2900, 14);
           }
         ],
-        [312, () => stage_("hall")],
-        [322, p => (act(p, "stand", 14), look_("mid", 860, 2600, 6))],
-        ...[6, 5, 4, 3, 2, 1].map((i, n) => [330 + n * 6, () => SND.wood(0.7, 1.4 - 0.13 * i)]),
-        [372, () => stage_("hall", "", 0)]
+        [LASTLY_ + 18, () => stage_("hall")],
+        [LASTLY_ + 26, () => look_(scene_.eye, 860, 2700, 6)],
+        ...[6, 5, 4, 3, 2, 1].map((i, n) => [HOME_ + n * 5, () => SND.wood(0.7, 1.4 - 0.13 * i)]),
+        [
+          HOME_ + 32,
+          p => {
+            p.on = true;
+            act(p, "stand", 0);
+            scene_.ring = [];
+            stage_("hall", "", 0);
+          }
+        ]
       ),
     each(p, v, t, f) {
       const C = scene_.x,
         F = p.f,
-        P0 = C - F * 1150;
+        z = p.c.size,
+        P0 = C - F * 1150,
+        slide = (a, b, k, top) => a + cl(glide_(a, b, k, f) - a, -top * f, top * f);
       if (t < LASTLY_) v.x = C;
       // she stays at the edge of the rug, but for her own blow
-      if (t < SEVEN_[0] - 10 || t > SEVEN_[0] + 12) p.x = glide_(p.x, P0, t < 84 ? 0.03 : 0.07, f);
-      scene_.dark += ((t > 218 && t < LASTLY_ ? 1 : 0) - scene_.dark) * Math.min(1, f * 0.07);
+      if (t < SEVEN_[0] - 10) p.x = glide_(p.x, P0, t < 84 ? 0.03 : 0.07, f);
+      else if (t > SEVEN_[0] + 14) p.x = P0;
+      scene_.dark += ((t > 230 && t < LASTLY_ ? 1 : 0) - scene_.dark) * Math.min(1, f * 0.09);
+      // the camera stays on him as long as he is struck, then draws back to the whole row, comes down near the last one, and goes up with her
+      const last = scene_.ring[5],
+        narrow = scene_.upright ? 0.22 : 1,
+        eye =
+          t < 150
+            ? C
+            : t < 205
+              ? C - F * 600 * z * narrow
+              : t < 246
+                ? C - F * 2150 * z * narrow
+                : t < LASTLY_ - LEAP_
+                  ? C - F * 400 * z
+                  : t < LASTLY_
+                    ? C - F * 260 * z
+                    : C - F * 200 * narrow;
+      scene_.eye.x = glide_(scene_.eye.x, eye, t < 205 ? 0.03 : t < 246 ? 0.08 : 0.055, f);
       for (const s of scene_.ring) {
         const m = m_(p, STEPS_[s.i]),
           w = 0.028 + 0.012 * sm01(60, 110, t),
           a = (t - s.t0) * w + s.i * 0.95 + 2.2,
           e = sm01(s.t0, s.t0 + 26, t),
-          // her place in the round; then in the row behind, once she has struck
           rx = C + 900 * Math.cos(a),
-          row = C + F * (s.i - 3.5) * 390,
           strike = s.at - 11,
-          kick = s.anim !== p.c.po.dance_;
+          T = LASTLY_ - t;
         s.lit = 0;
+        s.row = 0;
         if (t < strike) {
+          // her place in the round
           s.x = lerp(s.x0, rx, e);
           s.back = Math.sin(a) < 0 || e < 0.6;
           s.y = s.back ? -46 * Math.max(0, -Math.sin(a)) : 26 * Math.sin(a);
           s.f = Math.sin(a) < 0 ? 1 : -1;
           s.s += f * 1.2;
           s.from = null;
-        } else if (t < s.at + 16) {
+        } else if (t < s.at + (s.i === 6 ? 9 : 14)) {
           // out of the round, through him
           if (!s.from) {
             s.from = [s.x, s.y];
@@ -1587,56 +1910,80 @@ const varvaraScenes = {
           const u = sm01(strike, s.at - 1, t),
             air = s.i === 6 ? 1 : 0;
           s.s = t < s.at ? Math.max(0, m.st - (s.at - t)) : Math.min(m.at + (t - s.at) * 0.5, m.len);
-          s.x = lerp(s.from[0], C - s.f * Math.max(230, (m.reach / p.c.size) * s.z * 0.72 - 150), u) + s.f * Math.max(0, t - s.at) * 9;
+          s.x = lerp(s.from[0], C - s.f * Math.max(230, (m.reach / z) * s.z * 0.72 - 150), u) + s.f * Math.max(0, t - s.at) * 9;
           s.y = lerp(s.from[1], 0, u) - air * 620 * Math.sin(cl((t - strike) / (s.at - strike + 7)) * Math.PI);
           s.back = false;
           s.lit = 1;
-        } else if (s.i < 6 || t < 226) {
-          if (kick) {
-            s.anim = p.c.po.dance_;
+        } else if (s.i < 6 && t < HOME_) {
+          // then to her own place in the row: from the tallest to the smallest, each beside the next, nobody behind anybody
+          if (s.anim !== p.c.po.row_) {
+            s.anim = p.c.po.row_;
             s.s = 0;
           }
           s.back = true;
-          s.x = glide_(s.x, row, 0.06, f);
-          s.y = glide_(s.y, -40, 0.1, f);
-          s.f = s.x < C ? 1 : -1;
-          s.s += f * (t > 218 ? 0.2 : 1);
-        } else if (t < LASTLY_ + 24) {
-          // the last one, before him
+          s.row = 1;
+          s.x = slide(s.x, C - F * rowAt_(s.i) * z, 0.07, 70);
+          s.y = glide_(s.y, 0, 0.12, f);
+          s.f = F;
+          s.s += f * 0.3;
+        } else if (s.i === 6 && t < HOME_) {
+          // the last one, alone before him
+          const X0 = C - F * 640 * z;
           s.back = false;
           s.lit = 1;
           s.f = F;
-          const H = m_(p, "cH"),
-            T = LASTLY_ - t;
-          if (T > 17) {
-            s.x = glide_(s.x, C - F * 430, 0.07, f);
-            s.y = glide_(s.y, 0, 0.1, f);
-            s.anim = p.c.po.stand;
-            s.s += f;
+          if (T > LEAP_) {
+            s.x = slide(s.x, X0, 0.12, 80);
+            s.y = glide_(s.y, 0, 0.14, f);
+            if (s.anim !== p.c.po.stand && s.anim !== p.c.po.leap_) {
+              s.anim = p.c.po.stand;
+              s.s = 0;
+            }
+            if (T < LEAP_ + 9 && s.anim === p.c.po.stand) {
+              s.anim = p.c.po.leap_;
+              s.s = 0;
+            }
+            s.s += f * (s.anim === p.c.po.leap_ ? 1 : 0.3);
+          } else if (T > 0) {
+            // up above his head, turning, then down on him
+            const u = 1 - T / LEAP_;
+            s.s = 9 + LEAP_ - T;
+            s.x = lerp(X0, C - F * 330 * z, Math.pow(u, 1.15));
+            s.y = u < 0.6 ? -1330 * Math.sin((u / 0.6) * (Math.PI / 2)) : lerp(-1330, -800, Math.pow((u - 0.6) / 0.4, 2));
           } else {
-            s.anim = H.anim;
-            s.s = T > 0 ? H.st - T * 0.62 : Math.min(H.at + 1 - T * 0.4, H.len);
-            const u = cl(1 - T / 9);
-            s.x = lerp(C - F * 430, C - F * 170, u);
-            s.y = -900 * Math.pow(u, 0.6) + Math.max(0, -T) * 16;
+            // thrown back by her own blow, she lands on her feet
+            const u = cl(-T / 17);
+            s.s = 9 + LEAP_ - T;
+            s.x = lerp(C - F * 330 * z, X0, u);
+            s.y = -800 * (1 - u * u) - 420 * Math.sin(u * Math.PI) * (1 - u);
+            if (u === 1 && s.anim !== p.c.po.stand) {
+              s.anim = p.c.po.stand;
+              s.s = 0;
+            }
           }
-        } else {
-          s.back = true;
-          s.anim = p.c.po.dance_;
-          s.s += f;
-          s.y = glide_(s.y, 0, 0.2, f);
         }
         // and back into one another, the smallest first
-        const out = 330 + (6 - s.i) * 6;
-        if (t > out - 14) {
-          s.x = glide_(s.x, p.x, 0.16, f);
+        const out = HOME_ + (6 - s.i) * 5;
+        if (t > HOME_ - 6) {
+          s.back = true;
+          s.row = 1;
+          s.x = slide(s.x, p.x, 0.16, 120);
           s.f = p.x > s.x ? 1 : -1;
-          s.al = 1 - sm01(out, out + 9, t);
+          if (s.i) s.al = 1 - sm01(out, out + 9, t);
         }
       }
+      // a thread of gold behind her as she goes up and comes down
+      if (last && t > LASTLY_ - LEAP_ && t < LASTLY_)
+        for (let i = 0; i < 2; i++)
+          P_("glow", last.x + rnd(-50, 50), F0 + last.y - 130 * Math.random(), 0.5, rnd(30, 80), 6, {
+            rgb: i ? LEAF_ : "255,240,200",
+            al: 0.6,
+            back: 1
+          });
     },
-    front(view, t) {
-      for (const s of scene_.ring || []) if (!s.back) sisterDraw_(view, s, t);
+    front(view, t, wh) {
+      if (!wh && scene_.dark > 0.02 && scene_.ring[5]) lampOn_(view, scene_.ring[5], scene_.dark);
+      for (const s of scene_.ring || []) if (!s.back) sisterDraw_(view, s, t, wh);
     }
   }
 };
@@ -1653,10 +2000,10 @@ const spins_ = (a, b, n = 1.7) => {
 };
 const FOLD_ = { Lk: 1, Lh: -82, Ln: 150, Rk: 1, Rh: -98, Rn: 150 },
   HURT_ = { f: "hurt", Nk: 0, Na: 0, cs: 0 },
-  // on her back: a round thing lies low (the `lie` of postures.js, her skirt on the ground)
+  // on her back: a bell on its side, its rim and her head on the ground
   LIE_ = {
-    rot: -88,
-    y: -195,
+    rot: -100,
+    y: -335,
     p: -4,
     l: -3,
     n: -8,
@@ -1670,7 +2017,7 @@ const FOLD_ = { Lk: 1, Lh: -82, Ln: 150, Rk: 1, Rh: -98, Rn: 150 },
     Sf: 18,
     Nu: -40,
     Nf: 20,
-    w: -140,
+    w: -98,
     f: "closed",
     N: "open"
   };
@@ -1685,10 +2032,10 @@ CH.varvara = {
     keys: ["~hold", "P"],
     text: "Under two thirds of her life, then one third, she opens: the halves fly, a smaller doll steps out, quicker, shorter, lighter of hand. Hold Parry a second and she opens now."
   },
-  place: "strait", // the ice, white and blue, behind black lacquer and vermilion
+  place: "ice", // the ice, white and blue, behind black lacquer and vermilion
   size: 1,
   hp: 1100,
-  power: 1.18,
+  power: 1.12,
   walk: 620,
   back: 540,
   jump: 2380,
@@ -1697,7 +2044,8 @@ CH.varvara = {
   hurt: 160,
   eye: 120,
   leg: 0.7,
-  lie: -195,
+  lie: -335,
+  lieW: -98,
   glow: LEAF_,
   core: "255,246,220",
   stars: [3, 4, 4],
@@ -1737,7 +2085,7 @@ CH.varvara = {
   // the bird, on its way out or home
   shot(g, s, t) {
     if (s.kind !== "bird") return false;
-    birdDraw_(g, s.x, F0 - s.h, s.f, t, 1.05 * (s.z || 1), 1, 0);
+    birdDraw_(g, s.x, F0 - s.h, s.f, t, 1.1 * (s.z || 1), 1, 0);
     return true;
   },
   pop(p, x, y, k) {
@@ -1915,6 +2263,24 @@ CH.varvara = {
         ],
         60,
         { ...S, y: 0, Lk: 1, Rk: 1 }
+      ),
+      fall: c(
+        [
+          [0, { ...LIE_, rot: -80, y: -200, n: -20, Su: 40, Nu: 70, f: "hurt" }],
+          [3, { ...LIE_, l: 5, Su: -30, Nu: 10 }, "x"],
+          [8, { ...LIE_, rot: -92, y: -225, Su: -110 }],
+          [14, LIE_, "x"]
+        ],
+        17,
+        { ...S, ...LIE_ }
+      ),
+      lie: cycle(
+        { ...S, ...LIE_ },
+        [
+          [0, { l: LIE_.l }],
+          [0.5, { l: LIE_.l + 1 }]
+        ],
+        110
       ),
       rise: c(
         [
@@ -2096,6 +2462,54 @@ CH.varvara = {
       curtsy_: c(
         [[14, { ...FOLD_, y: -300, l: 16, n: 40, Su: -100, Sf: 14, w: -110, Nu: -150, Nf: 14, N: "open", f: "closed" }, "s"]],
         1e6
+      ),
+      // in the row: straight, the chisel upright before her, as one presents arms
+      row_: cycle(
+        { ...S, l: -2, n: 2, Su: -62, Sf: 118, w: 91, Nu: -76, Nf: 92, N: "open", f: "closed" },
+        [
+          [0, { n: 2 }],
+          [0.5, { n: 4 }]
+        ],
+        240
+      ),
+      // the last of the seven: folded, up like a spear, turning, then the chisel first
+      leap_: c(
+        [
+          [0, { y: S.y }],
+          [7, { ...FOLD_, y: -330, l: 18, n: 26, Su: -130, Sf: 40, w: -150, Nu: -160, Nf: 30, N: "open", f: "closed" }, "s"],
+          [9, { y: -350 }],
+          [
+            12,
+            {
+              y: 10,
+              Lk: 1,
+              Lh: -88,
+              Ln: 4,
+              Rk: 1,
+              Rh: -94,
+              Rn: 4,
+              Lr: -60,
+              Rr: -60,
+              l: -4,
+              n: -14,
+              Su: 94,
+              Sf: 2,
+              w: 96,
+              Nu: 112,
+              Nf: 4,
+              sa: 90,
+              f: "shout"
+            },
+            "x"
+          ],
+          ...spins_(13, 24, 1.8),
+          [23, { Su: 138, Sf: 44, w: 176, Nu: 40, Nf: 20, l: -14, n: 2, sa: 20 }],
+          [30, { Su: 146, w: 184, l: -18 }],
+          [35, { Su: -38, Sf: 0, w: -46, Nu: 158, Nf: 4, l: 34, p: 12, n: 10, tw: 0.8, ca: -130, cs: 1, sa: 60 }, "x"],
+          [42, { Su: -44, w: -52 }],
+          [52, { ...S, y: 0, sa: 0, ca: -90, cs: 0, Lk: 0, Rk: 0, l: 0, p: 0, f: "calm" }]
+        ],
+        60
       ),
       // her ear against the wood
       listen_: c(
@@ -2328,7 +2742,7 @@ CH.varvara = {
         hs: 20,
         bs: 13,
         keys: [
-          [6, { l: 2, tw: -1, y: -400, Su: -166, Sf: 24, w: -176, Nu: -50, Nf: 50, N: "open" }],
+          [6, { l: 2, tw: -1, y: -400, Su: -166, Sf: 24, w: -98, Nu: -50, Nf: 50, N: "open" }],
           [8.4, { w: -182, l: 0 }],
           [
             11,

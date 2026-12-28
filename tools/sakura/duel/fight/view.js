@@ -287,7 +287,9 @@ const picture = (t, dt, d) => {
                     ? cine.p === p
                       ? [...rgb, 0.08]
                       : [0.05, 0.03, 0.1, 0.86]
-                    : [0, 0, 0, 0];
+                    : scene_ && scene_.dark
+                      ? [0.04, 0.03, 0.11, 0.6 * scene_.dark] // (the light is on somebody else: varvara.js)
+                      : [0, 0, 0, 0];
       // charged: his own shape, larger, burning behind him
       if (p.aura > 0) {
         p.aura -= fdt;
@@ -324,8 +326,8 @@ const picture = (t, dt, d) => {
       if (p.rope) drawRope(p.rope, o, V_, 1, tint, S1_);
     }
   }
+  if (scene_ && scene_.D.front) scene_.D.front(view, t, wh); // (her sisters who pass before them: varvara.js)
   if (!wh) {
-    if (scene_ && scene_.D.front) scene_.D.front(view, t); // (her sisters who pass before them: varvara.js)
     for (const p of order) drawBeam(view, p, fdt);
     drawStrokes(view, false);
     drawFx(view, false);
