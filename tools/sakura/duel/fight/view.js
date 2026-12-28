@@ -96,7 +96,7 @@ const picture = (t, dt, d) => {
     tx = typeof L.who === "number" ? L.who : L.who === "mid" ? (me.x + him.x) / 2 : L.who.x + (face_ ? L.who.f * 60 : 0);
     ly = typeof L.y === "function" ? L.y() : L.y;
   }
-  const k = Math.min(1, dt * (L ? L.k : phase === "fight" && !scene_ && hi < 200 ? 7 : 13));
+  const k = Math.min(1, dt * (mgHit && W > H ? 3.5 : L ? L.k : phase === "fight" && !scene_ && hi < 200 ? 7 : 13));
   cam.v += (v * z - cam.v) * k;
   cam.x += (tx - cam.x) * k;
   cam.ly = (cam.ly || 0) + ((L ? ly : 760) - (cam.ly || 0)) * k;
@@ -124,6 +124,9 @@ const picture = (t, dt, d) => {
   post.base = (scene_ && scene_.name !== "throw") || cine ? 0.6 : me.flurry > 0 || him.flurry > 0 ? 0.35 : 0;
   post.to = me.flurry > 0 || him.flurry > 0 ? 0.62 : 1;
   post.vig += ((scene_ || cine || me.flurry > 0 || him.flurry > 0 ? 0.55 : 0) - post.vig) * Math.min(1, dt * 6);
+  mgFrame(dt);
+  // a page neither shines nor darkens at its edges
+  if (mgWorld()) post.base = post.vig = post.glow = 0;
   const through = postStart(W, H);
   PXV.view = view;
   PXV.all = CH.tick.px && bgNow && bgNow.k === "lcd" && bgA > 0.4 ? CH.tick.px : 0;
@@ -148,7 +151,7 @@ const picture = (t, dt, d) => {
   // slowed time is cold; a scene has its own backdrop
   coldA += ((me.flurry > 0 || him.flurry > 0 || (scene_ && scene_.name === "flurry") ? 0.62 : 0) - coldA) * Math.min(1, dt * 9);
   if (coldA > 0.01) draw(X.cold, [W / 4, 0, 0, 0, H / 4, 0], 4, 4, 0, { al: coldA, far: 0.001 });
-  backing(W, H, gy, t, dt, par);
+  backing(W, H, gy, t, dt, par, view);
   if (inkT > 0.01) {
     draw(X.paper, [W / 1024, 0, 0, 0, H / 640, 0], 1024, 640, 0, { al: inkT, far: 0.001 });
     const r = Math.min(H * 0.36, W * 0.4);
@@ -163,7 +166,7 @@ const picture = (t, dt, d) => {
       here = bgNow && PLACES[bgNow.k] ? (to ? bgA : 0) : bgA * (bgNow && bgNow.k === "lcd" ? 1 : 0.86);
     for (let i = k0; i < k0 + Math.ceil(W / gw) + 3; i++) {
       const m = [gs, 0, W / 2 + par + i * gw + sx, 0, gs, gy - 90 * gs + sy];
-      drawGround(place, m, 1 - Math.max(inkT, dim * 0.55, here));
+      drawGround(place, m, 1 - Math.max(inkT, dim * 0.55, here, mgA));
       if (to) drawGround(to, m, bgA * (1 - Math.max(inkT, dim * 0.55)));
     }
   }
@@ -173,14 +176,17 @@ const picture = (t, dt, d) => {
     fdt = dt * (hs > 0 ? 0.14 : cine ? 0.55 : slowF > 0 ? Math.max(0.3, slowK) : 1);
   if (wh) draw(wh === 1 ? X.white : X.dark, [W / 4, 0, 0, 0, H / 4, 0], 4, 4, 0, { far: 0.001 });
   else drawFx(view, true);
-  if (inkT < 0.5 && !wh)
+  if (inkT < 0.5 && !wh && mgA < 0.5)
     for (const p of [me, him])
       if (p.on) {
         const h = cl(1 + p.y / 1900),
           w = 620 * p.c.size * (0.6 + 0.4 * h);
         draw(X.shade, mul(view, [w / 128, 0, p.x - w / 2, 0, 0.5, F0 - 34]), 128, 128, 0, { al: 0.62 * h, far: 0.001 });
       }
-  if (!wh) drawStrokes(view, true);
+  if (!wh) {
+    drawStrokes(view, true);
+    mgBehind(view);
+  }
   nT = 0;
   for (const p of [me, him]) p.flash = Math.max(0, (p.flash || 0) - dt * (cine ? 3 : 13));
   const front = me.st === "move" || (scene_ && scene_.p === me) ? me : him,
@@ -231,12 +237,14 @@ const picture = (t, dt, d) => {
     const rgb = p.c.glow.split(",").map(n => n / 255),
       sm = p.c.smear;
     for (const g of p.ghosts)
-      drawBody(
-        g,
-        mul(view, g.M),
-        (sm ? (scene_ ? 0.16 : 0.42) : 0.34) * (1 - (clk - g.t) / 0.2),
-        inkT > 0.5 ? [0.78, 0.07, 0.17, 1] : sm ? [...sm, 0.92] : [...rgb, 0.7]
-      );
+      if (p.c.manga) mgGhost(p, g, view);
+      else
+        drawBody(
+          g,
+          mul(view, g.M),
+          (sm ? (scene_ ? 0.16 : 0.42) : 0.34) * (1 - (clk - g.t) / 0.2),
+          inkT > 0.5 ? [0.78, 0.07, 0.17, 1] : sm ? [...sm, 0.92] : [...rgb, 0.7]
+        );
     // struck, he shakes while everything is stopped
     if (p.on) {
       const f = p.flash || 0,
@@ -269,7 +277,8 @@ const picture = (t, dt, d) => {
       // charged: his own shape, larger, burning behind him
       if (p.aura > 0) {
         p.aura -= fdt;
-        if (!wh) {
+        if (!wh && p.c.manga) fxAura(p, fdt, p.c.glow, Math.min(1, p.aura * 2));
+        else if (!wh) {
           fxAura(p, fdt, p.flurry > 0 ? "150,205,255" : p.c.glow, Math.min(1, p.aura * 2));
           gl.blendFunc(gl.ONE, gl.ONE);
           lit = true;
@@ -285,7 +294,11 @@ const picture = (t, dt, d) => {
           gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         }
       }
-      drawBody(o, mul(V_, Mf), 1, tint);
+      if (p.c.manga && !wh) mgTrail(p, V_);
+      if (mgPrinted(p) && !wh) {
+        if (p.arms > 0) mgArms(p, V_, 6);
+        mgFigure(o, mul(V_, Mf), Math.max(3, H / 170), !p.c.manga);
+      } else drawBody(o, mul(V_, Mf), 1, tint);
       if (p.rope) drawRope(p.rope, o, V_, 1, tint, S1_);
     }
   }
@@ -293,7 +306,9 @@ const picture = (t, dt, d) => {
     for (const p of order) drawBeam(view, p, fdt);
     drawStrokes(view, false);
     drawFx(view, false);
+    mgBefore(view, W, H, PXV.fb);
   }
+  mgStep(fdt, dt);
   stepFx(fdt);
   stepPost(dt);
   if (through) postEnd(W, H, view);
@@ -337,7 +352,7 @@ const rhythm = (t, on) => {
     o2.beginPath();
     o2.arc(x, y, 300, -Math.PI / 2, -Math.PI / 2 + TAU * k);
     o2.stroke();
-    key(x, y - 470, kb("L"), 0.75 + 0.25 * Math.sin(t * 14));
+    key(x, y + 470, kb("L"), 0.75 + 0.25 * Math.sin(t * 14));
     return;
   }
   if (!scene_ || !scene_.beats) return;
@@ -353,18 +368,18 @@ const rhythm = (t, on) => {
       r = 170 + Math.max(0, d) * 21,
       a = cl((24 - d) / 6) * (d < 0 ? cl(1 + d / 9) : 1);
     o2.lineWidth = 9;
-    o2.strokeStyle = `rgba(255,255,255,${0.5 * a})`;
+    o2.strokeStyle = `rgba(${mgWorld() ? mgBeat() : "255,255,255"},${0.5 * a})`;
     o2.beginPath();
     o2.arc(x, y, 170, 0, TAU);
     o2.stroke();
     o2.lineWidth = near ? 22 : 13;
-    o2.strokeStyle = near ? `rgba(255,224,120,${a})` : `rgba(170,222,255,${a})`;
+    o2.strokeStyle = `rgba(${mgWorld() ? mgBeat(near) : near ? "255,224,120" : "170,222,255"},${a})`;
     o2.beginPath();
     o2.arc(x, y, r, 0, TAU);
     o2.stroke();
     if (mineS && d > -2 && !shown_) {
       shown_ = 1;
-      key(x, y - 430, kb("L"), a);
+      key(x, y + 430, kb("L"), a); // (under the ring: above it, it would hide his face)
     }
   }
 };
@@ -386,7 +401,7 @@ const over = (t, dt, W, H, view, q, wh) => {
       [0.66, I ? "220,60,70" : p.c.core, 0.4],
       [0.88, "255,255,255", 0.85]
     ];
-    for (const [k0, cc, z] of c)
+    for (const [k0, cc, z] of p.c.manga ? [] : c)
       for (let i = 1; i < T.length; i++) {
         const a = T[i - 1],
           b = T[i];
@@ -602,7 +617,7 @@ const over = (t, dt, W, H, view, q, wh) => {
     o2.fillStyle = `rgba(${washRGB},${wash_})`;
     o2.fillRect(0, 0, w2, h2);
   }
-  if (cine) {
+  if (cine && !cine.p.c.manga) {
     const k = Math.min(1, cine.t * 9) * Math.min(1, (0.8 - cine.t) * 8),
       c = cine.p.c.glow;
     o2.save();

@@ -348,7 +348,7 @@ const FX_ = (() => {
         if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h));
         gl.attachShader(p, h);
       }
-      ["a", "c", "e"].forEach((n, i) => gl.bindAttribLocation(p, i, n));
+      ["a", "c", "e", "s_"].forEach((n, i) => gl.bindAttribLocation(p, i, n));
       gl.linkProgram(p);
       return p;
     },
@@ -374,6 +374,8 @@ void main(){vec2 u=v,as=vec2(r.x/r.y,1.);for(int i=0;i<3;i++){vec2 d=(u-w[i].xy)
  o+=texture2D(B,u).rgb*glow;o=mix(vec3(dot(o,vec3(.3,.59,.11))),o,sat);vec2 e=(v-.5)*2.;o*=1.-vig*smoothstep(.45,1.5,dot(e,e));gl_FragColor=vec4(o,1.);}`
   );
   return {
+    mkp,
+    un,
     part,
     pU: un(part, ["T"]),
     thr,
@@ -395,6 +397,7 @@ const rgbOf = s => (typeof s === "string" ? s.split(",").map(n => +n / 255) : s)
 // k: the drawing; x y, vx vy, g what pulls it down, drag; l its life, w8 what it waits; s0 s1 its size from birth to death (e: how fast it
 // grows), asp its width for its height; ro vr its turn, al how strong, add 1: a light, 0: laid over; run: drawn out along its way; back: behind them
 const P_ = (k, x, y, l, s0, s1, o = {}) => {
+  if (mgOurs(o)) return mgLight(k, x, y, l, s0, s1, o);
   if (PP.length >= PMAX) return;
   const p = {
     k: SPR[k],
@@ -535,11 +538,13 @@ let imp = 0,
   auraN = 0;
 // a shock that bends the picture: from a point of the room
 const wave_ = (x, y, k = 1, l = 0.5) => {
+  if (mgWorld()) return;
   if (post.waves.length > 2) post.waves.shift();
   post.waves.push({ x, y, k, a: 0, l });
 };
 // the lens hit by the blow: colours part and the edges blur away from it
 const jolt_ = (x, y, k) => {
+  if (mgWorld()) return;
   post.x = x;
   post.y = y;
   post.ab = Math.max(post.ab, 0.012 * k);
@@ -548,6 +553,7 @@ const jolt_ = (x, y, k) => {
 };
 // a few images in black, white and one colour. n: how many
 const impact = (n = 6, rgb = "211,18,43") => {
+  if (mgWorld()) return;
   imp = n;
   impRGB = rgbOf(rgb);
 };
@@ -683,6 +689,7 @@ const embers_ = (x, y, n, rgb, o = {}) => {
 };
 // smoke rolling out: painted puffs that swell, then thin away
 const smoke_ = (x, y, n, v, o = {}) => {
+  if (mgWorld()) return mgPuffs(x, y, Math.ceil(n * 0.5), v, o);
   for (let i = 0; i < n; i++) {
     const a = o.flat ? (i % 2 ? 0 : Math.PI) + rnd(-0.35, 0.1) * (i % 2 ? 1 : -1) : Math.random() * TAU,
       s = v * rnd(0.3, 1),
@@ -742,6 +749,7 @@ const fxSlash = (x, y, an, L, rgb, k = 1) => {
 };
 // an explosion: light, hoops, fire, smoke, stones
 const fxBoom = (x, y, k, rgb, o = {}) => {
+  if (rgb === MG_GLOW) return mgBoom(x, y, k);
   P_("glow", x, y, 0.5, 500 * k, 1500 * k, { rgb, al: 0.95, e: 0.35 });
   P_("burst", x, y, 0.13, 240 * k, 560 * k, { e: 0.3, ro: Math.random() * 3 });
   P_("burst", x, y, 0.24, 260 * k, 720 * k, { e: 0.3, ro: Math.random() * 3, rgb, al: 0.7 });
@@ -775,6 +783,7 @@ const fxBoom = (x, y, k, rgb, o = {}) => {
 };
 // the ground gives: cracks that stay, stones thrown up, a wall of dust running both ways
 const fxGround = (x, k, rgb = "255,150,90") => {
+  if (mgWorld()) return mgGround(x, k);
   P_("crack", x, F0 + 4, 5, 200 * k, 470 * k, { add: 0, flat: 0.2, back: 1, e: 0.08, ro: Math.random() * TAU, fade: 5 });
   P_("shock", x, F0, 0.5, 160 * k, 1150 * k, { flat: 0.17, rgb, e: 0.4, back: 1 });
   P_("glow", x, F0, 0.35, 260 * k, 800 * k, { flat: 0.35, rgb, al: 0.9, back: 1 });

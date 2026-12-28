@@ -71,7 +71,7 @@ scene = sorted((here / "scene").glob("*.*"))  # the planes of the night, by ../a
 data = ("const IMG=" + json.dumps({f.stem: "scene/" + f.name for f in scene})
         + ",SKIN=(id,side)=>id+'-'+side+'.webp',RIGS=" + json.dumps(bodies["rigs"]) + ",SHEETS=" + json.dumps(bodies["sheets"]) + ",WEAPS=" + json.dumps(bodies["weapons"]) + ",ART=" + json.dumps(art) + ";")
 head = "// Made by tools/sakura/duel/site.py from tools/sakura/duel/fight/: change it there, not here.\n(()=>{\n'use strict';\n"
-fight = "\n".join(read(f"fight/{n}.js") for n in ("effects", "body", "pose", "chain", "postures", "marks", *bodies["rigs"], "brush", "beam", "arts", "engine", "scenes", "hud", "input", "menus", "arenas", "backdrops", "view", "main"))
+fight = "\n".join(read(f"fight/{n}.js") for n in ("effects", "body", "pose", "chain", "postures", "marks", *bodies["rigs"], "brush", "beam", "manga", "arts", "engine", "scenes", "hud", "input", "menus", "arenas", "backdrops", "view", "main"))
 js = head + "\n".join([data, core, rig, common, "{", fight, "}", boot]) + "})();\n"
 js = re.sub(r"\n +", "\n", js)  # the page does not need the indentation (a text on several lines loses it too)
 (out / "duel.js").write_text(js, encoding="utf-8", newline="\n")

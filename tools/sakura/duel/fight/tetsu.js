@@ -214,7 +214,7 @@ CH.tetsu = {
           ro: 0,
           run: 0.012,
           asp: 0.62,
-          rgb: i % 3 ? p.c.glow : "255,255,255",
+          rgb: i % 3 || p.c.manga ? p.c.glow : "255,255,255",
           al: 0.9
         });
       }

@@ -264,9 +264,9 @@ const lcdBack = (W, H, gy, al) => {
   draw(lcdT, [s, 0, (W - w * s) / 2, 0, s, (H - h * s) / 2], w, h, 0, { al, far: 0.001 });
   draw(X.dark, [W / 4, 0, 0, 0, (H * 0.006) / 4, gy + 4], 4, 4, 0, { al: al * 0.8, far: 0.001 });
 };
-const backing = (W, H, gy, t, dt, par) => {
+const backing = (W, H, gy, t, dt, par, view) => {
   const b = scene_ && scene_.bg;
-  if (b && (!bgNow || bgNow.k !== b.k || bgNow.rgb !== b.rgb)) bgNow = { ...b, s: 0, paper: scene_.p.c.brush };
+  if (b && (!bgNow || bgNow.k !== b.k || bgNow.rgb !== b.rgb)) bgNow = { ...b, s: 0, paper: scene_.p.c.brush, manga: scene_.p.c.manga };
   bgA += ((b ? b.a : 0) - bgA) * Math.min(1, dt * (b ? 16 : 7));
   if (bgA < 0.01 || !bgNow) return;
   bgNow.s += dt;
@@ -280,6 +280,10 @@ const backing = (W, H, gy, t, dt, par) => {
   }
   if (k === "lcd") {
     (CH.tick.px ? pixBack : lcdBack)(W, H, gy, bgA);
+    return;
+  }
+  if (bgNow.manga) {
+    mgPage(W, H, gy, t, dt, s, k, F, bgA, view);
     return;
   }
   if (bgNow.paper) {

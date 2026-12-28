@@ -7,6 +7,7 @@ const reset4 = () => {
   STAND = [];
   fx = [];
   STK = [];
+  mgReset();
   scene_ = cine = null;
   PP = [];
   post.waves = [];

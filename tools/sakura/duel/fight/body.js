@@ -458,18 +458,17 @@ const drawPixels = (s, M_, al, tint, U) => {
 // all: in Tick's own world the other one is made of pixels too
 const drawBody = (s, M_, al, tint) =>
   s.look.px || PXV.all ? drawPixels(s, M_, al, tint, s.look.px || PXV.all) : drawPieces(s, M_, al, tint);
-const drawPieces = (s, M_, al, tint) => {
-  const m = mul(CLIP, mul(M_, s.flip)),
-    L = s.look,
-    l = L.lists[s.order];
-  gl.useProgram(P2);
+const BODY_ = { p: P2, u: U2 };
+const drawPieces = (s, M_, al, tint, G = BODY_, runs) => {
+  const L = s.look,
+    l = L.lists[s.order],
+    u = G.u;
+  gl.useProgram(G.p);
   gl.enableVertexAttribArray(1);
-  gl.uniform3f(U2.m0, m[0], m[1], m[2]);
-  gl.uniform3f(U2.m1, m[3], m[4], m[5]);
-  gl.uniform4f(U2.tint, tint[0], tint[1], tint[2], tint[3]);
-  gl.uniform1f(U2.N, 0);
-  gl.uniform1i(U2.T, 0);
-  gl.uniform1f(U2.al, al);
+  gl.uniform4f(u.tint, tint[0], tint[1], tint[2], tint[3]);
+  gl.uniform1f(u.N, 0);
+  gl.uniform1i(u.T, 0);
+  gl.uniform1f(u.al, al);
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, L.tex);
   gl.bindBuffer(gl.ARRAY_BUFFER, s.vb);
@@ -478,7 +477,13 @@ const drawPieces = (s, M_, al, tint) => {
   gl.bindBuffer(gl.ARRAY_BUFFER, L.ub);
   gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, L.ib);
-  gl.drawElements(gl.TRIANGLES, l.n, gl.UNSIGNED_SHORT, l.from * 2);
+  // runs: [where to, first point, how many], when it is not the whole of him once
+  for (const [M, from, n] of runs || [[mul(M_, s.flip), l.from, l.n]]) {
+    const m = mul(CLIP, M);
+    gl.uniform3f(u.m0, m[0], m[1], m[2]);
+    gl.uniform3f(u.m1, m[3], m[4], m[5]);
+    gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, from * 2);
+  }
   gl.disableVertexAttribArray(1);
   quads_();
 };

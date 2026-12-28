@@ -173,6 +173,7 @@ const spk = (x, y, n, v, c, up = 0, g) => {
 };
 // a blow that lands: a star of light, its colour around it, for five images; then what flies off
 const star_ = (x, y, r, rgb, an = 0, l = 0.13) => {
+  if (rgb === MG_GLOW) return mgTouch(x, y, r);
   const P = [],
     n = 11,
     k = rnd(0, 9);
@@ -189,8 +190,15 @@ const star_ = (x, y, r, rgb, an = 0, l = 0.13) => {
   fx.push({ c: "star", x, y, r, rgb, an, a: 0, l, P });
 };
 const line_ = (x, y, an, k, rgb = "255,150,196", l = 0.4) =>
-  rgb === SUMI_ ? inkCut(x, y, an, 1150 * k, k, l + 0.15) : fx.push({ x, y, an, k, a: 0, l, c: "line", rgb });
-const ring = (x, y, r, rgb = "255,240,210", l = 0.42, flat = 1) => fx.push({ x, y, r, a: 0, l, c: "ring", rgb, flat });
+  rgb === MG_GLOW
+    ? mgStreak(x, y, an, k, l)
+    : rgb === SUMI_
+      ? inkCut(x, y, an, 1150 * k, k, l + 0.15)
+      : fx.push({ x, y, an, k, a: 0, l, c: "line", rgb });
+const ring = (x, y, r, rgb = "255,240,210", l = 0.42, flat = 1) =>
+  rgb === MG_GLOW
+    ? mgMark("hoop", x, y, r * 0.3, { grow: r * 0.7, flat, l, ro: rnd(0, 6) })
+    : fx.push({ x, y, r, a: 0, l, c: "ring", rgb, flat });
 const quake = (p, at, k) => {
   const x = p.x + p.f * at;
   shk = Math.max(shk, k);
@@ -209,6 +217,7 @@ const gain = (p, k) => {
 };
 // what a blow makes where it meets a body: a fist or a foot thuds, a blade cuts
 const bang = (p, x, y, k, m) => {
+  if (p.c.manga) return mgBang(p, x, y, k, m);
   const dir = p.f,
     h = [].concat(m.hit || "W")[0],
     blunt = (h !== "W" && h !== "C") || p.c.blunt;

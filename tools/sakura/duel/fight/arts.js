@@ -1,7 +1,7 @@
 // ── Each in his own art: what his blows are made of when he wears it ──
 // The second sheet of a fighter (<id>-front34-art.webp) is another way of drawing him; his light and what flies when he hits go
 // with it. wear(id, on) lays these over his own figures (CH[id]), or gives them back.
-Object.assign(SPR, { ink: 16, brush: 17, flake: 18, scrap: 19, pow: 20, tone: 21, don: 22, gan: 23, px: 24, fern: 25, plate: 26 });
+Object.assign(SPR, { ink: 16, brush: 17, flake: 18, scrap: 19, px: 24, fern: 25, plate: 26 });
 const artSprites = (g, at, r) => {
   at("px", () => {
     g.fillStyle = "#fff";
@@ -160,55 +160,6 @@ const artSprites = (g, at, r) => {
     g.quadraticCurveTo(0, -14, 98, 6);
     g.stroke();
   });
-  // the burst of a printed page: white, its black edge
-  at("pow", () => {
-    const star = (k, cc) => {
-      g.fillStyle = cc;
-      g.beginPath();
-      for (let i = 0; i < 34; i++) {
-        const a = (i / 34) * TAU,
-          q = (i % 2 ? 56 : 88 + 34 * Math.abs(Math.sin(i * 2.7))) * k;
-        g.lineTo(Math.cos(a) * q, Math.sin(a) * q);
-      }
-      g.fill();
-    };
-    star(1, "#0c0b10");
-    star(0.86, "#fff");
-  });
-  // printed dots, smaller towards the edge
-  at("tone", () => {
-    g.fillStyle = "#fff";
-    for (let i = -9; i <= 9; i++)
-      for (let j = -9; j <= 9; j++) {
-        const x = (i + j) * 9.6,
-          y = (i - j) * 9.6,
-          d = Math.hypot(x, y) / 122;
-        if (d > 1) continue;
-        g.beginPath();
-        g.arc(x, y, 7.2 * Math.sqrt(1 - d), 0, TAU);
-        g.fill();
-      }
-  });
-  // what a blow sounds like, in big brushed kana
-  for (const [n, s, z] of [
-    ["don", "ドン", 118],
-    ["gan", "ガッ", 118]
-  ])
-    at(n, () => {
-      g.rotate(-0.14);
-      g.font = `900 ${z}px "Yu Gothic UI","Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif`;
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.lineJoin = "round";
-      g.lineWidth = 26;
-      g.strokeStyle = "#fff";
-      g.strokeText(s, 0, 0);
-      g.lineWidth = 9;
-      g.strokeStyle = "#0c0b10";
-      g.strokeText(s, 0, 0);
-      g.fillStyle = "#0c0b10";
-      g.fillText(s, 0, 0);
-    });
 };
 // ── Tick's world when he is made of pixels: a clockwork evening of 320 by 180 points, its ground, and nothing smooth ──
 let pixT = null;
@@ -385,53 +336,8 @@ const ARTS = {
       }
     }
   },
-  // a printed page: the white burst and its edge, dots, the sound written over it
-  tetsu: {
-    glow: "255,255,255",
-    core: "248,244,234",
-    lines: "221,47,28",
-    pop(p, x, y, k) {
-      const L = { add: 0, fade: 6 };
-      P_("tone", x, y, 0.4, 620 * k, 760 * k, { ...L, rgb: "12,11,16", ro: 0.3, e: 0.3, al: 0.9, back: 1 });
-      P_("pow", x, y, 0.3, 440 * k, 560 * k, { ...L, ro: rnd(0, 6), e: 0.3, back: 1 });
-      if (!(p.wordT > clk) && (k > 1.15 || Math.random() < 0.35)) {
-        p.wordT = clk + 0.5;
-        P_(k > 1.15 ? "don" : "gan", x + p.f * rnd(420, 520), y - rnd(330, 430), 0.55, 150 * k, 235 * k, {
-          ...L,
-          e: 0.12,
-          fade: 7,
-          ro: rnd(-0.12, 0.12)
-        });
-      }
-      for (let i = 0; i < 9 * k; i++) {
-        const a = rnd(0, TAU),
-          q = rnd(300, 460) * k;
-        P_("leaf", x + Math.cos(a) * q, y + Math.sin(a) * q, 0.2, rnd(90, 190) * k, rnd(30, 60), {
-          add: 0,
-          asp: 1.1,
-          ro: a,
-          rgb: i % 2 ? "255,255,255" : "12,11,16",
-          vx: Math.cos(a) * 900,
-          vy: Math.sin(a) * 900
-        });
-      }
-      if (k > 1.15)
-        for (let i = 0; i < 14 * k; i++) {
-          const a = rnd(-1, 0.6) + (p.f > 0 ? 0 : Math.PI),
-            v = rnd(900, 2800);
-          P_("splash", x, y, rnd(0.35, 0.75), rnd(10, 30) * k, 4, {
-            add: 0,
-            vx: Math.cos(a) * v,
-            vy: Math.sin(a) * v - 300,
-            g: 3400,
-            run: 0.03,
-            asp: 0.7,
-            rgb: i % 3 ? "12,11,16" : "221,47,28",
-            floor: 6
-          });
-        }
-    }
-  },
+  // a printed page: ink, bare paper, tone, one red (manga.js)
+  tetsu: { glow: MG_GLOW, core: "248,244,234", manga: true },
   // gold leaf and dust: it hangs in the air, turns, catches the light
   kage: {
     glow: "255,196,92",

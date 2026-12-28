@@ -53,6 +53,7 @@ const stage_ = (k, rgb, a = 1) => {
 };
 // the one blow everything was for: an impact image, the shock, the explosion
 const crash_ = (p, x, y, k = 1, o = {}) => {
+  if (p.c.manga) return mgCrash(p, x, y, k, o);
   impact(o.n || 6, o.rgb || p.c.glow);
   fxBoom(x, y, k, o.glow || p.c.glow, o);
   shk = Math.max(shk, 26 * k);
@@ -129,7 +130,7 @@ const press_ = c => {
   const x = v.x,
     y = F0 + v.y - 820;
   SND.star(b.got === 2 ? scene_.stars : 0);
-  ring(x, y, b.got === 2 ? 620 : 360, b.got === 2 ? "255,224,130" : "190,225,255", 0.35);
+  ring(x, y, b.got === 2 ? 620 : 360, mgWorld() ? mgBeat(b.got === 2) : b.got === 2 ? "255,224,130" : "190,225,255", 0.35);
   if (b.got === 2) {
     spk(x, y, 14, 1500, "hot", 200);
     say4(p, "Perfect " + scene_.stars, "good");
@@ -464,6 +465,7 @@ const stepScene = f => {
         b.ai = 1;
         if (Math.random() < [0.15, 0.4, 0.7][level]) press_();
       }
+  mgExtras(c);
   while (c.i < c.steps.length && c.steps[c.i][0] <= c.t) {
     c.steps[c.i][1](p, v, dm);
     c.i++;
@@ -516,6 +518,7 @@ const cineStart = p => {
   kanji(p.c.kanji, "rgb(" + p.c.glow + ")", 800);
   UI.super(p);
   p.aura = 1.3;
+  if (p.c.manga && p.b) return mgOpening(p);
   const x = p.x,
     y = F0 - 780;
   fxCharge(x, y, 60, p.c.glow, 0.42, 1);

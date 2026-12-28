@@ -104,8 +104,8 @@ const drawStrokes = (view, back) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, inkB);
     }
     for (const [rgb, k0, k1, wet, al] of COATS[s.kind]) {
-      if (red && rgb === PAPER_) continue;
-      const c = red ? (s.kind === "cloth" ? BLACK_ : BLOOD_) : rgb;
+      if ((red && rgb === PAPER_) || (rgb === INDIGO_ && mgA > 0.5)) continue;
+      const c = red ? (s.kind === "cloth" ? BLACK_ : BLOOD_) : rgb === BLACK_ && mgA > 0.5 ? MG_INK : rgb;
       for (let j = 0; j < n; j++) {
         const q = P[i0 + j],
           age = (clk - q.t) / s.life,
