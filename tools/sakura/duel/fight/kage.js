@@ -140,6 +140,12 @@ CH.kage = {
   style: "Sickle and chain",
   line: "She holds you at the end of her chain, pulls you in, and is already behind you.",
   superName: "Senja",
+  // what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+  own: {
+    name: "The planted weight",
+    keys: ["~hold", "M"],
+    text: "Medium or heavy kept down: the weight bites the ground behind the other. Let go, it comes back through."
+  },
   size: 1,
   steel: ["#8f88b8", "#e4e0f8"],
   hp: 980,

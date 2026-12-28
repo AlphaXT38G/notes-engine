@@ -143,6 +143,12 @@ CH.tick = {
   style: "Tricks and time",
   line: "A dandy off an old pocket game: an umbrella, a hammer, a frying pan, and one second he can always take back.",
   superName: "Time up",
+  // what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+  own: {
+    name: "The stopped image",
+    keys: ["~hold", "H"],
+    text: "Medium or heavy kept down: he stops before the blow, and it grows. Parry calls it off."
+  },
   size: 1.05,
   hp: 1110,
   walk: 760,

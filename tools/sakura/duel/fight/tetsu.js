@@ -109,6 +109,12 @@ CH.tetsu = {
   style: "Fists",
   line: "Always in your face: the fastest blows, a charge nothing stops, a fist that slips under yours.",
   superName: "Hyakuhachi",
+  // what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+  own: {
+    name: "On the beat",
+    keys: ["L", "~as it lands", "M"],
+    text: "Press the next blow as the one before lands: his fists heat up. After four, a heavy throws to the wall."
+  },
   size: 1.02,
   hp: 1100,
   walk: 820,

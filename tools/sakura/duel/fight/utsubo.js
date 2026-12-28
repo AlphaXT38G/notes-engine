@@ -95,6 +95,8 @@ CH.utsubo = {
   style: "Garden",
   line: "She sows jaws on the ground, binds you with her whip, and drinks what you lose.",
   superName: "Hyakka",
+  // what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+  own: { name: "The seeds", keys: ["S"], text: "They open into jaws on the ground. She drinks the life of whoever is held in one." },
   place: "garden", // her arena (arenas.js)
   size: 1.02,
   hp: 960,

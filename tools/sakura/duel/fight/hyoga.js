@@ -15,6 +15,12 @@ CH.hyoga = {
   style: "Glacier",
   line: "A boatman's long pole, and the cold: three marks of frost and you are ice.",
   superName: "Sanzu no Watashi",
+  // what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+  own: {
+    name: "Three marks of frost",
+    keys: ["S"],
+    text: "Blows of ice leave crystals. The third turns the other to ice: strike, and it shatters."
+  },
   place: "ice", // his arena (arenas.js)
   size: 1.04,
   hp: 1180,
@@ -284,7 +290,16 @@ CH.hyoga = {
                 life: ((i < 4 ? 112 + i * 3 : 250) - t) / 60,
                 draw(g, q, u) {
                   const up = 1 - Math.pow(1 - cl(q.t / 0.12), 3);
-                  shard_(g, q.x + (q.t * 60 > 249 - t - 26 ? rnd(-5, 5) : 0), F0 + 40, h * up, w, a, i < 4 ? cl(u * 4) : 1, i < 4 ? 0.5 : 0.3);
+                  shard_(
+                    g,
+                    q.x + (q.t * 60 > 249 - t - 26 ? rnd(-5, 5) : 0),
+                    F0 + 40,
+                    h * up,
+                    w,
+                    a,
+                    i < 4 ? cl(u * 4) : 1,
+                    i < 4 ? 0.5 : 0.3
+                  );
                 }
               });
               chips_(v.x, F0 - 300 - i * 200, 16, 1700);

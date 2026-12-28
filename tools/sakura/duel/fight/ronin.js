@@ -141,6 +141,12 @@ CH.ronin = {
   style: "Balanced",
   line: "A wave from afar, a rising cut against jumps, a blade that turns blows back.",
   superName: "Senbonzakura",
+  // what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+  own: {
+    name: "Cuts left in the air",
+    keys: ["~hold", "H"],
+    text: "His heavy cuts stay in the air. Keep the key down after one: the blade goes home, and they all open."
+  },
   size: 1,
   hp: 1080,
   walk: 700,

@@ -3068,6 +3068,12 @@ kanji: "浪",
 style: "Balanced",
 line: "A wave from afar, a rising cut against jumps, a blade that turns blows back.",
 superName: "Senbonzakura",
+// what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+own: {
+name: "Cuts left in the air",
+keys: ["~hold", "H"],
+text: "His heavy cuts stay in the air. Keep the key down after one: the blade goes home, and they all open."
+},
 size: 1,
 hp: 1080,
 walk: 700,
@@ -4096,6 +4102,12 @@ kanji: "拳",
 style: "Fists",
 line: "Always in your face: the fastest blows, a charge nothing stops, a fist that slips under yours.",
 superName: "Hyakuhachi",
+// what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+own: {
+name: "On the beat",
+keys: ["L", "~as it lands", "M"],
+text: "Press the next blow as the one before lands: his fists heat up. After four, a heavy throws to the wall."
+},
 size: 1.02,
 hp: 1100,
 walk: 820,
@@ -5344,6 +5356,12 @@ kanji: "影",
 style: "Sickle and chain",
 line: "She holds you at the end of her chain, pulls you in, and is already behind you.",
 superName: "Senja",
+// what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+own: {
+name: "The planted weight",
+keys: ["~hold", "M"],
+text: "Medium or heavy kept down: the weight bites the ground behind the other. Let go, it comes back through."
+},
 size: 1,
 steel: ["#8f88b8", "#e4e0f8"],
 hp: 980,
@@ -6586,6 +6604,8 @@ kanji: "鬼",
 style: "Giant iron club",
 line: "One blow of his is worth three of yours: he walks through hits, shakes the ground, throws you like a rag.",
 superName: "Jigoku-mon",
+// what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+own: { name: "The stones he raises", keys: ["H", "~then", "K"], text: "A heavy blow leaves a stone standing. Kick it, and it flies." },
 size: 1.07,
 under: 1,
 hp: 1120,
@@ -8482,6 +8502,12 @@ kanji: "時",
 style: "Tricks and time",
 line: "A dandy off an old pocket game: an umbrella, a hammer, a frying pan, and one second he can always take back.",
 superName: "Time up",
+// what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+own: {
+name: "The stopped image",
+keys: ["~hold", "H"],
+text: "Medium or heavy kept down: he stops before the blow, and it grows. Parry calls it off."
+},
 size: 1.05,
 hp: 1110,
 walk: 760,
@@ -9850,6 +9876,8 @@ kanji: "靫",
 style: "Garden",
 line: "She sows jaws on the ground, binds you with her whip, and drinks what you lose.",
 superName: "Hyakka",
+// what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+own: { name: "The seeds", keys: ["S"], text: "They open into jaws on the ground. She drinks the life of whoever is held in one." },
 place: "garden", // her arena (arenas.js)
 size: 1.02,
 hp: 960,
@@ -10704,6 +10732,12 @@ kanji: "渡",
 style: "Glacier",
 line: "A boatman's long pole, and the cold: three marks of frost and you are ice.",
 superName: "Sanzu no Watashi",
+// what only he can do, as the menu says it (L M H K S...: his keys; ~: a word between two)
+own: {
+name: "Three marks of frost",
+keys: ["S"],
+text: "Blows of ice leave crystals. The third turns the other to ice: strike, and it shatters."
+},
 place: "ice", // his arena (arenas.js)
 size: 1.04,
 hp: 1180,
@@ -10973,7 +11007,16 @@ x: v.x + dx,
 life: ((i < 4 ? 112 + i * 3 : 250) - t) / 60,
 draw(g, q, u) {
 const up = 1 - Math.pow(1 - cl(q.t / 0.12), 3);
-shard_(g, q.x + (q.t * 60 > 249 - t - 26 ? rnd(-5, 5) : 0), F0 + 40, h * up, w, a, i < 4 ? cl(u * 4) : 1, i < 4 ? 0.5 : 0.3);
+shard_(
+g,
+q.x + (q.t * 60 > 249 - t - 26 ? rnd(-5, 5) : 0),
+F0 + 40,
+h * up,
+w,
+a,
+i < 4 ? cl(u * 4) : 1,
+i < 4 ? 0.5 : 0.3
+);
 }
 });
 chips_(v.x, F0 - 300 - i * 200, 16, 1700);
