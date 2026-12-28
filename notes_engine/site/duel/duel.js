@@ -1046,7 +1046,8 @@ const band=(p,m)=>{const y=-p.y;return m.air?[y-420,y+1150]:m.low?[0,170]:m.up?[
 // a blow that goes through him hits all it crossed since it started (fromX), even in one image
 const touches=(p,o,m)=>{let d=(o.x-p.x)*p.f;if(m.through&&d<0&&(o.x-p.fromX)*p.f>0)d=0;const h=heights(o),b=band(p,m);return h&&d>-140&&d<(m.reach||900)+(o.c.hurt||150)&&h[0]<b[1]&&h[1]>b[0]};
 const facing=(o,x)=>(x-o.x)*o.f>=-60;
-const canGuard=(o,m)=>o.back&&o.y===0&&(free(o)||o.st==='block')&&(m.low?o.low:m.air||m.over?!o.low:true);
+// whoever holds back is behind his guard. Only what comes from above gets over one who crouches; a low blow under one who stands wears his guard out
+const canGuard=(o,m)=>o.back&&o.y===0&&(free(o)||o.st==='block')&&(m.low||!o.low||!(m.air||m.over));
 const endCombo=p=>{const o=other(p);if(p.combo>1)UI.comboEnd(p);p.combo=0;p.comboDmg=0;o.jug=0};
 const hurt=(p,o,dmg,raw)=>{const k=raw?1:Math.max(.28,1-.1*Math.max(0,p.combo-2));const d=Math.max(1,Math.round(dmg*k*(raw?.8:.72)));if(mode!=='train'||o===me)o.hp-=d;p.comboDmg+=d;if(mode==='train'&&o===me)o.hp=Math.max(o.hp,1);return d};
 const clash=(x,y,k=1)=>{sparks_(x,y,34*k|0,3900,'255,206,130',{up:200});P_('flare',x,y,.24,260*k,420*k,{ro:.4});P_('glow',x,y,.35,260*k,520*k,{rgb:'255,214,150'});wave_(x,y,.45*k,.35);jolt_(x,y,.55*k);ring(x,y,300+230*k,'255,232,180');line_(x,y,1.2+rnd(-.4,.4),.9*k,'255,214,140')};
@@ -1061,7 +1062,7 @@ const land=(p,o,m,shot)=>{const sx=shot?shot.x:p.x,cx=o.x+o.f*60,cy=F0+o.y-(m.lo
  if(o.st==='parry'&&front&&o.stT<=(o.held?22:11)){beat(o,p,m,cx,cy,shot);return true}
  // through the armour of a heavy move
  const ar=o.mv&&o.mv.armor;if(ar&&o.s>=ar[0]&&o.s<=ar[1]&&!m.super&&!o.arm){o.arm=true;hurt(p,o,m.dmg*.7);hs=6;shk=8;spk(cx,cy,24,1500,'hot',100);SND.steel(.7);o.flash=1;say4(o,'Armoured');return true}
- if(canGuard(o,m)){const big=m.big||m.super;o.gd-=big?24:m.rank>1?14:8;hs=big?7:4;shk=big?10:5;const y=m.low?F0-300:F0-880;spk(o.x+o.f*170,y,big?30:16,1500,'hot',120);SND.steel(big?1:.65);if(m.rank>3)hurt(p,o,m.dmg*.12,1);gain(p,6);gain(o,4);
+ if(canGuard(o,m)){const big=m.big||m.super,poor=m.low&&!o.low;o.gd-=(big?24:m.rank>1?14:8)*(poor?2:1);hs=big?7:4;shk=big?10:5;const y=m.low?F0-300:F0-880;spk(o.x+o.f*170,y,big?30:16,1500,'hot',120);SND.steel(big?1:.65);P_('arc',o.x+o.f*120,y,.24,big?330:240,big?470:350,{rgb:o.c.glow,ro:o.f>0?0:Math.PI,e:.3});if(m.rank>3||poor)hurt(p,o,m.dmg*.12,1);gain(p,6);gain(o,4);
   o.push=dir*(big?1150:720);if(o.gd<=0){o.gd=55;setSt(o,'hit','stun',3);o.stunT=66;hs=14;shk=20;ring(cx,cy,700,'255,190,90');say4(o,'Guard broken','bad');SND.drum();return true}
   o.stunT=(m.bs||13);setSt(o,'block',o.low?'cblock':'block',2);return true}
  // it hurts
@@ -1146,6 +1147,8 @@ const control=(p,c,d)=>{const o=other(p);p.c0=c;p.back=c.dir===-p.f;p.low=!!c.do
  const w=c.dir?c.dir*(c.dir===p.f?p.c.walk:p.c.back):0;p.vx+=(w-p.vx)*Math.min(1,d*16)};
 // ── the pose of an image: his move, or his steps, his weight, and the way from the pose before ──
 const qI={...FULL};
+// the guard over other legs: all of its pose but where the feet and the whole body are
+const GUARDED=PK.filter(n=>!/^([LR]|x$|rot|flip|sq)/.test(n)),guardPose=(F,k)=>{const G=F.held_||(F.held_={});return G[k]||(G[k]=evalAnim(F.po[k],1e3,{...FULL}))};
 const posed=(p,t,out)=>{const q=out,F=p.c,st_=F.step,b_=p.anim.hitAt||0,s_=st_?Math.max(0,b_+Math.floor((p.s-b_)/st_+.01)*st_):p.s;evalAnim(p.anim,s_,q);
  const run=p.st==='run',on=run||p.st==='idle'&&p.po==='stand';
  if(on){const G=F.G,k=st_?+(Math.abs(p.vx)>120):cl(Math.abs(p.vx)/(run?900:330));
@@ -1153,6 +1156,8 @@ const posed=(p,t,out)=>{const q=out,F=p.c,st_=F.step,b_=p.anim.hitAt||0,s_=st_?M
    // each foot: set down in front on its heel, carried back by the ground, then lifted off its toes and thrown forward
    const foot=(u,n)=>{u-=Math.floor(u);let x,y=0,r;if(u<st){const v=u/st;x=s-2*s*v;r=v<.18?16*(1-v/.18):v>.68?-46*(v-.68)/.32:0}else{const v=(u-st)/(1-st),e=v*v*(3-2*v);x=2*s*e-s;y=Math.sin(v*Math.PI)*up*(run?1.15-.5*v:1);r=-46*(1-v)*(1-v)+16*v*v}
     qI[n+'x']=x+(run?0:F.S[n+'x']*.38);qI[n+'y']=y;qI[n+'r']=r*(run?1.25:.8);qI[n+'k']=0};foot(wk,'L');foot(wk+.5,'R');mixPose(q,qI,k)}}
+ // stepping back, or crouched and holding back: behind his guard, whatever his feet do
+ const gk=st_?Math.round(p.gk||0):p.gk||0;if(gk>.01&&(on&&!run||p.st==='crouch')){const G=guardPose(F,p.st==='crouch'?'cguard':'guard');for(const n of GUARDED){let v=G[n]-q[n];if(TURNS.indexOf(n)>=0)v-=360*Math.round(v/360);q[n]+=v*gk}if(gk>.5)for(const n of PD)q[n]=G[n]}
  // his weight: knees that give when he lands or stops, a body that leans into its starts and brakes
  if(on||p.st==='land'||p.st==='crouch'||p.st==='skid'){q.y-=p.dip||0;q.l+=(p.dip||0)*.034+(p.lean||0)*57;q.p+=(p.lean||0)*26}
  // turning round: the body goes through its profile
@@ -1174,7 +1179,7 @@ const leave=(p,b,k,t,dt)=>{const l=p.trail[p.trail.length-1],W=p.c.weapon;let A,
   p.trail.push({a:A,p:B,c,n,t,sp:l?d/dt*(k==='C'?.8:1.5):0,j:!!l&&!back&&t-l.t<.05,limb:1});return}
  p.trail.push({a:A,p:B,c:B,t,sp:l?Math.hypot(B[0]-l.p[0],B[1]-l.p[1])/dt:0,j:!!l&&t-l.t<.05&&Math.hypot(B[0]-l.p[0],B[1]-l.p[1])<900})};
 const gapOf=()=>(me.c.w+him.c.w)/2;
-const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.turn=Math.max(0,(p.turn||0)-f/7);p.dipV=(p.dipV||0)-((p.dip||0)*330+(p.dipV||0)*17)*Math.min(d,.02);p.dip=(p.dip||0)+p.dipV*d;p.vs=(p.vs||0)+(p.vx-(p.vs||0))*Math.min(1,d*8);p.lean=cl((p.vx-p.vs)*p.f/1100,-1,1)*.17;p.inv-=d;p.cd-=d;p.gT-=d;if(p.free>0)p.free-=f;if(p.flurry>0){p.flurry-=d;if(p.flurry<=0){o.ts=0;SND.slowOut()}}if(p.st!=='block')p.gd=Math.min(100,p.gd+d*11);
+const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.turn=Math.max(0,(p.turn||0)-f/7);p.dipV=(p.dipV||0)-((p.dip||0)*330+(p.dipV||0)*17)*Math.min(d,.02);p.dip=(p.dip||0)+p.dipV*d;p.vs=(p.vs||0)+(p.vx-(p.vs||0))*Math.min(1,d*8);p.lean=cl((p.vx-p.vs)*p.f/1100,-1,1)*.17;p.inv-=d;p.cd-=d;p.gT-=d;p.gk=(p.gk||0)+((p.st==='block'||p.back&&phase==='fight'&&(p.st==='idle'||p.st==='crouch'||p.st==='guard')?1:0)-(p.gk||0))*Math.min(1,d*18);if(p.free>0)p.free-=f;if(p.flurry>0){p.flurry-=d;if(p.flurry<=0){o.ts=0;SND.slowOut()}}if(p.st!=='block')p.gd=Math.min(100,p.gd+d*11);
  if(m&&m.inv&&was>=m.inv[0]&&was<=m.inv[1])p.inv=Math.max(p.inv,.02);
  if(p.c.past){const H=p.past=p.past||[];H.push([clk,p.x,p.y,p.hp]);while(H.length&&clk-H[0][0]>1.15)H.shift();if(Math.abs(p.vx)>200||m)p.gT=Math.max(p.gT,.03)}
  if(p.c.chain)p.whirl-=(p.c.spin||22)*f;
@@ -1339,9 +1344,18 @@ GAMES.profil=(()=>{
   marks(){for(const p of[me,him])of(p).wins.forEach((e,i)=>e.className=i<p.wins?'on':'')},finish(p){fin.hidden=false;pop(fin,p===me?`Finish him<small>${touch?'Skill':kb('S')}</small>`:'On your knees…',3400)},koName(){fin.hidden=true;fin.classList.remove('go')}};
  // ── inputs: keyboard, touch, gamepad ──
  const touch=matchMedia('(pointer:coarse)').matches,held={},hist=[];let inT=0,press=[],lastTap={d:0,t:-9},stick=null,gpOld={},paused=false,opened=false;
- const KEYS={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyX:'L',KeyC:'M',KeyV:'H',KeyZ:'K',KeyS:'S',KeyD:'P',KeyF:'T',KeyE:'U',Space:'D'};
- let lab={KeyZ:'W',KeyX:'X',KeyC:'C',KeyV:'V',KeyS:'S',KeyD:'D',KeyF:'F',KeyE:'E'};if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLayoutMap().then(m=>{for(const k in lab)if(m.get(k))lab[k]=m.get(k).toUpperCase()}).catch(()=>{});
- const kb=a=>{const c=Object.keys(KEYS).find(k=>KEYS[k]===a);return touch?{L:'Light',M:'Medium',H:'Heavy',K:'Kick',S:'Skill',P:'Parry',T:'Throw',U:'Super',D:'Dash'}[a]:c==='Space'?'Space':lab[c]};
+ // his keys and his gamepad's buttons, by what they do: chosen in the menu (keysPanel), kept as `duel-keys`
+ const ACTS={left:'Left',right:'Right',up:'Jump',down:'Crouch',D:'Dash and dodge',L:'Light',M:'Medium',H:'Heavy',K:'Kick',S:'Skill',P:'Parry',T:'Throw',U:'Super',pause:'Pause'};
+ const KEYS0={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown',D:'Space',L:'KeyX',M:'KeyC',H:'KeyV',K:'KeyZ',S:'KeyS',P:'KeyD',T:'KeyF',U:'KeyE',pause:'KeyP'},PADS0={D:6,L:2,M:3,H:1,K:0,S:7,P:5,T:4,U:8,pause:9};
+ let mineK={...KEYS0},mineP={...PADS0},KEYS={},lay=null;
+ const setKeys=()=>{KEYS={};for(const a in mineK)KEYS[mineK[a]]=a};
+ try{const s=JSON.parse(localStorage.getItem('duel-keys')||'{}'),take=(to,from,ok)=>{const v=Object.keys(to).map(a=>from&&ok(from[a])?from[a]:to[a]);if(new Set(v).size===v.length)Object.keys(to).forEach((a,i)=>to[a]=v[i])};take(mineK,s.k,v=>typeof v==='string'&&v);take(mineP,s.p,v=>v>=0&&v<17)}catch(e){}setKeys();
+ const saveKeys=()=>{setKeys();tipsF=0;for(const k in held)held[k]=false;try{localStorage.setItem('duel-keys',JSON.stringify({k:mineK,p:mineP}))}catch(e){}};
+ // what is written on a key: the keyboard says it itself, or (Firefox, Safari) the letters of a French one
+ if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLayoutMap().then(m=>{lay=m;tipsF=0}).catch(()=>{});
+ const AZ={KeyZ:'W',KeyW:'Z',KeyQ:'A',KeyA:'Q',Semicolon:'M',KeyM:','},NAMES={Space:'Space',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',ShiftLeft:'Shift',ShiftRight:'Right Shift',CapsLock:'Caps Lock',NumpadEnter:'Num Enter',NumpadAdd:'Num +',NumpadSubtract:'Num -',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'},PADN=['A','B','X','Y','LB','RB','LT','RT','Back','Start','Left stick','Right stick','↑','↓','←','→','Home'];
+ const keyName=c=>{const m=!NAMES[c]&&lay&&lay.get(c);return m?m.toUpperCase():NAMES[c]||!lay&&AZ[c]||c.replace(/^(Key|Digit)/,'').replace(/^Numpad/,'Num ')};
+ const kb=a=>touch?{L:'Light',M:'Medium',H:'Heavy',K:'Kick',S:'Skill',P:'Parry',T:'Throw',U:'Super',D:'Dash'}[a]:keyName(mineK[a]);
  const onKey=(a,on)=>{if(on&&!held[a]&&!paused)press.push(a);held[a]=on};
  const dirs=()=>{const x=(held.right?1:0)-(held.left?1:0);return{x,down:!!held.down,up:!!held.up}};
  const had=(seq,w)=>{let i=seq.length-1,t=inT;for(let j=hist.length-1;j>=0&&i>=0;j--){if(t-hist[j].t>w&&hist[j].e&&t-hist[j].e>w)return false;if(hist[j].n===seq[i])i--}return i<0};
@@ -1354,7 +1368,8 @@ GAMES.profil=(()=>{
    else if('LMHK'.includes(a)){const s={L:0,M:1,H:2}[a];if(s!==undefined&&p.y===0){const cur=n;if(had([2,6,2,6],.75))m={id:'super'};else if(cur!==6&&had([6,2,3],.42))m={id:'sp2',s};else if(had([2,3,6],.36))m={id:'sp1',s};else if(had([2,1,4],.36))m={id:'sp3',s};else if(down&&had([2,5,2],.36))m={id:'sp4',s};if(m)hist.length=0}if(!m)m={id:a}}
    if(m)c.cmd=m}
   press.length=0;return c};
- const pollPad=()=>{const g=navigator.getGamepads&&[...navigator.getGamepads()].find(q=>q&&q.connected);if(!g)return;const b=i=>g.buttons[i]&&g.buttons[i].pressed,x=g.axes[0]||0,y=g.axes[1]||0,s={left:b(14)||x<-.5,right:b(15)||x>.5,up:b(12)||y<-.6,down:b(13)||y>.5,L:b(2),M:b(3),H:b(1),K:b(0),P:b(5),S:b(7),T:b(4),D:b(6),U:b(8)||b(11),pause:b(9)};for(const k in s)if(s[k]!==!!gpOld[k]){gpOld[k]=s[k];if(k==='pause'){if(s[k])pause()}else onKey(k,s[k])}};
+ const gamepad=()=>navigator.getGamepads&&[...navigator.getGamepads()].find(q=>q&&q.connected);
+ const pollPad=()=>{const g=gamepad();if(!g)return;const b=i=>g.buttons[i]&&g.buttons[i].pressed,x=g.axes[0]||0,y=g.axes[1]||0,s={left:b(14)||x<-.5,right:b(15)||x>.5,up:b(12)||y<-.6,down:b(13)||y>.5,};for(const a in mineP)s[a]=b(mineP[a]);for(const k in s)if(s[k]!==!!gpOld[k]){gpOld[k]=s[k];if(k==='pause'){if(s[k])pause()}else onKey(k,s[k])}};
  // the touch controls: a stick on the left, eight buttons on the right
  const pad=H_('div','pad','<div class="stick"><i></i></div><div class="keys"><button data-a="P">Parry</button><button data-a="S">Skill</button><button data-a="U">Super</button><button data-a="T">Throw</button><button data-a="L">Light</button><button data-a="M">Medium</button><button data-a="H">Heavy</button><button data-a="K">Kick</button></div>',root),sk=pad.querySelector('.stick'),knob=sk.firstChild;
  const steer=e=>{const r=sk.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),l=Math.max(1,Math.hypot(x,y));knob.style.transform=`translate(${x/l*34}px,${y/l*34}px)`;const m=Math.hypot(x,y)>.28,a=Math.atan2(y,x);onKey('left',m&&Math.abs(a)>1.97);onKey('right',m&&Math.abs(a)<1.17);onKey('down',m&&a>.42&&a<2.72);onKey('up',m&&a<-.85&&a>-2.29)};
@@ -1372,17 +1387,29 @@ GAMES.profil=(()=>{
  const showPick=()=>{pickE.hidden=false;pickE.innerHTML='';hud.hidden=true;pad.hidden=true;fin.hidden=true;panel.hidden=true;H_('h2','',turn?'Against whom?':'Choose your fighter',pickE);const row=H_('div','cards','',pickE);
   for(const id of IDS){const C=CH[id],b=H_('button','card'+((turn?foe:mine)===id?' sel':''),'',row);b.append(IMGS[id]?ports[id]||(ports[id]=portrait(id)):mk(300,260));if(!looks[id])b.disabled=true;H_('b','',C.name,b);H_('span','',C.style,b);b.onclick=()=>{audio();SND.swish(.6);if(turn)foe=id;else{mine=id;if(foe===id)foe=IDS[(IDS.indexOf(id)+1)%IDS.length]}pose2(turn);showPick()}}
   const C=CH[turn?foe:mine];H_('div','about',`<p>${C.line}</p><div class="st">${stars(C)}</div>`,pickE);const a=H_('div','acts','',pickE),bt=(s,f,cls)=>{const b=H_('button',cls||'',s,a);b.onclick=()=>{audio();f()};return b};
-  if(!turn){bt('Choose the opponent',()=>{turn=1;pose2(1);showPick()},'main');bt('Face them all',async()=>{await rest;mode='tour';ladder=IDS.filter(i=>i!==mine);foe=ladder.shift();begin4()});bt('Train',()=>{mode='train';begin4()});bt('Moves',()=>moves(mine,showPick));if(ART.length)bt(art?'Look: each his own':'Look: one film',()=>{setArt(art?0:1);showPick()})}
+  if(!turn){bt('Choose the opponent',()=>{turn=1;pose2(1);showPick()},'main');bt('Face them all',async()=>{await rest;mode='tour';ladder=IDS.filter(i=>i!==mine);foe=ladder.shift();begin4()});bt('Train',()=>{mode='train';begin4()});bt('Moves',()=>moves(mine,showPick));if(!touch||gamepad())bt('Keys',()=>keysPanel(showPick));if(ART.length)bt(art?'Look: each his own':'Look: one film',()=>{setArt(art?0:1);showPick()})}
   else{['Easy','Normal','Hard'].forEach((n,i)=>bt(n,()=>{level=i;b2()},level===i?'lv on':'lv'));const b2=()=>showPick();bt('Fight',()=>{mode='vs';begin4()},'main');bt('Back',()=>{turn=0;showPick()})}};
  const pose2=(t)=>{round=1;me=makeFighter(mine,-560,1);him=makeFighter(foe,560,-1);const p=t?him:me;setSt(p,'win','intro',1);phase='pick';kanji(p.c.kanji,'rgb('+p.c.glow+')',420)};
  const NUM={sp1:'↓ ↘ → + blow',sp2:'→ ↓ ↘ + blow',sp3:'↓ ↙ ← + blow',sp4:'↓ ↓ + blow'},SH={sp1:'',sp2:'↓ ',sp3:'→ ',sp4:'← '};
  const moves=(id,back)=>{const C=buildFighter(id),k=kb;panel.hidden=false;const sp=['sp1','sp2','sp3','sp4'].map(s=>`<tr><td>${C.mv[s+'1'].name}</td><td>${NUM[s]}</td><td><kbd>${SH[s]}${k('S')}</kbd></td></tr>`).join('');
   panel.innerHTML=`<div><h2>${C.name}</h2><table><tr><th>Skill</th><th>The old way</th><th>Shortcut</th></tr>${sp}<tr><td>${C.mv.jS.name}</td><td>in the air, skill</td><td><kbd>↑ then ${k('S')}</kbd></td></tr><tr><td>Super (2 bars)</td><td>↓ → ↓ → + blow</td><td><kbd>${k('U')}</kbd></td></tr></table>
-  <h3>The basics</h3><ul><li><kbd>${k('L')}</kbd> light, <kbd>${k('M')}</kbd> medium, <kbd>${k('H')}</kbd> heavy, <kbd>${k('K')}</kbd> kick. They change when crouching (↓) and in the air (↑).</li><li>Guard: walk back as he strikes. Crouching against low blows, standing against jumps and <b>→ + heavy</b>.</li><li><b>Perfect dodge</b>: ${touch?'the stick twice backwards':'<kbd>Space</kbd>, or back twice,'} at the very last moment before a blow. Time slows for him: strike, and a whole flurry is yours.</li><li><kbd>${k('P')}</kbd> parry: right before the impact it is perfect, and leaves him open.</li><li><kbd>${k('T')}</kbd> throw, against one who guards everything. The same key escapes it.</li><li>${touch?'The stick twice':'<kbd>Space</kbd> or the arrow twice'} : dash. Hold the arrow and he runs.</li></ul>
+  <h3>The basics</h3><ul><li><kbd>${k('L')}</kbd> light, <kbd>${k('M')}</kbd> medium, <kbd>${k('H')}</kbd> heavy, <kbd>${k('K')}</kbd> kick. They change when crouching (↓) and in the air (↑).</li><li><b>Guard</b>: hold back. As long as you step back you are behind your guard. Crouch against low blows, or it wears out twice as fast; stand against jumps and <b>→ + heavy</b>.</li><li><b>Perfect dodge</b>: ${touch?'the stick twice backwards':'<kbd>Space</kbd>, or back twice,'} at the very last moment before a blow. Time slows for him: strike, and a whole flurry is yours.</li><li><kbd>${k('P')}</kbd> parry: right before the impact it is perfect, and leaves him open.</li><li><kbd>${k('T')}</kbd> throw, against one who guards everything. The same key escapes it.</li><li>${touch?'The stick twice':'<kbd>Space</kbd> or the arrow twice'} : dash. Hold the arrow and he runs.</li></ul>
   <h3>Combos</h3><ul><li>light → medium → heavy → skill → super</li><li><kbd>${k('S')}</kbd> twice: the skill at its strongest (1 bar), with its own scene if it lands</li><li>When a ring closes on the opponent, strike as it meets the circle: that blow hurts more</li><li>↓ heavy sends him up, then ↑ and light, medium, heavy</li><li>Dash forward during a blow that lands: <b>Break</b> (1 bar), the combo goes on</li><li>Parry while guarding: <b>Guard counter</b> (1 bar)</li></ul></div>`;
   const b=H_('button','main','Close',panel.firstChild);b.onclick=()=>{panel.hidden=true;back()}};
+ // ── his own keys: a click on one, then the new one. A key already taken changes places with it ──
+ let waitK=null;
+ const keysPanel=back=>{panel.hidden=false;const g=gamepad();let poll=0,note=touch?'':'Click a key, then press the new one.';
+  const stop=()=>{clearInterval(poll);waitK=null},end=()=>{stop();panel.hidden=true;back()},put=(M,a,v,name)=>{const o=Object.keys(M).find(k=>M[k]===v),was=M[a];if(o&&o!==a)M[o]=was;M[a]=v;stop();saveKeys();note=o&&o!==a?`${name(v)} is now ${short(a)}, and ${short(o)} is on ${name(was)}.`:`${name(v)} is now ${short(a)}.`;show(a,M===mineP)};
+  const short=a=>a==='D'?'Dash':ACTS[a];
+  const wait=(a,isPad,b)=>{stop();show();b=panel.querySelector(`[data-k="${isPad?'p':'k'}${a}"]`);b.textContent=isPad?'Press a button…':'Press a key…';b.className='on';b.focus();
+   waitK={cancel(){stop();show(a,isPad)},key(c){if(isPad||/^(Meta|Control|Alt|F\d|Tab|OS|ContextMenu)/.test(c)||!c){waitK.cancel();return}put(mineK,a,c,keyName)}};
+   if(isPad){const q=gamepad(),old=q?q.buttons.map(x=>x.pressed):[];poll=setInterval(()=>{const n=gamepad();if(!n)return;for(let i=0;i<Math.min(12,n.buttons.length);i++){if(n.buttons[i].pressed&&!old[i]){gpOld[Object.keys(mineP).find(k=>mineP[k]===i)]=true;put(mineP,a,i,v=>PADN[v]);return}old[i]=n.buttons[i].pressed}},30)}};
+  const show=(at,atPad)=>{const row=a=>`<tr><td>${ACTS[a]}</td><td><button type="button" data-k="k${a}">${keyName(mineK[a])}</button></td>${g?`<td>${mineP[a]===undefined?'':`<button type="button" data-k="p${a}">${PADN[mineP[a]]}</button>`}</td>`:''}</tr>`,A=Object.keys(ACTS),tb=L=>`<table><tr><th></th><th>Keyboard</th>${g?'<th>Gamepad</th>':''}</tr>${L.map(row).join('')}</table>`;
+   panel.innerHTML=`<div class="keyset"><h2>Your keys</h2><p role="status">${note}</p><div class="two">${tb(A.slice(0,5).concat('pause'))}${tb(A.slice(5,-1))}</div></div>`;const box=panel.firstChild;
+   box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>wait(b.dataset.k.slice(1),b.dataset.k[0]==='p'));const c=H_('button','main','Close',box),r=H_('button','','Back to the first ones',box);c.onclick=end;r.onclick=()=>{mineK={...KEYS0};mineP={...PADS0};saveKeys();note='The first keys are back.';show()};if(at){const b=box.querySelector(`[data-k="${atPad?'p':'k'}${at}"]`);if(b)b.focus()}};
+  show()};
  const menu4=(title,txt,btns)=>{panel.hidden=false;panel.innerHTML=`<div class="small"><h2>${title}</h2><p>${txt}</p></div>`;btns.forEach(([t,f],i)=>{const b=H_('button',i?'':'main',t,panel.firstChild);b.onclick=()=>{audio();panel.hidden=true;f()}})};
- const pause=(on)=>{if(phase==='pick'||phase==='over'||phase==='off')return;if(paused&&!on){paused=false;panel.hidden=true;return}if(paused)return;paused=true;menu4('Pause',`${me.c.name} against ${him.c.name}`,[['Resume',()=>{paused=false}],...(mode==='train'?[['The opponent '+DRILLS[drill],()=>{drill=(drill+1)%3;paused=false;pause()}]]:[]),['Moves',()=>moves(me.id,()=>{paused=false;pause()})],['Start again',()=>{paused=false;begin4()}],['Change fighter',()=>{paused=false;toPick()}],...(typeof tell==='function'?[['Leave',()=>tell('leave')]]:[])])};
+ const pause=(on)=>{if(phase==='pick'||phase==='over'||phase==='off')return;if(paused&&!on){paused=false;panel.hidden=true;return}if(paused)return;paused=true;menu4('Pause',`${me.c.name} against ${him.c.name}`,[['Resume',()=>{paused=false}],...(mode==='train'?[['The opponent '+DRILLS[drill],()=>{drill=(drill+1)%3;paused=false;pause()}]]:[]),['Moves',()=>moves(me.id,()=>{paused=false;pause()})],...(!touch||gamepad()?[['Keys',()=>keysPanel(()=>{paused=false;pause()})]]:[]),['Start again',()=>{paused=false;begin4()}],['Change fighter',()=>{paused=false;toPick()}],...(typeof tell==='function'?[['Leave',()=>tell('leave')]]:[])])};
  const toPick=()=>{turn=0;reset4();pose2(0);showPick()};
  // what the one we train against does: nothing, a blow now and then (to parry, to dodge), or he guards everything
  const DRILLS=['stands still','strikes','guards'];let drill=0,drT=0;
@@ -1559,8 +1586,10 @@ GAMES.profil=(()=>{
  enter(){night=1;document.body.className='side fighting';root.hidden=false;opened=true;Qk=1;hud.hidden=pad.hidden=fin.hidden=panel.hidden=tips.hidden=true;pickE.hidden=false;pickE.innerHTML='<h2>Loading…</h2>';return prep().then(()=>{if(!opened)return;fit();toPick()})},
  leave(){opened=false;paused=false;phase='off';root.hidden=true;for(const k in held)held[k]=false;dispatchEvent(new Event('resize'))},
  playing:()=>phase!=='pick'&&phase!=='over'&&!paused,
- esc(){if(phase==='pick'){if(turn){turn=0;showPick();return true}return false}if(phase==='off'||phase==='over'&&typeof tell==='function')return false;pause();return true},
- key(c,d){const a=KEYS[c];if(c==='KeyP'&&d)return pause();if(!a)return;if(phase==='pick'&&d){if(a==='left'||a==='right'){let i=IDS.indexOf(turn?foe:mine);do i=(i+(a==='left'?IDS.length-1:1))%IDS.length;while(!looks[IDS[i]]);if(turn)foe=IDS[i];else mine=IDS[i];pose2(turn);showPick()}return}onKey(a,d)},
+ esc(){if(waitK){waitK.cancel();return true}if(phase==='pick'){if(turn){turn=0;showPick();return true}return false}if(phase==='off'||phase==='over'&&typeof tell==='function')return false;pause();return true},
+ // a key the page must not use for itself (a quick search, a scroll)
+ takes:c=>!!waitK||!!KEYS[c]&&phase!=='pick'&&!paused&&phase!=='over',
+ key(c,d){if(waitK){if(d)waitK.key(c);return}let a=KEYS[c];if(phase==='pick'&&/^Arrow(Left|Right)$/.test(c))a=c.slice(5).toLowerCase();if(a==='pause'){if(d)pause();return}if(!a)return;if(phase==='pick'&&d){if(a==='left'||a==='right'){let i=IDS.indexOf(turn?foe:mine);do i=(i+(a==='left'?IDS.length-1:1))%IDS.length;while(!looks[IDS[i]]);if(turn)foe=IDS[i];else mine=IDS[i];pose2(turn);showPick()}return}onKey(a,d)},
  state:()=>me&&({phase,round,me:me.hp,him:him.hp,ki:me.ki,ki2:him.ki,mx:me.x,hx:him.x,my:me.y,hy:him.y,a:me.st+':'+(me.mv?me.mv.key:me.po),b:him.st+':'+(him.mv?him.mv.key:him.po),combo:me.combo,wins:[me.wins,him.wins],scene:scene_&&scene_.name,Qk}),
  api:{get loaded(){return IDS.every(i=>looks[i])},moves:id=>buildFighter(id).mv,start(a,b,l=1,m='vs'){mine=a;foe=b;level=l;mode=m;begin4()},get me(){return me},get him(){return him},set phase(v){phase=v},startScene,super:p=>cineStart(p),get cam(){return cam},shotPose(p,k,s){p.po='';p.st='x';p.mv=null;p.anim=p.c.po[k]||p.c.mv[k].anim;p.s=s;p.bt=99;p.lastX=0;p.f_=1},startMove,setSt,act,get CH(){return CH},get fx(){return fx},get scene(){return scene_},press:()=>press_(),evade,get traps(){return traps},get shots(){return shots},draw:t=>GAMES.profil.scene(t,1/60),tick:t=>update(1/60,t),tickAt:(d,t)=>update(d,t)},
  scene(t,dt){if(phase==='off'||!me||!looks[me.id]){gl.clearColor(.05,.03,.08,1);gl.clear(gl.COLOR_BUFFER_BIT);return}if(paused&&still_&&!window.HOLD)return;keepUp(tickRaw);still_=paused;wind=.7+.2*Math.sin(t*.4);const go=!paused&&!document.hidden&&!window.HOLD,d=go?update(dt,t):0;if(!me.b||!him.b){stepF(me,1e-4,t);stepF(him,1e-4,t)}if(window.HOLD){for(const p of[me,him]){posed(p,t,p.q);p.b=face(p.body,p.q.v,p.q.flip).fk(p.q,t,p.c)}}picture(t,go?dt:0,d);if(phase!=='pick')bars(dt);showTips()},
@@ -1571,8 +1600,8 @@ GAMES.profil=(()=>{
 const G=GAMES.profil;let lastN=0;
 const tick=n=>{requestAnimationFrame(tick);const t=n/1000,dt=Math.min(.04,t-lastN||.016);tickRaw=t-lastN;lastN=t;if(!document.hidden)G.scene(t,dt)};
 document.getElementById('back').onclick=()=>{if(!(G.playing()&&G.esc()))tell('leave')};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Escape'){if(!G.esc())tell('leave');return}
- if(/^(Arrow|Space)/.test(e.code)&&!(e.code==='Space'&&e.target.tagName==='BUTTON'&&!G.playing()))e.preventDefault();audio();if(!e.repeat)G.key(e.code,true)});
+addEventListener('keydown',e=>{if(e.ctrlKey&&!/^Control/.test(e.code)||e.metaKey||e.altKey)return;if(e.code==='Escape'){if(!G.esc())tell('leave');return}
+ if(G.takes(e.code))e.preventDefault();else if(/^(Arrow|Space)/.test(e.code)&&!(e.code==='Space'&&e.target.tagName==='BUTTON'&&!G.playing()))e.preventDefault();audio();if(!e.repeat)G.key(e.code,true)});
 addEventListener('keyup',e=>G.key(e.code,false));addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('pointerdown',audio);
 cv.addEventListener('webglcontextlost',()=>tell('fail'));

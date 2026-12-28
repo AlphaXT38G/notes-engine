@@ -40,7 +40,8 @@ const band=(p,m)=>{const y=-p.y;return m.air?[y-420,y+1150]:m.low?[0,170]:m.up?[
 // a blow that goes through him hits all it crossed since it started (fromX), even in one image
 const touches=(p,o,m)=>{let d=(o.x-p.x)*p.f;if(m.through&&d<0&&(o.x-p.fromX)*p.f>0)d=0;const h=heights(o),b=band(p,m);return h&&d>-140&&d<(m.reach||900)+(o.c.hurt||150)&&h[0]<b[1]&&h[1]>b[0]};
 const facing=(o,x)=>(x-o.x)*o.f>=-60;
-const canGuard=(o,m)=>o.back&&o.y===0&&(free(o)||o.st==='block')&&(m.low?o.low:m.air||m.over?!o.low:true);
+// whoever holds back is behind his guard. Only what comes from above gets over one who crouches; a low blow under one who stands wears his guard out
+const canGuard=(o,m)=>o.back&&o.y===0&&(free(o)||o.st==='block')&&(m.low||!o.low||!(m.air||m.over));
 const endCombo=p=>{const o=other(p);if(p.combo>1)UI.comboEnd(p);p.combo=0;p.comboDmg=0;o.jug=0};
 const hurt=(p,o,dmg,raw)=>{const k=raw?1:Math.max(.28,1-.1*Math.max(0,p.combo-2));const d=Math.max(1,Math.round(dmg*k*(raw?.8:.72)));if(mode!=='train'||o===me)o.hp-=d;p.comboDmg+=d;if(mode==='train'&&o===me)o.hp=Math.max(o.hp,1);return d};
 const clash=(x,y,k=1)=>{sparks_(x,y,34*k|0,3900,'255,206,130',{up:200});P_('flare',x,y,.24,260*k,420*k,{ro:.4});P_('glow',x,y,.35,260*k,520*k,{rgb:'255,214,150'});wave_(x,y,.45*k,.35);jolt_(x,y,.55*k);ring(x,y,300+230*k,'255,232,180');line_(x,y,1.2+rnd(-.4,.4),.9*k,'255,214,140')};
@@ -55,7 +56,7 @@ const land=(p,o,m,shot)=>{const sx=shot?shot.x:p.x,cx=o.x+o.f*60,cy=F0+o.y-(m.lo
  if(o.st==='parry'&&front&&o.stT<=(o.held?22:11)){beat(o,p,m,cx,cy,shot);return true}
  // through the armour of a heavy move
  const ar=o.mv&&o.mv.armor;if(ar&&o.s>=ar[0]&&o.s<=ar[1]&&!m.super&&!o.arm){o.arm=true;hurt(p,o,m.dmg*.7);hs=6;shk=8;spk(cx,cy,24,1500,'hot',100);SND.steel(.7);o.flash=1;say4(o,'Armoured');return true}
- if(canGuard(o,m)){const big=m.big||m.super;o.gd-=big?24:m.rank>1?14:8;hs=big?7:4;shk=big?10:5;const y=m.low?F0-300:F0-880;spk(o.x+o.f*170,y,big?30:16,1500,'hot',120);SND.steel(big?1:.65);if(m.rank>3)hurt(p,o,m.dmg*.12,1);gain(p,6);gain(o,4);
+ if(canGuard(o,m)){const big=m.big||m.super,poor=m.low&&!o.low;o.gd-=(big?24:m.rank>1?14:8)*(poor?2:1);hs=big?7:4;shk=big?10:5;const y=m.low?F0-300:F0-880;spk(o.x+o.f*170,y,big?30:16,1500,'hot',120);SND.steel(big?1:.65);P_('arc',o.x+o.f*120,y,.24,big?330:240,big?470:350,{rgb:o.c.glow,ro:o.f>0?0:Math.PI,e:.3});if(m.rank>3||poor)hurt(p,o,m.dmg*.12,1);gain(p,6);gain(o,4);
   o.push=dir*(big?1150:720);if(o.gd<=0){o.gd=55;setSt(o,'hit','stun',3);o.stunT=66;hs=14;shk=20;ring(cx,cy,700,'255,190,90');say4(o,'Guard broken','bad');SND.drum();return true}
   o.stunT=(m.bs||13);setSt(o,'block',o.low?'cblock':'block',2);return true}
  // it hurts
@@ -140,6 +141,8 @@ const control=(p,c,d)=>{const o=other(p);p.c0=c;p.back=c.dir===-p.f;p.low=!!c.do
  const w=c.dir?c.dir*(c.dir===p.f?p.c.walk:p.c.back):0;p.vx+=(w-p.vx)*Math.min(1,d*16)};
 // ── the pose of an image: his move, or his steps, his weight, and the way from the pose before ──
 const qI={...FULL};
+// the guard over other legs: all of its pose but where the feet and the whole body are
+const GUARDED=PK.filter(n=>!/^([LR]|x$|rot|flip|sq)/.test(n)),guardPose=(F,k)=>{const G=F.held_||(F.held_={});return G[k]||(G[k]=evalAnim(F.po[k],1e3,{...FULL}))};
 const posed=(p,t,out)=>{const q=out,F=p.c,st_=F.step,b_=p.anim.hitAt||0,s_=st_?Math.max(0,b_+Math.floor((p.s-b_)/st_+.01)*st_):p.s;evalAnim(p.anim,s_,q);
  const run=p.st==='run',on=run||p.st==='idle'&&p.po==='stand';
  if(on){const G=F.G,k=st_?+(Math.abs(p.vx)>120):cl(Math.abs(p.vx)/(run?900:330));
@@ -147,6 +150,8 @@ const posed=(p,t,out)=>{const q=out,F=p.c,st_=F.step,b_=p.anim.hitAt||0,s_=st_?M
    // each foot: set down in front on its heel, carried back by the ground, then lifted off its toes and thrown forward
    const foot=(u,n)=>{u-=Math.floor(u);let x,y=0,r;if(u<st){const v=u/st;x=s-2*s*v;r=v<.18?16*(1-v/.18):v>.68?-46*(v-.68)/.32:0}else{const v=(u-st)/(1-st),e=v*v*(3-2*v);x=2*s*e-s;y=Math.sin(v*Math.PI)*up*(run?1.15-.5*v:1);r=-46*(1-v)*(1-v)+16*v*v}
     qI[n+'x']=x+(run?0:F.S[n+'x']*.38);qI[n+'y']=y;qI[n+'r']=r*(run?1.25:.8);qI[n+'k']=0};foot(wk,'L');foot(wk+.5,'R');mixPose(q,qI,k)}}
+ // stepping back, or crouched and holding back: behind his guard, whatever his feet do
+ const gk=st_?Math.round(p.gk||0):p.gk||0;if(gk>.01&&(on&&!run||p.st==='crouch')){const G=guardPose(F,p.st==='crouch'?'cguard':'guard');for(const n of GUARDED){let v=G[n]-q[n];if(TURNS.indexOf(n)>=0)v-=360*Math.round(v/360);q[n]+=v*gk}if(gk>.5)for(const n of PD)q[n]=G[n]}
  // his weight: knees that give when he lands or stops, a body that leans into its starts and brakes
  if(on||p.st==='land'||p.st==='crouch'||p.st==='skid'){q.y-=p.dip||0;q.l+=(p.dip||0)*.034+(p.lean||0)*57;q.p+=(p.lean||0)*26}
  // turning round: the body goes through its profile
@@ -168,7 +173,7 @@ const leave=(p,b,k,t,dt)=>{const l=p.trail[p.trail.length-1],W=p.c.weapon;let A,
   p.trail.push({a:A,p:B,c,n,t,sp:l?d/dt*(k==='C'?.8:1.5):0,j:!!l&&!back&&t-l.t<.05,limb:1});return}
  p.trail.push({a:A,p:B,c:B,t,sp:l?Math.hypot(B[0]-l.p[0],B[1]-l.p[1])/dt:0,j:!!l&&t-l.t<.05&&Math.hypot(B[0]-l.p[0],B[1]-l.p[1])<900})};
 const gapOf=()=>(me.c.w+him.c.w)/2;
-const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.turn=Math.max(0,(p.turn||0)-f/7);p.dipV=(p.dipV||0)-((p.dip||0)*330+(p.dipV||0)*17)*Math.min(d,.02);p.dip=(p.dip||0)+p.dipV*d;p.vs=(p.vs||0)+(p.vx-(p.vs||0))*Math.min(1,d*8);p.lean=cl((p.vx-p.vs)*p.f/1100,-1,1)*.17;p.inv-=d;p.cd-=d;p.gT-=d;if(p.free>0)p.free-=f;if(p.flurry>0){p.flurry-=d;if(p.flurry<=0){o.ts=0;SND.slowOut()}}if(p.st!=='block')p.gd=Math.min(100,p.gd+d*11);
+const stepF=(p,d,t)=>{const f=d*60,o=other(p),m=p.mv,was=p.s;p.stT+=f;p.turn=Math.max(0,(p.turn||0)-f/7);p.dipV=(p.dipV||0)-((p.dip||0)*330+(p.dipV||0)*17)*Math.min(d,.02);p.dip=(p.dip||0)+p.dipV*d;p.vs=(p.vs||0)+(p.vx-(p.vs||0))*Math.min(1,d*8);p.lean=cl((p.vx-p.vs)*p.f/1100,-1,1)*.17;p.inv-=d;p.cd-=d;p.gT-=d;p.gk=(p.gk||0)+((p.st==='block'||p.back&&phase==='fight'&&(p.st==='idle'||p.st==='crouch'||p.st==='guard')?1:0)-(p.gk||0))*Math.min(1,d*18);if(p.free>0)p.free-=f;if(p.flurry>0){p.flurry-=d;if(p.flurry<=0){o.ts=0;SND.slowOut()}}if(p.st!=='block')p.gd=Math.min(100,p.gd+d*11);
  if(m&&m.inv&&was>=m.inv[0]&&was<=m.inv[1])p.inv=Math.max(p.inv,.02);
  if(p.c.past){const H=p.past=p.past||[];H.push([clk,p.x,p.y,p.hp]);while(H.length&&clk-H[0][0]>1.15)H.shift();if(Math.abs(p.vx)>200||m)p.gT=Math.max(p.gT,.03)}
  if(p.c.chain)p.whirl-=(p.c.spin||22)*f;

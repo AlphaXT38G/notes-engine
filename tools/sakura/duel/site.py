@@ -48,8 +48,8 @@ boot = """
 const G=GAMES.profil;let lastN=0;
 const tick=n=>{requestAnimationFrame(tick);const t=n/1000,dt=Math.min(.04,t-lastN||.016);tickRaw=t-lastN;lastN=t;if(!document.hidden)G.scene(t,dt)};
 document.getElementById('back').onclick=()=>{if(!(G.playing()&&G.esc()))tell('leave')};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Escape'){if(!G.esc())tell('leave');return}
- if(/^(Arrow|Space)/.test(e.code)&&!(e.code==='Space'&&e.target.tagName==='BUTTON'&&!G.playing()))e.preventDefault();audio();if(!e.repeat)G.key(e.code,true)});
+addEventListener('keydown',e=>{if(e.ctrlKey&&!/^Control/.test(e.code)||e.metaKey||e.altKey)return;if(e.code==='Escape'){if(!G.esc())tell('leave');return}
+ if(G.takes(e.code))e.preventDefault();else if(/^(Arrow|Space)/.test(e.code)&&!(e.code==='Space'&&e.target.tagName==='BUTTON'&&!G.playing()))e.preventDefault();audio();if(!e.repeat)G.key(e.code,true)});
 addEventListener('keyup',e=>G.key(e.code,false));addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('pointerdown',audio);
 cv.addEventListener('webglcontextlost',()=>tell('fail'));
