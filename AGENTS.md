@@ -155,15 +155,23 @@ Pillow) as `notes_engine/site/duel/`, which is never edited by hand. Its files, 
 | `beam.js` | a beam out of a mouth: how it gathers, aims, is drawn, what it touches |
 | `engine.js` | the rules: blows, guard (stepping back holds it), parry, perfect dodge, combos, shots, traps, the computer's play |
 | `scenes.js` | the staged moves: the camera, the backdrops, the beats on which a key hits harder; the throw, the flurry after a perfect dodge, the final blow |
-| `main.js` | keys (each one can be changed, menu `Keys`, remembered), gamepad, touch, menus, rounds, the picture |
+| `hud.js` | what is on the screen around the fight: bars, words, the count of blows (`window.UI`, what the rules say to the screen) |
+| `input.js` | keyboard (each key can be changed, menu `Keys`, remembered), gamepad, touch, and `read()`, which turns them into commands |
+| `menus.js` | choosing a fighter, his moves, one's keys, the pause; what the opponent does in training |
+| `backdrops.js` | the sky and its moon, the paper of the final blow, the backdrops of the staged moves |
+| `view.js` | the camera and the picture, plane by plane; fewer points when the computer is slow (`keepUp`) |
+| `main.js` | the fight's course (rounds, time, results), the fighters' pictures, what the page calls |
 
 A new fighter is a drawing in `anime/` (its README), then a file in `fight/`: `site.py` takes every fighter
-who has both. `ART=1` before any of these tools shows the fighters in their own art. Check a change without playing, each tool in a Chrome of its own (two at a time at most, they are heavy):
+who has both. `ART=1` before any of these tools shows the fighters in their own art. The files share one scope (check that a new top-level name is free) and are formatted by
+prettier (`--print-width 140 --arrow-parens avoid --trailing-comma none`). Check a change without playing, each tool in a Chrome of its own (two at a time:
+the others wait for their turn, `studies/cdp.mjs`):
 
 ```bash
 cd tools/sakura/duel
 node rules.mjs 0                                      # the rules through the real keys: 0 to 4 one fighter each, 5 the rest
 node sim.mjs 0/2 4 1 ; node sim.mjs 1/2 4 1           # the computer against itself, every pair: who wins, errors (ONLY=goriki DMG=1: his pairs, blow by blow)
+node tour.mjs o/t desk ; node tour.mjs o/t up          # every screen of the interface (desk, phone lying or upright), on one sheet
 node match.mjs o/m ronin tetsu 20                     # a fight in real time, with pictures and the time of an image
 CELL=230 COLS=8 node strip.mjs o/s.jpg kage tetsu M@2-20/3     # a blow or a posture, image by image
 PRESS=1 node scene.mjs o/s.jpg goriki ronin super 0-420/15   # a staged move, as it is seen
