@@ -166,7 +166,7 @@ const RIG = {
     // he has gone into his shell: nothing else is seen of him
     shell: ['shut'],
     // a leg raised before him
-    kick: [...BACK, ...WAIST, ...HANGS, ...TRUNK.slice(0, 1), ...LEGR, ...LEGL, ...TRUNK.slice(1), ...FAR, ...HEAD, ...NEAR]
+    kick: [...BACK, ...WAIST, ...HANGS, ...TRUNK.slice(0, 1), ...LEGL, ...LEGR, ...TRUNK.slice(1), ...FAR, ...HEAD, ...NEAR]
   }
 };
 RIG.order.face = RIG.order.front;

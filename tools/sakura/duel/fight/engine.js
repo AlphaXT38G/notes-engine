@@ -41,7 +41,9 @@ const other = p => (p === me ? him : me),
 //   ask(p, o, c)          a command he gives, before the common rules: true when it was his own, "wait" to keep the key for the images to come
 //   step(p, o, d, r)      once per step: d in his own time, r the real one (never during a staged move)
 //   touch(p, o, m, g)     a blow of his met the other one (g: on his guard); hurt(p, o, m): one met him
+//   ward(p, o, m, front, shot)   a blow no guard stopped is about to hurt him: true when what he wears took it (front: it comes from before him)
 //   draw(p, o, g, t)      over the picture
+//   headless(p, o, H)     the final blow took his head (H: how it flies)
 //   play(p, o, a, c, d)   the computer playing him; against(p, o, a, c, d): the computer (o) facing him. Both change what it asks (c)
 // What it remembers is in p.k, empty at each round. p.kitN counts what it did, for sim.mjs.
 const kit_ = (p, n, ...a) => {
@@ -423,6 +425,8 @@ const land = (p, o, m, shot) => {
     setSt(o, "block", o.low ? "cblock" : "block", 2);
     return true;
   }
+  // what he wears takes it (heike.js: his shell)
+  if (kit_(o, "ward", m, front, shot)) return true;
   // it hurts
   const late = p.combo === 0 && o.st === "move" && o.mv && !o.mv.counter && o.y === 0 && o.s > o.mv.st + (o.mv.ac || 0) + 2;
   const wrong = p.combo === 0 && o.back && o.y === 0 && (free(o) || o.st === "block") && o.low && (m.air || m.over);

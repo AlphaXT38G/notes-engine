@@ -283,6 +283,7 @@ const backing = (W, H, gy, t, dt, par, view) => {
   }
   if (PLACES[k]) {
     if (k !== place) drawPlace(k, W, H, gy, par, bgA);
+    if (scene_ && scene_.lamps) scene_.lamps(W, H, gy, par, bgA); // (its lamps one by one: arnaud.js)
     duskA += (((scene_ && scene_.dusk) || 0) - duskA) * Math.min(1, dt * 7);
     if (duskA > 0.01) draw(X.dark, [W / 4, 0, 0, 0, H / 4, 0], 4, 4, 0, { al: bgA * duskA, far: 0.001 });
     return;

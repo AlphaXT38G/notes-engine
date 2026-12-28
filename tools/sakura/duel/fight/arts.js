@@ -491,6 +491,7 @@ const ARTS = {
     glow: "255,190,104",
     core: "255,240,206",
     lines: "214,150,72",
+    oil: 1, // (her table cloth is drawn in the game: in these colours, without ink)
     pop(p, x, y, k) {
       const L = { add: 0, fade: 4 };
       P_("glow", x, y, 0.5, 300 * k, 700 * k, { rgb: "255,170,84", al: 0.7, e: 0.3 });
