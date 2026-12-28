@@ -58,7 +58,8 @@ tools/                serve.py (a local server that can seek in the music), chec
                       sprites from src/lake-dragon.png: Konami's Lake Dragon, ripped by Badbatman3,
                       used with permission), sakura/studies/ (tries of a new sakura screen, not in the site),
                       sakura/rig/ (the painted samurai cut into parts, the tree cleaned, the checks of the living screen: its README.md),
-                      sakura/anime/ (the drawings of the duel: its night and its five fighters, drawn in code, cut in pieces: its README.md),
+                      sakura/anime/ (the drawings of the duel: its night and its seven fighters, drawn in code, cut in pieces: its README.md),
+                      sakura/arenas/ (the duel's two other arenas, models in facets rendered once into pictures: its README.md),
                       sakura/duel/ (the samurai's duel, see "The duel" below; `python mk.py` makes a page of three older tries, not in the site,
                       that bot.mjs plays to their end and shot.mjs photographs),
                       jazz/ (the path traced rooms of the jazz bar, see its README.md),
@@ -149,8 +150,9 @@ Pillow) as `notes_engine/site/duel/`, which is never edited by hand. Its files, 
 | `effects.js` | light, smoke, sparks, stones (one sheet of sprites, one draw call) and the pass over the whole picture: glow, shock waves that bend it, colours parting, the images in two tones of a great blow |
 | `body.js` | a fighter: his pieces on their bones, hair and cloth on springs, one draw call |
 | `pose.js` | what a pose is (angles in degrees, 0 towards the opponent) and how an animation goes from one to the next; `chain.js`: Kage's chain; `postures.js`: what all of them share (walk, run, jumps, falls...) |
-| `ronin.js` `tetsu.js` `kage.js` `goriki.js` `tick.js` | one fighter each: his stance, his blows (images at 60 a second: `st` before it strikes, `ac` while it does, `rc` after), his skills, his staged moves (`scenes`) |
+| `ronin.js` `tetsu.js` `kage.js` `goriki.js` `tick.js` `hyoga.js` `utsubo.js` | one fighter each: his stance, his blows (images at 60 a second: `st` before it strikes, `ac` while it does, `rc` after), his skills, his staged moves (`scenes`), and what only he can do (`kit`: its hooks are listed at the top of `engine.js`; no gauge, no new key) |
 | `arts.js` | each in his own art: a second drawing of the same pieces (ink, printed manga, lacquer and gold, festival lantern, pixel art for Tick), chosen in the menu (`Look`, remembered as `duel-art`): the light and what flies when he hits |
+| `manga.js` | Tetsu in print: ink, bare paper, screentone and one red; the page behind his staged moves, the panels, speed lines. On a page nothing shines |
 | `brush.js` | the rōnin in ink: strokes of a brush that stay in the air a moment and dry (the trail of his blade and hems, his cuts, the paper of his scenes) |
 | `beam.js` | a beam out of a mouth: how it gathers, aims, is drawn, what it touches |
 | `marks.js` | what stays a while: crystals of frost on a body (three and he is ice), things standing on the ground (`stand_`: ice, plants) |
@@ -159,6 +161,7 @@ Pillow) as `notes_engine/site/duel/`, which is never edited by hand. Its files, 
 | `hud.js` | what is on the screen around the fight: bars, words, the count of blows (`window.UI`, what the rules say to the screen) |
 | `input.js` | keyboard (each key can be changed, menu `Keys`, remembered), gamepad, touch, and `read()`, which turns them into commands |
 | `menus.js` | choosing a fighter, his moves, one's keys, the pause; what the opponent does in training |
+| `arenas.js` | where they fight: the sakura's night, the frozen strait, the lost garden (their pictures: `../arenas/`), loaded when they are wanted; the snow, petals and fireflies in the air. A fighter's home is his `place` |
 | `backdrops.js` | the sky and its moon, the paper of the final blow, the backdrops of the staged moves |
 | `view.js` | the camera and the picture, plane by plane; fewer points when the computer is slow (`keepUp`) |
 | `main.js` | the fight's course (rounds, time, results), the fighters' pictures, what the page calls |
@@ -170,13 +173,15 @@ the others wait for their turn, `studies/cdp.mjs`):
 
 ```bash
 cd tools/sakura/duel
-node rules.mjs ronin ; node rules.mjs rest            # the rules through the real keys: a fighter's own, or what they all share
+node rules.mjs                                        # the rules through the real keys, without a browser (bare.mjs), in a minute: every fighter, then
+                                                      # kits (what only one can do), edge (the wrong moment), rest; one: node rules.mjs edge; CHROME=1: in a real one
 node sim.mjs 0/2 4 1 ; node sim.mjs 1/2 4 1           # the computer against itself, every pair: who wins, errors (ONLY=goriki DMG=1: his pairs, blow by blow)
 node tour.mjs o/t desk ; node tour.mjs o/t up          # every screen of the interface (desk, phone lying or upright), on one sheet
 node match.mjs o/m ronin tetsu 20                     # a fight in real time, with pictures and the time of an image
 CELL=230 COLS=8 node strip.mjs o/s.jpg kage tetsu M@2-20/3     # a blow or a posture, image by image
 PRESS=1 node scene.mjs o/s.jpg goriki ronin super 0-420/15   # a staged move, as it is seen
 node blow.mjs o/b.jpg H ronin tetsu                   # a blow as it lands, one line for each fighter
+A=hyoga B=utsubo node place.mjs o/p.jpg garden mid    # an arena with two fighters in it (W=390 H=844: a phone held upright)
 ```
 
 ### Trying the screens at any time
@@ -235,9 +240,10 @@ The near ground lives: the boughs sway, the blossoms tremble, the grass bends, t
 wind. A click on the samurai and he moves, another action each time (`SK_MOVES`): an iai, the draw
 and cut in one move (a white crescent cuts the air and the petals it crosses in two), a combo, a
 leaping cut, a dash, a guard. Teased three times within 30 s, he turns to face us
-and challenges us (`skProvoked()`): a fighting game opens over the page (`skduel.js`), five fighters to
+and challenges us (`skProvoked()`): a fighting game opens over the page (`skduel.js`), seven fighters to
 choose from, each with his own way of fighting (the rōnin's sword, Tetsu's fists, Kage's sickle and chain,
-Goriki's giant club, and Tick, a dandy out of an old pocket game), combos, skills, parries, perfect
+Goriki's giant club, Tick, a dandy out of an old pocket game, Hyōga, a penguin ferryman whose cold turns to ice,
+and Utsubo, a carnivorous plant with a whip), three arenas, combos, skills, parries, perfect
 dodges, supers and final blows, against the computer or in training (reduced motion: no duel). The
 wind chime hanging from the tree swings in the wind and rings (a click rings it too). A
 shamisen leaning in the bottom left corner plays the music (its bachi; it strikes on the beat,
