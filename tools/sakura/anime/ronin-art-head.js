@@ -1,0 +1,53 @@
+// The rōnin's ink painting (ronin-art.js): his face, his hair and his hat. The face is paper under the shade of the hat: a few lines, set
+// down once; what changes from one face to another is the brows, the lids and the mouth. The hat is six strokes from its tip and one along its rim.
+module.exports = B => {
+  const { INK, GREY, INDIGO, DEEP, RED, PAPER, F, brush, line, wash, leaf, clip, rimmed, path, souple, lisse, mix, sm, clamp, I } = B, p = {};
+  const OUTLINE = [[438, 118], [433, 146], [431, 166], [436, 181], [433, 193], [437, 208], [444, 224], [452, 240], [463, 248], [478, 248], [500, 238], [522, 220], [535, 200], [540, 176], [544, 120]];
+  const lock = (P, o = {}) => { const m = Math.max(...P.map(q => q[2])); return brush(P.map(q => [q[0], q[1], Math.max(.1, q[2] / m)]), m * 2, { c: INK, end: 'point', out: .3, dry: .66, k: 1, start: 'round', ...o }); };
+  const strap = (P, w) => F(I.corps(I.doux(P.map(q => [q[0], q[1], w * .44]), 6)), RED) + brush(P, w, { c: RED, end: 'stop', core: 1, streak: .1, step: 2 });
+
+  // an eye: o outer corner, i inner corner, h how open: the white is left bare, a dab of ink looks out from under the lid
+  const eye = (o, i, h, q = {}) => { const at = (u, v) => [mix(o[0], i[0], u), mix(o[1], i[1], u) + v], P = [[...at(0, 0), 1], at(.28, -h * .86), at(.62, -h * .8), [...at(1, 0), 1], at(.7, h * .42), at(.3, h * .4)], d = path(souple(P, 5)), c = at(q.iris ?? .57, -h * .22), r = q.r || 6;
+    return F(d, '#fffaf0') + clip(F(d, GREY, .16) + `<ellipse cx="${c[0]}" cy="${c[1]}" rx="${r * .92}" ry="${r * 1.2}" fill="#3a4569" opacity=".9"/><ellipse cx="${c[0]}" cy="${c[1] - r * .25}" rx="${r * .72}" ry="${r * .85}" fill="${INK}"/><ellipse cx="${c[0] - r * .42}" cy="${c[1] + r * .1}" rx="${r * .2}" ry="${r * .26}" fill="${PAPER}" opacity=".95"/>`, d) + line([at(1.06, 1.4), at(.64, -h * .82), at(.28, -h * .92), at(-.02, -h * .1), at(-.16, h * .02)], q.lash || 4.4, { a: .3, b: .3, in: .55, out: .3, op: 1 }) + line([at(.12, h * .42), at(.45, h * .56), at(.8, h * .42)], 1.6, { c: INK, op: .6 }); };
+  const FACES = {
+    calm: { eyes: eye([436.5, 182.5], [454, 186.5], 7.4, { iris: .52, r: 5.4, lash: 4.2 }) + eye([511, 180], [475, 187.4], 8.4, { r: 6.8, lash: 5.8 }), brows: [[[433, 173], [443, 169.5], [457, 177]], [[471, 178.5], [488, 169.5], [516, 168.5]]] },
+    shout: { j: 7, eyes: eye([436.5, 182], [454, 187.5], 8.4, { iris: .55, r: 4.4, lash: 4.6 }) + eye([511, 178], [475, 188], 10.4, { r: 5.6, lash: 6 }), brows: [[[432, 167], [444, 170], [459, 181]], [[469, 182], [487, 171], [517, 162]]] },
+    hurt: { j: 2, eyes: line([[434, 179], [445, 186], [456, 187]], 4.6, { a: .5, b: .4 }) + line([[516, 176], [497, 185.5], [473, 188.5]], 6, { a: .5, b: .4 }) + line([[511, 191], [498, 189], [486, 191]], 2.6) + line([[474, 179], [478, 186], [475, 195]], 2.4), brows: [[[433, 174], [444, 170], [457, 174]], [[471, 175], [488, 169.5], [515, 171]]] },
+    closed: { eyes: line([[434, 183], [444, 189.5], [456, 188]], 4.2, { a: .5, b: .4 }) + line([[514, 181], [500, 188.5], [486, 191.5], [473, 188.5]], 5.4, { a: .6, b: .4 }) + line([[507, 175.5], [492, 175], [477, 181]], 1.8, { c: GREY }), brows: [[[433, 174], [443, 171], [457, 177]], [[471, 178], [490, 170.5], [515, 171.5]]] },
+  };
+  const mouths = {
+    calm: line([[449, 226], [459, 224], [468, 225.4], [481, 222.6]], 4, { a: .4, b: .3 }) + line([[457, 233], [464, 234], [471, 232.4]], 2.2, { c: GREY }),
+    // the cry: one dab of ink, wide open, a little paper for the teeth and the tongue in vermilion
+    shout: `<g filter="url(#suF)">${F(path(souple([[447, 226], [456, 219.6], [467, 220], [480, 217.4], [484.6, 224], [481, 237], [472, 247], [462, 248], [453, 240]], 5)), INK)}</g>` + F(path(souple([[454, 224.4, 1], [462, 223], [471, 222.6], [479, 221.6, 1], [476, 226.4], [466, 228], [457, 228]], 5)), '#fffaf0') + `<g filter="url(#suD)">${F(path(souple([[459, 243], [466, 237], [475, 238], [470, 245], [464, 246.6]], 5)), RED)}</g>`,
+    hurt: F(path(souple([[450, 226], [459, 221.6], [470, 222], [482, 219.4], [483, 226], [474, 231.4], [463, 233], [453, 232]], 5)), '#fffaf0') + line([[485, 217], [471, 221], [458, 221], [447.6, 228]], 4.4, { a: .4, b: .3 }) + line([[483.6, 226], [474, 232], [463, 234], [450.6, 231]], 3, { a: .2, b: .4 }) + line([[482, 223.6], [468, 227.4], [453, 228.4]], 1.7) + [[[461, 223], [461.6, 232]], [[470, 222.6], [470.6, 231]], [[477, 221.6], [477.4, 228.6]]].map(l => line(l, 1.4, { c: GREY, a: .7, b: .4 })).join(''),
+  }; mouths.closed = mouths.calm;
+  const head = e => { const f = FACES[e], j = f.j || 0, low = L => L.map(q => [q[0], q[1] + j * sm(212, 244, q[1]), ...q.slice(2)]), jaw = low(OUTLINE);
+    // the hair behind the neck: one wet stroke, then the point of the brush
+    let h = rimmed(brush([[538, 104, .8], [556, 132, 1.1], [557, 168, 1], [549, 208, .4]], 36, { c: INK, end: 'point', out: .4, dry: .55 }), 'suR');
+    h += strap(low([[437, 122], [430, 160], [433, 204], [448, 238], [468, 253]]), 5.4);
+    h += leaf(jaw, wash([[424, 104], [556, 104], [552, 180], [530, 178], [506, 171], [486, 170], [468, 177], [450, 171], [428, 169]], { c: DEEP, g: [0, 118, 0, 184, .85, .34], f: 'suV' }) + wash(low([[516, 186], [556, 180], [552, 214], [500, 262], [472, 257], [496, 236], [514, 212]]), { c: DEEP, op: .4, f: 'suV' }) + wash([[464, 184], [476, 188], [475, 206], [464, 214], [458, 211], [465, 199]], { c: GREY, op: .36, f: 'suV' }), { rim: .5, f: 'suQ', k: 5 });
+    // the jaw, pressed under the chin; the nose; the cheek of the far side
+    h += line(low([[432, 166], [436, 181], [433, 194], [437, 209], [445, 226], [453, 241], [464, 248.6], [482, 247]]), 3.8, { a: .3, b: .2 });
+    h += line([[457.6, 180], [454.4, 194], [446.6, 208.6], [450, 213.6], [458, 213.4]], 3.2, { a: .2, b: .4, in: .6 }) + line([[460, 215], [464, 214], [466, 210.4]], 2.2);
+    if (e === 'shout' || e === 'hurt') h += line(low([[489, 206], [488, 217], [492, 230]]), 2.8) + line([[461.6, 172], [462.6, 177], [460.4, 181]], 2.2);
+    h += mouths[e] + f.eyes + brush(f.brows[0], 5.6, { end: 'point', start: 'point', in: .3, hair: .9 }) + brush(f.brows[1], 7.4, { end: 'point', out: .5, hair: .9 });
+    // the ear, two lines
+    const u = (a, b) => [530 + a * 20 - b * 2, 166 + b * 38], E = L => L.map(q => [...u(q[0], q[1]), q[2]]); h += leaf(E([[.1, .1], [.5, -.06], [.95, .1], [1, .42], [.76, .74], [.4, 1.02], [.16, .8], [.06, .42]]), wash(E([[.3, .2], [.66, .2], [.66, .46], [.3, .9], [.1, .7]]), { c: GREY, op: .5, f: 'suV' }), { rim: .4, f: 'suQ' }) + line(E([[.12, .06], [.5, -.06], [.95, .1], [1, .42], [.76, .74], [.4, 1.02]]), 3.6, { a: .5, b: .4 }) + line(E([[.26, .24], [.58, .16], [.74, .36], [.52, .66]]), 2.4);
+    h += strap([[540, 122], [536, 170], [520, 214], [494, 240], [474, 252]].map(q => low([q])[0]), 7) + rimmed(strap(low([[474, 254], [467, 270], [471, 287]]), 6) + strap(low([[477, 254], [486, 268], [488, 281]]), 6), 'suR') + leaf(low([[466, 250], [474, 245], [484, 249], [482, 258], [472, 261]]), F(path(souple(low([[464, 250], [474, 243], [486, 249], [484, 260], [472, 263]]), 4)), RED), { rim: .4, f: 'suQ' }) + line(low([[471, 247], [474, 253], [471, 260]]), 2.2);
+    return h; };
+  p.head = head('calm'); p.headShout = head('shout'); p.headHurt = head('hurt'); p.headClosed = head('closed');
+
+  p.bangs = [[[450, 112, 9], [444, 146, 7], [436, 172, 3.4], [434, 190, .3]], [[466, 112, 10], [462, 146, 7.6], [456, 170, 3.6], [459, 190, .3]], [[486, 112, 11], [482, 144, 8], [472, 166, 4], [467, 180, .3]], [[500, 112, 11], [505, 146, 7], [504, 164, 3.6], [510, 177, .3]], [[518, 111, 13], [526, 150, 10], [524, 186, 6], [514, 214, .3]], [[534, 111, 10], [540, 150, 7], [538, 180, 4], [531, 203, .3]]].map(P => lock(P)).join('');
+  p.pony = rimmed([[[560, 160, 6], [600, 158, 7], [636, 160, 4.6], [668, 172, .3]], [[560, 164, 7], [598, 172, 8], [634, 184, 5], [666, 206, .3]], [[558, 168, 7], [592, 188, 8], [622, 208, 5], [648, 238, .3]], [[557, 170, 7], [580, 196, 7], [602, 220, 4.4], [616, 244, .3]]].map(P => lock(P, { dry: .4 })).join('')) + leaf([[552, 158], [564, 154], [573, 162], [572, 178], [560, 184], [552, 174]], F(path(souple([[550, 156], [564, 152], [575, 161], [574, 180], [560, 186], [550, 175]], 4)), RED), { rim: 1 }) + line([[560, 157], [565, 168], [560, 181]], 2.6);
+
+  // ---------- the hat
+  const T = [494, 22], near = [[264, 164], [296, 153], [346, 142], [404, 134], [466, 128], [530, 123], [592, 120], [652, 120], [714, 126]], far = [[264, 164], [300, 178], [362, 189], [432, 193], [502, 190], [572, 181], [640, 163], [690, 144], [714, 126]];
+  const R = lisse(near, 10), rim = s => { const u = clamp(s) * (R.length - 1), i = Math.min(R.length - 2, u | 0), t = u - i; return [mix(R[i][0], R[i + 1][0], t), mix(R[i][1], R[i + 1][1], t)]; }, con = (s, t) => { const q = rim(s), b = Math.sin(t * 3.14) * 9 * Math.abs(1 - s * 1.7); return [mix(T[0], q[0], t) - (s < .5 ? b * .3 : -b * .3), mix(T[1], q[1], t) - b]; };
+  const cone = [...Array(16)].map((_, i) => con(0, i / 15)).concat([...Array(40)].map((_, i) => con(i / 39, 1)), [...Array(16)].map((_, i) => con(1, 1 - i / 15))); cone.raw = 1;
+  const rib = (a, b, o) => { const C = [...Array(8)].map((_, i) => { const t = mix(o.t0 ?? .03, o.t1 ?? 1, i / 7), q = con(a, t), z = con(b, t); return [(q[0] + z[0]) / 2, (q[1] + z[1]) / 2, Math.hypot(z[0] - q[0], z[1] - q[1])]; }), w = Math.max(...C.map(c => c[2])); return brush(C.map(c => [c[0], c[1], Math.max(.12, c[2] / w)]), w, o); };
+  const lip = [...near.map((q, i) => [q[0], q[1], i === 0 || i === near.length - 1 ? 1 : 0]), ...[...far].reverse()];
+  p.hatF = leaf(cone, rib(.03, .16, { c: GREY, side: -1, end: 'dry', dry: .5, op: .7 }) + rib(.21, .34, { c: INDIGO, side: -1, end: 'dry', dry: .45, op: .75 }) + rib(.4, .54, { c: INK, side: -1, end: 'dry', dry: .42, op: .85 }) + rib(.57, .74, { c: INK, side: -1, end: 'dry', dry: .5, grow: .32 }) + rib(.76, .98, { c: INK, side: 1, end: 'dry', dry: .62, grow: .36 })
+    + brush([...Array(9)].map((_, i) => { const q = con(mix(.01, .99, i / 8), .975); return [q[0], q[1], .6 + .5 * Math.sin(i / 8 * 3.14)]; }), 11, { c: INK, end: 'dry', dry: .7 }) + brush([[478, 40], [494, 27], [514, 38]], 13, { c: INK, end: 'point' }));
+  p.hatU = leaf(lip, wash(lip, { c: INK, f: 'suV' }) + wash(lip, { c: DEEP, op: .8, f: 'suV' }) + [...Array(15)].map((_, i) => .06 + i * .063).map(s => { const q = lisse(far, 6), z = q[Math.round(s * (q.length - 1))]; return line([[mix(T[0], z[0], .8), mix(T[1] + 60, z[1], .7)], z], 1.9, { c: PAPER, op: .42, a: .1, b: .8 }); }).join('') + brush(far.map(q => [q[0], q[1] - 4]), 5, { c: PAPER, end: 'dry', dry: .5, op: .8, start: 'point' }), { rim: 2 });
+  return p;
+};
