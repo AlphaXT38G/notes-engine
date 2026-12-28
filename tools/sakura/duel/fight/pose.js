@@ -12,9 +12,9 @@
 //   Lk   the leg told by its angles instead: Lh the direction of the thigh, Ln the bend of the knee.  Rk Rh Rn
 //   Sz Nz Lz Rz  size of a hand or a foot, for the blows that come towards us
 //   ca cr  the weight at the end of the chain: its direction and its distance from the back hand, cs how much it whirls by itself
-//   flip  -1 to 1: the body turned round (0: seen from the front)      ht  the hat, the horns or the hair's tie, sa the scabbard
+//   flip  -1 to 1: the body turned round (0: seen from the front)      ht  the hat, the horns or the hair's tie, sa the scabbard (Varvara: how far her rings part)
 // and what is chosen, not moved: f the face, S N the hands, v the side drawn, o the order of drawing, vis the blade out,
-// prop what he holds and wind his key (Tick).
+// prop what he holds and wind his key (Tick), or "s": her rings spin (Varvara).
 const REST_ = {
   x: 0,
   y: 0,
@@ -228,7 +228,7 @@ const skel = R => {
     HG = J.hold === undefined ? GRIP : J.sword[2],
     HA = J.hold === undefined ? A0 : J.hold,
     HN = J.holdN === undefined ? HA : J.holdN,
-    wide = J.near[0][0] - J.sword[0][0];
+    wide = J.wide || J.near[0][0] - J.sword[0][0]; // (one whose arms are set on balls says how far they go)
   // the sole, from the ankle: how far the toes and the heel go, how low
   const sole = {};
   for (const k of ["L", "R"]) {

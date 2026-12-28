@@ -207,7 +207,7 @@ const drawMarks = g => {
           shard_(g, at[0], at[1], h * k, 56, a + da);
       }
       if (p.iced > 0) {
-        const T = (p.c.tall || 1420) * p.c.size,
+        const T = ((p.c.tall || 1420) / scaleOf(p)) * p.c.size,
           al = 0.62 * cl(p.iced * 6),
           z = p.iced < 0.35 ? rnd(-6, 6) : 0;
         for (const [dx, h, w, a] of [

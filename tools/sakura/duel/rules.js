@@ -711,6 +711,282 @@
       ok("heike: the tide goes out", !FIGHT.stand.some(q => q.tide));
       free_();
     }
+    if (FIGHT.ids.includes("varvara")) {
+      // her size changes during the fight: everything that reads it must follow
+      const F0_ = () => FIGHT.CH.varvara.forms,
+        // on her feet again, in the body `n`; D: how far the other one is then
+        small = (n, D = 1500, b = "ronin") => {
+          go("varvara", 3600, b);
+          for (let i = 1; i <= n; i++) {
+            me().hp = me().max * [1, 0.6, 0.3][i];
+            step(130);
+          }
+          me().x = -D / 2;
+          him().x = D / 2;
+          him().hp = him().max;
+          window.BOT2 = still;
+          step(20);
+        },
+        form = () => F0_().indexOf(me().c);
+      go("varvara", 3000);
+      const T0 = F0_()[0];
+      me().hp = me().max * 0.68;
+      step(30);
+      ok("varvara: over two thirds of her life, she is whole", me().c === T0 && T0.size === 1);
+      me().hp = me().max * 0.66;
+      step(2);
+      const mid = me().mv && me().mv.key;
+      step(60);
+      const A = me().c;
+      ok(
+        "varvara: under two thirds, another steps out, smaller in all things",
+        mid === "open_" && form() === 1 && me().st === "idle" && A.size === 0.86 && A.tall < T0.tall && A.w < T0.w && A.hurt < T0.hurt,
+        mid + " " + form() + " " + A.size
+      );
+      ok("varvara: her blows are shorter, she is quicker", A.mv.H.reach < T0.mv.H.reach * 0.9 && A.walk > T0.walk && A.haste > 1);
+      me().hp = me().max * 0.3;
+      step(60);
+      ok("varvara: under one third, the last one", form() === 2 && me().c.size === 0.74 && me().st === "idle", form() + " " + me().c.size);
+      me().hp = 1;
+      step(60);
+      ok("varvara: nobody inside the last one", form() === 2 && me().st === "idle");
+      go("varvara", 3000);
+      me().hp = me().max * 0.1;
+      step(160);
+      ok("varvara: a great blow opens both, one after the other", form() === 2 && me().kitN.open1 === 1 && me().kitN.open2 === 1);
+      go("varvara", 3000);
+      ok("varvara: whole again at the next round", form() === 0 && me().body && me().c.size === 1 && T0.mv.M.reach === me().c.mv.M.reach);
+      // two of them: each her own size
+      go("varvara", 3000, "varvara");
+      me().hp = me().max * 0.5;
+      step(80);
+      ok("varvara: against herself, only the one who was hurt opens", me().c.size === 0.86 && him().c.size === 1);
+      // what she reaches: at a distance where the whole one touches, the last one does not
+      const cost = (n, id, D, o = "ronin") => {
+        small(n, D, o);
+        const h = him().hp;
+        once("BOT1", { id });
+        step(45);
+        window.BOT1 = null;
+        return h - him().hp;
+      };
+      const D1 = T0.mv.M.reach + FIGHT.CH.ronin.hurt - 60 || T0.mv.M.reach + 90;
+      let a = cost(0, "M", D1),
+        b = cost(2, "M", D1),
+        c = cost(2, "M", 620);
+      ok("varvara: her reach follows her size", a > 0 && b === 0 && c > 0, [a, b, c].join(" "));
+      a = cost(0, "M", 620);
+      ok("varvara: the last one hits less hard", c < a && c > a * 0.6, a + " " + c);
+      // how long her blow takes to come
+      const wait = n => {
+        small(n, 600);
+        once("BOT1", { id: "H" });
+        let i = 0;
+        while (i++ < 60 && him().hp === him().max) step(1);
+        window.BOT1 = null;
+        return i;
+      };
+      a = wait(0);
+      b = wait(2);
+      ok("varvara: the last one strikes sooner", b < a - 1 && b > 8, a + " " + b);
+      // what reaches her: a high blow of Tetsu's goes over the last one, standing
+      const taken = (n, id, D, o) => {
+        small(n, D, o);
+        const h = me().hp;
+        window.BOT1 = still;
+        strike(id);
+        step(60);
+        window.BOT1 = null;
+        return h - me().hp;
+      };
+      const hi = ["L", "M", "H"].find(k => FIGHT.CH.tetsu.mv && FIGHT.CH.tetsu.mv[k].hi) || "H";
+      a = taken(0, hi, 520, "tetsu");
+      b = taken(2, hi, 520, "tetsu");
+      c = taken(2, "K", 520, "tetsu");
+      ok("varvara: a high blow passes over the last one, not a kick", a > 0 && b === 0 && c > 0, [a, b, c].map(Math.round).join(" "));
+      // the furthest from which a blow finds her
+      const found = n => {
+        for (let D = FIGHT.CH.ronin.mv.K.reach + T0.hurt + 160; D > 300; D -= 20) if (taken(n, "K", D) > 0) return D;
+      };
+      a = found(0);
+      b = found(2);
+      ok("varvara: her body is thinner too", a - b >= 20 && a - b <= 80, a + " " + b);
+      // thrown in the air, opened there: she lands on her feet
+      go("varvara", 700);
+      window.BOT1 = still;
+      once("BOT2", { id: "sp2", s: 1 });
+      until(() => me().st === "juggle" && me().y < -300, 90);
+      me().hp = me().max * 0.6;
+      step(2);
+      const high = me().y;
+      step(70);
+      ok(
+        "varvara: struck in the air, she opens there and comes down on her feet",
+        form() === 1 && high < -200 && me().y === 0 && me().st === "idle",
+        Math.round(high) + " " + me().st
+      );
+      window.BOT1 = null;
+      // the halves strike, unless he guards
+      const halves = dir => {
+        go("varvara", 700);
+        window.BOT1 = still;
+        window.BOT2 = () => ({ dir: dir * him().f });
+        step(4);
+        me().hp = me().max * 0.6;
+        const h = him().hp;
+        step(70);
+        window.BOT1 = null;
+        return h - him().hp;
+      };
+      a = halves(0);
+      b = halves(-1);
+      ok("varvara: the halves strike, and a guard stops them", a > 15 && b === 0, [a, b].map(Math.round).join(" "));
+      // by hand
+      go("varvara", 3000);
+      dn("P");
+      step(40);
+      up("P");
+      step(40);
+      a = form();
+      dn("P");
+      step(75);
+      up("P");
+      step(50);
+      ok(
+        "varvara: Parry held a second opens her, half a second does not",
+        a === 0 && form() === 1 && me().kitN.opened === 1 && me().hp === me().max,
+        a + " " + form()
+      );
+      // never in the middle of a staged move, nor once it is lost
+      go("varvara", 700, "varvara");
+      FIGHT.startScene(him(), "rings", { dmg: 40 });
+      step(20);
+      me().hp = me().max * 0.5;
+      step(20);
+      a = form();
+      until(() => !S().scene, 400);
+      until(() => me().st === "idle", 200);
+      step(50);
+      ok(
+        "varvara: a staged move ends before she opens",
+        a === 0 && form() === 1 && me().st === "idle" && me().y === 0,
+        a + " " + form() + " " + me().st
+      );
+      // at the smallest, her staged moves, her throw and her super end as at the largest
+      const bad = [];
+      for (const n of Object.keys(FIGHT.CH.varvara.scenes)) {
+        small(2, 700, "goriki");
+        const h = him().hp;
+        FIGHT.startScene(me(), n, { dmg: 40 });
+        until(() => !S().scene, 900);
+        step(120);
+        if (S().scene || me().st !== "idle" || me().y || him().y || form() !== 2 || !(him().hp < h) || Math.abs(him().x) > 2101)
+          bad.push(n + " " + me().st + " " + Math.round(me().y) + " " + Math.round(him().y));
+      }
+      ok("varvara: her scenes at her smallest", !bad.length, bad.join(", "));
+      // and at any size, on every image, both are somewhere, and nobody under the ground (nothing is drawn here: a place must not be left to the drawing)
+      const under = [];
+      for (const i of [0, 1, 2])
+        for (const n of Object.keys(FIGHT.CH.varvara.scenes)) {
+          small(i, 700, i ? "goriki" : "ronin");
+          FIGHT.startScene(me(), n, { dmg: 40 });
+          let low = "";
+          until(() => {
+            for (const p of [me(), him()]) if (!(p.y <= 1) || !(Math.abs(p.x) < 4000)) low = low || p.id + " " + p.x + " " + p.y;
+            return !S().scene;
+          }, 900);
+          if (low) under.push(n + " " + i + ": " + low);
+        }
+      ok("varvara: never under the ground in her scenes", !under.length, under.join(", "));
+      small(2, 560);
+      tap("T");
+      until(() => him().hp < him().max, 90);
+      ok("varvara: the last one throws too", him().hp < him().max);
+      small(2, 900);
+      him().hp = 1;
+      me().wins = 1;
+      me().x = him().x - 500;
+      once("BOT1", { id: "M" });
+      until(() => S().phase === "finish", 60);
+      window.BOT1 = null;
+      tap("S");
+      step(30);
+      const last = S().scene;
+      step(700);
+      ok("varvara: the final blow of the last one", last === "finish" && S().phase === "over", last + " " + S().phase);
+      // the bird: out, over the one who jumps, and on him as it comes home
+      const bird = () => FIGHT.shots.find(q => q.kind === "bird");
+      go("varvara", 1100);
+      me().ki = 0;
+      tap("S");
+      until(bird, 40);
+      until(() => {
+        him().y = -1500;
+        him().vy = 0;
+        return !bird() || bird().home;
+      }, 120);
+      him().y = 0;
+      him().hp = him().max;
+      const gone = bird() && bird().x > him().x;
+      until(() => !bird(), 120);
+      ok("varvara: the bird comes home and strikes on its way", gone && him().hp < him().max, Math.round(him().max - him().hp));
+      go("varvara", 3800);
+      me().ki = 0;
+      tap("S");
+      until(bird, 40);
+      step(24);
+      tap("S");
+      step(3);
+      a = bird() && bird().home;
+      until(() => !bird(), 200);
+      ok(
+        "varvara: called, it turns at once, and she catches it",
+        a && me().kitN.called === 1 && me().kitN.caught === 1,
+        a + " " + me().kitN.caught
+      );
+      // the empty shell
+      const shell = () => FIGHT.stand.find(q => q.decoy && q.t < q.life);
+      const left = (D = 700) => {
+        go("varvara", D);
+        once("BOT1", { id: "sp4", s: 0 });
+        until(shell, 40);
+        step(30);
+        window.BOT1 = still;
+      };
+      left(900);
+      a = me().x < shell().x - 300;
+      him().x = shell().x + 500;
+      him().f = -1;
+      strike("M");
+      until(() => !shell(), 40);
+      ok("varvara: the shell stands before her and stops a blow", a && !shell() && me().hp === me().max && me().kitN.taken === 1);
+      left(900);
+      him().x = me().x - 600;
+      const at0 = shell().x;
+      step(3);
+      strike("M");
+      until(() => !shell(), 40);
+      ok(
+        "varvara: struck from behind, she is where it stood",
+        me().hp === me().max && me().kitN.swapped === 1 && Math.abs(me().x - at0) < 60,
+        Math.round(me().x - at0)
+      );
+      until(() => him().st === "idle", 90);
+      him().x = me().x - 600;
+      strike("M");
+      step(40);
+      ok("varvara: it takes one blow only", me().hp < me().max);
+      left(900);
+      him().x = me().x - 420;
+      step(3);
+      once("BOT2", { id: "throw" });
+      until(() => me().hp < me().max, 120);
+      ok("varvara: a throw does not care for the shell", me().hp < me().max);
+      left(900);
+      step(5 * 60);
+      ok("varvara: left alone, the shell goes", !shell());
+      free_();
+    }
   }
   if (/^edge/.test(PART)) {
     if (PART === "edge2") {

@@ -36,7 +36,8 @@ let me,
   washRGB = "255,255,255";
 const cam = { x: 0, y: 0, v: 0.36, fx: 0, fy: 760, z: 0, punch: 0 };
 const other = p => (p === me ? him : me),
-  looks = {};
+  looks = {},
+  scaleOf = p => p.c.scale || 1; // his size of the moment, for one whose body changes (`forms`, postures.js); 1 for all the others
 // ── what only he can do: `kit` in his file, all of it optional ──
 //   ask(p, o, c)          a command he gives, before the common rules: true when it was his own, "wait" to keep the key for the images to come
 //   step(p, o, d, r)      once per step: d in his own time, r the real one (never during a staged move)
@@ -113,6 +114,14 @@ const makeFighter = (id, x, f) => {
     kitN: {},
     seen: 0
   };
+};
+// another of his bodies, until the round ends: what he is doing goes on in it
+const become = (p, i) => {
+  const c = p.c.forms[i],
+    m = p.mv;
+  if (m && p.c.mv[m.key] === m) p.mv = c.mv[m.key];
+  p.c = c;
+  p.trail.length = 0;
 };
 // a new pose, reached from the one he is in over `bl` frames
 const play_ = (p, anim, bl = 4) => {
@@ -272,20 +281,21 @@ const heights = o => {
   ];
 };
 const band = (p, m) => {
-  const y = -p.y;
+  const y = -p.y,
+    z = scaleOf(p);
   return m.hi
-    ? [y + 1100, y + 1900]
+    ? [y + 1100 * z, y + 1900 * z]
     : m.air
-      ? [y - 420, y + 1150]
+      ? [y - 420 * z, y + 1150 * z]
       : m.low
-        ? [0, 170]
+        ? [0, 170 * z]
         : m.up
-          ? [250, 2300]
+          ? [250 * z, 2300 * z]
           : m.over
-            ? [0, 1500]
+            ? [0, 1500 * z]
             : m.kick
-              ? [y + 300, y + 1250]
-              : [y + 260, y + 1330];
+              ? [y + 300 * z, y + 1250 * z]
+              : [y + 260 * z, y + 1330 * z];
 };
 // a blow that goes through him hits all it crossed since it started (fromX), even in one image
 const touches = (p, o, m) => {
@@ -347,7 +357,8 @@ const clash = (x, y, k = 1) => {
 const land = (p, o, m, shot) => {
   const sx = shot ? shot.x : p.x,
     cx = o.x + o.f * 60,
-    cy = F0 + o.y - (m.low ? 260 : m.up ? 1050 : m.kick ? 760 : 820),
+    z = scaleOf(o),
+    cy = F0 + o.y - z * (m.low ? 260 : m.up ? 1050 : m.kick ? 760 : 820),
     front = facing(o, !shot && m.through ? p.fromX : sx),
     dir = shot ? shot.f || p.f : p.f;
   // nothing lands on one who already lost, nor in the middle of a scene
@@ -398,7 +409,7 @@ const land = (p, o, m, shot) => {
     o.gd -= (m.gd || (m.multi ? 36 / m.multi : big ? 24 : m.rank > 1 ? 14 : 8)) * (poor ? 2 : 1) * (o.c.frail || 1);
     hs = big ? 7 : 4;
     shk = big ? 10 : 5;
-    const y = m.low ? F0 - 300 : F0 - 880;
+    const y = F0 - z * (m.low ? 300 : 880);
     spk(o.x + o.f * 170, y, big ? 30 : 16, 1500, "hot", 120);
     SND.steel(big ? 1 : 0.65);
     P_("arc", o.x + o.f * 120, y, 0.24, big ? 330 : 240, big ? 470 : 350, { rgb: o.c.glow, ro: o.f > 0 ? 0 : Math.PI, e: 0.3 });
@@ -458,7 +469,7 @@ const land = (p, o, m, shot) => {
   bang(
     p,
     cx - dir * 40,
-    p.b && !shot && m.hit ? cl(at2(p, p.b, strikeAt(p.b, [].concat(m.hit)[0], p.c.weapon))[1], cy - 420, cy + 420) : cy,
+    p.b && !shot && m.hit ? cl(at2(p, p.b, strikeAt(p.b, [].concat(m.hit)[0], p.c.weapon))[1], cy - 420 * z, cy + 420 * z) : cy,
     big ? 1.6 : m.rank > 1 ? 1.15 : 0.85,
     m
   );
@@ -513,8 +524,8 @@ const land = (p, o, m, shot) => {
 const beat = (o, p, m, cx, cy, shot) => {
   const perfect = o.stT <= 5 && !o.held,
     k = m.low ? 2 : m.up || m.air || m.over ? 1 : (o.beat = ((o.beat || 0) + 1) % 3),
-    y = m.low ? F0 - 420 : m.over || m.air ? F0 - 1220 : F0 - 860,
-    x = o.x + o.f * 330;
+    y = F0 - scaleOf(o) * (m.low ? 420 : m.over || m.air ? 1220 : 860),
+    x = o.x + o.f * 330 * scaleOf(o);
   setSt(o, "beat", "beat" + k, 1);
   o.inv = 0.1;
   gain(o, perfect ? 46 : 20);
@@ -695,20 +706,21 @@ const startMove = (p, m) => {
   if (m.ghost || m.rank >= 4) p.gT = 0.3;
   // the stronger form costs a bar
   if (m.ex && !m.cut) {
+    const y = F0 + p.y - 760 * scaleOf(p);
     p.ki = Math.max(0, p.ki - 100);
     p.flash = 1;
     p.gT = 0.6;
     hs = Math.max(hs, 5);
     dim = Math.max(dim, 0.55);
-    ring(p.x, F0 + p.y - 780, 760, p.c.glow, 0.36);
-    spk(p.x, F0 + p.y - 700, 22, 1500, "hot", 300);
+    ring(p.x, y, 760, p.c.glow, 0.36);
+    spk(p.x, y + 60, 22, 1500, "hot", 300);
     SND.star(3);
     SND.drum(0.6);
     p.aura = 0.8;
-    fxCharge(p.x, F0 + p.y - 760, 26, p.c.glow, 0.22);
-    P_("flare", p.x, F0 + p.y - 900, 0.3, 420, 520, { rgb: p.c.glow });
-    wave_(p.x, F0 + p.y - 760, 0.5, 0.4);
-    jolt_(p.x, F0 + p.y - 760, 0.6);
+    fxCharge(p.x, y, 26, p.c.glow, 0.22);
+    P_("flare", p.x, y - 140, 0.3, 420, 520, { rgb: p.c.glow });
+    wave_(p.x, y, 0.5, 0.4);
+    jolt_(p.x, y, 0.6);
   }
 };
 const pickMove = (p, c) => {
@@ -1148,10 +1160,10 @@ const leave = (p, b, k, t, dt) => {
       w = (k === "C" ? 46 : k === "L" || k === "R" ? 74 : 60) * p.c.size,
       m0 = [(-dy / d) * w, (dx / d) * w],
       dot = l && l.n ? (m0[0] * l.n[0] + m0[1] * l.n[1]) / w / w : 1,
-      // it turns back (a weight at the end of its chain): the trail stops there, its sides would cross
-      back = !!l && d >= 1 && dot < 0.2,
-      q = back || !l || !l.n || !(l.n[0] || l.n[1]) ? 0 : 0.45,
-      n = l && d < 1 ? l.n : [lerp(m0[0], l ? l.n[0] : 0, q), lerp(m0[1], l ? l.n[1] : 0, q)];
+      // it turns back (a weight at the end of its chain): the trail stops there, its sides would cross; so does the blade's, before a fist's
+      back = !!l && (!l.n || (d >= 1 && dot < 0.2)),
+      q = l && !back && (l.n[0] || l.n[1]) ? 0.45 : 0,
+      n = !l || back ? m0 : d < 1 ? l.n : [lerp(m0[0], l.n[0], q), lerp(m0[1], l.n[1], q)];
     A = [c[0] - n[0], c[1] - n[1]];
     B = [c[0] + n[0], c[1] + n[1]];
     p.trail.push({ a: A, p: B, c, n, t, sp: l ? (d / dt) * (k === "C" ? 0.8 : 1.5) : 0, j: !!l && !back && t - l.t < 0.05, limb: 1 });
@@ -1168,9 +1180,9 @@ const leave = (p, b, k, t, dt) => {
 };
 const gapOf = () => (me.c.w + him.c.w) / 2;
 const stepF = (p, d, t) => {
-  const f = d * 60,
-    o = other(p),
+  const o = other(p),
     m = p.mv,
+    f = d * 60 * ((m && p.c.haste) || 1), // (a smaller body strikes faster: varvara.js)
     was = p.s;
   p.stT += f;
   p.turn = Math.max(0, (p.turn || 0) - f / 7);
@@ -1314,7 +1326,7 @@ const stepF = (p, d, t) => {
       endCombo(o);
     }
   } else if (p.st === "grab") {
-    if (p.stT >= 5 && p.stT <= 8 && was < 20 && tryGrab(p, 780, 118)) return;
+    if (p.stT >= 5 && p.stT <= 8 && was < 20 && tryGrab(p, 780 * scaleOf(p), 118)) return;
     if (p.stT >= 30) setSt(p, "idle", "stand", 6);
   } else if (p.st === "down") {
     if (p.stT > (p.hp <= 0 ? 1e9 : (p.c0 && p.c0.cmd) || p.quick ? 8 : 26)) {

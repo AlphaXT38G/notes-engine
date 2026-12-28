@@ -533,6 +533,37 @@ const ARTS = {
       drops_(x, y, ((9 + 3 * fuchiKit.left(p)) * k) | 0, 2100 * k, { an: p.f > 0 ? 0 : Math.PI, sp: 1.1, up: 280, s: 1.2 });
     }
   },
+  // an old icon: the engraved halo lights up where it lands, the leaf comes off in cracked flakes, with some cinnabar under it
+  varvara: {
+    glow: "240,190,92",
+    core: "255,248,226",
+    steel: ["#8a5a1c", "#fff3cc"],
+    lines: "206,148,62",
+    pop(p, x, y, k) {
+      P_("burin", x, y, 0.42, 200 * k, 470 * k, { rgb: "255,220,140", ro: rnd(0, 6), vr: 0.5 * p.f, e: 0.25 });
+      for (let i = 0; i < 15 * k; i++) {
+        const a = rnd(-1.2, 1) + (p.f > 0 ? 0 : Math.PI),
+          v = rnd(400, 2000);
+        P_("flake", x, y, rnd(0.6, 1.4), rnd(12, 40) * k, rnd(8, 18), {
+          add: 0,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v - 240,
+          g: 700,
+          drag: 2.4,
+          ro: rnd(0, 6),
+          vr: rnd(-8, 8),
+          asp: rnd(0.35, 1),
+          fade: 3,
+          rgb: ["236,186,84", "255,232,166", "176,46,30", "206,148,62", "58,34,24"][i % 5]
+        });
+      }
+      for (let i = 0; i < 18 * k; i++) {
+        const a = rnd(0, TAU),
+          v = rnd(150, 1300);
+        P_("dot", x, y, rnd(0.4, 1.1), rnd(3, 7), 1, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 3, g: 160, rgb: "255,246,214" });
+      }
+    }
+  },
   // black lacquer: mother of pearl set in it, gold dust over it (`brine`: his sea in these colours, heike.js)
   heike: {
     glow: "150,226,214",

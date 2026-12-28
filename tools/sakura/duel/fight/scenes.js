@@ -67,8 +67,8 @@ const slow_ = (sec, k) => {
 // where the blow meets him: at the height of what strikes, on his near side
 const meet = (p, v) => {
   const m = p.shown,
-    c = m && p.b ? at2(p, p.b, strikeAt(p.b, [].concat(m.hit)[0], p.c.weapon)) : [v.x, F0 - 820];
-  return [v.x - p.f * rnd(-10, 70), cl(c[1], F0 + v.y - 1250, F0 + v.y - 150)];
+    c = m && p.b ? at2(p, p.b, strikeAt(p.b, [].concat(m.hit)[0], p.c.weapon)) : [v.x, F0 - 820 * scaleOf(v)];
+  return [v.x - p.f * rnd(-10, 70), cl(c[1], F0 + v.y - 1250 * scaleOf(v), F0 + v.y - 150)];
 };
 // one blow of a scene, landing at image T: he is put where it reaches. o: dmg, d (how far from him), lead (images of wind-up shown), v (his reaction), side -1: from behind him
 const cut_ = (T, key, o = {}) => {
@@ -128,7 +128,7 @@ const press_ = c => {
   b.got = best <= 4 ? 2 : 1;
   if (b.got === 2) scene_.stars++;
   const x = v.x,
-    y = F0 + v.y - 820;
+    y = F0 + v.y - 820 * scaleOf(v);
   SND.star(b.got === 2 ? scene_.stars : 0);
   ring(x, y, b.got === 2 ? 620 : 360, mgWorld() ? mgBeat(b.got === 2) : b.got === 2 ? "255,224,130" : "190,225,255", 0.35);
   if (b.got === 2) {
@@ -529,7 +529,7 @@ const cineStart = p => {
   p.aura = 1.3;
   if (p.c.manga && p.b) return mgOpening(p);
   const x = p.x,
-    y = F0 - 780;
+    y = F0 - 780 * scaleOf(p);
   fxCharge(x, y, 60, p.c.glow, 0.42, 1);
   P_("burst", x, y - 200, 0.5, 500, 1500, { rgb: p.c.glow, al: 0.5, back: 1, e: 0.4 });
   // the eye catches the light: his face stays clear

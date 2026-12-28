@@ -618,7 +618,37 @@ const buildFighter = id => {
     m.rank = m.rank || (/^sp/.test(k) ? 4 : { L: 1, M: 2, K: 2, H: 3 }[k.slice(-1)]);
     if (!m.noHit) measure(F, m);
   }
+  if (F.forms) F.forms = [F, ...F.forms.map(o => formOf(F, o))];
   return F;
+};
+// ── one whose body changes during the fight (varvara.js) ──
+// `forms` in his file: what each later body is next to the first one: { k: its size, walk, power, haste (its blows go faster), ... }. Each is a
+// sheet made on the first (what it does not say is found there), with his height, his width and the length of his blows at that size.
+// p.c is the sheet of the moment (`become`, engine.js): the drawing, what he reaches, what reaches him, the scenes all read it there
+const formOf = (F, o) => {
+  const G = Object.create(F),
+    k = o.k,
+    mv = {},
+    L = { ...F.last };
+  for (const n in F.mv) {
+    const m = (mv[n] = { ...F.mv[n] });
+    if (m.reach) m.reach *= k;
+    if (m.span) m.span = m.span.map(v => v * k);
+  }
+  for (const n of ["from", "to", "at", "back", "quake"]) if (L[n]) L[n] *= k;
+  return Object.assign(G, {
+    scale: k,
+    size: F.size * k,
+    tall: (F.tall || 1420) * k,
+    w: F.w * k,
+    hurt: (F.hurt || 150) * k,
+    walk: F.walk * (o.walk || 1),
+    back: F.back * (o.walk || 1),
+    power: (F.power || 1) * (o.power || 1),
+    haste: o.haste,
+    last: L,
+    mv
+  });
 };
 // how far a blow goes, measured on the pose: what touches is what is seen
 const measure = (F, m) => {

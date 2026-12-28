@@ -61,6 +61,7 @@ const makeLook = (R, D, blade, image, px = 0) => {
       // soft: a heavy cloth cut in many short links. It bends little by little from the thigh to the shin, comes a little late, and lies
       // flat on the ground instead of going under it
       soft: c.soft,
+      nest: c.nest, // hard rings one over the other, not a cloth: they never lie down, they go into one another (how far the last one goes past its joint)
       led: c.led, // the pose may lead it (`ca` its direction, `cs` how much, 0 to 1): a napkin that is snapped
       k,
       K,
@@ -206,6 +207,12 @@ const setBones = (o, b, F) => {
   for (const k of ["L", "R"]) put("foot" + k, q[k + "k"] < 0.5 && q[k + "r"] < -24 && q[k + "y"] < 40 ? "toe" : "flat");
   // what he holds, and the key in his back, that turns
   if (W.prop) K.prop = W.prop[q.prop] || "";
+  // the rings of a skirt: a, b, c, a third of a turn each, one against the next; s when they spin (a pose says it with `wind`)
+  if (W.ring1)
+    for (let i = 1; i < 4; i++) {
+      const n = Math.floor((o.turn || 0) * (i % 2 ? 3 : -3)) % 3;
+      K["ring" + i] = W["ring" + i][q.wind === "s" ? "s" : "abc"[(n + 3) % 3]];
+    }
   if (W.wind) put("wind", q.wind || "abcb"[Math.floor(clk * 5) & 3]);
   o.order = L.lists[q.o] ? q.o : L.lists.drawn ? (o.vis ? "drawn" : "sheathed") : Object.keys(L.lists)[0];
   // (the same order in another state of his body, which his kit gives: "1", "2", "3", "B"...: heike.js)
@@ -313,7 +320,7 @@ const simBody = (o, b, t, dt, wind, dx, dy = 0, ground = 1480) => {
       const room = lo - y,
         fall = l * Math.sin(a),
         land_ = c.soft && room > 0 ? room * (fall < 0.55 * room ? 9 : 1 - 0.45 * Math.exp(1.22 - fall / (0.45 * room))) : room;
-      if (fall > land_) {
+      if (c.nest === undefined && fall > land_) {
         const v = Math.asin(cl(land_ / l, -1, 1)),
           side = Math.cos(a) >= 0;
         a = side ? v : Math.PI - v;
@@ -323,7 +330,21 @@ const simBody = (o, b, t, dt, wind, dx, dy = 0, ground = 1480) => {
       x += l * Math.cos(a);
       y += l * Math.sin(a);
     }
+    // what is too low for the ground is shared by all the rings; `sa` of the pose parts them instead
+    if (c.nest !== undefined) {
+      const z = c.m - 1,
+        up = Math.sin(s.a[z]),
+        wide = Math.max(0, b.q.sa),
+        low = up > 0.4 ? cl(s.y[z] + c.nest * up + 350 * Math.abs(Math.cos(s.a[z])) - ground, -wide * z, 340) : 0;
+      if (low > 0 || wide)
+        for (let i = 1; i <= z; i++) {
+          s.x[i] -= (low * i * Math.cos(s.a[i - 1])) / z;
+          s.y[i] -= (low * i * Math.sin(s.a[i - 1])) / z;
+        }
+    }
   }
+  // (what is painted on her turns with the ground she covers)
+  if (o.look.swaps.ring1) o.turn = (o.turn || 0) + dx / 420;
   o.moved = false;
   o.on = true;
   o.ground = ground;

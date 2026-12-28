@@ -325,6 +325,7 @@ const picture = (t, dt, d) => {
     }
   }
   if (!wh) {
+    if (scene_ && scene_.D.front) scene_.D.front(view, t); // (her sisters who pass before them: varvara.js)
     for (const p of order) drawBeam(view, p, fdt);
     drawStrokes(view, false);
     drawFx(view, false);
@@ -363,7 +364,7 @@ const rhythm = (t, on) => {
   if (F && !scene_) {
     const o = other(F),
       x = o.x,
-      y = F0 + o.y - 820,
+      y = F0 + o.y - 820 * scaleOf(o),
       k = cl(F.flurry / 1.9);
     o2.lineWidth = 12;
     o2.strokeStyle = "rgba(200,232,255,.25)";
@@ -380,7 +381,7 @@ const rhythm = (t, on) => {
   if (!scene_ || !scene_.beats) return;
   const v = scene_.v,
     x = v.x,
-    y = F0 + v.y - 820,
+    y = F0 + v.y - 820 * scaleOf(v),
     mineS = scene_.p === me;
   let shown_ = 0;
   for (const b of scene_.beats) {
@@ -445,7 +446,13 @@ const over = (t, dt, W, H, view, q, wh) => {
       o2.strokeStyle = `rgba(${p.c.glow},.75)`;
       o2.lineWidth = 9;
       o2.beginPath();
-      o2.arc(p.x + p.f * 70, F0 - 780, 560 + 16 * Math.sin(t * 22), p.f > 0 ? -0.95 : Math.PI - 0.95, p.f > 0 ? 0.95 : Math.PI + 0.95);
+      o2.arc(
+        p.x + p.f * 70,
+        F0 - 780 * scaleOf(p),
+        560 * scaleOf(p) + 16 * Math.sin(t * 22),
+        p.f > 0 ? -0.95 : Math.PI - 0.95,
+        p.f > 0 ? 0.95 : Math.PI + 0.95
+      );
       o2.stroke();
     }
   }
