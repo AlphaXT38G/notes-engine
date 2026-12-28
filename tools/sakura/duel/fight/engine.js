@@ -166,6 +166,8 @@ const washIt = (rgb, a) => {
 const spk = (x, y, n, v, c, up = 0, g) => {
   if (c === "hot") sparks_(x, y, n, v * 1.5, "255,206,130", { up });
   else if (c === "petal") petals_(x, y, n, v, { up, g: g === undefined ? 700 : g * 0.5 });
+  else if (c === "dust" && scene_ && scene_.D.dust)
+    scene_.D.dust(x, y, n, v); // (a scene indoors: no dust there, varvara.js)
   else if (c === "dust") smoke_(x, y, Math.ceil(n * 0.42), v * 1.2, { s: n > 20 ? 130 : 90, up: up * 0.7, flat: y > F0 - 60 ? 1 : 0 });
   else
     for (let i = 0; i < n; i++) {

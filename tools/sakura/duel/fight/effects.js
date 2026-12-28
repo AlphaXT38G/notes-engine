@@ -757,8 +757,8 @@ const fxBoom = (x, y, k, rgb, o = {}) => {
   P_("shock", x, y, 0.38, 80 * k, 640 * k, { e: 0.4, w8: 0.05 });
   sparks_(x, y, 30 * k, 4600 * k, rgb);
   sparks_(x, y, 16 * k, 3200 * k, "255,255,255");
-  // its smoke is blown out in a ring, behind the fighters: it never hides the blow
-  for (let i = 0, n = Math.round(8 + 6 * k); i < n; i++) {
+  // its smoke is blown out in a ring, behind the fighters: it never hides the blow (clean: none, on a carpet)
+  for (let i = 0, n = o.clean ? 0 : Math.round(8 + 6 * k); i < n; i++) {
     const a = ((i + Math.random() * 0.7) / n) * TAU,
       s = rnd(1500, 2900) * k;
     P_("smoke", x + Math.cos(a) * 300 * k, y + Math.sin(a) * 240 * k, rnd(0.35, 0.65), 70 * k, rnd(130, 240) * k, {

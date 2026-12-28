@@ -545,7 +545,6 @@ const straitStage = (W, H, gy, t, al, par, view) => {
         x = W / 2 + par * k + (i + x0) * w - w / 2;
       if (x < W && x + w > 0) draw(T.wreck, [s * h, 0, x, 0, s * h, gy + dy * s - 512 * s * h], 1024, 512, 0, { al: al * a, far: 0.001 });
     }
-  for (const q of c.host || []) houseDraw_(view, q, c.t, t);
   const w = 1024 * s;
   for (let i = -3; i < 4; i++) {
     const x = W / 2 + par + i * w;
@@ -624,9 +623,10 @@ const heikeScenes = {
           v.f = -p.f;
           scene_.x0 = v.x;
           SND.snap(0.8);
-          look_("mid", 780, 2000, 9);
+          look_("mid", 980, 2450, 12);
         }
       ],
+      [14, () => look_("mid", 1280, 3050, 9)],
       [
         22,
         (p, v) => {
@@ -643,6 +643,7 @@ const heikeScenes = {
           act(v, "fly", 3);
           SND.swish(1.4);
           scene_.out = [v.x, v.y];
+          look_("mid", 860, 2300, 9);
         }
       ],
       [
@@ -816,12 +817,12 @@ const heikeScenes = {
           (p, v) => {
             act(p, "plant_", 5);
             act(v, "fly", 3);
-            look_("mid", () => -p.y + 560, 2700, 12);
+            look_("mid", () => -p.y + 760, 3000, 12);
             SND.slowIn();
             slow_(0.25, 0.45);
           }
         ],
-        [84, () => (SND.swish(1.6), look_("mid", 900, 2700, 16))],
+        [84, p => (SND.swish(1.6), look_("mid", () => Math.max(900, -p.y + 760), 2800, 18))],
         [
           96,
           (p, v, k) => {
@@ -980,7 +981,7 @@ const heikeScenes = {
             v.ts = 9;
             v.tk = 0.4;
             scene_.x0 = v.x;
-            look_(v, 1050, 2500, 9);
+            look_(v, 1230, 2850, 9);
             SND.surf(1.8);
           }
         ],
@@ -1192,11 +1193,12 @@ const heikeScenes = {
             hs = 11;
             shk = 20;
             act(v, "fly", 1);
-            bang(p, x, y, 1.8, m_(p, "M"));
+            bang(p, x, y, 1.3, m_(p, "M")); // (stronger, it smokes: not under the sea)
             crunch_(p, x, y, 1.4);
             impact(4, p.c.glow);
             scene_.rise = 1;
             scene_.off = [v.x, v.y];
+            look_("mid", 1150, 2900, 14);
           }
         ],
         [
@@ -1204,7 +1206,7 @@ const heikeScenes = {
           (p, v) => {
             act(p, "summon_", 8);
             p.s = 20;
-            look_("mid", 1500, 4300, 4);
+            look_("mid", 1850, 4700, 6);
             SND.boom(0.9);
             SND.gong();
           }
@@ -1214,7 +1216,7 @@ const heikeScenes = {
           () => {
             slow_(0.4, 0.4);
             SND.slowIn();
-            look_("mid", 2150, 3000, 7);
+            look_("mid", 2350, 3900, 7);
           }
         ],
         // it closes
@@ -1229,7 +1231,7 @@ const heikeScenes = {
             act(p, "fist_", 2);
             SND.snap(2);
             crunch_(p, x, y, 2.4);
-            crash_(p, x, y, 1.7, { hs: 22 });
+            crash_(p, x, y, 1.7, { hs: 22, clean: 1 });
             kanji("平", "rgb(" + p.c.glow + ")", 1100);
             bub_(x, y, 40, 700, 1);
             flakes_(x, y, 6, 1700);
@@ -1267,7 +1269,28 @@ const heikeScenes = {
         [404, p => act(p, "stand", 12)]
       );
     },
-    // the water that rises over them, the warriors of foam, the pincer that has closed (before the one it holds)
+    // the drowned pass before them both
+    front(view, t, wh) {
+      if (!wh) for (const q of scene_.host || []) houseDraw_(view, q, scene_.t, t);
+    },
+    // no dust under the sea: silt, low and dark, along the bottom; a blow higher up only frees bubbles
+    dust(x, y, n, v) {
+      if (!scene_.under) return smoke_(x, y, Math.ceil(n * 0.42), v * 1.2, { s: n > 20 ? 130 : 90, flat: y > F0 - 60 ? 1 : 0 });
+      if (y < F0 - 200) return bub_(x, y, Math.ceil(n * 0.6), 160, 1);
+      for (let i = 0; i < n; i++)
+        P_("glow", x + rnd(-150, 150), F0 - rnd(0, 50), rnd(0.7, 1.5), rnd(50, 90), rnd(130, 220), {
+          add: 0,
+          vx: (i % 2 ? 1 : -1) * v * rnd(0.3, 1.6),
+          vy: -rnd(5, 70),
+          drag: 3,
+          asp: rnd(1.8, 2.8),
+          rgb: i % 3 ? [0.03, 0.09, 0.13] : [0.07, 0.17, 0.21],
+          al: 0.34,
+          in: 0.06,
+          back: 1
+        });
+    },
+    // the water that rises over them
     over(g, p, v, t) {
       if (t > 28 && t < 90) {
         const u = sm01(28, 74, t);
@@ -1467,6 +1490,11 @@ const heikeKit = {
       K.on = null;
       return;
     }
+    // what the blow set off comes first: he is no longer there to be held (Varvara opens)
+    if (!N.t && o.st === "move") {
+      K.on = null;
+      return;
+    }
     if (!N.t) {
       startMove(p, p.c.mv.grip_);
       setSt(o, "hit", "held", 4);
@@ -1592,7 +1620,7 @@ const heikeKit = {
     if (m && D < (m.reach || 800) + 260 && level && free(p) && !(K.bare > 0) && !(K.sore > 0)) {
       if (a.saw !== m || !a.shell) {
         a.saw = m;
-        a.shell = Math.random() < [0, 0.45, 0.6][level] ? 1 : 2;
+        a.shell = Math.random() < [0, 0.6, 0.75][level] ? 1 : 2;
       }
       if (a.shell === 1) {
         c.dir = 0;
@@ -1600,18 +1628,46 @@ const heikeKit = {
         c.cmd = null;
       }
     } else if (!m) a.shell = 0;
+    // he comes forward a few steps at a time and stands: what is thrown at him between two steps breaks on the shell
+    if (level && free(p) && !c.cmd && c.dir === p.f && !(K.bare > 0) && !(K.sore > 0) && D < o.c.mv.M.reach + 420 && D > 760) {
+      a.pace = (a.pace || 0) + d;
+      if (a.pace > 0.75) a.pace = 0;
+      if (a.pace > 0.3) c.dir = 0;
+    }
+    // someone shorter comes in: the pincer is there first
+    const far = p.c.mv.M.reach + (o.c.hurt || 150);
+    if (
+      level &&
+      free(p) &&
+      !c.cmd &&
+      o.c.mv.M.reach < p.c.mv.M.reach &&
+      o.vx * o.f > 200 &&
+      D > far - 260 &&
+      D < far + 160 &&
+      Math.random() < d * 5
+    ) {
+      c.down = false;
+      c.dir = 0;
+      c.cmd = { id: pick(["M", "M", "H"]), s: 0 };
+      return;
+    }
     // from afar, the sea first: he is at home in it
-    if (level && free(p) && !c.cmd && D > 1100 && !(a.hold > 0) && Math.random() < d * 0.35 && !STAND.some(q => q.tide && q.own === p))
+    if (level && free(p) && !c.cmd && D > 1400 && !(a.hold > 0) && Math.random() < d * 0.35 && !STAND.some(q => q.tide && q.own === p))
       c.cmd = { id: "sp4", s: pick([0, 1, 1]) };
   },
   against(p, o, a, c, d) {
+    const N = p.k.on;
+    // in the pincer: he knows a throw when he sees one
+    if (N) {
+      if (N.t > 4 && !N.out) {
+        N.out = 1;
+        if (Math.random() < [0.02, 0.14, 0.3][level]) c.cmd = { id: "throw", s: 0 };
+      }
+      return;
+    }
     // he does not move: a hand on him, or a string of blows; bare, one goes for him
     if (!level || !free(o) || o.y < 0 || o.flurry > 0) return;
     const D = Math.abs(o.x - p.x);
-    if (p.k.on && p.k.on.t > 4 && !p.k.on.out) {
-      p.k.on.out = 1;
-      return;
-    }
     if (c.cmd) return;
     if (heikeKit.still(p) && p.k.still > 0.4 && D < 800 && Math.random() < d * (0.4 + 0.5 * level)) c.cmd = { id: "throw", s: 0 };
   }
@@ -1652,7 +1708,7 @@ CH.heike = {
   kit: heikeKit,
   size: 1,
   hp: 1150,
-  power: 1.04,
+  power: 1.13,
   walk: 600,
   back: 600, // sideways: the same pace both ways
   jump: 2300,
@@ -1708,7 +1764,7 @@ CH.heike = {
   gait: { bob: 4, sway: 0.6, a: { sa: 4 }, b: { sa: -8 } },
   RUN: { y: -150, l: 24, p: 10, n: 4, Su: -48, Sf: 104, w: 66, Nu: -140, Nf: 44, sa: 24 },
   stride: { bob: 10, tw: 0.1 },
-  last: { move: "H", from: 1150, line: -0.2 },
+  last: { move: "H", from: 1480, line: -0.2 },
   ai: { far: ["sp1", "sp1", "sp3", "sp4"] },
   rush: { keys: ["L", "M", "cL", "K", "L", "M"], gap: 20, end: "cH", wait: 30 },
   // his claw in the air is drawn with its chain (heikeKit.clawDraw); the wave of the great tide
@@ -2097,6 +2153,7 @@ CH.heike = {
     return {
       // the iron fan, shut, in the ribs
       L: B({
+        mark: 0.45, // a small star: the fan, that opens as it strikes, stays seen
         hit: "N",
         st: 7,
         ac: 3,
@@ -2119,7 +2176,7 @@ CH.heike = {
               Nu: -4,
               Nh: -78,
               Nf: 4,
-              N: "grip",
+              N: "rest",
               Su: -140,
               Sf: 96,
               w: -14,
@@ -2251,6 +2308,7 @@ CH.heike = {
         ]
       }),
       cL: D({
+        mark: 0.45,
         low: 1,
         hit: "N",
         st: 7,
@@ -2275,7 +2333,7 @@ CH.heike = {
               Nu: -14,
               Nh: -70,
               Nf: 4,
-              N: "grip",
+              N: "rest",
               Su: -146,
               Sf: 110,
               w: 4,
@@ -2453,6 +2511,7 @@ CH.heike = {
         ev: [[26, p => (quake(p, 700, 20), SND.crack(0.8), brine_(p.x + p.f * 700, F0 - 20, 14, 1300, { up: 700 }))]]
       }),
       jL: J({
+        mark: 0.45,
         hit: "N",
         st: 6,
         ac: 7,
@@ -2463,7 +2522,7 @@ CH.heike = {
         reach: 640,
         keys: [
           [3, { Nu: 150, Nf: 60, tw: -0.1, N: "grip" }],
-          [6.6, { Nu: -30, Nh: -60, Nf: 4, l: 24, tw: 0.9, N: "grip" }, "x"],
+          [6.6, { Nu: -30, Nh: -60, Nf: 4, l: 24, tw: 0.9, N: "rest" }, "x"],
           [13, { Nu: -36 }]
         ]
       }),

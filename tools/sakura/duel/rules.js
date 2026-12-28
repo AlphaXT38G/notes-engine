@@ -673,6 +673,33 @@
       ok("heike: the throw key in time gets out of it", c.on && !c.way && c.d === 0, c.way + " " + Math.round(c.d));
       c = held("", { guard: 1 });
       ok("heike: a guard is not held", !c.on);
+      // the computer in the pincer: at the highest level it gets out about one time in three
+      let off = 0;
+      for (let i = 0; i < 40 && !off; i++) {
+        FIGHT.start("heike", "ronin", 2);
+        step(120);
+        me().x = -(me().c.mv.H.reach - 160) / 2;
+        him().x = -me().x;
+        once("BOT1", { id: "H" });
+        for (let j = 0; j < 60; j++) {
+          window.BOT2 = him().po === "held" ? undefined : still;
+          step(1);
+        }
+        off = me().kitN.off || 0;
+      }
+      ok("heike: the computer too gets out of the pincer", off > 0);
+      if (FIGHT.ids.includes("varvara")) {
+        go("heike", 620, "varvara");
+        him().hp = Math.round(him().max * 0.67);
+        once("BOT1", { id: "H" });
+        until(() => him().k.form, 60);
+        const held_ = until(() => him().po === "held", 40);
+        ok(
+          "heike: Varvara opens under his blow, she is not held",
+          him().k.form === 1 && !held_ && !me().k.on,
+          him().k.form + " " + him().po
+        );
+      }
       // the claw
       go("heike", 1500);
       once("BOT1", { id: "sp1", s: 0 });
