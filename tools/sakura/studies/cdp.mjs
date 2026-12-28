@@ -1,7 +1,14 @@
 // small CDP driver: a headless Chrome of our own (own profile, own port)
-import {spawn} from 'node:child_process'; import {writeFileSync,mkdtempSync,rmSync} from 'node:fs'; import {tmpdir} from 'node:os'; import {join} from 'node:path';
+import {spawn} from 'node:child_process'; import {writeFileSync,readFileSync,mkdtempSync,rmSync} from 'node:fs'; import {tmpdir} from 'node:os'; import {join} from 'node:path';
 export const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Two browsers at a time on this computer, whoever starts them: the next one waits for a place (a file holding its owner's process id)
+const alive=pid=>{try{process.kill(pid,0);return true}catch{return false}};
+async function place(){for(;;){for(const i of[0,1]){const f=join(tmpdir(),`cdp-place-${i}`);
+    try{writeFileSync(f,String(process.pid),{flag:'wx'});return()=>{try{if(readFileSync(f,'utf8')===String(process.pid))rmSync(f)}catch{}}}
+    catch{try{if(!alive(+readFileSync(f,'utf8')))rmSync(f)}catch{}}}
+  await sleep(200+Math.random()*200)}}
 export async function open({w=1440,h=900,mobile=false,throttle=1,port=9400+Math.floor(Math.random()*500)}={}){
+  const leave=await place();process.on('exit',leave);
   const dir=mkdtempSync(join(tmpdir(),'cdp-'));
   const pr=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new',`--remote-debugging-port=${port}`,`--user-data-dir=${dir}`,'--no-first-run','--mute-audio','--hide-scrollbars',...(process.env.GPU?['--use-angle=d3d11','--enable-gpu']:[]),`--window-size=${w},${h}`,'about:blank'],{stdio:'ignore'});
   // the browser never outlives the script: killed at its end, and after 50 s whatever happens
@@ -22,5 +29,5 @@ export async function open({w=1440,h=900,mobile=false,throttle=1,port=9400+Math.
   return {send,ev,logs,reqs,events,go:async u=>{await send('Page.navigate',{url:u});for(let i=0;i<60;i++){await sleep(150);try{if(await ev(`return location.href!=='about:blank'&&document.readyState==='complete'&&!!document.body.querySelector('footer')`))break}catch{}}await sleep(500)},
     shot:async f=>writeFileSync(f,Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:80})).data,'base64')),
     click:async(x,y)=>{for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x,y,button:'left',clickCount:1})},
-    close:async()=>{ws.close();pr.kill();await sleep(400);try{rmSync(dir,{recursive:true,force:true})}catch{}}};
+    close:async()=>{ws.close();pr.kill();leave();await sleep(400);try{rmSync(dir,{recursive:true,force:true})}catch{}}};
 }
