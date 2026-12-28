@@ -150,20 +150,22 @@ Pillow) as `notes_engine/site/duel/`, which is never edited by hand. Its files, 
 | `body.js` | a fighter: his pieces on their bones, hair and cloth on springs, one draw call |
 | `pose.js` | what a pose is (angles in degrees, 0 towards the opponent) and how an animation goes from one to the next; `chain.js`: Kage's chain; `postures.js`: what all of them share (walk, run, jumps, falls...) |
 | `ronin.js` `tetsu.js` `kage.js` `goriki.js` `tick.js` | one fighter each: his stance, his blows (images at 60 a second: `st` before it strikes, `ac` while it does, `rc` after), his skills, his staged moves (`scenes`) |
+| `arts.js` | each in his own art: a second drawing of the same pieces (ink, printed manga, lacquer and gold, festival lantern; Tick has only his), chosen in the menu (`Look`, remembered as `duel-art`): the light and what flies when he hits |
 | `engine.js` | the rules: blows, guard, parry, perfect dodge, combos, shots, traps, the computer's play |
 | `scenes.js` | the staged moves: the camera, the backdrops, the beats on which a key hits harder; the throw, the flurry after a perfect dodge, the final blow |
 | `main.js` | keys, gamepad, touch, menus, rounds, the picture |
 
 A new fighter is a drawing in `anime/` (its README), then a file in `fight/`: `site.py` takes every fighter
-who has both. Check a change without playing, each tool in a Chrome of its own (two at a time at most, they are heavy):
+who has both. `ART=1` before any of these tools shows the fighters in their own art. Check a change without playing, each tool in a Chrome of its own (two at a time at most, they are heavy):
 
 ```bash
 cd tools/sakura/duel
 node rules.mjs 0                                      # the rules through the real keys: 0 to 4 one fighter each, 5 the rest
-node sim.mjs 0/2 4 1 ; node sim.mjs 1/2 4 1           # (ONLY=goriki DMG=1: his pairs, blow by blow) the computer against itself, every pair: who wins, errors, moves never used
+node sim.mjs 0/2 4 1 ; node sim.mjs 1/2 4 1           # the computer against itself, every pair: who wins, errors (ONLY=goriki DMG=1: his pairs, blow by blow)
 node match.mjs o/m ronin tetsu 20                     # a fight in real time, with pictures and the time of an image
 CELL=230 COLS=8 node strip.mjs o/s.jpg kage tetsu M@2-20/3     # a blow or a posture, image by image
 PRESS=1 node scene.mjs o/s.jpg goriki ronin super 0-420/15   # a staged move, as it is seen
+node blow.mjs o/b.jpg H ronin tetsu                   # a blow as it lands, one line for each fighter
 ```
 
 ### Trying the screens at any time

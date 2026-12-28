@@ -42,3 +42,18 @@ python ../duel/site.py         # -> the site
 
 `<fighter>-shot.mjs` shows him in big, `<fighter>-poses.mjs` in many poses with the game's own bones.
 `*-rects.mjs` measures the pieces again: run it after a change of the drawing, before `bodies.mjs`.
+
+## Each in his own art
+
+`<fighter>-art.js` draws the same pieces a second time, in an art that is that fighter's alone: the rōnin in ink, Tetsu as a page
+of black and white manga, Kage in black lacquer and gold, Goriki as a lit paper float of the Nebuta festival. Same names, same
+rectangles as in `<fighter>-front34.js`, so the game moves both alike and nothing is measured again.
+
+```bash
+node bodies.mjs <fighter> --art      # must say "same places"
+python pack.py bodies <fighter> art  # -> ../duel/skins/<fighter>-front34-art.webp, and into the site at once
+```
+
+Each drawing is spread over a few files, `<fighter>-art-*.js`: his pens first (`ronin-art-brush.js`, `tetsu-art-press.js`,
+`kage-art-kit.js`, `goriki-art-kit.js`), then his body, his head, his clothes, his weapon. To look at one in big:
+`ronin-art-look.mjs`, `goriki-art-look.mjs`, `kage-art-shot.mjs` (and `-heads`, `-poses`), `tetsu-shot.mjs --side=art`.
