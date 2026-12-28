@@ -49,8 +49,9 @@ const SCENES={
    [84,(p,v)=>{look_({x:v.x-p.f*120},F0-scene_.N[1]-60,1250,7,.03*p.f)}],
    [100,(p,v)=>{const o=v.body,[cx,cy,an]=headAt(o),c=at2(v,v.b,[cx,cy]),z=v.c.size,x=v.x+v.f*z*(555-cx),y=v.y+F0+(cy-F0)*z;o.cutAt={x,y,a:0,a0:an};scene_.H={o:o.cutAt,x,vx:p.f*330,vy:-2500,va:p.f*5.4,t:100,r:125*z,n:0};
      SND.flesh();SND.steel(.7);SND.boom(.5);shk=14;spk(scene_.N[0],scene_.N[1],70,2300,'petal',900,320);spk(scene_.N[0],scene_.N[1],34,1500,'ink',900,500);look_(scene_.H,()=>F0-scene_.H.o.y,1500,10,-.04*p.f)}],
-   [108,p=>act(p,p.c.saya?'noto':'win',10)],[128,(p,v)=>act(v,'lose',12)],
-   [168,p=>{kanji(p.c.kanji,'#d3122b',1500);SND.drum(1.4);SND.bell()}],[206,()=>look_('mid',700,2350,5)],[300,()=>{}]],
+   // the giant waits until it has landed to raise his club: it would cross the head's way
+   [108,p=>p.c.G.heavy?act(p,'stand',18):act(p,p.c.saya?'noto':'win',10)],[172,p=>{if(p.c.G.heavy)act(p,'win',12)}],[128,(p,v)=>act(v,'lose',12)],
+   [168,p=>{kanji(p.c.kanji,'#d3122b',1500);SND.drum(1.4);SND.bell()}],[206,(p,v)=>p.c.G.heavy||v.c.G.heavy?look_('mid',930,2900,5):look_('mid',700,2350,5)],[300,()=>{}]],
   each:(p,v,t)=>{const Z=p.c.last,H=scene_.H;if(Z.leap&&t>58&&t<70){const a=(t-58)/12;p.y=-Z.leap*Math.sin(a*Math.PI);p.x+=(v.x-p.f*(Z.at||560)-p.x)*.25}
    if(!H)return;
    // slow while it hangs before the sun, then it falls, bounces, rolls and stays there

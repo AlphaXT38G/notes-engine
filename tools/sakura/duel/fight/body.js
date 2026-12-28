@@ -68,7 +68,7 @@ const skinBody=o=>{const L=o.look,B=o.B,O=o.out,V=L.car;
 // `cutAt` says (x, y in the room, a its turn since the cut, from the angle a0 it had). The body itself is left as it is
 const headAt=o=>{const J=o.look.R.joints.neck,h=BI.HEAD*6,B=o.B,x=J[0]-20,y=J[1]-90;return[B[h]*x+B[h+1]*y+B[h+2],B[h+3]*x+B[h+4]*y+B[h+5],Math.atan2(B[h+3],B[h])]};
 const cutHead=(p,o)=>{const K=o.cutAt,[cx,cy,an]=headAt(o),z=p.c.size,r=-K.a*p.f-(an-K.a0),c=Math.cos(r),s=Math.sin(r),X=555-(K.x-p.x)*p.f/z,Y=(K.y-p.y-F0)/z+F0,h=BI.HEAD*6,L=o.look,O=o.out;
- for(const q of L.lists[o.order].parts){if(q.c<0?q.b!==h&&q.b!==BI.HAT*6:L.chains[q.c].on!==h)continue;for(let v=q.v[0];v<q.v[1];v++){const x=O[2*v],y=O[2*v+1];if(!x&&!y)continue;O[2*v]=X+c*(x-cx)-s*(y-cy);O[2*v+1]=Y+s*(x-cx)+c*(y-cy)}}};
+ for(const q of L.lists[o.order].parts){const b=q.c<0?q.b:L.chains[q.c].on;if(b!==h&&b!==BI.HAT*6)continue;for(let v=q.v[0];v<q.v[1];v++){const x=O[2*v],y=O[2*v+1];if(!x&&!y)continue;O[2*v]=X+c*(x-cx)-s*(y-cy);O[2*v+1]=Y+s*(x-cx)+c*(y-cy)}}};
 // Pixel art (a look whose `px` says how many units of the drawing one of its pixels is): he is first painted, as he is, in a small
 // picture where one point is one of his pixels, laid on a grid that never moves in the room; then that picture is enlarged with
 // hard edges. So all his pixels are the same size and straight, whatever his arms do. PXV: the view of the moment, and where to paint
