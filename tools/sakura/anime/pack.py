@@ -66,4 +66,11 @@ if bodies.exists() and (not only or "bodies" in only):
                 if "art" in only:  # straight into the game, to try it
                     (site / to.name).write_bytes(to.read_bytes())
     if "art" not in only:
-        (skins / "bodies.json").write_text(json.dumps(B), encoding="utf-8", newline="\n")
+        there = skins / "bodies.json"
+        if who_only and there.exists():  # one fighter packed again changes nothing of the others, who may have been drawn since
+            old = json.loads(there.read_text(encoding="utf-8"))
+            for part in B:
+                for who in who_only & set(B[part]):
+                    old[part][who] = B[part][who]
+            B = old
+        there.write_text(json.dumps(B), encoding="utf-8", newline="\n")
