@@ -2907,6 +2907,142 @@ g.globalAlpha = 1;
 };
 
 // ── 浪 The rōnin: a katana held in both hands. Balanced: measured steps, clean cuts, a scabbard to come back to ──
+// ── His cuts stay in the air ──
+// A heavy cut leaves its line where it passed (three at most, 5 s). H kept down after it: he puts the blade away,
+// and at the click they all open, one after the other. Whoever stands in one is cut; struck before the click, he loses them.
+const CUT_LIFE = 5,
+CUT_AT = { H: [860, 860, 0.62], fH: [900, 760, 1.05], cH: [620, 1080, -1.2], sp3: [900, 800, 0.08] };
+const roninKit = {
+leave(p, m) {
+const c = CUT_AT[m.key] || CUT_AT[m.key.slice(0, 3)];
+if (!c) return;
+const K = (p.k.cuts = p.k.cuts || []);
+// (a dash cut leaves it where he came from, not where he ends)
+K.push({ x: cl((m.through ? p.fromX : p.x) + p.f * c[0], -ARENA, ARENA), y: F0 - c[1], an: c[2] * p.f, t: 0, id: m });
+if (K.length > 3) K.shift();
+did(p, "cut");
+},
+// where a cut runs along the ground, and how high at x
+touches(q, o) {
+const h = heights(o),
+half = Math.abs(Math.cos(q.an)) * 560 + 90,
+tall = Math.abs(Math.sin(q.an)) * 560 + 130;
+return !!h && Math.abs(o.x - q.x) < half + (o.c.hurt || 150) && h[0] < F0 - q.y + tall && h[1] > F0 - q.y - tall;
+},
+step(p, o, d) {
+const k = p.k,
+m = p.mv;
+if (
+p.st === "move" &&
+m &&
+m.key !== k.last &&
+p.s >= m.st + 2 &&
+(m.key === "H" || m.key === "fH" || m.key === "cH" || /^sp3/.test(m.key))
+) {
+k.last = m.key;
+roninKit.leave(p, m);
+}
+if (p.st !== "move" || p.s < 2) k.last = "";
+for (const q of k.cuts || []) {
+q.t += d;
+// a petal (a drop of ink) slips off it now and then: the eye finds it again
+if (Math.random() < d * 5) {
+const u = rnd(-480, 480),
+x = q.x + Math.cos(q.an) * u,
+y = q.y + Math.sin(q.an) * u;
+if (p.c.brush) drop_(x, y, rnd(-40, 40), 60, rnd(9, 16));
+else petals_(x, y, 1, 160, { g: 260, s: 0.8 });
+}
+}
+k.cuts = (k.cuts || []).filter(q => q.t < CUT_LIFE && !q.gone);
+// H still down once the cut is over: the blade goes home
+const held_ = p.c0 && p.c0.hold && p.c0.hold.H;
+if (k.cuts.length && held_ && p.st === "move" && k.last && m.key !== "noto_" && p.s >= m.st + (m.ac || 0) + 5 && p.y === 0) {
+startMove(p, p.c.mv.noto_);
+did(p, "sheathe");
+}
+// they open one after the other
+if (k.open > 0) {
+k.open += d * 60;
+k.cuts.forEach((q, i) => {
+if (k.open < 1 + i * 5 || q.gone) return;
+q.gone = 1;
+const last = i === k.cuts.length - 1;
+fxSlash(q.x, q.y, q.an, 1500, p.c.glow, 1.3);
+line_(q.x, q.y, q.an, 1.5, "255,255,255", 0.3);
+SND.steel(0.8 + i * 0.15);
+shk = Math.max(shk, 9);
+if (roninKit.touches(q, o)) {
+const hit = {
+dmg: 44,
+hs: 26,
+bs: 16,
+rank: 3,
+big: last ? 1 : 0,
+push: 120,
+launch: last && k.cuts.length > 1 ? -1500 : 0,
+hit: "W"
+};
+if (land(p, o, hit, { x: q.x - p.f, f: p.f })) did(p, "opened");
+}
+});
+if (!k.cuts.some(q => !q.gone)) k.open = 0;
+}
+},
+// struck: the thread is lost
+hurt(p) {
+p.k.cuts = [];
+p.k.open = 0;
+},
+draw(p, o, g, t) {
+const K = p.k.cuts || [],
+ink = p.c.brush,
+s = p.mv && p.mv.key === "noto_" ? Math.min(1, p.s / 22) : 0;
+for (const q of K) {
+const u = Math.min(1, q.t * 8),
+old = cl((CUT_LIFE - q.t) / 1.2),
+L = 560 * u,
+w = (ink ? 34 : 24) * (1 + s * 0.9);
+g.save();
+g.translate(q.x, q.y);
+g.rotate(q.an);
+// thin at both ends, a little alive; brighter and wider as the blade goes home
+for (const [k, c, al] of ink
+? [
+[2.1, "240,232,216", 0.9],
+[1.15, "16,16,34", 0.95],
+[0.34, s ? "214,52,38" : "120,126,190", 0.5 + 0.5 * s]
+]
+: [
+[3.6, p.c.glow, 0.22 + 0.3 * s],
+[1.5, "255,120,190", 0.75],
+[0.6, "255,255,255", 1]
+]) {
+g.fillStyle = `rgba(${c},${al * old})`;
+g.beginPath();
+g.moveTo(-L, 0);
+g.quadraticCurveTo(0, -w * k * (1 + 0.15 * Math.sin(t * 9 + q.x)), L, 0);
+g.quadraticCurveTo(0, w * k, -L, 0);
+g.fill();
+}
+g.restore();
+}
+},
+play(p, o, a, c) {
+// with the other one in a cut, he keeps the key down
+const K = p.k.cuts || [];
+if (p.st === "move" && p.k.last && K.some(q => roninKit.touches(q, o)) && Math.random() < 0.25 + level * 0.3) p.k.want = 1;
+if (p.st !== "move") p.k.want = 0;
+if (p.k.want) c.hold = { H: true };
+},
+against(p, o, a, c) {
+// he puts the blade away: out of the cuts, or a quick blow if he is near
+if (!p.mv || p.mv.key !== "noto_" || !free(o)) return;
+const q = (p.k.cuts || []).find(q => roninKit.touches(q, o));
+if (!q || Math.random() > 0.02 + level * 0.05) return;
+c.cmd = Math.abs(o.x - p.x) < o.c.mv.L.reach ? { id: "L", s: 0 } : { id: "bdash", s: 0 };
+}
+};
 CH.ronin = {
 name: "THE RŌNIN",
 kanji: "浪",
@@ -2923,6 +3059,7 @@ glow: "255,170,214",
 core: "255,236,246",
 stars: [3, 3, 3],
 saya: 1,
+kit: roninKit,
 weapon: { tip: [668, -4], near: [250, 0] },
 S: { y: -74, p: 5, l: 7, n: 1, tw: 0.12, Su: -72, Sf: 62, w: 44, Nk: 1, Ng: -92, Lx: 150, Rx: -165, Rr: -16 },
 C: { y: -330, p: 14, l: 20, n: 4, Su: -58, Sf: 58, w: 30, Lx: 190, Rx: -150, Rr: -34 },
@@ -3777,6 +3914,34 @@ keys: [
 [14, { x: 1200, Lk: 0, Rk: 0, Lx: S.Lx + 1320, Rx: S.Rx + 1110, tw: 1, Su: -52, w: -60 }]
 ]
 }),
+// the blade put away: the click opens the cuts he left in the air
+noto_: B({
+noHit: 1,
+rank: 3,
+st: 22,
+ac: 2,
+rc: 16,
+dmg: 0,
+ev: [
+[
+22,
+p => {
+SND.steel(1.2);
+SND.bell();
+P_("flare", p.x - p.f * 60, F0 - 640, 0.2, 60, 260, { e: 0.4 });
+p.k.open = 0.5;
+}
+]
+],
+keys: [
+[5, { y: -40, Nk: 0, Na: 1, Su: -40, Sf: 30, w: 60, l: 4, tw: 0 }],
+[11, { Su: -66, Sf: 86, w: 142, l: 8 }],
+[20, { Su: -104, Sf: 70, w: 140, l: 14, n: 10 }],
+[21, { vis: 0, Sk: 1 }, "x"],
+[26, { l: 12 }],
+[29, { vis: 1, Sk: 0, Na: 0.4, Su: -60, w: 60 }]
+]
+}),
 jS: J({
 name: "Rakuyō",
 rank: 4,
@@ -3802,7 +3967,111 @@ keys: [
 };
 
 // ── 拳 Tetsu: bare fists. He is never still, never far: short blows that follow each other, a shoulder that goes through ──
+// ── On the beat ──
+// The next blow pressed as the one before lands (from the impact to 5 images after the stop), on a body or on a guard:
+// his fists heat up, four times at most. Each step: +8 % and two images sooner; at four, his next heavy blow bites the guard
+// and throws to the wall, and the heat is spent. A key hit before the impact breaks the beat. Lost when he is hit, or after 2 s without touching.
+const HEAT_MAX = 4;
+const tetsuKit = {
+ask(p, o, c) {
+if (c.seen || !/^[LMHK]$/.test(c.id)) return false;
+c.seen = 1;
+const k = p.k,
+m = p.mv;
+if (p.st !== "move" || !m || m.rank > 3) return false;
+if (p.touched && clk - k.at <= 0.085 && !k.early && k.on !== m) {
+k.on = m;
+k.n = Math.min(HEAT_MAX, (k.n || 0) + 1);
+k.t = 0;
+did(p, "beat" + k.n);
+SND.drum(0.35 + 0.12 * k.n);
+if (k.n === HEAT_MAX) SND.bell();
+const h = p.b && at2(p, p.b, p.b.hands.S);
+if (h) {
+ring(h[0], h[1], 150 + 50 * k.n, p.c.glow, 0.26);
+sparks_(h[0], h[1], 5 + 4 * k.n, 1500, "255,120,60");
+}
+} else if (!p.touched) k.early = 1;
+return false;
+},
+step(p, o, d) {
+const k = p.k,
+m = p.mv;
+k.t = (k.t || 0) + d;
+if (k.n && k.t > 2) k.n = 0;
+if (p.st !== "move" || m !== k.mv) k.early = 0;
+if (p.st === "move" && m && m !== k.mv) {
+if (k.n && !m.heat && /^[cfj]?[LMHK]$/.test(m.key)) {
+const full = k.n === HEAT_MAX && /H$/.test(m.key) && !m.air;
+p.mv = {
+...m,
+heat: k.n,
+dmg: Math.round(m.dmg * (1 + 0.08 * k.n)),
+...(full ? { wall: 1, push: 1500, big: 1, launch: 0, full: 1 } : {})
+};
+if (p.s < m.st - 3) jumpTo(p, p.s + 2);
+if (full) {
+k.n = 0;
+p.flash = 1;
+did(p, "full");
+}
+}
+k.mv = p.mv;
+}
+if (k.n && p.b && Math.random() < d * 14 * k.n) {
+const h = at2(p, p.b, p.b.hands[Math.random() < 0.5 ? "S" : "N"]);
+embers_(h[0], h[1], 1, "255,120,60", { w: 50, h: 50 });
+}
+},
+touch(p, o, m, guarded) {
+p.k.at = clk;
+p.k.t = 0;
+if (guarded && m.full) o.gd -= 40;
+},
+hurt(p) {
+p.k.n = 0;
+},
+// his fists glow, more and more; four strokes at his feet say how many, without a number
+draw(p, o, g, t) {
+const n = p.k.n || 0;
+if (!n) return;
+const full = n === HEAT_MAX && Math.floor(t * 10) & 1;
+if (p.b)
+for (const s of ["S", "N"]) {
+const h = at2(p, p.b, p.b.hands[s]);
+for (const [r, c, al] of [
+[62 + 16 * n, "232,50,43", 0.16 + 0.09 * n],
+[30 + 9 * n, full ? "255,255,255" : "255,150,70", 0.3 + 0.12 * n]
+]) {
+g.fillStyle = `rgba(${c},${al})`;
+g.beginPath();
+g.arc(h[0], h[1], r * (1 + 0.08 * Math.sin(t * 22)), 0, TAU);
+g.fill();
+}
+}
+for (let i = 0; i < HEAT_MAX; i++) {
+const x = p.x + (i - 1.5) * 190;
+g.fillStyle = i < n ? (full ? "#fff" : "#e8322b") : "rgba(20,10,30,.45)";
+g.strokeStyle = "rgba(20,10,30,.8)";
+g.lineWidth = 8;
+g.beginPath();
+g.moveTo(x - 82, F0 + 96);
+g.lineTo(x + 46, F0 + 46);
+g.lineTo(x + 82, F0 + 56);
+g.lineTo(x - 46, F0 + 106);
+g.closePath();
+g.fill();
+if (i < n) g.stroke();
+}
+},
+play(p, o, a, c) {
+// on a guard too he goes on, in rhythm
+if (p.st === "move" && p.touched && !c.cmd && clk - p.k.at < 0.05 && p.k.on !== p.mv && Math.random() < [0.05, 0.12, 0.25][level])
+c.cmd = { id: p.k.n >= 3 ? "H" : p.mv.rank === 1 ? "M" : "H", s: 0 };
+}
+};
 CH.tetsu = {
+kit: tetsuKit,
 name: "TETSU",
 kanji: "拳",
 style: "Fists",
@@ -4915,7 +5184,142 @@ if (t > 150 && t < 218 && p.s > 9) p.s = 9;
 };
 
 // ── 影 Kage: a sickle, and a weight at the end of a long chain. She strikes from where no one reaches, binds, pulls, vanishes ──
+// ── The weight stays where she sends it ──
+// M or H kept down once the chain is out: the weight bites the ground there (2.5 s at most). Let go: it comes back to her
+// through whoever stands on its way, from behind: it is guarded away from it, so TOWARDS her. D meanwhile: it pulls HER to it.
+// Struck, she loses hold of it. Answers: strike her, jump the chain as it comes back, or step past the weight.
+const TIE_KEY = { M: "M", cM: "M", H: "H" },
+TIE_BACK = 16;
+const kageKit = {
+drop(p) {
+p.k.tie = null;
+p.lock = null;
+},
+ask(p, o, c) {
+const T = p.k.tie;
+if (!T) return false;
+if (/^b?dash$/.test(c.id) && !T.back && free(p)) {
+p.f = T.x > p.x ? 1 : -1;
+setSt(p, "dash", "dash", 2);
+T.zip = 1;
+p.gT = 0.4;
+SND.chain(1.2);
+did(p, "zip");
+return true;
+}
+// the chain is out: nothing else can be done with it
+return /^(M|H|sp[1-4]|super)$/.test(c.id) && !(p.c0 && p.c0.down && c.id === "H");
+},
+step(p, o, d, r) {
+const k = p.k,
+m = p.mv,
+b = p.st === "move" && m && TIE_KEY[m.key],
+H = (p.c0 && p.c0.hold) || {};
+let T = k.tie;
+if (!T) {
+if (b && H[b] && p.y === 0 && p.s >= m.st + (m.ac || 0) && p.s < m.st + (m.ac || 0) + 3) {
+// (just behind him when he is within reach: it stays in the picture, on a phone held upright too)
+const D = (o.x - p.x) * p.f,
+far = m.reach * 0.96;
+T = k.tie = { x: cl(p.x + p.f * (D > 0 && D < far ? Math.min(far, D + 420) : far), -ARENA, ARENA), key: b, t: 0, f: p.f };
+p.lock = [T.x, F0 - 40];
+fxGround(T.x, 0.3, p.c.glow);
+SND.chain(1);
+did(p, "plant");
+}
+return;
+}
+if (p.st === "hit" || p.st === "juggle" || p.st === "down") return kageKit.drop(p);
+if (T.zip) {
+p.x += Math.sign(T.x - p.x) * Math.min(Math.abs(T.x - p.x), 3600 * d);
+if (Math.abs(T.x - p.x) < 160 || p.st !== "dash") kageKit.drop(p);
+return;
+}
+if (!T.back) {
+T.t += d;
+if (!H[T.key] || T.t > 2.5) {
+T.back = 1;
+T.from = T.x;
+T.n = 0;
+SND.chain(1.5);
+SND.swish(1);
+}
+return;
+}
+const was = T.x;
+T.n += d * 60;
+const u = Math.min(1, T.n / TIE_BACK);
+T.x = T.from + (p.x - T.from) * u * u;
+p.lock = [T.x, F0 - 40 - 620 * Math.sin(u * 2.4)];
+if (Math.random() < d * 50) sparks_(T.x, p.lock[1], 2, 700, p.c.glow);
+const h = heights(o);
+if (!T.hit && h && h[0] < 900 && (o.x - was) * (o.x - T.x) <= 0) {
+T.hit = 1;
+const s = Math.sign(p.x - T.from) || 1;
+if (land(p, o, { dmg: 66, hs: 32, bs: 14, rank: 3, big: 1, push: 260, pull: 620, behind: 1, hit: "W" }, { x: o.x - s * 90, f: s }))
+did(p, "back-hit");
+}
+if (u >= 1) kageKit.drop(p);
+},
+hurt(p) {
+if (p.k.tie) kageKit.drop(p);
+},
+// where it is planted: a claw of light on the ground that beats faster as it is about to come back
+draw(p, o, g, t) {
+const T = p.k.tie;
+if (!T || T.back || T.zip) return;
+const z = 150 + 26 * Math.sin(t * (8 + T.t * 7)),
+x0 = p.x + p.f * 260,
+e = Math.min(1, T.t * 6);
+// the way it will come back, along the chain
+g.lineCap = "round";
+g.setLineDash([52, 40]);
+g.lineDashOffset = -t * 260;
+for (const [w, c, al] of [
+[34, p.c.glow, 0.22],
+[9, "255,255,255", 0.75]
+]) {
+g.strokeStyle = `rgba(${c},${al * e})`;
+g.lineWidth = w;
+g.beginPath();
+g.moveTo(x0, F0 - 560);
+g.quadraticCurveTo((x0 + T.x) / 2, F0 - 250, T.x, F0 - 30);
+g.stroke();
+}
+g.setLineDash([]);
+g.save();
+g.translate(T.x, F0 + 2);
+g.scale(1, 0.24);
+g.strokeStyle = `rgba(${p.c.glow},.9)`;
+g.lineWidth = 26;
+for (let i = 0; i < 3; i++) {
+g.beginPath();
+g.arc(0, 0, z + 60, i * 2.09 + t * 2, i * 2.09 + t * 2 + 1.3);
+g.stroke();
+}
+g.restore();
+},
+play(p, o, a, c) {
+const T = p.k.tie,
+m = p.mv;
+if (T) {
+// (let go when he is on the way back, or drawn to it to go behind him)
+const on = (o.x - p.x) * (o.x - T.x) < 0;
+if (T.t < (on ? a.tie : 0.35)) c.hold = { M: true, H: true };
+if (T.t > 0.3 && !on && Math.random() < 0.02) c.cmd = { id: "dash" };
+} else if (p.st === "move" && m && TIE_KEY[m.key]) {
+if (p.s < 2) a.tie = Math.random() < 0.3 + level * 0.15 ? rnd(0.15, 0.8) : 0;
+if (a.tie) c.hold = { M: true, H: true };
+}
+},
+against(p, o, a, c) {
+const T = p.k.tie;
+if (!T || !free(o) || (o.x - p.x) * (o.x - T.x) > 0) return;
+if (T.back ? Math.random() < 0.05 + level * 0.09 : Math.random() < 0.004 + level * 0.008) c.cmd = { id: "jump", dir: o.f };
+}
+};
 CH.kage = {
+kit: kageKit,
 name: "KAGE",
 kanji: "影",
 style: "Sickle and chain",
@@ -6023,7 +6427,141 @@ noise(0.3, 700, "lowpass", 0.4, 0, 0.8, 0.5);
 };
 
 // ── 鬼 Goriki: the giant and his iron club. Slow, armoured, and nothing under his blows stays where it was ──
+// ── The ground he breaks ──
+// H, -> H and the slam (sp1) that reach the ground leave a stone standing there (two at most, 5 s). His kick (K, low K) with a stone
+// in front of him sends it: low and fast. Any blow of the other one breaks it, and so does the wave of a slam.
+const STONE_KEY = /^(H|fH|sp1\d)$/,
+STONE_AT = 1050,
+STONES = [
+[
+[-150, 0],
+[-172, -120],
+[-84, -262],
+[40, -286],
+[150, -170],
+[164, -20],
+[110, 0]
+],
+[
+[-170, 0],
+[-140, -170],
+[-30, -232],
+[96, -262],
+[178, -110],
+[150, 0]
+]
+];
+const stoneDraw = (g, x, y, i, ro, al, c) => {
+const P = STONES[i % 2];
+g.save();
+g.translate(x, y);
+g.rotate(ro);
+g.globalAlpha = al;
+for (const [L, f] of [
+[P, "#5b5670"],
+[[P[1], P[2], P[3], [10, -150], [-60, -110]], "#8f8aa6"],
+[[P[3], P[4], P[5] || P[4], [40, -40], [10, -150]], "#3d394f"]
+]) {
+g.fillStyle = f;
+g.beginPath();
+L.forEach(q => g.lineTo(q[0], q[1]));
+g.closePath();
+g.fill();
+}
+g.strokeStyle = "#1a1530";
+g.lineWidth = 11;
+g.lineJoin = "round";
+g.beginPath();
+P.forEach(q => g.lineTo(q[0], q[1]));
+g.closePath();
+g.stroke();
+// the heat of the club still in its cracks
+g.strokeStyle = `rgba(${c},.9)`;
+g.lineWidth = 9;
+g.beginPath();
+g.moveTo(-70, -20);
+g.lineTo(-30, -100);
+g.lineTo(20, -120);
+g.lineTo(60, -210);
+g.stroke();
+g.restore();
+};
+const gorikiKit = {
+mine: p => STAND.filter(q => q.stone && q.own === p && q.t < q.life),
+put(p, x) {
+const L = gorikiKit.mine(p);
+if (L.length > 1) L[0].t = L[0].life + 1;
+stand_({
+x: cl(x, -ARENA + 100, ARENA - 100),
+own: p,
+stone: did(p, "stone"),
+life: 5,
+// the other one's blows break it, if they come low enough
+step(q) {
+const o = other(p),
+m = o.mv;
+if (o.st !== "move" || !m || m.noHit || !m.reach || o.s < m.st || o.s > m.st + (m.ac || 0)) return;
+const dx = (q.x - o.x) * o.f;
+if (dx > -100 && dx < m.reach && (!m.span || m.span[0] < 300)) {
+q.t = q.life + 1; // (gone at once: it breaks only once)
+did(p, "broken");
+}
+},
+draw: (g, q, u) => stoneDraw(g, q.x, F0 + 10 + 260 * (1 - Math.min(1, q.t * 7)), q.stone, 0, cl(u * q.life * 2), p.c.glow),
+end(q) {
+if (q.sent) return;
+smoke_(q.x, F0 - 120, 10, 900, { s: 120 });
+for (let i = 0; i < 9; i++)
+P_("rock", q.x + rnd(-120, 120), F0 - rnd(40, 220), rnd(0.5, 0.9), rnd(20, 46), 14, {
+vx: rnd(-700, 700),
+vy: rnd(-1500, -500),
+g: 5200,
+vr: rnd(-12, 12),
+add: 0
+});
+SND.drum(0.6);
+}
+});
+},
+step(p, o, d) {
+const k = p.k,
+m = p.mv;
+if (p.st !== "move" || !m) {
+k.done = null;
+return;
+}
+if (STONE_KEY.test(m.key) && k.done !== m && p.s >= m.st + (m.ac || 0)) {
+k.done = m;
+gorikiKit.put(p, p.x + p.f * STONE_AT);
+}
+if (!/^c?K$/.test(m.key) || k.done === m) return;
+// his foot finds it: he steps to it while he winds up
+const q = gorikiKit.mine(p).find(q => q.t > 0.2 && (q.x - p.x) * p.f > 60 && (q.x - p.x) * p.f < 1250);
+if (!q) return;
+if (p.s < m.st) p.x += p.f * cl((q.x - p.x) * p.f - 620, 0, 3400 * d);
+else if ((q.x - p.x) * p.f < 960) {
+k.done = m;
+q.sent = 1;
+q.t = q.life + 1;
+shoot(p, { kind: "stone", x: q.x, v: 3300, h: 190, dmg: 52, hs: 26, bs: 15, low: m.key === "cK", life: 1.3, stone: q.stone });
+fxHit(q.x, F0 - 190, 1.2, p.c.glow, p.f);
+SND.boom(0.5);
+shk = Math.max(shk, 10);
+did(p, "kick");
+}
+},
+play(p, o, a, c) {
+const q = gorikiKit.mine(p).find(q => (q.x - p.x) * p.f > 60 && (q.x - p.x) * p.f < 1250);
+if (q && free(p) && !c.cmd && Math.abs(o.x - p.x) > 700 && Math.random() < 0.02 + level * 0.03) c.cmd = { id: "K", s: 0 };
+}
+};
 CH.goriki = {
+kit: gorikiKit,
+shot(g, s) {
+if (s.kind !== "stone") return false;
+stoneDraw(g, s.x, F0 - s.h + 130, s.stone, s.t * 14 * s.f, 1, CH.goriki.glow);
+return true;
+},
 name: "GORIKI",
 kanji: "鬼",
 style: "Giant iron club",
@@ -7808,6 +8346,117 @@ s = String(s);
 for (let i = 0; i < s.length; i++) lcdPic(g, "digit" + s[i], x + (i - (s.length - 1) / 2) * 150 * z, y, z, 0, al);
 };
 const popLcd = (sp, x, y, z = 1, l = 0.22, ro = 0) => fx.push({ c: "lcd", sp, x, y, z, ro, a: 0, l });
+// ── He stops his own image ──
+// M or H kept down: the image stops two steps before the blow, up to 42 images. Let go, it strikes; the longer it was
+// stopped the harder (up to x1.4, and from 24 images on it bites into the guard). P while stopped: the blow never comes.
+// Meanwhile he is a target: any blow that touches him counts as a counter.
+const STILL_MAX = 42,
+STILL_KEY = { M: "M", cM: "M", H: "H", cH: "H", fH: "H" };
+const tickKit = {
+ask(p, o, c) {
+if (!p.still || c.id !== "parry") return false;
+tickKit.go(p);
+setSt(p, "idle", "stand", 1);
+SND.swish(0.4);
+did(p, "feint");
+return true;
+},
+go(p) {
+p.still = false;
+p.k.n = 0;
+},
+step(p, o, d, r) {
+const k = p.k,
+m = p.mv,
+b = p.st === "move" && m && STILL_KEY[m.key],
+down = b && p.c0 && p.c0.hold && p.c0.hold[b];
+if (p.still) {
+const was = k.n;
+k.n += r * 60;
+if (Math.floor(was / 6) !== Math.floor(k.n / 6)) SND.step();
+if (was < 24 && k.n >= 24) {
+SND.bell();
+p.flash = 1;
+}
+if (p.st !== "move") tickKit.go(p);
+else if (!down || k.n >= STILL_MAX) {
+// what the wait was worth, on a copy: the blow itself does not change
+const u = Math.min(1, k.n / 30);
+p.mv = { ...m, dmg: Math.round(m.dmg * (1 + 0.4 * u)), bs: (m.bs || 13) + Math.round(6 * u), held_: k.n };
+p.still = false;
+k.done = 1;
+SND.swish(1);
+did(p, k.n >= 24 ? "still-long" : "still");
+}
+return;
+}
+if (!b) k.done = 0;
+// (never in the middle of a string: only the first blow can be held)
+if (b && !k.done && !p.touched && p.chain <= 1 && p.y === 0 && p.s >= m.st - 3 && p.s < m.st) {
+if (down) {
+p.still = true;
+k.n = 0;
+} else k.done = 1;
+}
+},
+touch(p, o, m, guarded) {
+if (m.held_ >= 24 && guarded) {
+o.gd -= 26;
+say4(p, "Late!", "good");
+}
+},
+hurt(p) {
+if (p.still) tickKit.go(p);
+},
+// a dial on the ground, round his feet: its marks go dark one by one; from 24 images on they are red and blink
+draw(p, o, g, t) {
+if (!p.still) return;
+const n = p.k.n,
+hot = n >= 24,
+N = 12;
+g.save();
+g.translate(p.x, F0 + 4);
+g.scale(1, 0.2);
+g.fillStyle = `rgba(${PALE_},.5)`;
+g.beginPath();
+g.arc(0, 0, 470, 0, TAU);
+g.arc(0, 0, 300, 0, TAU, true);
+g.fill();
+for (let i = 0; i < N; i++) {
+const on = i / N < n / STILL_MAX,
+big = hot && on && Math.floor(t * 12) & 1;
+g.save();
+g.rotate(-Math.PI / 2 + (i * TAU) / N);
+g.fillStyle = on ? (hot ? "#e5302f" : INK_) : "rgba(23,26,31,.25)";
+g.fillRect(big ? 300 : 322, big ? -52 : -40, big ? 170 : 126, big ? 104 : 80);
+g.restore();
+}
+g.restore();
+},
+play(p, o, a, c, d) {
+const m = p.mv;
+if (p.st !== "move" || !m || !STILL_KEY[m.key]) {
+a.wait = 0;
+return;
+}
+// against a guard or a parry he waits longer, against anything else he does not wait
+if (!a.wait) a.wait = Math.random() < [0.1, 0.3, 0.45][level] ? rnd(8, o.st === "guard" || o.st === "crouch" ? 34 : 20) : -1;
+if (a.wait > 0 && (p.k.n || 0) < a.wait) c.hold = { M: true, H: true };
+},
+against(p, o, a, c) {
+if (!p.still || !free(o) || p.k.n < 14 - level * 4) return;
+if (Math.random() > 0.03 + level * 0.05) return;
+const D = Math.abs(o.x - p.x);
+c.cmd =
+D < 700 && Math.random() < 0.4
+? { id: "throw" }
+: D < o.c.mv.L.reach
+? { id: "L", s: 0 }
+: D < o.c.mv.M.reach
+? { id: "M", s: 0 }
+: { id: "bdash" };
+}
+};
 CH.tick = {
 name: "TICK",
 kanji: "時",
@@ -7828,6 +8477,7 @@ blunt: 1,
 breath: 0,
 step: 3,
 past: 1,
+kit: tickKit,
 face: 0.6,
 faceY: 120,
 lieW: -150,
@@ -12002,6 +12652,30 @@ washRGB = "255,255,255";
 const cam = { x: 0, y: 0, v: 0.36, fx: 0, fy: 760, z: 0, punch: 0 };
 const other = p => (p === me ? him : me),
 looks = {};
+// ── what only he can do: `kit` in his file, all of it optional ──
+//   ask(p, o, c)          a command he gives, before the common rules: true when it was his own
+//   step(p, o, d, r)      once per step: d in his own time, r the real one (never during a staged move)
+//   touch(p, o, m, g)     a blow of his met the other one (g: on his guard); hurt(p, o, m): one met him
+//   draw(p, o, g, t)      over the picture
+//   play(p, o, a, c, d)   the computer playing him; against(p, o, a, c, d): the computer (o) facing him. Both change what it asks (c)
+// What it remembers is in p.k, empty at each round. p.kitN counts what it did, for sim.mjs.
+const kit_ = (p, n, ...a) => {
+const k = p.c.kit;
+return k && k[n] ? k[n](p, other(p), ...a) : undefined;
+};
+const did = (p, n) => (p.kitN[n] = (p.kitN[n] || 0) + 1);
+const stepKits = d => {
+for (const p of [me, him]) if (!scene_) kit_(p, "step", d * rate(p), d);
+};
+// what the computer asks, then what his mechanic and the other one's change in it
+const thinks = (p, a, d) => {
+const c = think(p, a, d);
+if (!scene_) {
+kit_(p, "play", a, c, d);
+kit_(other(p), "against", a, c, d);
+}
+return c;
+};
 const makeFighter = (id, x, f) => {
 const c = buildFighter(id);
 return {
@@ -12047,6 +12721,8 @@ on: true,
 parT: 99,
 hitT: 0,
 x0: x,
+k: {},
+kitN: {},
 seen: 0
 };
 };
@@ -12243,7 +12919,8 @@ rgb: p.c.glow
 });
 say4(o, "Ducked", "good");
 };
-const canGuard = (o, m) => o.back && o.y === 0 && (free(o) || o.st === "block") && (m.low || !o.low || !(m.air || m.over));
+const canGuard = (o, m) =>
+(m.behind ? !!o.c0 && o.c0.dir === o.f : o.back) && o.y === 0 && (free(o) || o.st === "block") && (m.low || !o.low || !(m.air || m.over));
 const endCombo = p => {
 const o = other(p);
 if (p.combo > 1) UI.comboEnd(p);
@@ -12333,6 +13010,7 @@ return true;
 }
 gain(p, 6);
 gain(o, 4);
+if (!shot) kit_(p, "touch", m, true);
 o.push = dir * (big ? 1150 : 720);
 if (o.gd <= 0) {
 o.gd = 55;
@@ -12359,6 +13037,8 @@ const d = hurt(p, o, m.dmg * (counter ? 1.2 : 1));
 gain(p, m.rank > 3 ? 9 : 7 + m.rank * 3);
 gain(o, 5 + m.rank * 2);
 if (p.c.struck) p.c.struck(p, o, m, d);
+kit_(o, "hurt", m);
+if (!shot) kit_(p, "touch", m, false);
 UI.combo(p);
 const big = m.big || m.super || m.rank > 3;
 hs = big ? 11 : m.rank > 1 ? 8 : 6;
@@ -12549,7 +13229,7 @@ setSt(o, "juggle", "fly", 3);
 const danger = (p, w) => {
 const o = other(p),
 m = o.mv;
-if (o.st === "move" && m && !m.noHit && !m.counter && !m.grab) {
+if (o.st === "move" && m && !m.noHit && !m.counter && !m.grab && !o.still) {
 const left = m.st - o.s,
 d = (p.x - o.x) * o.f;
 if (left <= w && o.s <= m.st + (m.ac || 0) * 0.6 && d > -260 && d < (m.reach || 900) + (p.c.hurt || 150) + 240) return true;
@@ -12648,6 +13328,7 @@ const doCmd = (p, c) => {
 const o = other(p),
 air = p.y < 0,
 sp = /^sp\d/.test(c.id);
+if (phase === "fight" && !scene_ && kit_(p, "ask", c)) return true;
 // the same key again after a blow that landed: what this blow leads to (`next`)
 if (c.id === "H" && p.st === "move" && p.mv.next && p.touched && p.s <= p.mv.st + p.mv.ac + 14) {
 const m = p.c.mv[p.mv.next];
@@ -13358,7 +14039,8 @@ setSt(p, "idle", "stand", 5);
 }
 };
 // a fighter's own time: one who was dodged at the last moment is slowed
-const rate = p => (p.ts > 0 ? p.tk : 1);
+// (still: he stops his own image, all that is his waits with him)
+const rate = p => (p.still ? 0 : p.ts > 0 ? p.tk : 1);
 const stepShots = d0 => {
 for (let i = shots.length; i--;) {
 const q = shots[i],
@@ -14085,6 +14767,9 @@ v.hp = Math.max(1, v.hp);
 }
 scene_ = { p, v, name, D, t: 0, i: 0, f0: p.f, steps: [], each: D.each, o, stars: 0, extra: 0 };
 p.flurry = v.flurry = 0;
+// what he was at (his image stopped, his chain out) ends here
+p.still = v.still = false;
+kit_(v, "hurt");
 p.ts = v.ts = 0;
 p.st = v.st = "scene";
 p.mv = v.mv = null;
@@ -14439,7 +15124,7 @@ lastTap.d = 0;
 }
 if (up && !(l && l.n > 6)) press.push("J");
 }
-const c = { dir: x, down, parry: held.P };
+const c = { dir: x, down, parry: held.P, hold: held };
 for (const a of press) {
 let m = null;
 if (a === "J") m = { id: "jump", dir: x };
@@ -15653,7 +16338,7 @@ stepRope(
 p.rope,
 p.c.whip ? null : at2(p, p.b, ap(p.b.blade, ...o.look.R.joints.butt)),
 p.c.whip ? at2(p, p.b, ap(p.b.blade, ...p.c.weapon.tip)) : at2(p, p.b, p.b.hands.N),
-p.lock && scene_ ? p.lock : at2(p, p.b, p.b.weight),
+p.lock && (scene_ || p.k.tie) ? p.lock : at2(p, p.b, p.b.weight),
 d,
 F0,
 p.c.whip
@@ -15854,6 +16539,7 @@ o2.stroke();
 }
 }
 drawMarks(o2);
+if (!scene_) for (const p of [me, him]) kit_(p, "draw", o2, t);
 for (const s of shots)
 if (s.t < 9) {
 const c = s.own.c.glow,
@@ -16206,9 +16892,9 @@ const idle = { dir: 0 };
 let a = i ? { ...c, cmd: null } : c,
 b = idle;
 if (phase === "fight") {
-b = mode === "train" ? drill_(him) : window.BOT2 ? window.BOT2(him) : think(him, ai, h);
+b = mode === "train" ? drill_(him) : window.BOT2 ? window.BOT2(him) : thinks(him, ai, h);
 if (window.BOT1) a = window.BOT1(me);
-else if (window.BOT) a = think(me, ai2, h);
+else if (window.BOT) a = thinks(me, ai2, h);
 if (mode !== "train") {
 if (!scene_ && !(me.flurry > 0 || him.flurry > 0)) timer -= h;
 if (timer <= 0) {
@@ -16261,6 +16947,7 @@ if (p.ts > 0) p.ts -= h;
 stepF(p, h * rate(p), t);
 }
 stepShots(h);
+stepKits(h);
 stepMarks(h);
 const gap = him.x - me.x,
 thr = p => (p.mv && (p.mv.through || p.mv.gone)) || down_(p) || p.st === "scene" || p.st === "bdash";
@@ -16574,6 +17261,9 @@ press: () => press_(),
 evade,
 get traps() {
 return traps;
+},
+get stand() {
+return STAND;
 },
 get shots() {
 return shots;

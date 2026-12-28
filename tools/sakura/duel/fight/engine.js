@@ -37,6 +37,30 @@ let me,
 const cam = { x: 0, y: 0, v: 0.36, fx: 0, fy: 760, z: 0, punch: 0 };
 const other = p => (p === me ? him : me),
   looks = {};
+// ── what only he can do: `kit` in his file, all of it optional ──
+//   ask(p, o, c)          a command he gives, before the common rules: true when it was his own
+//   step(p, o, d, r)      once per step: d in his own time, r the real one (never during a staged move)
+//   touch(p, o, m, g)     a blow of his met the other one (g: on his guard); hurt(p, o, m): one met him
+//   draw(p, o, g, t)      over the picture
+//   play(p, o, a, c, d)   the computer playing him; against(p, o, a, c, d): the computer (o) facing him. Both change what it asks (c)
+// What it remembers is in p.k, empty at each round. p.kitN counts what it did, for sim.mjs.
+const kit_ = (p, n, ...a) => {
+  const k = p.c.kit;
+  return k && k[n] ? k[n](p, other(p), ...a) : undefined;
+};
+const did = (p, n) => (p.kitN[n] = (p.kitN[n] || 0) + 1);
+const stepKits = d => {
+  for (const p of [me, him]) if (!scene_) kit_(p, "step", d * rate(p), d);
+};
+// what the computer asks, then what his mechanic and the other one's change in it
+const thinks = (p, a, d) => {
+  const c = think(p, a, d);
+  if (!scene_) {
+    kit_(p, "play", a, c, d);
+    kit_(other(p), "against", a, c, d);
+  }
+  return c;
+};
 const makeFighter = (id, x, f) => {
   const c = buildFighter(id);
   return {
@@ -82,6 +106,8 @@ const makeFighter = (id, x, f) => {
     parT: 99,
     hitT: 0,
     x0: x,
+    k: {},
+    kitN: {},
     seen: 0
   };
 };
@@ -278,7 +304,8 @@ const ducked = (o, p) => {
     });
   say4(o, "Ducked", "good");
 };
-const canGuard = (o, m) => o.back && o.y === 0 && (free(o) || o.st === "block") && (m.low || !o.low || !(m.air || m.over));
+const canGuard = (o, m) =>
+  (m.behind ? !!o.c0 && o.c0.dir === o.f : o.back) && o.y === 0 && (free(o) || o.st === "block") && (m.low || !o.low || !(m.air || m.over));
 const endCombo = p => {
   const o = other(p);
   if (p.combo > 1) UI.comboEnd(p);
@@ -368,6 +395,7 @@ const land = (p, o, m, shot) => {
     }
     gain(p, 6);
     gain(o, 4);
+    if (!shot) kit_(p, "touch", m, true);
     o.push = dir * (big ? 1150 : 720);
     if (o.gd <= 0) {
       o.gd = 55;
@@ -394,6 +422,8 @@ const land = (p, o, m, shot) => {
   gain(p, m.rank > 3 ? 9 : 7 + m.rank * 3);
   gain(o, 5 + m.rank * 2);
   if (p.c.struck) p.c.struck(p, o, m, d);
+  kit_(o, "hurt", m);
+  if (!shot) kit_(p, "touch", m, false);
   UI.combo(p);
   const big = m.big || m.super || m.rank > 3;
   hs = big ? 11 : m.rank > 1 ? 8 : 6;
@@ -584,7 +614,7 @@ const endRound = (p, o, m, fly = true) => {
 const danger = (p, w) => {
   const o = other(p),
     m = o.mv;
-  if (o.st === "move" && m && !m.noHit && !m.counter && !m.grab) {
+  if (o.st === "move" && m && !m.noHit && !m.counter && !m.grab && !o.still) {
     const left = m.st - o.s,
       d = (p.x - o.x) * o.f;
     if (left <= w && o.s <= m.st + (m.ac || 0) * 0.6 && d > -260 && d < (m.reach || 900) + (p.c.hurt || 150) + 240) return true;
@@ -683,6 +713,7 @@ const doCmd = (p, c) => {
   const o = other(p),
     air = p.y < 0,
     sp = /^sp\d/.test(c.id);
+  if (phase === "fight" && !scene_ && kit_(p, "ask", c)) return true;
   // the same key again after a blow that landed: what this blow leads to (`next`)
   if (c.id === "H" && p.st === "move" && p.mv.next && p.touched && p.s <= p.mv.st + p.mv.ac + 14) {
     const m = p.c.mv[p.mv.next];
@@ -1393,7 +1424,8 @@ const stepMove = (p, m, was, d) => {
   }
 };
 // a fighter's own time: one who was dodged at the last moment is slowed
-const rate = p => (p.ts > 0 ? p.tk : 1);
+// (still: he stops his own image, all that is his waits with him)
+const rate = p => (p.still ? 0 : p.ts > 0 ? p.tk : 1);
 const stepShots = d0 => {
   for (let i = shots.length; i--;) {
     const q = shots[i],

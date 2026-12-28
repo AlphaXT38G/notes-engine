@@ -430,6 +430,9 @@ const startScene = (p, name, o = {}) => {
   }
   scene_ = { p, v, name, D, t: 0, i: 0, f0: p.f, steps: [], each: D.each, o, stars: 0, extra: 0 };
   p.flurry = v.flurry = 0;
+  // what he was at (his image stopped, his chain out) ends here
+  p.still = v.still = false;
+  kit_(v, "hurt");
   p.ts = v.ts = 0;
   p.st = v.st = "scene";
   p.mv = v.mv = null;

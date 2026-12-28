@@ -26,6 +26,117 @@ const lcdNum = (g, s, x, y, z, al = 1) => {
   for (let i = 0; i < s.length; i++) lcdPic(g, "digit" + s[i], x + (i - (s.length - 1) / 2) * 150 * z, y, z, 0, al);
 };
 const popLcd = (sp, x, y, z = 1, l = 0.22, ro = 0) => fx.push({ c: "lcd", sp, x, y, z, ro, a: 0, l });
+// ── He stops his own image ──
+// M or H kept down: the image stops two steps before the blow, up to 42 images. Let go, it strikes; the longer it was
+// stopped the harder (up to x1.4, and from 24 images on it bites into the guard). P while stopped: the blow never comes.
+// Meanwhile he is a target: any blow that touches him counts as a counter.
+const STILL_MAX = 42,
+  STILL_KEY = { M: "M", cM: "M", H: "H", cH: "H", fH: "H" };
+const tickKit = {
+  ask(p, o, c) {
+    if (!p.still || c.id !== "parry") return false;
+    tickKit.go(p);
+    setSt(p, "idle", "stand", 1);
+    SND.swish(0.4);
+    did(p, "feint");
+    return true;
+  },
+  go(p) {
+    p.still = false;
+    p.k.n = 0;
+  },
+  step(p, o, d, r) {
+    const k = p.k,
+      m = p.mv,
+      b = p.st === "move" && m && STILL_KEY[m.key],
+      down = b && p.c0 && p.c0.hold && p.c0.hold[b];
+    if (p.still) {
+      const was = k.n;
+      k.n += r * 60;
+      if (Math.floor(was / 6) !== Math.floor(k.n / 6)) SND.step();
+      if (was < 24 && k.n >= 24) {
+        SND.bell();
+        p.flash = 1;
+      }
+      if (p.st !== "move") tickKit.go(p);
+      else if (!down || k.n >= STILL_MAX) {
+        // what the wait was worth, on a copy: the blow itself does not change
+        const u = Math.min(1, k.n / 30);
+        p.mv = { ...m, dmg: Math.round(m.dmg * (1 + 0.4 * u)), bs: (m.bs || 13) + Math.round(6 * u), held_: k.n };
+        p.still = false;
+        k.done = 1;
+        SND.swish(1);
+        did(p, k.n >= 24 ? "still-long" : "still");
+      }
+      return;
+    }
+    if (!b) k.done = 0;
+    // (never in the middle of a string: only the first blow can be held)
+    if (b && !k.done && !p.touched && p.chain <= 1 && p.y === 0 && p.s >= m.st - 3 && p.s < m.st) {
+      if (down) {
+        p.still = true;
+        k.n = 0;
+      } else k.done = 1;
+    }
+  },
+  touch(p, o, m, guarded) {
+    if (m.held_ >= 24 && guarded) {
+      o.gd -= 26;
+      say4(p, "Late!", "good");
+    }
+  },
+  hurt(p) {
+    if (p.still) tickKit.go(p);
+  },
+  // a dial on the ground, round his feet: its marks go dark one by one; from 24 images on they are red and blink
+  draw(p, o, g, t) {
+    if (!p.still) return;
+    const n = p.k.n,
+      hot = n >= 24,
+      N = 12;
+    g.save();
+    g.translate(p.x, F0 + 4);
+    g.scale(1, 0.2);
+    g.fillStyle = `rgba(${PALE_},.5)`;
+    g.beginPath();
+    g.arc(0, 0, 470, 0, TAU);
+    g.arc(0, 0, 300, 0, TAU, true);
+    g.fill();
+    for (let i = 0; i < N; i++) {
+      const on = i / N < n / STILL_MAX,
+        big = hot && on && Math.floor(t * 12) & 1;
+      g.save();
+      g.rotate(-Math.PI / 2 + (i * TAU) / N);
+      g.fillStyle = on ? (hot ? "#e5302f" : INK_) : "rgba(23,26,31,.25)";
+      g.fillRect(big ? 300 : 322, big ? -52 : -40, big ? 170 : 126, big ? 104 : 80);
+      g.restore();
+    }
+    g.restore();
+  },
+  play(p, o, a, c, d) {
+    const m = p.mv;
+    if (p.st !== "move" || !m || !STILL_KEY[m.key]) {
+      a.wait = 0;
+      return;
+    }
+    // against a guard or a parry he waits longer, against anything else he does not wait
+    if (!a.wait) a.wait = Math.random() < [0.1, 0.3, 0.45][level] ? rnd(8, o.st === "guard" || o.st === "crouch" ? 34 : 20) : -1;
+    if (a.wait > 0 && (p.k.n || 0) < a.wait) c.hold = { M: true, H: true };
+  },
+  against(p, o, a, c) {
+    if (!p.still || !free(o) || p.k.n < 14 - level * 4) return;
+    if (Math.random() > 0.03 + level * 0.05) return;
+    const D = Math.abs(o.x - p.x);
+    c.cmd =
+      D < 700 && Math.random() < 0.4
+        ? { id: "throw" }
+        : D < o.c.mv.L.reach
+          ? { id: "L", s: 0 }
+          : D < o.c.mv.M.reach
+            ? { id: "M", s: 0 }
+            : { id: "bdash" };
+  }
+};
 CH.tick = {
   name: "TICK",
   kanji: "時",
@@ -46,6 +157,7 @@ CH.tick = {
   breath: 0,
   step: 3,
   past: 1,
+  kit: tickKit,
   face: 0.6,
   faceY: 120,
   lieW: -150,

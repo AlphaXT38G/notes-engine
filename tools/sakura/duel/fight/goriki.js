@@ -1,5 +1,139 @@
 // ── 鬼 Goriki: the giant and his iron club. Slow, armoured, and nothing under his blows stays where it was ──
+// ── The ground he breaks ──
+// H, -> H and the slam (sp1) that reach the ground leave a stone standing there (two at most, 5 s). His kick (K, low K) with a stone
+// in front of him sends it: low and fast. Any blow of the other one breaks it, and so does the wave of a slam.
+const STONE_KEY = /^(H|fH|sp1\d)$/,
+  STONE_AT = 1050,
+  STONES = [
+    [
+      [-150, 0],
+      [-172, -120],
+      [-84, -262],
+      [40, -286],
+      [150, -170],
+      [164, -20],
+      [110, 0]
+    ],
+    [
+      [-170, 0],
+      [-140, -170],
+      [-30, -232],
+      [96, -262],
+      [178, -110],
+      [150, 0]
+    ]
+  ];
+const stoneDraw = (g, x, y, i, ro, al, c) => {
+  const P = STONES[i % 2];
+  g.save();
+  g.translate(x, y);
+  g.rotate(ro);
+  g.globalAlpha = al;
+  for (const [L, f] of [
+    [P, "#5b5670"],
+    [[P[1], P[2], P[3], [10, -150], [-60, -110]], "#8f8aa6"],
+    [[P[3], P[4], P[5] || P[4], [40, -40], [10, -150]], "#3d394f"]
+  ]) {
+    g.fillStyle = f;
+    g.beginPath();
+    L.forEach(q => g.lineTo(q[0], q[1]));
+    g.closePath();
+    g.fill();
+  }
+  g.strokeStyle = "#1a1530";
+  g.lineWidth = 11;
+  g.lineJoin = "round";
+  g.beginPath();
+  P.forEach(q => g.lineTo(q[0], q[1]));
+  g.closePath();
+  g.stroke();
+  // the heat of the club still in its cracks
+  g.strokeStyle = `rgba(${c},.9)`;
+  g.lineWidth = 9;
+  g.beginPath();
+  g.moveTo(-70, -20);
+  g.lineTo(-30, -100);
+  g.lineTo(20, -120);
+  g.lineTo(60, -210);
+  g.stroke();
+  g.restore();
+};
+const gorikiKit = {
+  mine: p => STAND.filter(q => q.stone && q.own === p && q.t < q.life),
+  put(p, x) {
+    const L = gorikiKit.mine(p);
+    if (L.length > 1) L[0].t = L[0].life + 1;
+    stand_({
+      x: cl(x, -ARENA + 100, ARENA - 100),
+      own: p,
+      stone: did(p, "stone"),
+      life: 5,
+      // the other one's blows break it, if they come low enough
+      step(q) {
+        const o = other(p),
+          m = o.mv;
+        if (o.st !== "move" || !m || m.noHit || !m.reach || o.s < m.st || o.s > m.st + (m.ac || 0)) return;
+        const dx = (q.x - o.x) * o.f;
+        if (dx > -100 && dx < m.reach && (!m.span || m.span[0] < 300)) {
+          q.t = q.life + 1; // (gone at once: it breaks only once)
+          did(p, "broken");
+        }
+      },
+      draw: (g, q, u) => stoneDraw(g, q.x, F0 + 10 + 260 * (1 - Math.min(1, q.t * 7)), q.stone, 0, cl(u * q.life * 2), p.c.glow),
+      end(q) {
+        if (q.sent) return;
+        smoke_(q.x, F0 - 120, 10, 900, { s: 120 });
+        for (let i = 0; i < 9; i++)
+          P_("rock", q.x + rnd(-120, 120), F0 - rnd(40, 220), rnd(0.5, 0.9), rnd(20, 46), 14, {
+            vx: rnd(-700, 700),
+            vy: rnd(-1500, -500),
+            g: 5200,
+            vr: rnd(-12, 12),
+            add: 0
+          });
+        SND.drum(0.6);
+      }
+    });
+  },
+  step(p, o, d) {
+    const k = p.k,
+      m = p.mv;
+    if (p.st !== "move" || !m) {
+      k.done = null;
+      return;
+    }
+    if (STONE_KEY.test(m.key) && k.done !== m && p.s >= m.st + (m.ac || 0)) {
+      k.done = m;
+      gorikiKit.put(p, p.x + p.f * STONE_AT);
+    }
+    if (!/^c?K$/.test(m.key) || k.done === m) return;
+    // his foot finds it: he steps to it while he winds up
+    const q = gorikiKit.mine(p).find(q => q.t > 0.2 && (q.x - p.x) * p.f > 60 && (q.x - p.x) * p.f < 1250);
+    if (!q) return;
+    if (p.s < m.st) p.x += p.f * cl((q.x - p.x) * p.f - 620, 0, 3400 * d);
+    else if ((q.x - p.x) * p.f < 960) {
+      k.done = m;
+      q.sent = 1;
+      q.t = q.life + 1;
+      shoot(p, { kind: "stone", x: q.x, v: 3300, h: 190, dmg: 52, hs: 26, bs: 15, low: m.key === "cK", life: 1.3, stone: q.stone });
+      fxHit(q.x, F0 - 190, 1.2, p.c.glow, p.f);
+      SND.boom(0.5);
+      shk = Math.max(shk, 10);
+      did(p, "kick");
+    }
+  },
+  play(p, o, a, c) {
+    const q = gorikiKit.mine(p).find(q => (q.x - p.x) * p.f > 60 && (q.x - p.x) * p.f < 1250);
+    if (q && free(p) && !c.cmd && Math.abs(o.x - p.x) > 700 && Math.random() < 0.02 + level * 0.03) c.cmd = { id: "K", s: 0 };
+  }
+};
 CH.goriki = {
+  kit: gorikiKit,
+  shot(g, s) {
+    if (s.kind !== "stone") return false;
+    stoneDraw(g, s.x, F0 - s.h + 130, s.stone, s.t * 14 * s.f, 1, CH.goriki.glow);
+    return true;
+  },
   name: "GORIKI",
   kanji: "鬼",
   style: "Giant iron club",

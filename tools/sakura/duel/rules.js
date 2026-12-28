@@ -51,6 +51,146 @@
   };
   const IDS = FIGHT.ids,
     PART = window.PART;
+  // what each of them alone can do (`kit`): the key kept down, let go, pressed on the impact, and how one answers it
+  if (PART === "kits") {
+    const until = (f, n = 200) => {
+      let i = 0;
+      while (i++ < n && !f()) step(1);
+      return i <= n;
+    };
+    // the ronin: a heavy cut stays; H kept down, the click opens it
+    const cuts = () => (me().k.cuts || []).length;
+    go("ronin", 900);
+    tap("H");
+    until(() => me().st === "idle");
+    ok("ronin: a heavy cut stays in the air", cuts() === 1, cuts());
+    ok("ronin: H tapped, the blade stays out", me().st === "idle");
+    step(320);
+    ok("ronin: the cut fades by itself", cuts() === 0, cuts());
+    go("ronin", 900);
+    dn("H");
+    until(() => me().mv && me().mv.key === "noto_");
+    let h = him().hp;
+    until(() => him().hp < h, 60);
+    up("H");
+    ok("ronin: put away, the cut opens on the one who stands in it", him().hp < h, Math.round(h - him().hp));
+    step(60);
+    ok("ronin: free again, nothing left", me().st === "idle" && cuts() === 0, me().st + " " + cuts());
+    go("ronin", 900);
+    dn("H");
+    until(() => me().mv && me().mv.key === "noto_");
+    him().x = 1900;
+    h = him().hp;
+    step(60);
+    up("H");
+    ok("ronin: out of the cut, nothing", him().hp === h, Math.round(h - him().hp));
+    go("ronin", 700);
+    tap("H");
+    until(() => me().st === "idle");
+    strike("L");
+    until(() => me().hp < me().max, 60);
+    ok("ronin: struck, he loses his cuts", me().hp < me().max && cuts() === 0, cuts());
+    // Tick: the key kept down stops his image, let go it strikes, harder
+    const hold = (n, foe) => {
+      go("tick", 800);
+      if (foe) window.BOT2 = foe;
+      const h = him().hp;
+      dn("H");
+      until(() => me().still, 40);
+      const s = me().s;
+      step(n);
+      const same = me().still ? me().s === s : null;
+      up("H");
+      step(50);
+      return { same, d: Math.round(h - him().hp), gd: him().gd };
+    };
+    const q0 = hold(1),
+      q1 = hold(30);
+    ok("tick: his image is stopped while the key is down", q1.same === true);
+    ok("tick: the longer it waits the harder it strikes", q1.d > q0.d && q0.d > 0, q0.d + " " + q1.d);
+    ok("tick: it goes by itself in the end", hold(80).d > 0);
+    go("tick", 800);
+    dn("H");
+    until(() => me().still, 40);
+    step(6);
+    tap("P");
+    h = him().hp;
+    up("H");
+    step(40);
+    ok("tick: P while stopped, the blow never comes", him().hp === h && !me().still, Math.round(h - him().hp));
+    go("tick", 800);
+    dn("H");
+    until(() => me().still, 40);
+    strike("L");
+    until(() => me().hp < me().max, 30);
+    up("H");
+    ok("tick: struck while stopped, he is free of it", me().hp < me().max && !me().still, me().st);
+    // Kage: the weight planted, then through him from behind; a guard that faces her does not stop it, a jump does
+    const weight = (guard, jump) => {
+      go("kage", 900);
+      dn("M");
+      const on = until(() => me().k.tie, 60);
+      until(() => me().st === "idle" && him().st === "idle");
+      const h = him().hp;
+      if (guard) window.BOT2 = () => ({ dir: guard * him().f });
+      if (jump) {
+        window.BOT2 = () => ({ dir: 0, cmd: { id: "jump", dir: 0 } });
+        until(() => him().y < -700, 60);
+      }
+      up("M");
+      step(45); // (the way back, and the hit stop)
+      return { on, d: Math.round(h - him().hp), off: !me().k.tie && !me().lock };
+    };
+    let w = weight();
+    ok("kage: M kept down plants the weight", w.on);
+    ok("kage: let go, it comes back through him", w.d > 0 && w.off, w.d);
+    ok("kage: a guard away from her does not stop it", weight(-1).d > 0);
+    ok("kage: guarded away from the weight, towards her, it does", weight(1).d === 0);
+    ok("kage: jumped, it touches nothing", weight(0, 1).d === 0);
+    go("kage", 900);
+    dn("M");
+    until(() => me().k.tie && me().st === "idle");
+    const x0 = me().x;
+    tap("D");
+    step(20);
+    up("M");
+    ok("kage: D, it pulls her to it", Math.abs(me().x - x0) > 500 && !me().k.tie, Math.round(me().x - x0));
+    // Tetsu: the next blow on the impact
+    const beat = late => {
+      go("tetsu", 560);
+      tap("L");
+      until(() => me().touched, 30);
+      step(late);
+      tap("M");
+      step(14); // (the hit stop ends, then the key is read)
+      return me().k.n || 0;
+    };
+    ok("tetsu: pressed on the impact, his fists heat up", beat(1) === 1, beat(1));
+    ok("tetsu: pressed too late, they do not", beat(20) === 0, beat(20));
+    beat(1);
+    step(200);
+    ok("tetsu: without touching, the heat goes", !me().k.n);
+    // Goriki: a stone, his foot
+    const stones = () => FIGHT.stand.filter(q => q.stone),
+      stone = () => {
+        go("goriki", 3600); // (his club reaches 2700)
+        tap("H");
+        until(() => stones().length, 60);
+        until(() => me().st === "idle");
+        return stones().length;
+      };
+    ok("goriki: his heavy blow leaves a stone", stone() === 1);
+    me().x = stones()[0].x - me().f * 600;
+    h = him().hp;
+    tap("K");
+    step(60);
+    ok("goriki: his foot sends it", him().hp < h && !stones().length, Math.round(h - him().hp));
+    stone();
+    him().x = stones()[0].x + 700;
+    strike("M");
+    step(30);
+    ok("goriki: a blow breaks it", !stones().length, stones().length);
+  }
   for (const a of IDS.filter(a => a === PART)) {
     go(a);
     let best = 0;

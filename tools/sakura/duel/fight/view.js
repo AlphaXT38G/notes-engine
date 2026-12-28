@@ -212,7 +212,7 @@ const picture = (t, dt, d) => {
         p.rope,
         p.c.whip ? null : at2(p, p.b, ap(p.b.blade, ...o.look.R.joints.butt)),
         p.c.whip ? at2(p, p.b, ap(p.b.blade, ...p.c.weapon.tip)) : at2(p, p.b, p.b.hands.N),
-        p.lock && scene_ ? p.lock : at2(p, p.b, p.b.weight),
+        p.lock && (scene_ || p.k.tie) ? p.lock : at2(p, p.b, p.b.weight),
         d,
         F0,
         p.c.whip
@@ -413,6 +413,7 @@ const over = (t, dt, W, H, view, q, wh) => {
     }
   }
   drawMarks(o2);
+  if (!scene_) for (const p of [me, him]) kit_(p, "draw", o2, t);
   for (const s of shots)
     if (s.t < 9) {
       const c = s.own.c.glow,

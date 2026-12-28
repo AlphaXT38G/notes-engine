@@ -1,5 +1,109 @@
 // ── 拳 Tetsu: bare fists. He is never still, never far: short blows that follow each other, a shoulder that goes through ──
+// ── On the beat ──
+// The next blow pressed as the one before lands (from the impact to 5 images after the stop), on a body or on a guard:
+// his fists heat up, four times at most. Each step: +8 % and two images sooner; at four, his next heavy blow bites the guard
+// and throws to the wall, and the heat is spent. A key hit before the impact breaks the beat. Lost when he is hit, or after 2 s without touching.
+const HEAT_MAX = 4;
+const tetsuKit = {
+  ask(p, o, c) {
+    if (c.seen || !/^[LMHK]$/.test(c.id)) return false;
+    c.seen = 1;
+    const k = p.k,
+      m = p.mv;
+    if (p.st !== "move" || !m || m.rank > 3) return false;
+    if (p.touched && clk - k.at <= 0.085 && !k.early && k.on !== m) {
+      k.on = m;
+      k.n = Math.min(HEAT_MAX, (k.n || 0) + 1);
+      k.t = 0;
+      did(p, "beat" + k.n);
+      SND.drum(0.35 + 0.12 * k.n);
+      if (k.n === HEAT_MAX) SND.bell();
+      const h = p.b && at2(p, p.b, p.b.hands.S);
+      if (h) {
+        ring(h[0], h[1], 150 + 50 * k.n, p.c.glow, 0.26);
+        sparks_(h[0], h[1], 5 + 4 * k.n, 1500, "255,120,60");
+      }
+    } else if (!p.touched) k.early = 1;
+    return false;
+  },
+  step(p, o, d) {
+    const k = p.k,
+      m = p.mv;
+    k.t = (k.t || 0) + d;
+    if (k.n && k.t > 2) k.n = 0;
+    if (p.st !== "move" || m !== k.mv) k.early = 0;
+    if (p.st === "move" && m && m !== k.mv) {
+      if (k.n && !m.heat && /^[cfj]?[LMHK]$/.test(m.key)) {
+        const full = k.n === HEAT_MAX && /H$/.test(m.key) && !m.air;
+        p.mv = {
+          ...m,
+          heat: k.n,
+          dmg: Math.round(m.dmg * (1 + 0.08 * k.n)),
+          ...(full ? { wall: 1, push: 1500, big: 1, launch: 0, full: 1 } : {})
+        };
+        if (p.s < m.st - 3) jumpTo(p, p.s + 2);
+        if (full) {
+          k.n = 0;
+          p.flash = 1;
+          did(p, "full");
+        }
+      }
+      k.mv = p.mv;
+    }
+    if (k.n && p.b && Math.random() < d * 14 * k.n) {
+      const h = at2(p, p.b, p.b.hands[Math.random() < 0.5 ? "S" : "N"]);
+      embers_(h[0], h[1], 1, "255,120,60", { w: 50, h: 50 });
+    }
+  },
+  touch(p, o, m, guarded) {
+    p.k.at = clk;
+    p.k.t = 0;
+    if (guarded && m.full) o.gd -= 40;
+  },
+  hurt(p) {
+    p.k.n = 0;
+  },
+  // his fists glow, more and more; four strokes at his feet say how many, without a number
+  draw(p, o, g, t) {
+    const n = p.k.n || 0;
+    if (!n) return;
+    const full = n === HEAT_MAX && Math.floor(t * 10) & 1;
+    if (p.b)
+      for (const s of ["S", "N"]) {
+        const h = at2(p, p.b, p.b.hands[s]);
+        for (const [r, c, al] of [
+          [62 + 16 * n, "232,50,43", 0.16 + 0.09 * n],
+          [30 + 9 * n, full ? "255,255,255" : "255,150,70", 0.3 + 0.12 * n]
+        ]) {
+          g.fillStyle = `rgba(${c},${al})`;
+          g.beginPath();
+          g.arc(h[0], h[1], r * (1 + 0.08 * Math.sin(t * 22)), 0, TAU);
+          g.fill();
+        }
+      }
+    for (let i = 0; i < HEAT_MAX; i++) {
+      const x = p.x + (i - 1.5) * 190;
+      g.fillStyle = i < n ? (full ? "#fff" : "#e8322b") : "rgba(20,10,30,.45)";
+      g.strokeStyle = "rgba(20,10,30,.8)";
+      g.lineWidth = 8;
+      g.beginPath();
+      g.moveTo(x - 82, F0 + 96);
+      g.lineTo(x + 46, F0 + 46);
+      g.lineTo(x + 82, F0 + 56);
+      g.lineTo(x - 46, F0 + 106);
+      g.closePath();
+      g.fill();
+      if (i < n) g.stroke();
+    }
+  },
+  play(p, o, a, c) {
+    // on a guard too he goes on, in rhythm
+    if (p.st === "move" && p.touched && !c.cmd && clk - p.k.at < 0.05 && p.k.on !== p.mv && Math.random() < [0.05, 0.12, 0.25][level])
+      c.cmd = { id: p.k.n >= 3 ? "H" : p.mv.rank === 1 ? "M" : "H", s: 0 };
+  }
+};
 CH.tetsu = {
+  kit: tetsuKit,
   name: "TETSU",
   kanji: "拳",
   style: "Fists",

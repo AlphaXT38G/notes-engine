@@ -1,5 +1,140 @@
 // ── 影 Kage: a sickle, and a weight at the end of a long chain. She strikes from where no one reaches, binds, pulls, vanishes ──
+// ── The weight stays where she sends it ──
+// M or H kept down once the chain is out: the weight bites the ground there (2.5 s at most). Let go: it comes back to her
+// through whoever stands on its way, from behind: it is guarded away from it, so TOWARDS her. D meanwhile: it pulls HER to it.
+// Struck, she loses hold of it. Answers: strike her, jump the chain as it comes back, or step past the weight.
+const TIE_KEY = { M: "M", cM: "M", H: "H" },
+  TIE_BACK = 16;
+const kageKit = {
+  drop(p) {
+    p.k.tie = null;
+    p.lock = null;
+  },
+  ask(p, o, c) {
+    const T = p.k.tie;
+    if (!T) return false;
+    if (/^b?dash$/.test(c.id) && !T.back && free(p)) {
+      p.f = T.x > p.x ? 1 : -1;
+      setSt(p, "dash", "dash", 2);
+      T.zip = 1;
+      p.gT = 0.4;
+      SND.chain(1.2);
+      did(p, "zip");
+      return true;
+    }
+    // the chain is out: nothing else can be done with it
+    return /^(M|H|sp[1-4]|super)$/.test(c.id) && !(p.c0 && p.c0.down && c.id === "H");
+  },
+  step(p, o, d, r) {
+    const k = p.k,
+      m = p.mv,
+      b = p.st === "move" && m && TIE_KEY[m.key],
+      H = (p.c0 && p.c0.hold) || {};
+    let T = k.tie;
+    if (!T) {
+      if (b && H[b] && p.y === 0 && p.s >= m.st + (m.ac || 0) && p.s < m.st + (m.ac || 0) + 3) {
+        // (just behind him when he is within reach: it stays in the picture, on a phone held upright too)
+        const D = (o.x - p.x) * p.f,
+          far = m.reach * 0.96;
+        T = k.tie = { x: cl(p.x + p.f * (D > 0 && D < far ? Math.min(far, D + 420) : far), -ARENA, ARENA), key: b, t: 0, f: p.f };
+        p.lock = [T.x, F0 - 40];
+        fxGround(T.x, 0.3, p.c.glow);
+        SND.chain(1);
+        did(p, "plant");
+      }
+      return;
+    }
+    if (p.st === "hit" || p.st === "juggle" || p.st === "down") return kageKit.drop(p);
+    if (T.zip) {
+      p.x += Math.sign(T.x - p.x) * Math.min(Math.abs(T.x - p.x), 3600 * d);
+      if (Math.abs(T.x - p.x) < 160 || p.st !== "dash") kageKit.drop(p);
+      return;
+    }
+    if (!T.back) {
+      T.t += d;
+      if (!H[T.key] || T.t > 2.5) {
+        T.back = 1;
+        T.from = T.x;
+        T.n = 0;
+        SND.chain(1.5);
+        SND.swish(1);
+      }
+      return;
+    }
+    const was = T.x;
+    T.n += d * 60;
+    const u = Math.min(1, T.n / TIE_BACK);
+    T.x = T.from + (p.x - T.from) * u * u;
+    p.lock = [T.x, F0 - 40 - 620 * Math.sin(u * 2.4)];
+    if (Math.random() < d * 50) sparks_(T.x, p.lock[1], 2, 700, p.c.glow);
+    const h = heights(o);
+    if (!T.hit && h && h[0] < 900 && (o.x - was) * (o.x - T.x) <= 0) {
+      T.hit = 1;
+      const s = Math.sign(p.x - T.from) || 1;
+      if (land(p, o, { dmg: 66, hs: 32, bs: 14, rank: 3, big: 1, push: 260, pull: 620, behind: 1, hit: "W" }, { x: o.x - s * 90, f: s }))
+        did(p, "back-hit");
+    }
+    if (u >= 1) kageKit.drop(p);
+  },
+  hurt(p) {
+    if (p.k.tie) kageKit.drop(p);
+  },
+  // where it is planted: a claw of light on the ground that beats faster as it is about to come back
+  draw(p, o, g, t) {
+    const T = p.k.tie;
+    if (!T || T.back || T.zip) return;
+    const z = 150 + 26 * Math.sin(t * (8 + T.t * 7)),
+      x0 = p.x + p.f * 260,
+      e = Math.min(1, T.t * 6);
+    // the way it will come back, along the chain
+    g.lineCap = "round";
+    g.setLineDash([52, 40]);
+    g.lineDashOffset = -t * 260;
+    for (const [w, c, al] of [
+      [34, p.c.glow, 0.22],
+      [9, "255,255,255", 0.75]
+    ]) {
+      g.strokeStyle = `rgba(${c},${al * e})`;
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x0, F0 - 560);
+      g.quadraticCurveTo((x0 + T.x) / 2, F0 - 250, T.x, F0 - 30);
+      g.stroke();
+    }
+    g.setLineDash([]);
+    g.save();
+    g.translate(T.x, F0 + 2);
+    g.scale(1, 0.24);
+    g.strokeStyle = `rgba(${p.c.glow},.9)`;
+    g.lineWidth = 26;
+    for (let i = 0; i < 3; i++) {
+      g.beginPath();
+      g.arc(0, 0, z + 60, i * 2.09 + t * 2, i * 2.09 + t * 2 + 1.3);
+      g.stroke();
+    }
+    g.restore();
+  },
+  play(p, o, a, c) {
+    const T = p.k.tie,
+      m = p.mv;
+    if (T) {
+      // (let go when he is on the way back, or drawn to it to go behind him)
+      const on = (o.x - p.x) * (o.x - T.x) < 0;
+      if (T.t < (on ? a.tie : 0.35)) c.hold = { M: true, H: true };
+      if (T.t > 0.3 && !on && Math.random() < 0.02) c.cmd = { id: "dash" };
+    } else if (p.st === "move" && m && TIE_KEY[m.key]) {
+      if (p.s < 2) a.tie = Math.random() < 0.3 + level * 0.15 ? rnd(0.15, 0.8) : 0;
+      if (a.tie) c.hold = { M: true, H: true };
+    }
+  },
+  against(p, o, a, c) {
+    const T = p.k.tie;
+    if (!T || !free(o) || (o.x - p.x) * (o.x - T.x) > 0) return;
+    if (T.back ? Math.random() < 0.05 + level * 0.09 : Math.random() < 0.004 + level * 0.008) c.cmd = { id: "jump", dir: o.f };
+  }
+};
 CH.kage = {
+  kit: kageKit,
   name: "KAGE",
   kanji: "影",
   style: "Sickle and chain",

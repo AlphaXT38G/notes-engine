@@ -138,7 +138,7 @@ const read = () => {
     }
     if (up && !(l && l.n > 6)) press.push("J");
   }
-  const c = { dir: x, down, parry: held.P };
+  const c = { dir: x, down, parry: held.P, hold: held };
   for (const a of press) {
     let m = null;
     if (a === "J") m = { id: "jump", dir: x };

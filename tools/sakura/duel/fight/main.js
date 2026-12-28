@@ -148,9 +148,9 @@ const update = (dt, t) => {
     let a = i ? { ...c, cmd: null } : c,
       b = idle;
     if (phase === "fight") {
-      b = mode === "train" ? drill_(him) : window.BOT2 ? window.BOT2(him) : think(him, ai, h);
+      b = mode === "train" ? drill_(him) : window.BOT2 ? window.BOT2(him) : thinks(him, ai, h);
       if (window.BOT1) a = window.BOT1(me);
-      else if (window.BOT) a = think(me, ai2, h);
+      else if (window.BOT) a = thinks(me, ai2, h);
       if (mode !== "train") {
         if (!scene_ && !(me.flurry > 0 || him.flurry > 0)) timer -= h;
         if (timer <= 0) {
@@ -203,6 +203,7 @@ const update = (dt, t) => {
       stepF(p, h * rate(p), t);
     }
     stepShots(h);
+    stepKits(h);
     stepMarks(h);
     const gap = him.x - me.x,
       thr = p => (p.mv && (p.mv.through || p.mv.gone)) || down_(p) || p.st === "scene" || p.st === "bdash";
@@ -516,6 +517,9 @@ GAMES.profil = {
     evade,
     get traps() {
       return traps;
+    },
+    get stand() {
+      return STAND;
     },
     get shots() {
       return shots;

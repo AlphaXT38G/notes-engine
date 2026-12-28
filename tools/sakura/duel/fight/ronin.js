@@ -1,4 +1,140 @@
 // ── 浪 The rōnin: a katana held in both hands. Balanced: measured steps, clean cuts, a scabbard to come back to ──
+// ── His cuts stay in the air ──
+// A heavy cut leaves its line where it passed (three at most, 5 s). H kept down after it: he puts the blade away,
+// and at the click they all open, one after the other. Whoever stands in one is cut; struck before the click, he loses them.
+const CUT_LIFE = 5,
+  CUT_AT = { H: [860, 860, 0.62], fH: [900, 760, 1.05], cH: [620, 1080, -1.2], sp3: [900, 800, 0.08] };
+const roninKit = {
+  leave(p, m) {
+    const c = CUT_AT[m.key] || CUT_AT[m.key.slice(0, 3)];
+    if (!c) return;
+    const K = (p.k.cuts = p.k.cuts || []);
+    // (a dash cut leaves it where he came from, not where he ends)
+    K.push({ x: cl((m.through ? p.fromX : p.x) + p.f * c[0], -ARENA, ARENA), y: F0 - c[1], an: c[2] * p.f, t: 0, id: m });
+    if (K.length > 3) K.shift();
+    did(p, "cut");
+  },
+  // where a cut runs along the ground, and how high at x
+  touches(q, o) {
+    const h = heights(o),
+      half = Math.abs(Math.cos(q.an)) * 560 + 90,
+      tall = Math.abs(Math.sin(q.an)) * 560 + 130;
+    return !!h && Math.abs(o.x - q.x) < half + (o.c.hurt || 150) && h[0] < F0 - q.y + tall && h[1] > F0 - q.y - tall;
+  },
+  step(p, o, d) {
+    const k = p.k,
+      m = p.mv;
+    if (
+      p.st === "move" &&
+      m &&
+      m.key !== k.last &&
+      p.s >= m.st + 2 &&
+      (m.key === "H" || m.key === "fH" || m.key === "cH" || /^sp3/.test(m.key))
+    ) {
+      k.last = m.key;
+      roninKit.leave(p, m);
+    }
+    if (p.st !== "move" || p.s < 2) k.last = "";
+    for (const q of k.cuts || []) {
+      q.t += d;
+      // a petal (a drop of ink) slips off it now and then: the eye finds it again
+      if (Math.random() < d * 5) {
+        const u = rnd(-480, 480),
+          x = q.x + Math.cos(q.an) * u,
+          y = q.y + Math.sin(q.an) * u;
+        if (p.c.brush) drop_(x, y, rnd(-40, 40), 60, rnd(9, 16));
+        else petals_(x, y, 1, 160, { g: 260, s: 0.8 });
+      }
+    }
+    k.cuts = (k.cuts || []).filter(q => q.t < CUT_LIFE && !q.gone);
+    // H still down once the cut is over: the blade goes home
+    const held_ = p.c0 && p.c0.hold && p.c0.hold.H;
+    if (k.cuts.length && held_ && p.st === "move" && k.last && m.key !== "noto_" && p.s >= m.st + (m.ac || 0) + 5 && p.y === 0) {
+      startMove(p, p.c.mv.noto_);
+      did(p, "sheathe");
+    }
+    // they open one after the other
+    if (k.open > 0) {
+      k.open += d * 60;
+      k.cuts.forEach((q, i) => {
+        if (k.open < 1 + i * 5 || q.gone) return;
+        q.gone = 1;
+        const last = i === k.cuts.length - 1;
+        fxSlash(q.x, q.y, q.an, 1500, p.c.glow, 1.3);
+        line_(q.x, q.y, q.an, 1.5, "255,255,255", 0.3);
+        SND.steel(0.8 + i * 0.15);
+        shk = Math.max(shk, 9);
+        if (roninKit.touches(q, o)) {
+          const hit = {
+            dmg: 44,
+            hs: 26,
+            bs: 16,
+            rank: 3,
+            big: last ? 1 : 0,
+            push: 120,
+            launch: last && k.cuts.length > 1 ? -1500 : 0,
+            hit: "W"
+          };
+          if (land(p, o, hit, { x: q.x - p.f, f: p.f })) did(p, "opened");
+        }
+      });
+      if (!k.cuts.some(q => !q.gone)) k.open = 0;
+    }
+  },
+  // struck: the thread is lost
+  hurt(p) {
+    p.k.cuts = [];
+    p.k.open = 0;
+  },
+  draw(p, o, g, t) {
+    const K = p.k.cuts || [],
+      ink = p.c.brush,
+      s = p.mv && p.mv.key === "noto_" ? Math.min(1, p.s / 22) : 0;
+    for (const q of K) {
+      const u = Math.min(1, q.t * 8),
+        old = cl((CUT_LIFE - q.t) / 1.2),
+        L = 560 * u,
+        w = (ink ? 34 : 24) * (1 + s * 0.9);
+      g.save();
+      g.translate(q.x, q.y);
+      g.rotate(q.an);
+      // thin at both ends, a little alive; brighter and wider as the blade goes home
+      for (const [k, c, al] of ink
+        ? [
+            [2.1, "240,232,216", 0.9],
+            [1.15, "16,16,34", 0.95],
+            [0.34, s ? "214,52,38" : "120,126,190", 0.5 + 0.5 * s]
+          ]
+        : [
+            [3.6, p.c.glow, 0.22 + 0.3 * s],
+            [1.5, "255,120,190", 0.75],
+            [0.6, "255,255,255", 1]
+          ]) {
+        g.fillStyle = `rgba(${c},${al * old})`;
+        g.beginPath();
+        g.moveTo(-L, 0);
+        g.quadraticCurveTo(0, -w * k * (1 + 0.15 * Math.sin(t * 9 + q.x)), L, 0);
+        g.quadraticCurveTo(0, w * k, -L, 0);
+        g.fill();
+      }
+      g.restore();
+    }
+  },
+  play(p, o, a, c) {
+    // with the other one in a cut, he keeps the key down
+    const K = p.k.cuts || [];
+    if (p.st === "move" && p.k.last && K.some(q => roninKit.touches(q, o)) && Math.random() < 0.25 + level * 0.3) p.k.want = 1;
+    if (p.st !== "move") p.k.want = 0;
+    if (p.k.want) c.hold = { H: true };
+  },
+  against(p, o, a, c) {
+    // he puts the blade away: out of the cuts, or a quick blow if he is near
+    if (!p.mv || p.mv.key !== "noto_" || !free(o)) return;
+    const q = (p.k.cuts || []).find(q => roninKit.touches(q, o));
+    if (!q || Math.random() > 0.02 + level * 0.05) return;
+    c.cmd = Math.abs(o.x - p.x) < o.c.mv.L.reach ? { id: "L", s: 0 } : { id: "bdash", s: 0 };
+  }
+};
 CH.ronin = {
   name: "THE RŌNIN",
   kanji: "浪",
@@ -15,6 +151,7 @@ CH.ronin = {
   core: "255,236,246",
   stars: [3, 3, 3],
   saya: 1,
+  kit: roninKit,
   weapon: { tip: [668, -4], near: [250, 0] },
   S: { y: -74, p: 5, l: 7, n: 1, tw: 0.12, Su: -72, Sf: 62, w: 44, Nk: 1, Ng: -92, Lx: 150, Rx: -165, Rr: -16 },
   C: { y: -330, p: 14, l: 20, n: 4, Su: -58, Sf: 58, w: 30, Lx: 190, Rx: -150, Rr: -34 },
@@ -867,6 +1004,34 @@ CH.ronin = {
           [4, { y: -220, l: 44, p: 24, tw: -0.8, Su: -140, Sf: 30, w: -176, Nk: 0, Nu: -50, Nf: 60, x: -20 }],
           [7.6, { x: 500, y: -190, l: 38, tw: 0.4, Su: 0, Sf: 4, w: 6, Lk: 1, Lh: -20, Ln: 40, Rk: 1, Rh: -138, Rn: 14, f: "shout" }],
           [14, { x: 1200, Lk: 0, Rk: 0, Lx: S.Lx + 1320, Rx: S.Rx + 1110, tw: 1, Su: -52, w: -60 }]
+        ]
+      }),
+      // the blade put away: the click opens the cuts he left in the air
+      noto_: B({
+        noHit: 1,
+        rank: 3,
+        st: 22,
+        ac: 2,
+        rc: 16,
+        dmg: 0,
+        ev: [
+          [
+            22,
+            p => {
+              SND.steel(1.2);
+              SND.bell();
+              P_("flare", p.x - p.f * 60, F0 - 640, 0.2, 60, 260, { e: 0.4 });
+              p.k.open = 0.5;
+            }
+          ]
+        ],
+        keys: [
+          [5, { y: -40, Nk: 0, Na: 1, Su: -40, Sf: 30, w: 60, l: 4, tw: 0 }],
+          [11, { Su: -66, Sf: 86, w: 142, l: 8 }],
+          [20, { Su: -104, Sf: 70, w: 140, l: 14, n: 10 }],
+          [21, { vis: 0, Sk: 1 }, "x"],
+          [26, { l: 12 }],
+          [29, { vis: 1, Sk: 0, Na: 0.4, Su: -60, w: 60 }]
         ]
       }),
       jS: J({
