@@ -163,7 +163,15 @@ const update = (dt, t) => {
         }
       } else
         for (const p of [me, him]) {
-          if (free(p) && p.st !== "guard" && other(p).st !== "move") p.hp = p.max;
+          if (free(p) && p.st !== "guard" && other(p).st !== "move") {
+            p.hp = p.max;
+            // (a body that changed comes back with the life)
+            if (p.k.form) {
+              p.k.form = 0;
+              become(p, 0);
+              setSt(p, "idle", "stand", 6);
+            }
+          }
           p.ki = Math.min(KI_MAX, p.ki + h * 40);
         }
     } else if (phase === "finish") {
@@ -217,7 +225,10 @@ const update = (dt, t) => {
     SND.drum();
   }
   if (phase === "ko" && !scene_) {
-    const W = me.hp <= 0 ? him : him.hp <= 0 ? me : wonBy;
+    const W = me.hp <= 0 ? him : him.hp <= 0 ? me : wonBy,
+      L = other(W);
+    // beaten by the time while he was in the air: he gives up once he is on his feet
+    if (L.hp > 0 && L.y === 0 && free(L)) setSt(L, "lose", "lose", 10);
     if (pt > 1.4 && free(W) && W.y === 0) {
       setSt(W, "win", W.c.saya ? "noto" : "win", 10);
     }
@@ -394,7 +405,15 @@ const warmUp = () => {
   const e = H_("div", "panel");
   e.style.cssText = "opacity:.01;pointer-events:none";
   e.setAttribute("aria-hidden", "true");
-  e.innerHTML = MENUS.list({ mark: "待", title: "Pause", text: "", acts: [["resume", "Resume"], ["moves", "Moves"]] });
+  e.innerHTML = MENUS.list({
+    mark: "待",
+    title: "Pause",
+    text: "",
+    acts: [
+      ["resume", "Resume"],
+      ["moves", "Moves"]
+    ]
+  });
   root.append(e);
   setTimeout(audio, 0);
   return e;

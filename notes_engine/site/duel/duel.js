@@ -12156,6 +12156,11 @@ if (o.hp > 0) unhook_(p, o);
 K.on = null;
 return;
 }
+// (the doll opens under the blow: what the fork took is an empty shell)
+if (!N.t && o.st === "move") {
+K.on = null;
+return;
+}
 if (!N.t) {
 // (the blow is over, the stop too: she takes him up)
 startMove(p, p.c.mv["on" + N.by + "_"]);
@@ -27532,7 +27537,7 @@ if (p.c.pop) p.c.pop(p, x, y, k);
 // crouched, a fighter is two thirds of his height: a high blow (`hi` in his file) goes over his head
 const heights = o => {
 const y = -o.y;
-if (down_(o) || o.st === "held") return null;
+if (down_(o)) return null;
 const T = o.c.tall || 1420;
 return [
 y,
@@ -27742,6 +27747,7 @@ p.c.scenes[m.cine]
 ) {
 const left = o.hp;
 p.touched = true;
+if (shot) p.y = 0; // (he may have jumped since it left his hands)
 startScene(p, m.cine, { dmg: m.dmg, name: m.name, left });
 return true;
 }
@@ -31536,7 +31542,7 @@ for (const p of [me, him]) p.flash = Math.max(0, (p.flash || 0) - dt * (cine ? 3
 const front = me.st === "move" || (scene_ && scene_.p === me) ? me : him,
 back_ = front === me ? him : me,
 // the one who strikes is drawn over the other; not the giant: up against his belly nobody would be seen
-order = front.c.under && !scene_ && back_.st !== "held" ? [front, back_] : [back_, front];
+order = front.c.under && !scene_ ? [front, back_] : [back_, front];
 for (const p of order) {
 const S1_ = p.c.size,
 Mf = [-p.f * S1_, 0, p.x + p.f * 555 * S1_, 0, S1_, F0 * (1 - S1_) + p.y + (p.dip || 0)],
@@ -32155,7 +32161,15 @@ if (!l.y) setSt(l, "lose", "lose", 10);
 }
 } else
 for (const p of [me, him]) {
-if (free(p) && p.st !== "guard" && other(p).st !== "move") p.hp = p.max;
+if (free(p) && p.st !== "guard" && other(p).st !== "move") {
+p.hp = p.max;
+// (a body that changed comes back with the life)
+if (p.k.form) {
+p.k.form = 0;
+become(p, 0);
+setSt(p, "idle", "stand", 6);
+}
+}
 p.ki = Math.min(KI_MAX, p.ki + h * 40);
 }
 } else if (phase === "finish") {
@@ -32209,7 +32223,10 @@ pop(big, "Fight!", 650);
 SND.drum();
 }
 if (phase === "ko" && !scene_) {
-const W = me.hp <= 0 ? him : him.hp <= 0 ? me : wonBy;
+const W = me.hp <= 0 ? him : him.hp <= 0 ? me : wonBy,
+L = other(W);
+// beaten by the time while he was in the air: he gives up once he is on his feet
+if (L.hp > 0 && L.y === 0 && free(L)) setSt(L, "lose", "lose", 10);
 if (pt > 1.4 && free(W) && W.y === 0) {
 setSt(W, "win", W.c.saya ? "noto" : "win", 10);
 }
@@ -32386,7 +32403,15 @@ const warmUp = () => {
 const e = H_("div", "panel");
 e.style.cssText = "opacity:.01;pointer-events:none";
 e.setAttribute("aria-hidden", "true");
-e.innerHTML = MENUS.list({ mark: "待", title: "Pause", text: "", acts: [["resume", "Resume"], ["moves", "Moves"]] });
+e.innerHTML = MENUS.list({
+mark: "待",
+title: "Pause",
+text: "",
+acts: [
+["resume", "Resume"],
+["moves", "Moves"]
+]
+});
 root.append(e);
 setTimeout(audio, 0);
 return e;

@@ -273,7 +273,7 @@ const bang = (p, x, y, k, m) => {
 // crouched, a fighter is two thirds of his height: a high blow (`hi` in his file) goes over his head
 const heights = o => {
   const y = -o.y;
-  if (down_(o) || o.st === "held") return null;
+  if (down_(o)) return null;
   const T = o.c.tall || 1420;
   return [
     y,
@@ -483,6 +483,7 @@ const land = (p, o, m, shot) => {
   ) {
     const left = o.hp;
     p.touched = true;
+    if (shot) p.y = 0; // (he may have jumped since it left his hands)
     startScene(p, m.cine, { dmg: m.dmg, name: m.name, left });
     return true;
   }

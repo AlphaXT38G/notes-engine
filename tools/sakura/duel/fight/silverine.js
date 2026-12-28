@@ -295,6 +295,11 @@ const silverineKit = {
       K.on = null;
       return;
     }
+    // (the doll opens under the blow: what the fork took is an empty shell)
+    if (!N.t && o.st === "move") {
+      K.on = null;
+      return;
+    }
     if (!N.t) {
       // (the blow is over, the stop too: she takes him up)
       startMove(p, p.c.mv["on" + N.by + "_"]);

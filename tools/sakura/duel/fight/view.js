@@ -206,7 +206,7 @@ const picture = (t, dt, d) => {
   const front = me.st === "move" || (scene_ && scene_.p === me) ? me : him,
     back_ = front === me ? him : me,
     // the one who strikes is drawn over the other; not the giant: up against his belly nobody would be seen
-    order = front.c.under && !scene_ && back_.st !== "held" ? [front, back_] : [back_, front];
+    order = front.c.under && !scene_ ? [front, back_] : [back_, front];
   for (const p of order) {
     const S1_ = p.c.size,
       Mf = [-p.f * S1_, 0, p.x + p.f * 555 * S1_, 0, S1_, F0 * (1 - S1_) + p.y + (p.dip || 0)],

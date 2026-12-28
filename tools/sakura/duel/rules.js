@@ -986,6 +986,49 @@
       step(5 * 60);
       ok("varvara: left alone, the shell goes", !shell());
       free_();
+      // what others do to her while her body changes
+      if (FIGHT.ids.includes("silverine")) {
+        go("silverine", 620, "varvara");
+        him().hp = him().max * 0.67;
+        once("BOT1", { id: "H" });
+        const opened = until(() => him().mv && him().mv.key === "open_", 90);
+        let cut = 0;
+        for (let i = 0; i < 40; i++) {
+          step(1);
+          if (him().po === "held") cut++;
+        }
+        ok("varvara: a hold does not stop her as she opens", opened && !cut && !me().k.on, opened + " " + cut);
+      }
+      FIGHT.start("varvara", "ronin", 0, "train");
+      step(120);
+      // (a parry held: her life does not come back before she opens)
+      window.BOT1 = () => ({ dir: 0, parry: true, down: false });
+      me().hp = me().max * 0.6;
+      const less = until(() => me().k.form === 1, 400);
+      window.BOT1 = still;
+      step(200);
+      ok("varvara: in training her first body comes back with her life", less && !me().k.form && me().c.size === 1 && me().hp === me().max);
+      // a bird that lands while she is in the air: the scene begins on the ground
+      let air = 0,
+        hung = 0;
+      for (const w of [30, 38, 46, 54, 64]) {
+        go("varvara", 2000);
+        me().ki = 300;
+        window.BOT2 = still;
+        let n = 0;
+        window.BOT1 = () =>
+          n++ === 0 ? { dir: 0, cmd: { id: "sp1", s: 2 } } : n === w ? { dir: 0, cmd: { id: "jump", dir: 0 } } : { dir: 0 };
+        for (let i = 0, y = 0; i < 130 && !FIGHT.scene; i++) {
+          y = me().y;
+          step(1);
+          if (FIGHT.scene && y < -60) {
+            air++;
+            if (me().y < -1) hung++;
+          }
+        }
+      }
+      ok("varvara: her bird lands while she jumps, she is on the ground for the scene", air > 0 && !hung, air + " " + hung);
+      free_();
     }
   }
   if (/^edge/.test(PART)) {
@@ -1400,6 +1443,14 @@
         high = Math.min(high, him().y);
       }
       ok("time over: the loser does not fly", high === 0 && S().phase === "ko", high + " " + S().phase);
+      go("ronin");
+      him().hp = 500;
+      once("BOT2", { id: "jump", dir: 0 });
+      until(() => him().y < -200, 40);
+      INNER.timer = 0.01;
+      const gave = until(() => him().st === "lose", 150);
+      ok("time over in the air: he gives up once he is down", gave && him().y === 0, gave);
+      window.BOT2 = null;
       go("ronin");
       INNER.timer = 0.05;
       step(10);
