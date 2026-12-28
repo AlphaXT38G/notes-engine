@@ -147,6 +147,7 @@ Pillow) as `notes_engine/site/duel/`, which is never edited by hand. Its files, 
 
 | File | What it holds |
 |---|---|
+| `page.js` `base.js` | what the page tells the site; the canvas and its one way of drawing a picture, the wind, the sounds (from the living sakura screen). `boot.js`, last of all, starts the loop |
 | `effects.js` | light, smoke, sparks, stones (one sheet of sprites, one draw call) and the pass over the whole picture: glow, shock waves that bend it, colours parting, the images in two tones of a great blow |
 | `body.js` | a fighter: his pieces on their bones, hair and cloth on springs, one draw call |
 | `pose.js` | what a pose is (angles in degrees, 0 towards the opponent) and how an animation goes from one to the next; `chain.js`: Kage's chain; `postures.js`: what all of them share (walk, run, jumps, falls...) |

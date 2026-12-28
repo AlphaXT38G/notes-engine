@@ -2,20 +2,50 @@
 (()=>{
 'use strict';
 const IMG={"clouds": "scene/clouds.webp", "far": "scene/far.webp", "ground": "scene/ground.webp", "peak": "scene/peak.webp", "tree": "scene/tree.webp", "wind": "scene/wind.png"},SKIN=(id,side)=>id+'-'+side+'.webp',RIGS={"ronin": {"front34": {"joints": {"waist": [552, 640], "chest": [552, 545], "neck": [512, 225], "hat": [492, 130], "L": [[500, 760], [470, 1095], [452, 1440]], "R": [[612, 760], [636, 1095], [652, 1446]], "knees": [1, 1], "sword": [[430, 300], [400, 525], [368, 778]], "near": [[655, 300], [710, 500], [592, 660]], "hold": 2.75, "holdN": -2.443, "saya": [600, 668], "grip": [514.6, 595.3], "angle": 0.698}, "pieces": {"neck": {"rect": [468, 196, 104, 196], "b": "CHEST"}, "chest": {"rect": [398, 200, 308, 384], "b": "CHEST"}, "capS": {"rect": [398, 250, 92, 100], "b": "CHEST"}, "belly": {"rect": [446, 480, 216, 180], "b": "BELLY"}, "obi": {"rect": [438, 492, 236, 152], "b": "BELLY"}, "band": {"rect": [436, 600, 240, 156], "b": "BELLY"}, "yoke": {"rect": [404, 600, 304, 152], "b": "HIPS"}, "head": {"rect": [420, 92, 160, 204], "b": "HEAD"}, "headShout": {"rect": [420, 92, 160, 208], "b": "HEAD"}, "headHurt": {"rect": [420, 92, 160, 204], "b": "HEAD"}, "headClosed": {"rect": [420, 92, 160, 204], "b": "HEAD"}, "hatU": {"rect": [256, 114, 468, 88], "b": "HAT"}, "hatF": {"rect": [258, 14, 464, 160], "b": "HAT"}, "upperS": {"rect": [330, 254, 144, 336], "b": "S1"}, "foreS": {"rect": [338, 486, 104, 284], "b": "S2"}, "handS": {"rect": [330, 742, 88, 88], "b": "SH"}, "handSOpen": {"rect": [326, 732, 84, 132], "b": "SH"}, "handSFist": {"rect": [330, 742, 88, 88], "b": "SH"}, "upperN": {"rect": [616, 252, 144, 300], "b": "N1"}, "foreN": {"rect": [582, 464, 164, 200], "b": "N2"}, "handN": {"rect": [544, 616, 104, 88], "b": "NH"}, "handNOpen": {"rect": [532, 616, 104, 116], "b": "NH"}, "handNGrip": {"rect": [542, 626, 96, 84], "b": "NH"}, "thighL": {"rect": [414, 692, 160, 456], "b": "L1"}, "shinL": {"rect": [402, 1048, 120, 432], "b": "L2"}, "footL": {"rect": [310, 1402, 204, 132], "b": "LF"}, "footLToe": {"rect": [322, 1402, 196, 160], "b": "LF"}, "thighR": {"rect": [538, 692, 156, 456], "b": "R1"}, "shinR": {"rect": [588, 1048, 116, 440], "b": "R2"}, "footR": {"rect": [522, 1408, 196, 132], "b": "RF"}, "footRToe": {"rect": [522, 1408, 200, 160], "b": "RF"}, "saya": {"rect": [544, 616, 472, 400], "b": "SAYA"}, "waki": {"rect": [450, 622, 336, 340], "b": "SAYA"}, "knot": {"rect": [684, 724, 56, 52], "b": "SAYA"}, "hilt": {"rect": [410, 502, 172, 160], "b": "HILT"}, "pony": {"rect": [544, 146, 132, 108], "chain": "pony"}, "bangs": {"rect": [426, 104, 128, 116], "chain": "bangs"}, "bagS": {"rect": [288, 458, 188, 284], "chain": "bagS"}, "bagN": {"rect": [600, 448, 212, 336], "chain": "bagN"}, "cordA": {"rect": [694, 750, 64, 184], "chain": "cordA"}, "cordB": {"rect": [698, 748, 132, 132], "chain": "cordB"}, "gore1": {"rect": [290, 718, 164, 600], "chain": "gore1"}, "gore2": {"rect": [300, 712, 196, 632], "chain": "gore2"}, "gore3": {"rect": [332, 706, 244, 640], "chain": "gore3"}, "gore4": {"rect": [438, 706, 196, 628], "chain": "gore4"}, "gore5": {"rect": [534, 712, 132, 620], "chain": "gore5"}, "gore6": {"rect": [520, 706, 228, 600], "chain": "gore6"}, "gore7": {"rect": [564, 700, 264, 588], "chain": "gore7"}, "backL": {"rect": [324, 684, 264, 676], "chain": "backL"}, "backM": {"rect": [464, 684, 224, 676], "chain": "backM"}, "backR": {"rect": [554, 684, 256, 668], "chain": "backR"}, "backU": {"rect": [584, 974, 272, 372], "chain": "backU"}, "pan1": {"rect": [564, 644, 436, 312], "chain": "pan1"}, "pan2": {"rect": [564, 714, 432, 416], "chain": "pan2"}, "pan3": {"rect": [614, 920, 360, 312], "chain": "pan3"}}, "chains": {"pony": {"on": "HEAD", "pts": [[562, 166], [596, 178], [632, 194], [664, 214]], "k": 0.35}, "bangs": {"on": "HEAD", "pts": [[490, 116], [486, 152], [480, 200]], "k": 0.9}, "bagS": {"on": "S2", "pts": [[400, 525], [388, 625], [376, 725]], "k": 0.35}, "bagN": {"on": "N2", "pts": [[710, 500], [712, 630], [716, 765]], "k": 0.3}, "cordA": {"on": "SAYA", "pts": [[707, 757], [708, 826], [722, 884], [738, 940]], "k": 0.15}, "cordB": {"on": "SAYA", "pts": [[707, 757], [752, 818], [786, 846], [826, 880]], "k": 0.15}, "gore1": {"on": "HIPS", "pts": [[428, 745], [388, 1040], [350, 1320]], "k": 0.8, "legs": 0}, "gore2": {"on": "HIPS", "pts": [[462, 745], [434, 1050], [404, 1325]], "k": 0.8, "legs": 0.1}, "gore3": {"on": "HIPS", "pts": [[508, 745], [508, 1055], [510, 1325]], "k": 0.8, "legs": 0.3}, "gore4": {"on": "HIPS", "pts": [[556, 745], [576, 1055], [594, 1315]], "k": 0.8, "legs": 0.48}, "gore5": {"on": "HIPS", "pts": [[566, 745], [612, 1050], [638, 1300]], "k": 0.8, "legs": 0.55}, "gore6": {"on": "HIPS", "pts": [[610, 745], [664, 1040], [698, 1275]], "k": 0.8, "legs": 0.8}, "gore7": {"on": "HIPS", "pts": [[662, 745], [716, 1030], [778, 1260]], "k": 0.8, "legs": 1}, "backL": {"on": "HIPS", "pts": [[492, 745], [464, 1050], [448, 1330]], "k": 0.8, "legs": 0.15}, "backM": {"on": "HIPS", "pts": [[560, 745], [568, 1050], [578, 1330]], "k": 0.8, "legs": 0.5}, "backR": {"on": "HIPS", "pts": [[622, 745], [674, 1040], [716, 1290]], "k": 0.8, "legs": 0.85}, "backU": {"on": "HIPS", "pts": [[650, 745], [716, 1040], [770, 1290]], "k": 0.7, "legs": 0.95}, "pan1": {"on": "R1", "pts": [[772, 830], [846, 842], [918, 858], [986, 850]], "k": 0.3}, "pan2": {"on": "R1", "pts": [[790, 960], [858, 976], [918, 992], [974, 1000]], "k": 0.3}, "pan3": {"on": "R1", "pts": [[640, 960], [724, 1078], [820, 1142], [950, 1190]], "k": 0.35}}, "order": {"sheathed": ["pony", "hatU", "handSOpen", "foreS", "bagS", "upperS", "backL", "backM", "backR", "footL", "shinL", "thighL", "footR", "shinR", "thighR", "backU", "pan3", "pan1", "pan2", "gore4", "gore3", "gore2", "gore1", "gore7", "gore6", "gore5", "yoke", "neck", "belly", "chest", "obi", "band", "waki", "saya", "cordA", "cordB", "knot", "hilt", "handN", "foreN", "bagN", "upperN", "head", "bangs", "hatF"], "drawn": ["pony", "hatU", "backL", "backM", "backR", "footL", "shinL", "thighL", "footR", "shinR", "thighR", "backU", "pan3", "pan1", "pan2", "gore4", "gore3", "gore2", "gore1", "gore7", "gore6", "gore5", "yoke", "neck", "belly", "chest", "obi", "band", "blade", "hilt", "handS", "foreS", "bagS", "upperS", "capS", "waki", "saya", "cordA", "cordB", "knot", "handN", "foreN", "bagN", "upperN", "head", "bangs", "hatF"]}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"grip": "handS", "open": "handSOpen", "fist": "handSFist"}, "handN": {"rest": "handN", "open": "handNOpen", "grip": "handNGrip"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}}}}, "tetsu": {"front34": {"joints": {"waist": [555, 736], "chest": [555, 610], "neck": [530, 330], "hat": [592, 246], "L": [[486, 828], [448, 1118], [422, 1390]], "R": [[630, 828], [676, 1118], [704, 1392]], "sword": [[394, 434], [328, 676], [206, 860]], "near": [[724, 434], [784, 676], [716, 892]], "grip": [175.05, 906.67], "gripN": [699.18, 945.42], "angle": 0, "sole": {"L": [92, 56, 88], "R": [94, 60, 86]}}, "pieces": {"back": {"rect": [340, 344, 444, 368], "b": "CHEST"}, "neck": {"rect": [488, 240, 148, 232], "b": "CHEST"}, "chest": {"rect": [336, 274, 448, 284], "b": "CHEST"}, "belly": {"rect": [404, 374, 292, 504], "b": "BELLY"}, "sash": {"rect": [390, 758, 336, 96], "b": "HIPS"}, "tie": {"rect": [476, 782, 88, 72], "b": "HIPS"}, "belt": {"rect": [398, 724, 320, 92], "b": "HIPS"}, "head": {"rect": [428, 156, 160, 260], "b": "HEAD"}, "headShout": {"rect": [428, 156, 160, 288], "b": "HEAD"}, "headHurt": {"rect": [428, 156, 160, 264], "b": "HEAD"}, "headClosed": {"rect": [428, 156, 160, 260], "b": "HEAD"}, "headband": {"rect": [434, 206, 160, 60], "b": "HEAD"}, "knot": {"rect": [574, 224, 40, 44], "b": "HEAD"}, "hairTop": {"rect": [426, 92, 268, 156], "b": "HEAD"}, "armS": {"rect": [276, 354, 200, 376], "b": "S1"}, "foreS": {"rect": [158, 618, 220, 292], "b": "S2"}, "fistS": {"rect": [104, 818, 144, 152], "b": "SH"}, "openS": {"rect": [84, 818, 164, 188], "b": "SH"}, "gripS": {"rect": [104, 818, 144, 152], "b": "SH"}, "armN": {"rect": [644, 354, 196, 376], "b": "N1"}, "foreN": {"rect": [666, 626, 172, 316], "b": "N2"}, "fistN": {"rect": [626, 848, 136, 160], "b": "NH"}, "openN": {"rect": [598, 848, 164, 196], "b": "NH"}, "gripN": {"rect": [626, 848, 136, 160], "b": "NH"}, "thighL": {"rect": [352, 744, 236, 464], "b": "L1"}, "shinL": {"rect": [366, 1238, 128, 200], "b": "L2"}, "bagL": {"rect": [318, 1024, 244, 292], "b": "L2"}, "footL": {"rect": [318, 1348, 176, 140], "b": "LF"}, "footLToe": {"rect": [318, 1348, 176, 140], "b": "LF"}, "thighR": {"rect": [538, 744, 244, 464], "b": "R1"}, "shinR": {"rect": [636, 1240, 124, 200], "b": "R2"}, "bagR": {"rect": [570, 1024, 244, 292], "b": "R2"}, "footR": {"rect": [590, 1350, 184, 140], "b": "RF"}, "footRToe": {"rect": [590, 1350, 184, 140], "b": "RF"}, "tailA": {"rect": [584, 220, 260, 64], "chain": "tailA"}, "tailB": {"rect": [578, 238, 220, 132], "chain": "tailB"}, "maneA": {"rect": [540, 142, 216, 128], "chain": "maneA"}, "maneB": {"rect": [556, 206, 176, 192], "chain": "maneB"}, "maneC": {"rect": [522, 258, 112, 168], "chain": "maneC"}, "bangs": {"rect": [434, 188, 136, 96], "chain": "bangs"}, "beads": {"rect": [436, 336, 208, 252], "chain": "beads"}, "panA": {"rect": [600, 766, 416, 276], "chain": "panA"}, "panB": {"rect": [574, 770, 360, 508], "chain": "panB"}, "panC": {"rect": [464, 774, 268, 484], "chain": "panC"}, "skirtN": {"rect": [590, 764, 192, 364], "chain": "skirtN"}, "skirtS": {"rect": [366, 762, 128, 288], "chain": "skirtS"}, "sleeveA": {"rect": [440, 800, 92, 200], "chain": "sleeveA"}, "sleeveB": {"rect": [506, 800, 104, 240], "chain": "sleeveB"}, "paperA": {"rect": [414, 782, 56, 148], "chain": "paperA"}, "paperB": {"rect": [578, 790, 64, 160], "chain": "paperB"}, "paperC": {"rect": [680, 774, 60, 144], "chain": "paperC"}, "ropeA": {"rect": [618, 792, 56, 176], "chain": "ropeA"}, "ropeB": {"rect": [640, 790, 76, 164], "chain": "ropeB"}}, "chains": {"tailA": {"on": "HEAD", "pts": [[594, 246], [676, 250], [756, 257], [834, 251]], "k": 0.12}, "tailB": {"on": "HEAD", "pts": [[592, 252], [648, 292], [716, 322], [780, 356]], "k": 0.12}, "maneA": {"on": "HEAD", "pts": [[556, 208], [624, 194], [690, 200], [748, 240]], "k": 0.45}, "maneB": {"on": "HEAD", "pts": [[560, 244], [620, 266], [668, 312], [704, 376]], "k": 0.4}, "maneC": {"on": "HEAD", "pts": [[548, 276], [582, 322], [602, 374], [606, 424]], "k": 0.4}, "bangs": {"on": "HEAD", "pts": [[500, 198], [496, 226], [490, 268]], "k": 0.92}, "beads": {"on": "CHEST", "pts": [[536, 352], [535, 428], [534, 506], [535, 582]], "k": 0.9}, "panA": {"on": "HIPS", "pts": [[636, 806], [742, 872], [852, 896], [960, 956]], "k": 0.22}, "panB": {"on": "HIPS", "pts": [[628, 806], [704, 948], [782, 1068], [862, 1200]], "k": 0.22}, "panC": {"on": "HIPS", "pts": [[566, 800], [590, 940], [614, 1080], [640, 1214]], "k": 0.4}, "skirtN": {"on": "HIPS", "pts": [[656, 790], [676, 890], [688, 980], [700, 1070]], "k": 0.6, "legs": 1}, "skirtS": {"on": "HIPS", "pts": [[444, 788], [438, 862], [429, 938], [418, 1010]], "k": 0.6, "legs": 0}, "sleeveA": {"on": "HIPS", "pts": [[506, 818], [496, 870], [484, 924], [470, 980]], "k": 0.4}, "sleeveB": {"on": "HIPS", "pts": [[534, 818], [549, 882], [562, 948], [574, 1016]], "k": 0.4}, "paperA": {"on": "HIPS", "pts": [[436, 792], [442, 856], [448, 918]], "k": 0.25}, "paperB": {"on": "HIPS", "pts": [[596, 800], [606, 868], [614, 940]], "k": 0.25}, "paperC": {"on": "HIPS", "pts": [[694, 784], [704, 848], [716, 910]], "k": 0.25}, "ropeA": {"on": "HIPS", "pts": [[640, 800], [636, 876], [652, 956]], "k": 0.25}, "ropeB": {"on": "HIPS", "pts": [[656, 798], [672, 872], [694, 944]], "k": 0.25}}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"fist": "fistS", "open": "openS", "grip": "gripS"}, "handN": {"fist": "fistN", "open": "openN", "grip": "gripN"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}}, "order": {"main": ["tailB", "tailA", "maneA", "maneB", "maneC", "panC", "panB", "panA", "back", "neck", "belly", "chest", "beads", "footL", "footLToe", "shinL", "bagL", "thighL", "footR", "footRToe", "shinR", "bagR", "thighR", "skirtS", "skirtN", "sash", "sleeveA", "sleeveB", "tie", "paperA", "paperB", "paperC", "ropeA", "ropeB", "belt", "head", "headShout", "headHurt", "headClosed", "headband", "knot", "hairTop", "bangs", "armS", "foreS", "fistS", "openS", "gripS", "armN", "foreN", "fistN", "openN", "gripN"], "far": ["armS", "foreS", "fistS", "openS", "gripS", "tailB", "tailA", "maneA", "maneB", "maneC", "panC", "panB", "panA", "back", "neck", "belly", "chest", "beads", "footL", "footLToe", "shinL", "bagL", "thighL", "footR", "footRToe", "shinR", "bagR", "thighR", "skirtS", "skirtN", "sash", "sleeveA", "sleeveB", "tie", "paperA", "paperB", "paperC", "ropeA", "ropeB", "belt", "head", "headShout", "headHurt", "headClosed", "headband", "knot", "hairTop", "bangs", "armN", "foreN", "fistN", "openN", "gripN"], "face": ["tailB", "tailA", "maneA", "maneB", "maneC", "panC", "panB", "panA", "back", "neck", "belly", "chest", "beads", "footL", "footLToe", "shinL", "bagL", "thighL", "footR", "footRToe", "shinR", "bagR", "thighR", "skirtS", "skirtN", "sash", "sleeveA", "sleeveB", "tie", "paperA", "paperB", "paperC", "ropeA", "ropeB", "belt", "armS", "foreS", "fistS", "openS", "gripS", "head", "headShout", "headHurt", "headClosed", "headband", "knot", "hairTop", "bangs", "armN", "foreN", "fistN", "openN", "gripN"], "back": ["armN", "foreN", "fistN", "openN", "gripN", "tailB", "tailA", "maneA", "maneB", "maneC", "panC", "panB", "panA", "back", "neck", "belly", "chest", "beads", "footL", "footLToe", "shinL", "bagL", "thighL", "footR", "footRToe", "shinR", "bagR", "thighR", "skirtS", "skirtN", "sash", "sleeveA", "sleeveB", "tie", "paperA", "paperB", "paperC", "ropeA", "ropeB", "belt", "head", "headShout", "headHurt", "headClosed", "headband", "knot", "hairTop", "bangs", "armS", "foreS", "fistS", "openS", "gripS"]}}}, "kage": {"front34": {"joints": {"waist": [552, 738], "chest": [550, 640], "neck": [540, 452], "hat": [596, 296], "L": [[506, 815], [446, 1095], [431, 1400]], "R": [[592, 818], [622, 1104], [690, 1402]], "sword": [[456, 507], [393, 704], [314, 870]], "near": [[632, 510], [706, 702], [672, 884]], "grip": [289.08, 922.37], "gripN": [661.35, 941.01], "angle": 3.5858, "butt": [-132, 0], "sole": {"L": [114, 36, 86], "R": [114, 36, 84]}}, "pieces": {"head": {"rect": [442, 257, 189, 199], "b": "HEAD"}, "headShout": {"rect": [442, 257, 189, 209], "b": "HEAD"}, "headHurt": {"rect": [442, 257, 189, 201], "b": "HEAD"}, "headClosed": {"rect": [442, 257, 189, 199], "b": "HEAD"}, "tie": {"rect": [563, 231, 140, 108], "b": "HAT"}, "neck": {"rect": [497, 394, 113, 121], "b": "CHEST"}, "chest": {"rect": [409, 435, 271, 292], "b": "CHEST"}, "scarf": {"rect": [465, 403, 180, 131], "b": "CHEST"}, "belly": {"rect": [454, 625, 191, 186], "b": "BELLY"}, "hips": {"rect": [446, 729, 210, 179], "b": "HIPS"}, "obi": {"rect": [459, 711, 184, 97], "b": "HIPS"}, "upperS": {"rect": [356, 452, 155, 291], "b": "S1"}, "foreS": {"rect": [281, 664, 153, 237], "b": "S2"}, "handS": {"rect": [243, 843, 98, 114], "b": "SH"}, "handSFist": {"rect": [245, 843, 96, 110], "b": "SH"}, "handSOpen": {"rect": [213, 843, 127, 146], "b": "SH"}, "upperN": {"rect": [584, 462, 159, 280], "b": "N1"}, "shoulderN": {"rect": [563, 442, 161, 207], "b": "N1"}, "foreN": {"rect": [636, 655, 142, 260], "b": "N2"}, "handN": {"rect": [607, 858, 96, 116], "b": "NH"}, "handNFist": {"rect": [607, 858, 96, 113], "b": "NH"}, "handNOpen": {"rect": [585, 858, 121, 153], "b": "NH"}, "thighL": {"rect": [404, 756, 162, 383], "b": "L1"}, "shinL": {"rect": [395, 1046, 101, 385], "b": "L2"}, "footL": {"rect": [305, 1361, 173, 139], "b": "LF"}, "footLToe": {"rect": [302, 1361, 171, 160], "b": "LF"}, "thighR": {"rect": [532, 760, 137, 388], "b": "R1"}, "shinR": {"rect": [571, 1057, 148, 375], "b": "R2"}, "footR": {"rect": [564, 1363, 173, 139], "b": "RF"}, "footRToe": {"rect": [561, 1363, 171, 160], "b": "RF"}, "bangs": {"rect": [452, 261, 144, 194], "chain": "bangs"}, "pony": {"rect": [579, 253, 301, 491], "chain": "pony"}, "scarf1": {"rect": [595, 428, 593, 211], "chain": "scarf1"}, "scarf2": {"rect": [581, 456, 443, 404], "chain": "scarf2"}, "panL": {"rect": [375, 747, 170, 256], "chain": "panL"}, "panC": {"rect": [461, 751, 130, 354], "chain": "panC"}, "panR": {"rect": [557, 743, 168, 204], "chain": "panR"}, "panB": {"rect": [527, 758, 284, 478], "chain": "panB"}, "panA": {"rect": [571, 749, 331, 398], "chain": "panA"}}, "chains": {"bangs": {"on": "HEAD", "pts": [[540, 276], [528, 332], [520, 400]], "k": 0.92}, "pony": {"on": "HAT", "pts": [[598, 297], [700, 296], [784, 386], [812, 524], [788, 668]], "k": 0.3}, "scarf1": {"on": "CHEST", "pts": [[604, 462], [744, 480], [884, 548], [1022, 584], [1166, 548]], "k": 0.18}, "scarf2": {"on": "CHEST", "pts": [[600, 474], [690, 574], [772, 686], [874, 774], [1004, 806]], "k": 0.15}, "panL": {"on": "HIPS", "pts": [[494, 772], [468, 872], [438, 968]], "k": 0.7, "legs": 0}, "panC": {"on": "HIPS", "pts": [[540, 776], [528, 912], [510, 1052]], "k": 0.6, "legs": 0.35}, "panR": {"on": "HIPS", "pts": [[610, 772], [634, 842], [660, 916]], "k": 0.7, "legs": 1}, "panB": {"on": "HIPS", "pts": [[574, 776], [612, 932], [672, 1076], [756, 1196]], "k": 0.35}, "panA": {"on": "HIPS", "pts": [[610, 772], [674, 904], [756, 1016], [862, 1100]], "k": 0.3}}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"grip": "handS", "fist": "handSFist", "open": "handSOpen"}, "handN": {"rest": "handN", "grip": "handN", "fist": "handNFist", "open": "handNOpen"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}}, "order": {"main": ["panA", "panB", "pony", "scarf2", "scarf1", "thighL", "shinL", "footL", "footLToe", "hips", "thighR", "shinR", "footR", "footRToe", "panL", "panC", "panR", "neck", "chest", "belly", "obi", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "tie", "head", "headShout", "headHurt", "headClosed", "bangs", "scarf", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"], "face": ["panA", "panB", "pony", "scarf2", "scarf1", "thighL", "shinL", "footL", "footLToe", "hips", "thighR", "shinR", "footR", "footRToe", "panL", "panC", "panR", "neck", "chest", "belly", "obi", "tie", "head", "headShout", "headHurt", "headClosed", "bangs", "scarf", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"], "back": ["panA", "panB", "pony", "scarf2", "scarf1", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN", "thighL", "shinL", "footL", "footLToe", "hips", "thighR", "shinR", "footR", "footRToe", "panL", "panC", "panR", "neck", "chest", "belly", "obi", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "tie", "head", "headShout", "headHurt", "headClosed", "bangs", "scarf"], "far": ["panA", "panB", "pony", "scarf2", "scarf1", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "thighL", "shinL", "footL", "footLToe", "hips", "thighR", "shinR", "footR", "footRToe", "panL", "panC", "panR", "neck", "chest", "belly", "obi", "tie", "head", "headShout", "headHurt", "headClosed", "bangs", "scarf", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"]}}}, "goriki": {"front34": {"joints": {"waist": [560, 800], "chest": [570, 540], "neck": [470, 130], "L": [[440, 985], [404, 1215], [404, 1402]], "R": [[690, 985], [738, 1215], [748, 1402]], "sole": {"L": [150, 88, 80], "R": [150, 88, 80]}, "sword": [[222, 268], [138, 600], [156, 904]], "near": [[842, 246], [964, 580], [932, 892]], "grip": [160, 1022], "gripN": [928, 1010], "angle": 3, "two": -300}, "chains": {"maneA": {"on": "HEAD", "pts": [[470, -70], [590, -150], [730, -150], [850, -90], [960, 0]], "k": 0.3}, "maneB": {"on": "HEAD", "pts": [[500, -40], [660, -80], [800, -10], [900, 120], [1010, 240]], "k": 0.22}, "maneC": {"on": "CHEST", "pts": [[640, -40], [840, 50], [990, 200], [1090, 380], [1210, 500]], "k": 0.2}, "maneD": {"on": "CHEST", "pts": [[660, 40], [850, 220], [970, 420], [1060, 620], [1170, 780]], "k": 0.2}, "maneN": {"on": "HEAD", "pts": [[488, -40], [560, 90], [570, 240], [540, 390]], "k": 0.35}, "maneF": {"on": "HEAD", "pts": [[288, -60], [226, 30], [206, 150], [226, 290]], "k": 0.35}, "beard": {"on": "HEAD", "pts": [[366, 170], [372, 290], [410, 410]], "k": 0.4}, "peltL": {"on": "HIPS", "pts": [[318, 985], [306, 1100], [296, 1216]], "k": 0.8, "legs": 0}, "peltM": {"on": "HIPS", "pts": [[510, 1000], [500, 1130], [486, 1262]], "k": 0.7, "legs": 0.4}, "peltR": {"on": "HIPS", "pts": [[760, 985], [786, 1100], [806, 1212]], "k": 0.8, "legs": 1}, "peltB": {"on": "HIPS", "pts": [[560, 970], [560, 1080], [560, 1200]], "k": 0.8, "legs": 0.5}, "tail": {"on": "HIPS", "pts": [[850, 980], [950, 1050], [1020, 1150], [1090, 1230], [1180, 1250]], "k": 0.2}, "rope": {"on": "HIPS", "pts": [[640, 1036], [646, 1130], [662, 1230]], "k": 0.1}, "bellA": {"on": "HIPS", "pts": [[268, 1010], [262, 1050], [258, 1106]], "k": -0.4286}, "bellB": {"on": "HIPS", "pts": [[430, 1054], [430, 1094], [428, 1152]], "k": -0.4286}, "bellC": {"on": "HIPS", "pts": [[800, 1000], [808, 1040], [814, 1098]], "k": -0.4286}, "sode": {"on": "N1", "pts": [[852, 196], [890, 310], [930, 432]], "k": 0.86}, "linkS": {"on": "S2", "pts": [[170, 884], [168, 960], [166, 1032]], "k": -0.4286}, "linkN": {"on": "N2", "pts": [[944, 884], [944, 990], [944, 1100], [944, 1190]], "k": -0.4286}, "cord": {"on": "BLADE", "pts": [[-466, 20], [-466, 110], [-466, 210], [-466, 300]], "k": -0.4286}}, "pieces": {"chest": {"rect": [115, -135, 832, 704], "b": "CHEST"}, "belly": {"rect": [151, 305, 760, 736], "b": "BELLY"}, "pelt": {"rect": [199, 883, 704, 236], "b": "HIPS"}, "belt": {"rect": [151, 871, 772, 216], "b": "HIPS"}, "knot": {"rect": [557, 961, 168, 136], "b": "HIPS"}, "head": {"rect": [229, -113, 328, 380], "b": "HEAD"}, "headShout": {"rect": [201, -131, 384, 488], "b": "HEAD"}, "headHurt": {"rect": [233, -119, 324, 424], "b": "HEAD"}, "headClosed": {"rect": [231, -115, 324, 396], "b": "HEAD"}, "horns": {"rect": [217, -249, 352, 212], "b": "HEAD"}, "crest": {"rect": [315, -201, 172, 184], "b": "HEAD"}, "upperS": {"rect": [53, 131, 308, 556], "b": "S1"}, "foreS": {"rect": [23, 511, 248, 420], "b": "S2"}, "handS": {"rect": [31, 859, 264, 292], "b": "SH"}, "handSOpen": {"rect": [-47, 859, 376, 432], "b": "SH"}, "upperN": {"rect": [703, 111, 352, 556], "b": "N1"}, "cap": {"rect": [677, 89, 340, 256], "b": "N1"}, "foreN": {"rect": [831, 489, 248, 432], "b": "N2"}, "handN": {"rect": [777, 847, 280, 304], "b": "NH"}, "handNOpen": {"rect": [721, 847, 376, 432], "b": "NH"}, "handNRest": {"rect": [749, 847, 308, 380], "b": "NH"}, "thighL": {"rect": [297, 849, 280, 464], "b": "L1"}, "shinL": {"rect": [291, 1117, 236, 368], "b": "L2"}, "footL": {"rect": [179, 1337, 332, 156], "b": "LF"}, "footLToe": {"rect": [195, 1337, 316, 156], "b": "LF"}, "thighR": {"rect": [557, 847, 288, 468], "b": "R1"}, "shinR": {"rect": [629, 1117, 236, 368], "b": "R2"}, "footR": {"rect": [523, 1337, 332, 156], "b": "RF"}, "footRToe": {"rect": [539, 1337, 316, 156], "b": "RF"}, "maneA": {"rect": [431, -253, 516, 240], "chain": "maneA"}, "maneB": {"rect": [475, -179, 504, 388], "chain": "maneB"}, "maneC": {"rect": [605, -121, 612, 620], "chain": "maneC"}, "maneD": {"rect": [615, -23, 532, 776], "chain": "maneD"}, "maneN": {"rect": [449, -69, 188, 460], "chain": "maneN"}, "maneF": {"rect": [155, -85, 168, 328], "chain": "maneF"}, "beard": {"rect": [295, 163, 148, 248], "chain": "beard"}, "peltL": {"rect": [183, 943, 264, 308], "chain": "peltL"}, "peltM": {"rect": [365, 973, 296, 332], "chain": "peltM"}, "peltR": {"rect": [601, 927, 344, 332], "chain": "peltR"}, "peltB": {"rect": [209, 953, 704, 256], "chain": "peltB"}, "tail": {"rect": [827, 943, 420, 356], "chain": "tail"}, "rope": {"rect": [613, 1027, 100, 300], "chain": "rope"}, "bellA": {"rect": [215, 1003, 92, 148], "chain": "bellA"}, "bellB": {"rect": [381, 1049, 96, 152], "chain": "bellB"}, "bellC": {"rect": [769, 993, 96, 148], "chain": "bellC"}, "sode": {"rect": [719, 161, 372, 372], "chain": "sode"}, "linkS": {"rect": [141, 875, 56, 172], "chain": "linkS"}, "linkN": {"rect": [919, 875, 52, 328], "chain": "linkN"}, "cord": {"rect": [-503, 13, 80, 388], "chain": "cord"}}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"grip": "handS", "fist": "handS", "open": "handSOpen"}, "handN": {"rest": "handNRest", "grip": "handN", "fist": "handN", "open": "handNOpen"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}}, "order": {"main": ["maneC", "maneD", "tail", "peltB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belt", "bellC", "bellA", "bellB", "belly", "rope", "knot", "chest", "cord", "blade", "linkS", "handS", "handSOpen", "foreS", "upperS", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"], "front": ["maneC", "maneD", "tail", "peltB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belt", "bellC", "bellA", "bellB", "belly", "rope", "knot", "chest", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "cord", "blade", "linkS", "handS", "handSOpen", "foreS", "upperS", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"], "back": ["maneC", "maneD", "tail", "peltB", "cord", "blade", "linkS", "handS", "handSOpen", "foreS", "upperS", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belt", "bellC", "bellA", "bellB", "belly", "rope", "knot", "chest", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"], "bare": ["maneC", "maneD", "tail", "peltB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belt", "bellC", "bellA", "bellB", "belly", "rope", "knot", "chest", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "linkS", "handS", "handSOpen", "foreS", "upperS", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"], "kick": ["maneC", "maneD", "tail", "peltB", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belly", "chest", "footR", "footRToe", "shinR", "thighR", "belt", "bellC", "bellA", "bellB", "rope", "knot", "cord", "blade", "linkS", "handS", "handSOpen", "foreS", "upperS", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"], "kickBare": ["maneC", "maneD", "tail", "peltB", "footL", "footLToe", "shinL", "thighL", "pelt", "peltR", "peltL", "peltM", "belly", "chest", "footR", "footRToe", "shinR", "thighR", "belt", "bellC", "bellA", "bellB", "rope", "knot", "maneB", "maneA", "maneF", "maneN", "beard", "horns", "head", "headShout", "headHurt", "headClosed", "crest", "linkS", "handS", "handSOpen", "foreS", "upperS", "linkN", "handN", "handNOpen", "handNRest", "foreN", "upperN", "sode", "cap"]}}}, "tick": {"front34": {"joints": {"waist": [558, 784], "chest": [556, 716], "neck": [554, 566], "hat": [556, 362], "L": [[519, 904], [480, 1166], [486, 1428]], "R": [[593, 906], [604, 1168], [662, 1428]], "sole": {"L": [86, 34, 52], "R": [86, 34, 52]}, "sword": [[446, 652], [394, 830], [326, 996]], "near": [[668, 648], [722, 822], [698, 1002]], "grip": [302.16, 1048.91], "gripN": [688.35, 1059.23], "angle": -3.0146}, "pieces": {"hat": {"rect": [425, 126, 256, 255], "b": "HAT"}, "feather": {"rect": [571, 137, 155, 212], "b": "HAT"}, "brim": {"rect": [361, 282, 380, 137], "b": "HAT"}, "head": {"rect": [320, 366, 386, 247], "b": "HEAD"}, "headShout": {"rect": [344, 366, 362, 278], "b": "HEAD"}, "headHurt": {"rect": [336, 366, 370, 268], "b": "HEAD"}, "headClosed": {"rect": [321, 366, 385, 247], "b": "HEAD"}, "chest": {"rect": [436, 570, 266, 218], "b": "CHEST"}, "belly": {"rect": [490, 716, 136, 136], "b": "BELLY"}, "hips": {"rect": [456, 790, 202, 116], "b": "HIPS"}, "thighL": {"rect": [448, 859, 116, 321], "b": "L1"}, "shinL": {"rect": [445, 1132, 77, 307], "b": "L2"}, "thighR": {"rect": [549, 863, 94, 316], "b": "R1"}, "shinR": {"rect": [570, 1134, 128, 311], "b": "R2"}, "footL": {"rect": [314, 1395, 216, 95], "b": "LF"}, "footLToe": {"rect": [339, 1387, 191, 103], "b": "LF"}, "footR": {"rect": [490, 1395, 216, 95], "b": "RF"}, "footRToe": {"rect": [515, 1387, 191, 103], "b": "RF"}, "upperS": {"rect": [363, 608, 127, 238], "b": "S1"}, "foreS": {"rect": [285, 798, 141, 220], "b": "S2"}, "upperN": {"rect": [618, 598, 135, 241], "b": "N1"}, "foreN": {"rect": [654, 790, 100, 227], "b": "N2"}, "handSOpen": {"rect": [185, 961, 176, 219], "b": "SH"}, "handSFist": {"rect": [226, 961, 141, 159], "b": "SH"}, "handSGrip": {"rect": [214, 961, 153, 162], "b": "SH"}, "handSPoint": {"rect": [194, 961, 173, 201], "b": "SH"}, "handNOpen": {"rect": [567, 967, 178, 228], "b": "NH"}, "handNFist": {"rect": [611, 967, 140, 162], "b": "NH"}, "handNGrip": {"rect": [601, 967, 150, 162], "b": "NH"}, "handNPoint": {"rect": [592, 967, 159, 226], "b": "NH"}, "tailA1": {"rect": [618, 814, 163, 160], "chain": "tailA", "link": 0}, "tailA2": {"rect": [706, 898, 171, 158], "chain": "tailA", "link": 1}, "tailA3": {"rect": [815, 991, 175, 131], "chain": "tailA", "link": 2}, "tailB1": {"rect": [590, 836, 137, 173], "chain": "tailB", "link": 0}, "tailB2": {"rect": [650, 944, 133, 183], "chain": "tailB", "link": 1}, "tailB3": {"rect": [719, 1073, 121, 177], "chain": "tailB", "link": 2}, "wind0": {"rect": [662, 531, 244, 243], "b": "CHEST"}, "wind1": {"rect": [662, 575, 229, 168], "b": "CHEST"}, "wind2": {"rect": [662, 615, 214, 128], "b": "CHEST"}, "windOff": {"rect": [661, 682, 58, 55], "b": "CHEST"}, "propHammer": {"rect": [-179, -194, 769, 362], "b": "BLADE"}, "propUmbrella": {"rect": [-162, -53, 812, 146], "b": "BLADE"}, "propOpen": {"rect": [-162, -326, 762, 652], "b": "BLADE"}, "propAlarm": {"rect": [72, -163, 403, 326], "b": "BLADE"}, "propPan": {"rect": [-130, -152, 612, 304], "b": "BLADE"}, "propFan": {"rect": [-88, -348, 464, 696], "b": "BLADE"}, "propWeight": {"rect": [-442, -146, 912, 292], "b": "BLADE"}, "propCane": {"rect": [-129, -37, 785, 74], "b": "BLADE"}, "propBell": {"rect": [-121, -153, 524, 306], "b": "BLADE"}, "propBomb": {"rect": [76, -136, 442, 272], "b": "BLADE"}, "propKey": {"rect": [-144, -216, 610, 432], "b": "BLADE"}}, "chains": {"tailA": {"on": "HIPS", "pts": [[656, 852], [748, 940], [850, 1026], [980, 1112]], "k": 0.42}, "tailB": {"on": "HIPS", "pts": [[626, 872], [690, 984], [752, 1106], [830, 1240]], "k": 0.36}}, "tips": {"hammer": [476, -184], "umbrella": [640, 0], "open": [532, 0], "alarm": [452, 0], "pan": [472, 0], "fan": [366, 0], "weight": [460, 0], "cane": [646, 0], "bell": [340, -120], "bomb": [338, 0], "key": [456, -118]}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"open": "handSOpen", "fist": "handSFist", "grip": "handSGrip", "point": "handSPoint"}, "handN": {"open": "handNOpen", "fist": "handNFist", "grip": "handNGrip", "point": "handNPoint"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}, "wind": {"a": "wind0", "b": "wind1", "c": "wind2", "off": "windOff"}, "prop": {"hammer": "propHammer", "umbrella": "propUmbrella", "open": "propOpen", "alarm": "propAlarm", "pan": "propPan", "fan": "propFan", "weight": "propWeight", "cane": "propCane", "bell": "propBell", "bomb": "propBomb", "key": "propKey"}}, "order": {"main": ["tailB3", "tailB2", "tailB1", "tailA3", "tailA2", "tailA1", "wind0", "wind1", "wind2", "windOff", "upperN", "foreN", "handNOpen", "handNFist", "handNGrip", "handNPoint", "thighR", "shinR", "footR", "footRToe", "thighL", "shinL", "footL", "footLToe", "hips", "belly", "chest", "head", "headShout", "headHurt", "headClosed", "hat", "feather", "brim", "upperS", "foreS", "propHammer", "propUmbrella", "propOpen", "propAlarm", "propPan", "propFan", "propWeight", "propCane", "propBell", "propBomb", "propKey", "handSOpen", "handSFist", "handSGrip", "handSPoint"], "front": ["tailB3", "tailB2", "tailB1", "tailA3", "tailA2", "tailA1", "wind0", "wind1", "wind2", "windOff", "thighR", "shinR", "footR", "footRToe", "thighL", "shinL", "footL", "footLToe", "hips", "belly", "chest", "head", "headShout", "headHurt", "headClosed", "hat", "feather", "brim", "upperN", "foreN", "handNOpen", "handNFist", "handNGrip", "handNPoint", "upperS", "foreS", "propHammer", "propUmbrella", "propOpen", "propAlarm", "propPan", "propFan", "propWeight", "propCane", "propBell", "propBomb", "propKey", "handSOpen", "handSFist", "handSGrip", "handSPoint"], "up": ["tailB3", "tailB2", "tailB1", "tailA3", "tailA2", "tailA1", "wind0", "wind1", "wind2", "windOff", "upperN", "foreN", "handNOpen", "handNFist", "handNGrip", "handNPoint", "thighR", "shinR", "footR", "footRToe", "thighL", "shinL", "footL", "footLToe", "hips", "belly", "chest", "upperS", "foreS", "propHammer", "propUmbrella", "propOpen", "propAlarm", "propPan", "propFan", "propWeight", "propCane", "propBell", "propBomb", "propKey", "handSOpen", "handSFist", "handSGrip", "handSPoint", "head", "headShout", "headHurt", "headClosed", "hat", "feather", "brim"], "back": ["tailB3", "tailB2", "tailB1", "tailA3", "tailA2", "tailA1", "wind0", "wind1", "wind2", "windOff", "upperN", "foreN", "handNOpen", "handNFist", "handNGrip", "handNPoint", "upperS", "foreS", "propHammer", "propUmbrella", "propOpen", "propAlarm", "propPan", "propFan", "propWeight", "propCane", "propBell", "propBomb", "propKey", "handSOpen", "handSFist", "handSGrip", "handSPoint", "thighR", "shinR", "footR", "footRToe", "thighL", "shinL", "footL", "footLToe", "hips", "belly", "chest", "head", "headShout", "headHurt", "headClosed", "hat", "feather", "brim"]}}}, "utsubo": {"front34": {"joints": {"waist": [554, 700], "chest": [552, 604], "neck": [543, 398], "hat": [604, 129], "L": [[516, 806], [474, 1108], [458, 1404]], "R": [[598, 808], [622, 1110], [672, 1404]], "sword": [[464, 476], [394, 682], [322, 872]], "near": [[638, 480], [712, 684], [688, 886]], "grip": [305.7, 915.02], "gripN": [682.57, 931.68], "angle": 1.933, "sole": {"L": [122, 66, 76], "R": [122, 66, 76]}}, "pieces": {"head": {"rect": [390, 51, 271, 375], "b": "HEAD"}, "headShout": {"rect": [400, -173, 264, 599], "b": "HEAD"}, "headHurt": {"rect": [433, 56, 228, 370], "b": "HEAD"}, "headClosed": {"rect": [393, 56, 268, 370], "b": "HEAD"}, "neck": {"rect": [432, 314, 246, 199], "b": "CHEST"}, "chest": {"rect": [423, 437, 250, 314], "b": "CHEST"}, "collar": {"rect": [435, 445, 227, 137], "b": "CHEST"}, "belly": {"rect": [498, 587, 120, 206], "b": "BELLY"}, "hips": {"rect": [468, 689, 177, 220], "b": "HIPS"}, "obi": {"rect": [477, 682, 169, 210], "b": "HIPS"}, "calyx": {"rect": [430, 748, 270, 192], "b": "HIPS"}, "knot": {"rect": [570, 602, 211, 335], "b": "HIPS"}, "upperS": {"rect": [362, 437, 142, 279], "b": "S1"}, "shoulderS": {"rect": [372, 400, 157, 295], "b": "S1"}, "foreS": {"rect": [253, 638, 184, 258], "b": "S2"}, "handS": {"rect": [231, 842, 128, 177], "b": "SH"}, "handSFist": {"rect": [244, 842, 106, 193], "b": "SH"}, "handSOpen": {"rect": [188, 842, 211, 164], "b": "SH"}, "upperN": {"rect": [599, 441, 145, 277], "b": "N1"}, "shoulderN": {"rect": [572, 405, 167, 280], "b": "N1"}, "foreN": {"rect": [610, 641, 164, 269], "b": "N2"}, "handN": {"rect": [621, 857, 117, 190], "b": "NH"}, "handNFist": {"rect": [642, 857, 74, 197], "b": "NH"}, "handNOpen": {"rect": [574, 857, 206, 152], "b": "NH"}, "thighL": {"rect": [421, 745, 156, 405], "b": "L1"}, "shinL": {"rect": [408, 1053, 130, 380], "b": "L2"}, "footL": {"rect": [274, 1348, 330, 147], "b": "LF"}, "footLToe": {"rect": [326, 1348, 201, 177], "b": "LF"}, "thighR": {"rect": [529, 747, 160, 405], "b": "R1"}, "shinR": {"rect": [578, 1057, 141, 376], "b": "R2"}, "footR": {"rect": [488, 1348, 330, 147], "b": "RF"}, "footRToe": {"rect": [540, 1348, 201, 177], "b": "RF"}, "maneA": {"rect": [586, -27, 432, 215], "chain": "maneA"}, "maneB": {"rect": [594, 87, 408, 293], "chain": "maneB"}, "maneC": {"rect": [594, 142, 280, 412], "chain": "maneC"}, "maneD": {"rect": [584, 157, 160, 417], "chain": "maneD"}, "sleeveS": {"rect": [272, 765, 145, 446], "chain": "sleeveS"}, "sleeveN": {"rect": [620, 776, 145, 446], "chain": "sleeveN"}, "skirtL": {"rect": [374, 745, 184, 629], "chain": "skirtL"}, "skirtC": {"rect": [441, 753, 180, 653], "chain": "skirtC"}, "skirtR": {"rect": [559, 745, 203, 628], "chain": "skirtR"}, "lining": {"rect": [431, 755, 281, 640], "chain": "lining"}, "trainB": {"rect": [570, 737, 481, 714], "chain": "trainB"}, "trainA": {"rect": [584, 730, 597, 567], "chain": "trainA"}}, "chains": {"maneA": {"on": "HAT", "pts": [[598.44, 132.24], [656.52, 54.8], [753.32, 10.8], [864.2, 28.4], [957.48, 98.8]], "k": 0.34}, "maneB": {"on": "HAT", "pts": [[603.72, 142.8], [700.52, 102.32], [802.6, 132.24], [881.8, 216.72], [931.08, 325.84]], "k": 0.26}, "maneC": {"on": "HAT", "pts": [[603.72, 155.12], [682.92, 181.52], [742.76, 264.24], [774.44, 373.36], [788.52, 494.8]], "k": 0.2}, "maneD": {"on": "HAT", "pts": [[596.68, 167.44], [642.44, 236.08], [663.56, 334.64], [663.56, 436.72], [682.92, 540.56]], "k": 0.24}, "sleeveS": {"on": "S2", "pts": [[343.03, 799.57], [347.03, 929.57], [341.03, 1055.57], [331.03, 1175.57]], "k": -0.4286}, "sleeveN": {"on": "N2", "pts": [[690.94, 810.4], [694.94, 940.4], [688.94, 1066.4], [678.94, 1186.4]], "k": -0.4286}, "skirtL": {"on": "HIPS", "pts": [[512, 772], [480, 940], [446, 1140], [404, 1366]], "k": 0.7, "legs": 0.24}, "skirtC": {"on": "HIPS", "pts": [[552, 778], [540, 950], [520, 1156], [486, 1398]], "k": 0.6, "legs": 0.5}, "skirtR": {"on": "HIPS", "pts": [[602, 772], [632, 940], [670, 1140], [718, 1366]], "k": 0.7, "legs": 0.78}, "lining": {"on": "HIPS", "pts": [[560, 780], [568, 950], [580, 1150], [592, 1388]], "k": 0.6, "legs": 0.5}, "trainB": {"on": "HIPS", "pts": [[596, 768], [668, 940], [764, 1116], [890, 1290], [1056, 1428]], "k": 0.34}, "trainA": {"on": "HIPS", "pts": [[604, 764], [716, 890], [848, 1024], [1000, 1158], [1172, 1268]], "k": 0.3}}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"grip": "handS", "fist": "handSFist", "open": "handSOpen"}, "handN": {"rest": "handN", "grip": "handN", "fist": "handNFist", "open": "handNOpen"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}}, "order": {"main": ["trainA", "trainB", "maneA", "maneB", "maneC", "knot", "lining", "hips", "thighL", "shinL", "footL", "footLToe", "thighR", "shinR", "footR", "footRToe", "skirtL", "skirtR", "skirtC", "neck", "belly", "chest", "calyx", "obi", "collar", "sleeveS", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "shoulderS", "head", "headShout", "headHurt", "headClosed", "maneD", "sleeveN", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"], "front": ["trainA", "trainB", "maneA", "maneB", "maneC", "knot", "lining", "hips", "thighL", "shinL", "footL", "footLToe", "thighR", "shinR", "footR", "footRToe", "skirtL", "skirtR", "skirtC", "neck", "belly", "chest", "calyx", "obi", "collar", "head", "headShout", "headHurt", "headClosed", "maneD", "sleeveS", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "shoulderS", "sleeveN", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"], "up": ["trainA", "trainB", "maneA", "maneB", "maneC", "knot", "lining", "hips", "thighL", "shinL", "footL", "footLToe", "thighR", "shinR", "footR", "footRToe", "skirtL", "skirtR", "skirtC", "neck", "belly", "chest", "calyx", "obi", "collar", "sleeveS", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "shoulderS", "sleeveN", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN", "head", "headShout", "headHurt", "headClosed", "maneD"], "back": ["trainA", "trainB", "maneA", "maneB", "maneC", "knot", "sleeveN", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN", "lining", "hips", "thighL", "shinL", "footL", "footLToe", "thighR", "shinR", "footR", "footRToe", "skirtL", "skirtR", "skirtC", "neck", "belly", "chest", "calyx", "obi", "collar", "sleeveS", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "shoulderS", "head", "headShout", "headHurt", "headClosed", "maneD"], "far": ["trainA", "trainB", "maneA", "maneB", "maneC", "knot", "sleeveS", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "shoulderS", "lining", "hips", "thighL", "shinL", "footL", "footLToe", "thighR", "shinR", "footR", "footRToe", "skirtL", "skirtR", "skirtC", "neck", "belly", "chest", "calyx", "obi", "collar", "head", "headShout", "headHurt", "headClosed", "maneD", "sleeveN", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"], "kick": ["trainA", "trainB", "maneA", "maneB", "maneC", "knot", "lining", "hips", "skirtL", "skirtR", "skirtC", "thighL", "shinL", "footL", "footLToe", "thighR", "shinR", "footR", "footRToe", "neck", "belly", "chest", "calyx", "obi", "collar", "sleeveS", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "shoulderS", "head", "headShout", "headHurt", "headClosed", "maneD", "sleeveN", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"], "face": ["trainA", "trainB", "maneA", "maneB", "maneC", "knot", "lining", "hips", "thighL", "shinL", "footL", "footLToe", "thighR", "shinR", "footR", "footRToe", "skirtL", "skirtR", "skirtC", "neck", "belly", "chest", "calyx", "obi", "collar", "head", "headShout", "headHurt", "headClosed", "maneD", "sleeveS", "blade", "handS", "handSFist", "handSOpen", "upperS", "foreS", "shoulderS", "sleeveN", "handN", "handNFist", "handNOpen", "upperN", "foreN", "shoulderN"]}}}, "hyoga": {"front34": {"joints": {"waist": [568, 1004], "chest": [564, 812], "neck": [560, 578], "hat": [539, 336], "L": [[498, 1064], [474, 1238], [484, 1404]], "R": [[626, 1066], [634, 1240], [646, 1404]], "sword": [[420, 648], [366, 820], [312, 990]], "near": [[706, 660], [762, 822], [760, 1000]], "grip": [293.23, 1049.09], "gripN": [759.3, 1062], "angle": 3.135, "butt": [-440, 0], "sole": {"L": [150, 46, 76], "R": [150, 46, 76]}}, "pieces": {"hips": {"rect": [299, 952, 543, 331], "b": "HIPS"}, "belly": {"rect": [299, 792, 543, 422], "b": "BELLY"}, "chest": {"rect": [310, 548, 514, 403], "b": "CHEST"}, "mino": {"rect": [286, 588, 593, 369], "b": "CHEST"}, "collar": {"rect": [341, 540, 462, 228], "b": "CHEST"}, "strap": {"rect": [312, 602, 415, 320], "b": "CHEST"}, "neck": {"rect": [375, 246, 370, 493], "b": "HEAD"}, "head": {"rect": [270, 152, 372, 259], "b": "HAT"}, "headShout": {"rect": [272, 152, 370, 259], "b": "HAT"}, "headHurt": {"rect": [273, 136, 370, 275], "b": "HAT"}, "headClosed": {"rect": [270, 152, 371, 259], "b": "HAT"}, "upperS": {"rect": [311, 589, 167, 288], "b": "S1"}, "strawS": {"rect": [321, 594, 162, 198], "b": "S1"}, "foreS": {"rect": [262, 765, 158, 277], "b": "S2"}, "handS": {"rect": [232, 943, 133, 168], "b": "SH"}, "handSFist": {"rect": [237, 943, 127, 157], "b": "SH"}, "handSOpen": {"rect": [228, 943, 136, 263], "b": "SH"}, "upperN": {"rect": [650, 603, 170, 278], "b": "N1"}, "strawN": {"rect": [637, 602, 179, 212], "b": "N1"}, "foreN": {"rect": [700, 765, 126, 291], "b": "N2"}, "handN": {"rect": [702, 952, 113, 263], "b": "NH"}, "handNGrip": {"rect": [699, 952, 120, 173], "b": "NH"}, "handNFist": {"rect": [699, 952, 120, 162], "b": "NH"}, "handNOpen": {"rect": [704, 952, 111, 272], "b": "NH"}, "thighL": {"rect": [409, 987, 167, 313], "b": "L1"}, "shinL": {"rect": [413, 1179, 127, 280], "b": "L2"}, "footL": {"rect": [278, 1363, 300, 136], "b": "LF"}, "footLToe": {"rect": [315, 1362, 265, 144], "b": "LF"}, "thighR": {"rect": [546, 989, 165, 313], "b": "R1"}, "shinR": {"rect": [573, 1181, 132, 283], "b": "R2"}, "footR": {"rect": [440, 1363, 300, 136], "b": "RF"}, "footRToe": {"rect": [477, 1362, 265, 143], "b": "RF"}, "tail": {"rect": [695, 1189, 198, 221], "chain": "tail"}, "strawB": {"rect": [664, 554, 331, 546], "chain": "strawB"}, "skirtL": {"rect": [311, 1041, 288, 312], "chain": "skirtL"}, "skirtR": {"rect": [537, 1039, 244, 320], "chain": "skirtR"}, "lampA": {"rect": [369, 839, 91, 181], "chain": "lampA"}, "lampB": {"rect": [406, 784, 183, 232], "chain": "lampB"}, "lampC": {"rect": [545, 708, 86, 170], "chain": "lampC"}}, "chains": {"tail": {"on": "HIPS", "pts": [[728, 1206], [790, 1300], [846, 1402]], "k": 0.8}, "strawB": {"on": "CHEST", "pts": [[700, 590], [802, 700], [872, 834], [916, 974]], "k": 0.42}, "skirtL": {"on": "HIPS", "pts": [[486, 1092], [470, 1196], [468, 1312]], "k": 0.85, "legs": 0}, "skirtR": {"on": "HIPS", "pts": [[634, 1096], [646, 1200], [652, 1314]], "k": 0.85, "legs": 1}, "lampA": {"on": "CHEST", "pts": [[418, 852], [416, 896], [414, 964]], "k": -0.4286}, "lampB": {"on": "CHEST", "pts": [[502, 796], [500, 844], [498, 924]], "k": -0.4286}, "lampC": {"on": "CHEST", "pts": [[588, 722], [588, 762], [588, 826]], "k": -0.4286}}, "swaps": {"face": {"calm": "head", "shout": "headShout", "hurt": "headHurt", "closed": "headClosed"}, "handS": {"grip": "handS", "fist": "handSFist", "open": "handSOpen"}, "handN": {"rest": "handN", "grip": "handNGrip", "fist": "handNFist", "open": "handNOpen"}, "footL": {"flat": "footL", "toe": "footLToe"}, "footR": {"flat": "footR", "toe": "footRToe"}}, "order": {"main": ["tail", "strawB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "hips", "skirtR", "skirtL", "belly", "chest", "mino", "strap", "lampA", "lampB", "lampC", "blade", "upperS", "strawS", "foreS", "handS", "handSFist", "handSOpen", "neck", "upperN", "strawN", "collar", "head", "headShout", "headHurt", "headClosed", "foreN", "handN", "handNGrip", "handNFist", "handNOpen"], "front": ["tail", "strawB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "hips", "skirtR", "skirtL", "belly", "chest", "mino", "strap", "lampA", "lampB", "lampC", "neck", "head", "headShout", "headHurt", "headClosed", "blade", "upperS", "strawS", "foreS", "handS", "handSFist", "handSOpen", "upperN", "strawN", "collar", "foreN", "handN", "handNGrip", "handNFist", "handNOpen"], "back": ["foreN", "handN", "handNGrip", "handNFist", "handNOpen", "upperN", "tail", "strawB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "hips", "skirtR", "skirtL", "belly", "chest", "mino", "strap", "lampA", "lampB", "lampC", "strawN", "blade", "upperS", "strawS", "foreS", "handS", "handSFist", "handSOpen", "neck", "collar", "head", "headShout", "headHurt", "headClosed"], "far": ["blade", "upperS", "foreS", "handS", "handSFist", "handSOpen", "tail", "strawB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "hips", "skirtR", "skirtL", "belly", "chest", "strawS", "mino", "strap", "lampA", "lampB", "lampC", "neck", "upperN", "strawN", "collar", "head", "headShout", "headHurt", "headClosed", "foreN", "handN", "handNGrip", "handNFist", "handNOpen"], "kick": ["tail", "strawB", "hips", "belly", "footR", "footRToe", "shinR", "thighR", "skirtR", "footL", "footLToe", "shinL", "thighL", "skirtL", "chest", "mino", "strap", "lampA", "lampB", "lampC", "blade", "upperS", "strawS", "foreS", "handS", "handSFist", "handSOpen", "neck", "upperN", "strawN", "collar", "head", "headShout", "headHurt", "headClosed", "foreN", "handN", "handNGrip", "handNFist", "handNOpen"], "face": ["tail", "strawB", "footR", "footRToe", "shinR", "thighR", "footL", "footLToe", "shinL", "thighL", "hips", "skirtR", "skirtL", "belly", "chest", "mino", "strap", "lampA", "lampB", "lampC", "neck", "head", "headShout", "headHurt", "headClosed", "blade", "upperS", "strawS", "foreS", "handS", "handSFist", "handSOpen", "upperN", "strawN", "collar", "foreN", "handN", "handNGrip", "handNFist", "handNOpen"]}}}},SHEETS={"ronin": {"front34": {"size": [2088, 2088], "places": {"neck": [526, 1466, 104, 196, 468, 196, 104, 196], "chest": [6, 1106, 308, 384, 398, 200, 308, 384], "capS": [214, 1646, 92, 100, 398, 250, 92, 100], "belly": [1466, 1542, 216, 180, 446, 480, 216, 180], "obi": [466, 1774, 236, 152, 438, 492, 236, 152], "band": [214, 1762, 240, 156, 436, 600, 240, 156], "yoke": [1306, 1906, 304, 152, 404, 600, 304, 152], "head": [1694, 1218, 160, 204, 420, 92, 160, 204], "headShout": [946, 1478, 160, 208, 420, 92, 160, 208], "headHurt": [6, 1502, 160, 204, 420, 92, 160, 204], "headClosed": [1118, 1542, 160, 204, 420, 92, 160, 204], "hatU": [714, 1930, 468, 88, 256, 114, 468, 88], "hatF": [830, 1758, 464, 160, 258, 14, 464, 160], "upperS": [1878, 1086, 144, 336, 330, 254, 144, 336], "foreS": [830, 1462, 104, 284, 338, 486, 104, 284], "handS": [1246, 1114, 88, 88, 330, 742, 88, 88], "handSOpen": [178, 1502, 84, 132, 326, 732, 84, 132], "handSFist": [526, 1674, 88, 88, 330, 742, 88, 88], "upperN": [674, 1462, 144, 300, 616, 252, 144, 300], "foreN": [1290, 1542, 164, 200, 582, 464, 164, 200], "handN": [714, 1774, 104, 88, 544, 616, 104, 88], "handNOpen": [1418, 1090, 104, 116, 532, 616, 104, 116], "handNGrip": [358, 1930, 96, 84, 542, 626, 96, 84], "thighL": [1878, 618, 160, 456, 414, 692, 160, 456], "shinL": [1042, 650, 120, 432, 402, 1048, 120, 432], "footL": [1862, 1758, 204, 132, 310, 1402, 204, 132], "footLToe": [6, 1718, 196, 160, 322, 1402, 196, 160], "thighR": [1250, 646, 156, 456, 538, 692, 156, 456], "shinR": [1458, 638, 116, 440, 588, 1048, 116, 440], "footR": [6, 1890, 196, 132, 522, 1408, 196, 132], "footRToe": [1466, 1734, 200, 160, 522, 1408, 200, 160], "saya": [6, 694, 472, 400, 544, 616, 472, 400], "waki": [326, 1114, 336, 340, 450, 622, 336, 340], "knot": [2018, 202, 56, 52, 684, 724, 56, 52], "hilt": [1678, 1758, 172, 160, 410, 502, 172, 160], "pony": [214, 1930, 132, 108, 544, 146, 132, 108], "bangs": [1862, 1902, 128, 116, 426, 104, 128, 116], "bagS": [326, 1466, 188, 284, 288, 458, 188, 284], "bagN": [674, 1114, 212, 336, 600, 448, 212, 336], "cordA": [2018, 6, 64, 184, 694, 750, 64, 184], "cordB": [1306, 1754, 132, 132, 698, 748, 132, 132], "gore1": [1602, 6, 164, 600, 290, 718, 164, 600], "gore2": [1042, 6, 196, 632, 300, 712, 196, 632], "gore3": [786, 6, 244, 640, 332, 706, 244, 640], "gore4": [1250, 6, 196, 628, 438, 706, 196, 628], "gore5": [1458, 6, 132, 620, 534, 712, 132, 620], "gore6": [1778, 6, 228, 600, 520, 706, 228, 600], "gore7": [1602, 618, 264, 588, 564, 700, 264, 588], "backL": [6, 6, 264, 676, 324, 684, 264, 676], "backM": [282, 6, 224, 676, 464, 684, 224, 676], "backR": [518, 6, 256, 668, 554, 684, 256, 668], "backU": [962, 1094, 272, 372, 584, 974, 272, 372], "pan1": [1246, 1218, 436, 312, 564, 644, 436, 312], "pan2": [518, 686, 432, 416, 564, 714, 432, 416], "pan3": [1694, 1434, 360, 312, 614, 920, 360, 312], "blade": [358, 2030, 640, 48, 0, 0, 640, 48]}}}, "tetsu": {"front34": {"size": [2048, 2048], "places": {"back": [1466, 394, 444, 368, 340, 344, 444, 368], "neck": [1522, 1070, 148, 232, 488, 240, 148, 232], "chest": [1522, 774, 448, 284, 336, 274, 448, 284], "belly": [378, 6, 292, 504, 404, 374, 292, 504], "sash": [234, 1434, 336, 96, 390, 758, 336, 96], "tie": [262, 714, 88, 72, 476, 782, 88, 72], "belt": [962, 1434, 320, 92, 398, 724, 320, 92], "head": [1166, 810, 160, 260, 428, 156, 160, 260], "headShout": [1350, 774, 160, 288, 428, 156, 160, 288], "headHurt": [690, 806, 160, 264, 428, 156, 160, 264], "headClosed": [6, 830, 160, 260, 428, 156, 160, 260], "headband": [1458, 1314, 160, 60, 434, 206, 160, 60], "knot": [1350, 694, 40, 44, 574, 224, 40, 44], "hairTop": [330, 1114, 268, 156, 426, 92, 268, 156], "armS": [1466, 6, 200, 376, 276, 354, 200, 376], "foreS": [682, 502, 220, 292, 158, 618, 220, 292], "fistS": [838, 1122, 144, 152, 104, 818, 144, 152], "openS": [6, 1102, 164, 188, 84, 818, 164, 188], "gripS": [610, 1254, 144, 152, 104, 818, 144, 152], "armN": [1678, 6, 196, 376, 644, 354, 196, 376], "foreN": [1166, 482, 172, 316, 666, 626, 172, 316], "fistN": [690, 1082, 136, 160, 626, 848, 136, 160], "openN": [1338, 1074, 164, 196, 598, 848, 164, 196], "gripN": [182, 1114, 136, 160, 626, 848, 136, 160], "thighL": [962, 6, 236, 464, 352, 744, 236, 464], "shinL": [1682, 1070, 128, 200, 366, 1238, 128, 200], "bagL": [378, 522, 244, 292, 318, 1024, 244, 292], "footL": [330, 1282, 176, 140, 318, 1348, 176, 140], "footLToe": [1270, 1282, 176, 140, 318, 1348, 176, 140], "thighR": [1210, 6, 244, 464, 538, 744, 244, 464], "shinR": [1822, 1070, 124, 200, 636, 1240, 124, 200], "bagR": [6, 526, 244, 292, 570, 1024, 244, 292], "footR": [1682, 1282, 184, 140, 590, 1350, 184, 140], "footRToe": [766, 1286, 184, 140, 590, 1350, 184, 140], "tailA": [1294, 1434, 260, 64, 584, 220, 260, 64], "tailB": [962, 1286, 220, 132, 578, 238, 220, 132], "maneA": [6, 1302, 216, 128, 540, 142, 216, 128], "maneB": [1082, 1082, 176, 192, 556, 206, 176, 192], "maneC": [1922, 558, 112, 168, 522, 258, 112, 168], "bangs": [1878, 1282, 136, 96, 434, 188, 136, 96], "beads": [862, 858, 208, 252, 436, 336, 208, 252], "panA": [262, 826, 416, 276, 600, 766, 416, 276], "panB": [6, 6, 360, 508, 574, 770, 360, 508], "panC": [682, 6, 268, 484, 464, 774, 268, 484], "skirtN": [962, 482, 192, 364, 590, 764, 192, 364], "skirtS": [1886, 6, 128, 288, 366, 762, 128, 288], "sleeveA": [1350, 482, 92, 200, 440, 800, 92, 200], "sleeveB": [1922, 306, 104, 240, 506, 800, 104, 240], "paperA": [1982, 738, 56, 148, 414, 782, 56, 148], "paperB": [178, 830, 64, 160, 578, 790, 64, 160], "paperC": [1082, 858, 60, 144, 680, 774, 60, 144], "ropeA": [262, 526, 56, 176, 618, 792, 56, 176], "ropeB": [1958, 1070, 76, 164, 640, 790, 76, 164]}}}, "kage": {"front34": {"size": [2272, 1136], "places": {"head": [1946, 726, 189, 199, 442, 257, 189, 199], "headShout": [1358, 710, 189, 209, 442, 257, 189, 209], "headHurt": [1742, 726, 189, 201, 442, 257, 189, 201], "headClosed": [6, 762, 189, 199, 442, 257, 189, 199], "tie": [1114, 942, 140, 108, 563, 231, 140, 108], "neck": [946, 422, 113, 121, 497, 394, 113, 121], "chest": [1074, 418, 271, 292, 409, 435, 271, 292], "scarf": [742, 946, 180, 131, 465, 403, 180, 131], "belly": [1290, 934, 191, 186, 454, 625, 191, 186], "hips": [1946, 938, 210, 179, 446, 729, 210, 179], "obi": [6, 974, 184, 97, 459, 711, 184, 97], "upperS": [1418, 406, 155, 291, 356, 452, 155, 291], "foreS": [6, 510, 153, 237, 281, 664, 153, 237], "handS": [2166, 134, 98, 114, 243, 843, 98, 114], "handSFist": [506, 498, 96, 110, 245, 843, 96, 110], "handSOpen": [366, 766, 127, 146, 213, 843, 127, 146], "upperN": [618, 422, 159, 280, 584, 462, 159, 280], "shoulderN": [1114, 722, 161, 207, 563, 442, 161, 207], "foreN": [790, 422, 142, 260, 636, 655, 142, 260], "handN": [2166, 6, 96, 116, 607, 858, 96, 116], "handNFist": [2166, 262, 96, 113, 607, 858, 96, 113], "handNOpen": [174, 510, 121, 153, 585, 858, 121, 153], "thighL": [1686, 6, 162, 383, 404, 756, 162, 383], "shinL": [1570, 6, 101, 385, 395, 1046, 101, 385], "footL": [366, 946, 173, 139, 305, 1361, 173, 139], "footLToe": [1494, 942, 171, 160, 302, 1361, 171, 160], "thighR": [1418, 6, 137, 388, 532, 760, 137, 388], "shinR": [1862, 6, 148, 375, 571, 1057, 148, 375], "footR": [554, 946, 173, 139, 564, 1363, 173, 139], "footRToe": [1678, 942, 171, 160, 561, 1363, 171, 160], "bangs": [210, 766, 144, 194, 452, 261, 144, 194], "pony": [6, 6, 301, 491, 579, 253, 301, 491], "scarf1": [506, 722, 593, 211, 595, 428, 593, 211], "scarf2": [618, 6, 443, 404, 581, 456, 443, 404], "panL": [322, 498, 170, 256, 375, 747, 170, 256], "panC": [2022, 6, 130, 354, 461, 751, 130, 354], "panR": [1562, 726, 168, 204, 557, 743, 168, 204], "panB": [322, 6, 284, 478, 527, 758, 284, 478], "panA": [1074, 6, 331, 398, 571, 749, 331, 398], "blade": [1686, 402, 474, 312, 0, 0, 474, 312], "link": [2174, 390, 44, 30, -22, -15, 44, 30], "linkSide": [1586, 406, 44, 20, -22, -10, 44, 20], "weight": [174, 678, 136, 64, -20, -32, 136, 64]}}}, "goriki": {"front34": {"size": [2804, 2804], "places": {"chest": [1322, 6, 832, 704, 115, -135, 832, 704], "belly": [550, 6, 760, 736, 151, 305, 760, 736], "pelt": [1250, 2314, 704, 236, 199, 883, 704, 236], "belt": [1966, 2314, 772, 216, 151, 871, 772, 216], "knot": [114, 2582, 168, 136, 557, 961, 168, 136], "head": [6, 1238, 328, 380, 229, -113, 328, 380], "headShout": [1686, 722, 384, 488, 201, -131, 384, 488], "headHurt": [2470, 1206, 324, 424, 233, -119, 324, 424], "headClosed": [1686, 1222, 324, 396, 231, -115, 324, 396], "horns": [1966, 2542, 352, 212, 217, -249, 352, 212], "crest": [666, 2010, 172, 184, 315, -201, 172, 184], "upperS": [2166, 638, 308, 556, 53, 131, 308, 556], "foreS": [1042, 1198, 248, 420, 23, 511, 248, 420], "handS": [390, 2010, 264, 292, 31, 859, 264, 292], "handSOpen": [6, 794, 376, 432, -47, 859, 376, 432], "upperN": [1322, 722, 352, 556, 703, 111, 352, 556], "cap": [6, 2014, 340, 256, 677, 89, 340, 256], "foreN": [1042, 754, 248, 432, 831, 489, 248, 432], "handN": [886, 1974, 280, 304, 777, 847, 280, 304], "handNOpen": [2082, 1206, 376, 432, 721, 847, 376, 432], "handNRest": [1302, 1290, 308, 380, 749, 847, 308, 380], "thighL": [550, 754, 280, 464, 297, 849, 280, 464], "shinL": [390, 1630, 236, 368, 291, 1117, 236, 368], "footL": [2330, 2542, 332, 156, 179, 1337, 332, 156], "footLToe": [1250, 2562, 316, 156, 195, 1337, 316, 156], "thighR": [2486, 638, 288, 468, 557, 847, 288, 468], "shinR": [638, 1630, 236, 368, 629, 1117, 236, 368], "footR": [1578, 2562, 332, 156, 523, 1337, 332, 156], "footRToe": [722, 2566, 316, 156, 539, 1337, 316, 156], "maneA": [722, 2314, 516, 240, 431, -253, 516, 240], "maneB": [394, 1230, 504, 388, 475, -179, 504, 388], "maneC": [2166, 6, 612, 620, 605, -121, 612, 620], "maneD": [6, 6, 532, 776, 615, -23, 532, 776], "maneN": [842, 754, 188, 460, 449, -69, 188, 460], "maneF": [2470, 1642, 168, 328, 155, -85, 168, 328], "beard": [2650, 1642, 148, 248, 295, 163, 148, 248], "peltL": [1194, 1682, 264, 308, 183, 943, 264, 308], "peltM": [886, 1630, 296, 332, 365, 973, 296, 332], "peltR": [2054, 1650, 344, 332, 601, 927, 344, 332], "peltB": [6, 2314, 704, 256, 209, 953, 704, 256], "tail": [1622, 1630, 420, 356, 827, 943, 420, 356], "rope": [910, 1226, 100, 300, 613, 1027, 100, 300], "bellA": [1050, 2566, 92, 148, 215, 1003, 92, 148], "bellB": [2674, 2542, 96, 152, 381, 1049, 96, 152], "bellC": [6, 2582, 96, 148, 769, 993, 96, 148], "sode": [6, 1630, 372, 372, 719, 161, 372, 372], "linkS": [1470, 1682, 56, 172, 141, 875, 56, 172], "linkN": [2082, 722, 52, 328, 919, 875, 52, 328], "cord": [394, 794, 80, 388, -503, 13, 80, 388], "blade": [1178, 2002, 1600, 300, 0, 0, 1600, 300]}}}, "tick": {"front34": {"size": [2496, 2496], "places": {"hat": [390, 1382, 256, 255, 425, 126, 256, 255], "feather": [390, 1650, 155, 212, 571, 137, 155, 212], "brim": [6, 2106, 380, 137, 361, 282, 380, 137], "head": [658, 1610, 386, 247, 320, 366, 386, 247], "headShout": [334, 1090, 362, 278, 344, 366, 362, 278], "headHurt": [6, 1402, 370, 268, 336, 366, 370, 268], "headClosed": [1058, 1618, 385, 247, 321, 366, 385, 247], "chest": [6, 1682, 266, 218, 436, 570, 266, 218], "belly": [1118, 2094, 136, 136, 490, 716, 136, 136], "hips": [226, 2262, 202, 116, 456, 790, 202, 116], "thighL": [2314, 6, 116, 321, 448, 859, 116, 321], "shinL": [1718, 978, 77, 307, 445, 1132, 77, 307], "thighR": [2342, 342, 94, 316, 549, 863, 94, 316], "shinR": [2342, 670, 128, 311, 570, 1134, 128, 311], "footL": [1994, 2294, 216, 95, 314, 1395, 216, 95], "footLToe": [686, 2262, 191, 103, 339, 1387, 191, 103], "footR": [686, 2378, 216, 95, 490, 1395, 216, 95], "footRToe": [2286, 2282, 191, 103, 515, 1387, 191, 103], "upperS": [2346, 1250, 127, 238, 363, 608, 127, 238], "foreS": [1886, 1618, 141, 220, 285, 798, 141, 220], "upperN": [2346, 994, 135, 241, 618, 598, 135, 241], "foreN": [2338, 1502, 100, 227, 654, 790, 100, 227], "handSOpen": [2042, 1618, 176, 219, 185, 961, 176, 219], "handSFist": [602, 2090, 141, 159, 226, 961, 141, 159], "handSGrip": [2318, 1962, 153, 162, 214, 961, 153, 162], "handSPoint": [1118, 1878, 173, 201, 194, 961, 173, 201], "handNOpen": [1166, 1326, 178, 228, 567, 967, 178, 228], "handNFist": [1306, 2074, 140, 162, 611, 967, 140, 162], "handNGrip": [1598, 2078, 150, 162, 601, 967, 150, 162], "handNPoint": [1714, 1618, 159, 226, 592, 967, 159, 226], "tailA1": [426, 2090, 163, 160, 618, 814, 163, 160], "tailA2": [758, 2090, 171, 158, 706, 898, 171, 158], "tailA3": [2098, 2150, 175, 131, 815, 991, 175, 131], "tailB1": [2166, 1962, 137, 173, 590, 836, 137, 173], "tailB2": [1306, 1878, 133, 183, 650, 944, 133, 183], "tailB3": [6, 1914, 121, 177, 719, 1073, 121, 177], "wind0": [1458, 1618, 244, 243, 662, 531, 244, 243], "wind1": [1854, 2070, 229, 168, 662, 575, 229, 168], "wind2": [1766, 2250, 214, 128, 662, 615, 214, 128], "windOff": [2230, 1618, 58, 55, 661, 682, 58, 55], "propHammer": [6, 714, 769, 362, -179, -194, 769, 362], "propUmbrella": [942, 2254, 812, 146, -162, -53, 812, 146], "propOpen": [482, 6, 762, 652, -162, -326, 762, 652], "propAlarm": [790, 670, 403, 326, 72, -163, 403, 326], "propPan": [790, 1010, 612, 304, -130, -152, 612, 304], "propFan": [6, 6, 464, 696, -88, -348, 464, 696], "propWeight": [1414, 1314, 912, 292, -442, -146, 912, 292], "propCane": [914, 2414, 785, 74, -129, -37, 785, 74], "propBell": [1810, 994, 524, 306, -121, -153, 524, 306], "propBomb": [710, 1326, 442, 272, 76, -136, 442, 272], "propKey": [1718, 534, 610, 432, -144, -216, 610, 432], "x_egg": [942, 2098, 158, 136, -79, -67, 158, 136], "x_fish": [6, 2258, 208, 121, -98, -71, 208, 121], "x_bacon": [442, 2262, 232, 111, -116, -56, 232, 111], "x_star": [2318, 2138, 136, 129, -68, -70, 136, 129], "x_boom": [1258, 534, 448, 447, -228, -220, 448, 447], "x_note": [2370, 1742, 115, 153, -51, -76, 115, 153], "x_clock": [1258, 6, 516, 516, -258, -258, 516, 516], "x_clockFace": [1786, 6, 516, 516, -258, -258, 516, 516], "x_clockHour": [558, 1650, 62, 150, -31, -114, 62, 150], "x_clockMinute": [710, 1090, 56, 214, -28, -170, 56, 214], "x_rain": [1414, 994, 257, 280, -153, -123, 257, 280], "x_impact": [6, 1090, 316, 297, -149, -157, 316, 297], "x_digit0": [2230, 1742, 128, 206, -64, -103, 128, 206], "x_digit1": [1886, 1850, 128, 206, -64, -103, 128, 206], "x_digit2": [2026, 1850, 128, 206, -64, -103, 128, 206], "x_digit3": [1714, 1858, 128, 206, -64, -103, 128, 206], "x_digit4": [558, 1870, 128, 206, -64, -103, 128, 206], "x_digit5": [698, 1870, 128, 206, -64, -103, 128, 206], "x_digit6": [838, 1870, 128, 206, -64, -103, 128, 206], "x_digit7": [286, 1874, 128, 206, -64, -103, 128, 206], "x_digit8": [1458, 1874, 128, 206, -64, -103, 128, 206], "x_digit9": [978, 1878, 128, 206, -64, -103, 128, 206]}}}, "utsubo": {"front34": {"size": [2200, 2200], "places": {"head": [710, 1090, 271, 375, 390, 51, 271, 375], "headShout": [1402, 6, 264, 599, 400, -173, 264, 599], "headHurt": [1126, 1066, 228, 370, 433, 56, 228, 370], "headClosed": [6, 1158, 268, 370, 393, 56, 268, 370], "neck": [190, 1786, 246, 199, 432, 314, 246, 199], "chest": [1590, 1198, 250, 314, 423, 437, 250, 314], "collar": [1442, 2002, 227, 137, 435, 445, 227, 137], "belly": [994, 1090, 120, 206, 498, 587, 120, 206], "hips": [6, 1542, 177, 220, 468, 689, 177, 220], "obi": [6, 1774, 169, 210, 477, 682, 169, 210], "calyx": [582, 1786, 270, 192, 430, 748, 270, 192], "knot": [1366, 1198, 211, 335, 570, 602, 211, 335], "upperS": [2034, 1246, 142, 279, 362, 437, 142, 279], "shoulderS": [298, 734, 157, 295, 372, 400, 157, 295], "foreS": [462, 1502, 184, 258, 253, 638, 184, 258], "handS": [1290, 1546, 128, 177, 231, 842, 128, 177], "handSFist": [462, 1774, 106, 193, 244, 842, 106, 193], "handSOpen": [998, 1970, 211, 164, 188, 842, 211, 164], "upperN": [1130, 1450, 145, 277, 599, 441, 145, 277], "shoulderN": [1854, 1246, 167, 280, 572, 405, 167, 280], "foreN": [286, 1502, 164, 269, 610, 641, 164, 269], "handN": [866, 1786, 117, 190, 621, 857, 117, 190], "handNFist": [198, 1542, 74, 197, 642, 857, 74, 197], "handNOpen": [1222, 1970, 206, 152, 574, 857, 206, 152], "thighL": [2014, 438, 156, 405, 421, 745, 156, 405], "shinL": [502, 674, 130, 380, 408, 1053, 130, 380], "footL": [450, 1990, 330, 147, 274, 1348, 330, 147], "footLToe": [1574, 1810, 201, 177, 326, 1348, 201, 177], "thighR": [1186, 646, 160, 405, 529, 747, 160, 405], "shinR": [2014, 858, 141, 376, 578, 1057, 141, 376], "footR": [6, 1998, 330, 147, 488, 1348, 330, 147], "footRToe": [1790, 1810, 201, 177, 540, 1348, 201, 177], "maneA": [1130, 1742, 432, 215, 586, -27, 432, 215], "maneB": [710, 1478, 408, 293, 594, 87, 408, 293], "maneC": [6, 734, 280, 412, 594, 142, 280, 412], "maneD": [1998, 6, 160, 417, 584, 157, 160, 417], "sleeveS": [1678, 6, 145, 446, 272, 765, 145, 446], "sleeveN": [1838, 6, 145, 446, 620, 776, 145, 446], "skirtL": [990, 6, 184, 629, 374, 745, 184, 629], "skirtC": [502, 6, 180, 653, 441, 753, 180, 653], "skirtR": [1186, 6, 203, 628, 559, 745, 203, 628], "lining": [694, 6, 281, 640, 431, 755, 281, 640], "trainB": [6, 6, 481, 714, 570, 737, 481, 714], "trainA": [1402, 618, 597, 567, 584, 730, 597, 567], "blade": [1682, 2002, 376, 122, 0, 0, 376, 122], "x_trap": [1590, 1538, 520, 260, -260, -226, 520, 260], "x_trapShut": [694, 658, 420, 420, -210, -388, 420, 420], "x_seed": [1678, 466, 140, 140, -70, -70, 140, 140], "x_flower": [298, 1090, 400, 400, -200, -200, 400, 400], "link": [1830, 570, 44, 34, -22, -17, 44, 34], "linkSide": [1126, 650, 44, 40, -22, -23, 44, 40], "weight": [1830, 466, 154, 90, -20, -45, 154, 90]}}}, "hyoga": {"front34": {"size": [2088, 2088], "places": {"hips": [278, 566, 543, 331, 299, 952, 543, 331], "belly": [1006, 6, 543, 422, 299, 792, 543, 422], "chest": [1562, 6, 514, 403, 310, 548, 514, 403], "mino": [1006, 442, 593, 369, 286, 588, 593, 369], "collar": [1390, 1642, 462, 228, 341, 540, 462, 228], "strap": [1614, 422, 415, 320, 312, 602, 415, 320], "neck": [622, 6, 370, 493, 375, 246, 370, 493], "head": [742, 1150, 372, 259, 270, 152, 372, 259], "headShout": [154, 1202, 370, 259, 272, 152, 370, 259], "headHurt": [1598, 1082, 370, 275, 273, 136, 370, 275], "headClosed": [1586, 1370, 371, 259, 270, 152, 371, 259], "upperS": [1134, 826, 167, 288, 311, 589, 167, 288], "strawS": [1390, 1394, 162, 198, 321, 594, 162, 198], "foreS": [446, 910, 158, 277, 262, 765, 158, 277], "handS": [750, 1738, 133, 168, 232, 943, 133, 168], "handSFist": [1030, 1738, 127, 157, 237, 943, 127, 157], "handSOpen": [6, 970, 136, 263, 228, 943, 136, 263], "upperN": [262, 910, 170, 278, 650, 603, 170, 278], "strawN": [538, 1202, 179, 212, 637, 602, 179, 212], "foreN": [834, 514, 126, 291, 700, 765, 126, 291], "handN": [1458, 1118, 113, 263, 702, 952, 113, 263], "handNGrip": [6, 1246, 120, 173, 699, 952, 120, 173], "handNFist": [898, 1738, 120, 162, 699, 952, 120, 162], "handNOpen": [618, 910, 111, 272, 704, 952, 111, 272], "thighL": [1614, 754, 167, 313, 409, 987, 167, 313], "shinL": [1458, 826, 127, 280, 413, 1179, 127, 280], "footL": [1730, 1882, 300, 136, 278, 1363, 300, 136], "footLToe": [1170, 1882, 265, 144, 315, 1362, 265, 144], "thighR": [1794, 754, 165, 313, 546, 989, 165, 313], "shinR": [1314, 826, 132, 283, 573, 1181, 132, 283], "footR": [750, 1918, 300, 136, 440, 1363, 300, 136], "footRToe": [1450, 1882, 265, 143, 477, 1362, 265, 143], "tail": [1866, 1642, 198, 221, 695, 1189, 198, 221], "strawB": [278, 6, 331, 546, 664, 554, 331, 546], "skirtL": [834, 826, 288, 312, 311, 1041, 288, 312], "skirtR": [6, 638, 244, 320, 537, 1039, 244, 320], "lampA": [1974, 754, 91, 181, 369, 839, 91, 181], "lampB": [1134, 1126, 183, 232, 406, 784, 183, 232], "lampC": [1982, 950, 86, 170, 545, 708, 86, 170], "blade": [6, 1474, 1370, 250, 0, 0, 1370, 250], "x_iceSpike": [6, 6, 260, 620, -130, -600, 260, 620], "x_iceFloe": [218, 1738, 520, 170, -260, -148, 520, 170], "x_lantern": [6, 1738, 200, 200, -100, -100, 200, 200]}}}},WEAPS={"ronin": [46, -23, 640, 48], "kage": [-150, -284, 474, 312], "goriki": [-500, -150, 1600, 300], "utsubo": [-60, -76, 376, 122], "hyoga": [-470, -130, 1370, 250]},ART=["ronin", "tetsu", "kage", "goriki", "tick", "utsubo", "hyoga"];
-
 // ── The page around the game: its loop, its keys, its loading, what it tells the site ──
-const tell=what=>{if(parent!==window)parent.postMessage({duel:what},'*')};
+const tell = what => {
+if (parent !== window) parent.postMessage({ duel: what }, "*");
+};
 // until it is ready, any error (no WebGL...) gives the page back
-let up=false;addEventListener('error',()=>{if(!up)tell('fail')});
-const GAMES={},kan=document.getElementById('kanji');let tickRaw=0;
+let up = false;
+addEventListener("error", () => {
+if (!up) tell("fail");
+});
+const GAMES = {},
+kan = document.getElementById("kanji");
+let tickRaw = 0;
 
-const BW=1536,BH=1024,TAU=Math.PI*2;
-const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const R=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
-const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,v)=>{const t=cl((v-a)/(b-a));return t*t*(3-2*t)};
-const cv=document.getElementById('sc'),ov=document.getElementById('ov'),o2=ov.getContext('2d'),gl=cv.getContext('webgl',{alpha:false,antialias:false,failIfMajorPerformanceCaveat:true});
-const VS='attribute vec2 a;uniform vec3 m0,m1;uniform vec4 box;varying vec2 v;void main(){v=box.xy+a*box.zw;vec3 p=vec3(v,1.);gl_Position=vec4(dot(m0,p),dot(m1,p),0.,1.);}';
-const FS=`precision highp float;varying vec2 v;uniform sampler2D T,M;uniform float t,wind,gust,mode,N,far,al;uniform vec2 sz;uniform vec4 pose,pose2;uniform vec4 B[4];uniform float Ba[4];
+// ── Under the game: the WebGL canvas and its one way of drawing a picture, the wind, the petals, the sounds ──
+// Taken from the living sakura screen (../rig/, ../studies/pt/), where it was tried: a picture is a quad with its matrix (`draw`, `drawMesh`
+// come from it), the shader moves what the wind takes (grass, boughs). All the files of this folder share one scope.
+const BW = 1536,
+BH = 1024,
+TAU = Math.PI * 2;
+const mk = (w, h) => {
+const c = document.createElement("canvas");
+c.width = w;
+c.height = h;
+return c;
+};
+const R = s => () => {
+s = (s + 0x6d2b79f5) | 0;
+let t = Math.imul(s ^ (s >>> 15), 1 | s);
+t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v),
+mix = (a, b, t) => a + (b - a) * t,
+sm = (a, b, v) => {
+const t = cl((v - a) / (b - a));
+return t * t * (3 - 2 * t);
+};
+const cv = document.getElementById("sc"),
+ov = document.getElementById("ov"),
+o2 = ov.getContext("2d"),
+gl = cv.getContext("webgl", { alpha: false, antialias: false, failIfMajorPerformanceCaveat: true });
+const VS =
+"attribute vec2 a;uniform vec3 m0,m1;uniform vec4 box;varying vec2 v;void main(){v=box.xy+a*box.zw;vec3 p=vec3(v,1.);gl_Position=vec4(dot(m0,p),dot(m1,p),0.,1.);}";
+const FS = `precision highp float;varying vec2 v;uniform sampler2D T,M;uniform float t,wind,gust,mode,N,far,al;uniform vec2 sz;uniform vec4 pose,pose2;uniform vec4 B[4];uniform float Ba[4];
 vec2 bgh(vec2 p){vec2 o=vec2(0);for(int i=0;i<4;i++){vec2 a=B[i].xy,d=B[i].zw-a;float L=length(d);d/=L;vec2 q=p-a;float u=dot(q,d)/L,e=abs(q.x*d.y-q.y*d.x)/(L*.2+95.);float w=clamp(u,0.,1.15);w=w*w*(1.6-.6*w)*exp(-e*e);float g=-Ba[i]*w;o+=vec2(q.x*cos(g)-q.y*sin(g),q.x*sin(g)+q.y*cos(g))-q;}return p+o;}
 float h(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
@@ -46,33 +76,289 @@ vec3 z=mix(vec3(.02,.03,.12),vec3(.2,.1,.27),smoothstep(0.,.75,u.y));z+=vec3(.12
 float r=distance(v,vec2(190.,300.));z+=vec3(1.,.55,.75)*.5*exp(-r*.011);float D=smoothstep(75.,73.,r);vec2 mv=(v-vec2(190.,300.))/74.;vec3 mo=mix(vec3(1.,.9,.92),vec3(.87,.6,.72),smoothstep(-.3,1.3,mv.x*.6+mv.y*.6+length(mv)*.5));mo*=1.-.2*smoothstep(.48,.62,fb(mv*1.9+3.));z=mix(z,mo,D);c=vec4(mix(c.rgb,z,N),1.);gl_FragColor=c;return;}
 else{float d=fb(v*vec2(.0055,.012)+vec2(-t*.022*far,0.)+fb(v*.006+t*.012)*.9);float a=smoothstep(.36,.72,d+.2-pow(abs(u.y*2.-1.),2.)*.42)*smoothstep(0.,.16,u.x)*smoothstep(1.,.84,u.x);vec3 q=mix(vec3(.78,.83,.93),vec3(.98,.97,.98),smoothstep(.35,.75,d));q=mix(q,vec3(.3,.2,.42),N);c=vec4(q,1.)*a*al;gl_FragColor=c;return;}
 float g=dot(c.rgb,vec3(.3,.59,.11)),k=N*far;c.rgb=mix(c.rgb,mix(c.rgb,vec3(g),.32)*vec3(.34,.29,.6),k);gl_FragColor=c*al;}`;
-const pr=gl.createProgram();for(const [k,s] of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(pr,h)}gl.linkProgram(pr);gl.useProgram(pr);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(pr,'a'),2,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-const U={};for(const n of['m0','m1','box','T','M','t','wind','gust','mode','N','far','al','sz','pose','pose2','B','Ba'])U[n]=gl.getUniformLocation(pr,n);gl.uniform1i(U.T,0);gl.uniform1i(U.M,1);
-const tex=s=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s);for(const [k,v] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return x};
-let sam_={},X={},P={},night=0,nT=0,zoom=0,zT=0,wind=.6,gust=0,iai=-1,bow=-1,last=0,px=0,py=0,cut=-1;
-const mul=(A,B)=>[A[0]*B[0]+A[1]*B[3],A[0]*B[1]+A[1]*B[4],A[0]*B[2]+A[1]*B[5]+A[2],A[3]*B[0]+A[4]*B[3],A[3]*B[1]+A[4]*B[4],A[3]*B[2]+A[4]*B[5]+A[5]];const tr=(x,y)=>[1,0,x,0,1,y],sc=(a,b=a)=>[a,0,0,0,b,0],ro=a=>[Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a),0];
-let CLIP;const draw=(tx_,M_,w,h,mode=0,o={})=>{const m=mul(CLIP,M_);gl.uniform3f(U.m0,m[0],m[1],m[2]);gl.uniform3f(U.m1,m[3],m[4],m[5]);const b=o.box||[0,0,w,h];gl.uniform4f(U.box,...b);gl.uniform2f(U.sz,w,h);gl.uniform1f(U.mode,mode);gl.uniform1f(U.far,o.far||1);gl.uniform1f(U.al,o.al===undefined?1:o.al);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.m||tx_);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx_);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
-const petals=[];{const r=R(77);for(let i=0;i<64;i++)petals.push({x:r(),y:r(),z:.45+r()*r()*1.7,p:r()*9,v:r(),c:r()*4|0,k:-9})}
-const PET=[['#ffd9e6','#f77fae'],['#ffb3cf','#e8558f'],['#fff0f4','#ff9fc2'],['#ff92bb','#c93674']].map(([a,b])=>{const c=mk(64,48),g=c.getContext('2d'),q=g.createLinearGradient(4,0,60,0);q.addColorStop(0,b);q.addColorStop(1,a);g.translate(32,24);g.beginPath();g.moveTo(-28,0);g.bezierCurveTo(-12,-22,18,-22,28,-6);g.lineTo(23,0);g.lineTo(28,6);g.bezierCurveTo(18,22,-12,22,-28,0);g.fillStyle=q;g.fill();g.strokeStyle=b;g.globalAlpha=.5;g.lineWidth=1.5;for(const k of[-7,0,7]){g.beginPath();g.moveTo(-24,0);g.quadraticCurveTo(0,k*1.3,20,k);g.stroke()}return c});
-const sm01=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u)};
-const ap=(m,x,y)=>[m[0]*x+m[1]*y+m[2],m[3]*x+m[4]*y+m[5]],about=(a,x,y)=>mul(mul(tr(x,y),ro(a)),tr(-x,-y)),lerp=(a,b,k)=>a+(b-a)*k;
-const NX=9,NY=9,X0=250,X1=1000,Y0=585,Y1=1420,net=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=lerp(X0,X1,i/(NX-1)),y=lerp(Y0,Y1,j/(NY-1)),v=sm01(640,1330,y),r=sm01(660,960,x);net.push({x,y,p:[x,y],v:[0,0],o:[0,0],k:lerp(1500,150,Math.min(1,v*1.05))*lerp(1,.42,r*Math.min(1,v*3)),w:Math.min(1,v*.75+r*sm01(690,820,y)*.9),l:30+105*Math.max(v*.8,r)})}
-const cr=u=>[(-u+2*u*u-u*u*u)/2,(2-5*u*u+3*u*u*u)/2,(u+4*u*u-3*u*u*u)/2,(-u*u+u*u*u)/2];
-const P2=gl.createProgram();{const V='attribute vec2 a,c;uniform vec3 m0,m1;varying vec2 v;void main(){v=c;vec3 p=vec3(a,1.);gl_Position=vec4(dot(m0,p),dot(m1,p),0.,1.);}',F='precision mediump float;varying vec2 v;uniform sampler2D T;uniform vec4 tint;uniform float N,al;void main(){vec4 c=texture2D(T,v);float g=dot(c.rgb,vec3(.3,.59,.11));c.rgb=mix(c.rgb,mix(c.rgb,vec3(g),.32)*vec3(.42,.37,.7),N);c.rgb=mix(c.rgb,tint.rgb*c.a,tint.a);gl_FragColor=c*al;}';for(const [k,s] of[[gl.VERTEX_SHADER,V],[gl.FRAGMENT_SHADER,F]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(P2,h)}gl.bindAttribLocation(P2,0,'a');gl.bindAttribLocation(P2,1,'c');gl.linkProgram(P2)}
-const U2={};for(const n of['m0','m1','T','tint','N','al'])U2[n]=gl.getUniformLocation(P2,n);
-const quadBuf=gl.getParameter(gl.ARRAY_BUFFER_BINDING),posBuf=gl.createBuffer();
-const boughs=[{B:[1130,200,60,200],v:0,a:0,f:1},{B:[1080,215,940,520],v:0,a:0,f:1.5},{B:[800,150,400,440],v:0,a:0,f:1.25},{B:[1330,300,1500,90],v:0,a:0,f:.8}];
-const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
-let ac=null;const AC_=window.AudioContext||window.webkitAudioContext;const audio=()=>{if(!ac&&AC_){ac=new AC_;ac.out=ac.createGain();ac.out.gain.value=.7;ac.out.connect(ac.destination)}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});return ac};
-let hiss=null;
-const noise=(sec,f,type,g,dl=0,q=1,sh=2)=>{if(!ac)return;if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime+dl;s.buffer=hiss;s.loop=true;fl.type=type;fl.frequency.value=f;fl.Q.value=q;
-v.gain.setValueAtTime(g,t);for(let i=1;i<=12;i++)v.gain.linearRampToValueAtTime(g*Math.pow(1-i/12,sh),t+sec*i/12);
-s.connect(fl);fl.connect(v);v.connect(ac.out);s.start(t,Math.random()*1.9);s.stop(t+sec+.02)};
-const tone=(f,sec,g,dl=0,to=f,type='sine')=>{if(!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+dl;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+sec);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0005,t+sec);o.connect(v);v.connect(ac.out);o.start(t);o.stop(t+sec)};
-const SND={swish(k=1){noise(.2,2300,'bandpass',.45*k,0,.8,3)},steel(k=1){noise(.05,5200,'highpass',.35*k);for(const [f,g] of[[2093,.09],[3170,.06],[4710,.04]])tone(f*rnd(.97,1.03),.7,g*k)},flesh(){noise(.16,700,'lowpass',.9);tone(150,.2,.4,0,60)},drum(k=1){tone(92,.9,.75*k,0,44);noise(.12,320,'lowpass',.6*k)},wind(){noise(1.6,520,'bandpass',.18,0,.7,1)},step(){noise(.06,420,'lowpass',.12)},bell(){tone(880,1.6,.12);tone(1318,1.3,.07)}};
-const kanji=(s,col='#d3122b',ms=700)=>{kan.textContent=s;kan.style.color=col;kan.style.transition='none';kan.style.opacity=1;kan.style.transform='scale(1.25) rotate(-4deg)';void kan.offsetWidth;kan.style.transition=`transform .12s cubic-bezier(0,1.6,.6,1),opacity .35s ${ms}ms`;kan.style.transform='rotate(-4deg)';kan.style.opacity=0};
+const pr = gl.createProgram();
+for (const [k, s] of [
+[gl.VERTEX_SHADER, VS],
+[gl.FRAGMENT_SHADER, FS]
+]) {
+const h = gl.createShader(k);
+gl.shaderSource(h, s);
+gl.compileShader(h);
+if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h));
+gl.attachShader(pr, h);
+}
+gl.linkProgram(pr);
+gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+gl.bindAttribLocation(pr, 0, "a");
+gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+const U = {};
+for (const n of ["m0", "m1", "box", "T", "M", "t", "wind", "gust", "mode", "N", "far", "al", "sz", "pose", "pose2", "B", "Ba"])
+U[n] = gl.getUniformLocation(pr, n);
+gl.uniform1i(U.T, 0);
+gl.uniform1i(U.M, 1);
+const tex = s => {
+const x = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, x);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
+for (const [k, v] of [
+[gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+[gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+[gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]
+])
+gl.texParameteri(gl.TEXTURE_2D, k, v);
+return x;
+};
+let sam_ = {},
+X = {},
+P = {},
+night = 0,
+nT = 0,
+zoom = 0,
+zT = 0,
+wind = 0.6,
+gust = 0,
+iai = -1,
+bow = -1,
+last = 0,
+px = 0,
+py = 0,
+cut = -1;
+const mul = (A, B) => [
+A[0] * B[0] + A[1] * B[3],
+A[0] * B[1] + A[1] * B[4],
+A[0] * B[2] + A[1] * B[5] + A[2],
+A[3] * B[0] + A[4] * B[3],
+A[3] * B[1] + A[4] * B[4],
+A[3] * B[2] + A[4] * B[5] + A[5]
+];
+const tr = (x, y) => [1, 0, x, 0, 1, y],
+sc = (a, b = a) => [a, 0, 0, 0, b, 0],
+ro = a => [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0];
+let CLIP;
+const draw = (tx_, M_, w, h, mode = 0, o = {}) => {
+const m = mul(CLIP, M_);
+gl.uniform3f(U.m0, m[0], m[1], m[2]);
+gl.uniform3f(U.m1, m[3], m[4], m[5]);
+const b = o.box || [0, 0, w, h];
+gl.uniform4f(U.box, ...b);
+gl.uniform2f(U.sz, w, h);
+gl.uniform1f(U.mode, mode);
+gl.uniform1f(U.far, o.far || 1);
+gl.uniform1f(U.al, o.al === undefined ? 1 : o.al);
+gl.activeTexture(gl.TEXTURE1);
+gl.bindTexture(gl.TEXTURE_2D, o.m || tx_);
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D, tx_);
+gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+};
+const petals = [];
+{
+const r = R(77);
+for (let i = 0; i < 64; i++) petals.push({ x: r(), y: r(), z: 0.45 + r() * r() * 1.7, p: r() * 9, v: r(), c: (r() * 4) | 0, k: -9 });
+}
+const PET = [
+["#ffd9e6", "#f77fae"],
+["#ffb3cf", "#e8558f"],
+["#fff0f4", "#ff9fc2"],
+["#ff92bb", "#c93674"]
+].map(([a, b]) => {
+const c = mk(64, 48),
+g = c.getContext("2d"),
+q = g.createLinearGradient(4, 0, 60, 0);
+q.addColorStop(0, b);
+q.addColorStop(1, a);
+g.translate(32, 24);
+g.beginPath();
+g.moveTo(-28, 0);
+g.bezierCurveTo(-12, -22, 18, -22, 28, -6);
+g.lineTo(23, 0);
+g.lineTo(28, 6);
+g.bezierCurveTo(18, 22, -12, 22, -28, 0);
+g.fillStyle = q;
+g.fill();
+g.strokeStyle = b;
+g.globalAlpha = 0.5;
+g.lineWidth = 1.5;
+for (const k of [-7, 0, 7]) {
+g.beginPath();
+g.moveTo(-24, 0);
+g.quadraticCurveTo(0, k * 1.3, 20, k);
+g.stroke();
+}
+return c;
+});
+const sm01 = (a, b, x) => {
+const u = Math.min(1, Math.max(0, (x - a) / (b - a)));
+return u * u * (3 - 2 * u);
+};
+const ap = (m, x, y) => [m[0] * x + m[1] * y + m[2], m[3] * x + m[4] * y + m[5]],
+about = (a, x, y) => mul(mul(tr(x, y), ro(a)), tr(-x, -y)),
+lerp = (a, b, k) => a + (b - a) * k;
+const NX = 9,
+NY = 9,
+X0 = 250,
+X1 = 1000,
+Y0 = 585,
+Y1 = 1420,
+net = [];
+for (let j = 0; j < NY; j++)
+for (let i = 0; i < NX; i++) {
+const x = lerp(X0, X1, i / (NX - 1)),
+y = lerp(Y0, Y1, j / (NY - 1)),
+v = sm01(640, 1330, y),
+r = sm01(660, 960, x);
+net.push({
+x,
+y,
+p: [x, y],
+v: [0, 0],
+o: [0, 0],
+k: lerp(1500, 150, Math.min(1, v * 1.05)) * lerp(1, 0.42, r * Math.min(1, v * 3)),
+w: Math.min(1, v * 0.75 + r * sm01(690, 820, y) * 0.9),
+l: 30 + 105 * Math.max(v * 0.8, r)
+});
+}
+const cr = u => [
+(-u + 2 * u * u - u * u * u) / 2,
+(2 - 5 * u * u + 3 * u * u * u) / 2,
+(u + 4 * u * u - 3 * u * u * u) / 2,
+(-u * u + u * u * u) / 2
+];
+const P2 = gl.createProgram();
+{
+const V =
+"attribute vec2 a,c;uniform vec3 m0,m1;varying vec2 v;void main(){v=c;vec3 p=vec3(a,1.);gl_Position=vec4(dot(m0,p),dot(m1,p),0.,1.);}",
+F =
+"precision mediump float;varying vec2 v;uniform sampler2D T;uniform vec4 tint;uniform float N,al;void main(){vec4 c=texture2D(T,v);float g=dot(c.rgb,vec3(.3,.59,.11));c.rgb=mix(c.rgb,mix(c.rgb,vec3(g),.32)*vec3(.42,.37,.7),N);c.rgb=mix(c.rgb,tint.rgb*c.a,tint.a);gl_FragColor=c*al;}";
+for (const [k, s] of [
+[gl.VERTEX_SHADER, V],
+[gl.FRAGMENT_SHADER, F]
+]) {
+const h = gl.createShader(k);
+gl.shaderSource(h, s);
+gl.compileShader(h);
+if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h));
+gl.attachShader(P2, h);
+}
+gl.bindAttribLocation(P2, 0, "a");
+gl.bindAttribLocation(P2, 1, "c");
+gl.linkProgram(P2);
+}
+const U2 = {};
+for (const n of ["m0", "m1", "T", "tint", "N", "al"]) U2[n] = gl.getUniformLocation(P2, n);
+const quadBuf = gl.getParameter(gl.ARRAY_BUFFER_BINDING),
+posBuf = gl.createBuffer();
+const boughs = [
+{ B: [1130, 200, 60, 200], v: 0, a: 0, f: 1 },
+{ B: [1080, 215, 940, 520], v: 0, a: 0, f: 1.5 },
+{ B: [800, 150, 400, 440], v: 0, a: 0, f: 1.25 },
+{ B: [1330, 300, 1500, 90], v: 0, a: 0, f: 0.8 }
+];
+const rnd = (a, b) => a + Math.random() * (b - a),
+pick = a => a[(Math.random() * a.length) | 0];
+let ac = null;
+const AC_ = window.AudioContext || window.webkitAudioContext;
+const audio = () => {
+if (!ac && AC_) {
+ac = new AC_();
+ac.out = ac.createGain();
+ac.out.gain.value = 0.7;
+ac.out.connect(ac.destination);
+}
+if (ac && ac.state !== "running") ac.resume().catch(() => {});
+return ac;
+};
+let hiss = null;
+const noise = (sec, f, type, g, dl = 0, q = 1, sh = 2) => {
+if (!ac) return;
+if (!hiss) {
+hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+const d = hiss.getChannelData(0);
+for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+const s = ac.createBufferSource(),
+fl = ac.createBiquadFilter(),
+v = ac.createGain(),
+t = ac.currentTime + dl;
+s.buffer = hiss;
+s.loop = true;
+fl.type = type;
+fl.frequency.value = f;
+fl.Q.value = q;
+v.gain.setValueAtTime(g, t);
+for (let i = 1; i <= 12; i++) v.gain.linearRampToValueAtTime(g * Math.pow(1 - i / 12, sh), t + (sec * i) / 12);
+s.connect(fl);
+fl.connect(v);
+v.connect(ac.out);
+s.start(t, Math.random() * 1.9);
+s.stop(t + sec + 0.02);
+};
+const tone = (f, sec, g, dl = 0, to = f, type = "sine") => {
+if (!ac) return;
+const o = ac.createOscillator(),
+v = ac.createGain(),
+t = ac.currentTime + dl;
+o.type = type;
+o.frequency.setValueAtTime(f, t);
+o.frequency.exponentialRampToValueAtTime(to, t + sec);
+v.gain.setValueAtTime(g, t);
+v.gain.exponentialRampToValueAtTime(0.0005, t + sec);
+o.connect(v);
+v.connect(ac.out);
+o.start(t);
+o.stop(t + sec);
+};
+const SND = {
+swish(k = 1) {
+noise(0.2, 2300, "bandpass", 0.45 * k, 0, 0.8, 3);
+},
+steel(k = 1) {
+noise(0.05, 5200, "highpass", 0.35 * k);
+for (const [f, g] of [
+[2093, 0.09],
+[3170, 0.06],
+[4710, 0.04]
+])
+tone(f * rnd(0.97, 1.03), 0.7, g * k);
+},
+flesh() {
+noise(0.16, 700, "lowpass", 0.9);
+tone(150, 0.2, 0.4, 0, 60);
+},
+drum(k = 1) {
+tone(92, 0.9, 0.75 * k, 0, 44);
+noise(0.12, 320, "lowpass", 0.6 * k);
+},
+wind() {
+noise(1.6, 520, "bandpass", 0.18, 0, 0.7, 1);
+},
+step() {
+noise(0.06, 420, "lowpass", 0.12);
+},
+bell() {
+tone(880, 1.6, 0.12);
+tone(1318, 1.3, 0.07);
+}
+};
+const kanji = (s, col = "#d3122b", ms = 700) => {
+kan.textContent = s;
+kan.style.color = col;
+kan.style.transition = "none";
+kan.style.opacity = 1;
+kan.style.transform = "scale(1.25) rotate(-4deg)";
+void kan.offsetWidth;
+kan.style.transition = `transform .12s cubic-bezier(0,1.6,.6,1),opacity .35s ${ms}ms`;
+kan.style.transform = "rotate(-4deg)";
+kan.style.opacity = 0;
+};
+
 {
 // ── Light, smoke and shock: what makes a blow felt ──
 // Everything here is drawn by the graphics card, in the room, with the fighters:
@@ -1007,7 +1293,7 @@ rest.push(Math.atan2(y, x));
 len.push(Math.hypot(x, y));
 }
 const k = c.k === undefined ? 0.4 : c.k,
-K = c.legs === undefined ? lerp(42, 360, k * k) : c.soft ? lerp(120, 260, k) : lerp(240, 420, k);
+K = c.legs === undefined ? lerp(42, 360, k * k) : lerp(240, 420, k);
 ci[n] = chains.length;
 chains.push({
 n,
@@ -1017,10 +1303,6 @@ rest,
 len,
 m,
 legs: c.legs,
-// soft: a heavy cloth cut in many short links. It bends little by little from the thigh to the shin, comes a little late, and lies
-// flat on the ground instead of going under it
-soft: c.soft,
-led: c.led, // the pose may lead it (`ca` its direction, `cs` how much, 0 to 1): a napkin that is snapped
 k,
 K,
 C: 2 * (c.legs === undefined ? 0.3 : 0.46) * Math.sqrt(K),
@@ -1035,7 +1317,7 @@ for (let i = 1; i < m; i++) {
 const tx = Math.cos(rest[i - 1]) + Math.cos(rest[i]),
 ty = Math.sin(rest[i - 1]) + Math.sin(rest[i]),
 u = ((x - p[i][0]) * tx + (y - p[i][1]) * ty) / Math.hypot(tx, ty),
-z = (c.soft ? 0.5 : 0.42) * Math.min(len[i - 1], len[i]);
+z = 0.42 * Math.min(len[i - 1], len[i]);
 if (Math.abs(u) < best) {
 best = Math.abs(u);
 j = i;
@@ -1199,10 +1481,6 @@ on: false
 };
 // where its bones want each link: a pleat follows the thigh, then the shin; the rest hangs from its bone
 const on = Math.atan2(B[m + 3], B[m]);
-const lead = c.led ? cl(b.q.cs) : 0,
-way = Math.PI + (b.q.ca - b.q.rot) * DEG,
-K = c.K * (1 + 9 * lead),
-C = c.C * (1 + 2 * lead);
 let up = 0;
 for (let i = 0; i < c.m; i++) {
 let d;
@@ -1210,11 +1488,10 @@ if (c.legs === undefined) d = on * (0.3 + 0.7 * c.k);
 else {
 const th = lerp(L1, R1, c.legs),
 sh = lerp(L2, R2, c.legs);
-d = c.soft ? lerp(th, sh, sm01(0.2, 0.85, (i + 0.5) / c.m)) * (1 - (0.22 * i) / c.m) : i ? 0.35 * up + 0.65 * sh : th;
+d = i ? 0.35 * up + 0.65 * sh : th;
 }
 up = i ? up : d;
-let T = c.rest[i] + d;
-if (lead) T += lead * wrap(way - T);
+const T = c.rest[i] + d;
 if (!s.on || o.moved) s.a[i] = T + (s.on ? wrap(s.a[i] - s.T[i]) : 0);
 else s.a[i] = T + wrap(s.a[i] - T);
 s.T[i] = T;
@@ -1230,12 +1507,11 @@ ax = Math.max(-900, Math.min(900, vx - s.vx)),
 ay = Math.max(-900, Math.min(900, vy - s.vy));
 s.vx = vx;
 s.vy = vy;
-const air = (c.legs === undefined ? 7 : 5) * (1.15 - 0.6 * c.k),
-fine = c.soft ? c.m / 3 : 1; // (a short link weighs less: it must not be thrown further for that)
+const air = (c.legs === undefined ? 7 : 5) * (1.15 - 0.6 * c.k);
 for (let i = 0; i < c.m; i++) {
 const nx = -Math.sin(s.a[i]),
 ny = Math.cos(s.a[i]);
-s.w[i] -= ((ax * nx + ay * ny) / (c.len[i] * fine)) * 0.42;
+s.w[i] -= ((ax * nx + ay * ny) / c.len[i]) * 0.42;
 }
 for (let j = 0; j < n; j++)
 for (let i = 0; i < c.m; i++) {
@@ -1245,8 +1521,8 @@ ph = t * 2.9 - i * 0.9 - c.ph,
 blow = wind * (1.1 - 0.8 * c.k) * (c.legs === undefined ? 1 : 0.35);
 // what the link above does is handed down, a little later: the cloth waves
 const want = s.T[i] + (i ? 0.7 * (s.a[i - 1] - s.T[i - 1]) : 0),
-push = (-(vx * nx + vy * ny) * air) / (c.len[i] * fine) + blow * (4.2 * Math.sin(ph) + 2.4 * Math.sin(ph * 0.57 + 1.3) + 2);
-s.w[i] += h * ((want - s.a[i]) * K - s.w[i] * C + push * (1 - lead));
+push = (-(vx * nx + vy * ny) * air) / c.len[i] + blow * (4.2 * Math.sin(ph) + 2.4 * Math.sin(ph * 0.57 + 1.3) + 2);
+s.w[i] += h * ((want - s.a[i]) * c.K - s.w[i] * c.C + push);
 s.a[i] += h * s.w[i];
 const e = s.a[i] - s.T[i];
 if (e > c.lim || e < -c.lim) {
@@ -1266,12 +1542,8 @@ s.y[i] = y;
 let a = s.a[i];
 const l = c.len[i],
 lo = ground - 8;
-// (a soft cloth comes down to the ground in a curve)
-const room = lo - y,
-fall = l * Math.sin(a),
-land_ = c.soft && room > 0 ? room * (fall < 0.55 * room ? 9 : 1 - 0.45 * Math.exp(1.22 - fall / (0.45 * room))) : room;
-if (fall > land_) {
-const v = Math.asin(cl(land_ / l, -1, 1)),
+if (y + l * Math.sin(a) > lo) {
+const v = Math.asin(cl((lo - y) / l, -1, 1)),
 side = Math.cos(a) >= 0;
 a = side ? v : Math.PI - v;
 s.a[i] = s.T[i] + wrap(a - s.T[i]);
@@ -1283,7 +1555,6 @@ y += l * Math.sin(a);
 }
 o.moved = false;
 o.on = true;
-o.ground = ground;
 };
 // every point of the body where the bones and the cloth put it
 const skinBody = o => {
@@ -1326,8 +1597,7 @@ q = d0 + wrap(d1 - d0) * w,
 C = Math.cos(q),
 S = Math.sin(q);
 O[2 * v] = s.x[j] + C * x - S * y;
-const h = o.ground + 6 - (O[2 * v + 1] = s.y[j] + S * x + C * y);
-if (c.soft && h < 46) O[2 * v + 1] = o.ground + 6 - 46 * Math.exp((h - 46) / 46);
+O[2 * v + 1] = s.y[j] + S * x + C * y;
 }
 }
 };
@@ -19291,18 +19561,66 @@ showTips();
 };
 
 }
-
-const G=GAMES.profil;let lastN=0;
-const tick=n=>{requestAnimationFrame(tick);const t=n/1000,dt=Math.min(.04,t-lastN||.016);tickRaw=t-lastN;lastN=t;if(!document.hidden)G.scene(t,dt)};
-document.getElementById('back').onclick=()=>{if(!(G.playing()&&G.esc()))tell('leave')};
-addEventListener('keydown',e=>{if(e.ctrlKey&&!/^Control/.test(e.code)||e.metaKey||e.altKey)return;if(e.code==='Escape'){if(!G.esc())tell('leave');return}
-if(G.takes(e.code))e.preventDefault();else if(/^(Arrow|Space)/.test(e.code)&&!(e.code==='Space'&&e.target.tagName==='BUTTON'&&!G.playing()))e.preventDefault();audio();if(!e.repeat)G.key(e.code,true)});
-addEventListener('keyup',e=>G.key(e.code,false));addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('pointerdown',audio);
-cv.addEventListener('webglcontextlost',()=>tell('fail'));
-window.FIGHT=G.api;window.DUEL=()=>G.state();
-(async()=>{const I={};await Promise.all(Object.keys(IMG).map(async k=>{const i=new Image();i.src=IMG[k];await i.decode();I[k]=i;X[k]=tex(i)}));
+// ── The game begins: its loop, its keys, its first pictures. Last of all the files ──
+const G = GAMES.profil;
+let lastN = 0;
+const tick = n => {
+requestAnimationFrame(tick);
+const t = n / 1000,
+dt = Math.min(0.04, t - lastN || 0.016);
+tickRaw = t - lastN;
+lastN = t;
+if (!document.hidden) G.scene(t, dt);
+};
+document.getElementById("back").onclick = () => {
+if (!(G.playing() && G.esc())) tell("leave");
+};
+addEventListener("keydown", e => {
+if ((e.ctrlKey && !/^Control/.test(e.code)) || e.metaKey || e.altKey) return;
+if (e.code === "Escape") {
+if (!G.esc()) tell("leave");
+return;
+}
+if (G.takes(e.code)) e.preventDefault();
+else if (/^(Arrow|Space)/.test(e.code) && !(e.code === "Space" && e.target.tagName === "BUTTON" && !G.playing())) e.preventDefault();
+audio();
+if (!e.repeat) G.key(e.code, true);
+});
+addEventListener("keyup", e => G.key(e.code, false));
+addEventListener("contextmenu", e => e.preventDefault());
+addEventListener("pointerdown", audio);
+cv.addEventListener("webglcontextlost", () => tell("fail"));
+window.FIGHT = G.api;
+window.DUEL = () => G.state();
+(async () => {
+const I = {};
+await Promise.all(
+Object.keys(IMG).map(async k => {
+const i = new Image();
+i.src = IMG[k];
+await i.decode();
+I[k] = i;
+X[k] = tex(i);
+})
+);
 // the ground's grass moves, less and less towards its foot
-{const c=mk(4,64),g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,64);q.addColorStop(0,'#fff');q.addColorStop(.3,'#fff');q.addColorStop(.55,'#000');g.fillStyle=q;g.fillRect(0,0,4,64);P.ground=tex(c)}
-await G.enter();requestAnimationFrame(tick);up=true;tell('ready')})().catch(e=>{console.error(e);tell('fail')});
+{
+const c = mk(4, 64),
+g = c.getContext("2d"),
+q = g.createLinearGradient(0, 0, 0, 64);
+q.addColorStop(0, "#fff");
+q.addColorStop(0.3, "#fff");
+q.addColorStop(0.55, "#000");
+g.fillStyle = q;
+g.fillRect(0, 0, 4, 64);
+P.ground = tex(c);
+}
+await G.enter();
+requestAnimationFrame(tick);
+up = true;
+tell("ready");
+})().catch(e => {
+console.error(e);
+tell("fail");
+});
 })();

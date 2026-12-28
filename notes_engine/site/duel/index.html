@@ -90,7 +90,7 @@ button{font:600 15px system-ui,sans-serif;color:#ffe6ef;background:rgba(28,16,36
 .places b{position:absolute;left:4px;bottom:4px;box-sizing:border-box;max-width:calc(100% - 8px);padding:2px 7px;background:rgba(23,10,19,.88);font-size:13px;line-height:16px;letter-spacing:.02em;text-align:left;white-space:normal}.places [aria-pressed=true] b{background:var(--shu);color:#fff6e6}
 /* drawn by lot: the places in slanted strips, the character of luck over them */
 .chance i{position:absolute;top:0;bottom:0;width:44%;background:center/cover;-webkit-clip-path:polygon(26% 0,100% 0,74% 100%,0 100%);clip-path:polygon(26% 0,100% 0,74% 100%,0 100%)}.chance i:nth-child(1){left:-11%}.chance i:nth-child(2){left:24%}.chance i:nth-child(3){left:59%}
-.chance::before{content:"運";position:absolute;right:6px;top:5px;z-index:1;width:32px;height:32px;border-radius:50%;background:#170a13;box-shadow:0 0 0 1px var(--gold);color:var(--gold);font:700 19px/32px "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",Georgia,serif}
+.chance::before{content:"運";position:absolute;right:8px;top:50%;z-index:1;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:#170a13;box-shadow:0 0 0 1px var(--gold);color:var(--gold);font:700 21px/36px "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",Georgia,serif}
 /* what one looks at before fighting: on the title's line, quieter */
 .more{grid-area:more;display:flex}#fight .quiet{padding:0 12px;border-image:none;font-weight:400;color:#f3e2c4;text-decoration:underline;text-decoration-color:var(--gold-lo);text-underline-offset:5px}#fight .quiet:hover{color:#fff}
 .lvs{display:flex;margin:0 14px 10px 5px}.lvs button{margin:0 -1px 0 0!important}#fight .lvs [aria-pressed=true]{border-image-source:var(--tag-gold);color:#24161b}
@@ -135,7 +135,7 @@ button{font:600 15px system-ui,sans-serif;color:#ffe6ef;background:rgba(28,16,36
 
 /* ── a phone upright ── */
 @media(max-width:760px) and (min-height:481px){
-.hud{padding:8px 10px;grid-gap:0 60px}.fs,.fs.r{height:auto;padding:0}.fs>.seal{position:static;display:inline-block;width:26px;height:26px;font-size:15px;line-height:26px;border-radius:3px}.fs>b{height:26px;box-sizing:border-box;max-width:calc(100% - 26px);padding:0 9px;overflow:hidden;font-size:13px;line-height:26px;letter-spacing:.06em;white-space:nowrap;text-overflow:ellipsis;vertical-align:top}.r>.seal{float:right}.hp{height:15px;margin-top:3px}.gd{height:5px}.wins{top:64px;right:auto;left:0;padding:0 6px 1px}.r .wins{left:auto;right:0}.wins s{width:22px;height:22px}
+.hud{padding:8px 10px;grid-gap:0 60px}.fs,.fs.r{height:auto;padding:0}.fs>.seal{position:static;display:inline-block;width:26px;height:26px;font-size:15px;line-height:26px;border-radius:3px}.fs>b{height:26px;padding:0 9px;font-size:13px;line-height:26px;letter-spacing:.06em}.r>.seal{float:right}.hp{height:15px;margin-top:3px}.gd{height:5px}.wins{top:64px;right:auto;left:0;padding:0 6px 1px}.r .wins{left:auto;right:0}.wins s{width:22px;height:22px}
 #fight .clock{top:6px;width:56px;height:56px;margin-left:-28px}.clock b{font-size:23px;line-height:25px}.clock i{width:8px;height:8px}
 .ki,.ki.r{top:62px;bottom:auto;left:10px;width:calc(50% - 40px)}.ki.r{left:auto;right:10px}.ki u{height:8px;margin-right:3px}.ki span,.ki.r span{display:none}
 .mvn{top:96px;font-size:15px}.combo{top:134px;font-size:16px}.combo b{font-size:44px}.combo small{font-size:14px}.word{top:216px;font-size:18px}.r .word{top:254px}
@@ -154,11 +154,8 @@ button{font:600 15px system-ui,sans-serif;color:#ffe6ef;background:rgba(28,16,36
 /* ── both: a move on one line, what it does under it ── */
 @media(max-width:760px),(max-height:480px){.row,.wide .row,.skills .row,#fight .skills button.row{grid-template-columns:1fr auto;grid-gap:2px 10px;min-height:44px;padding:7px 2px}.row b{font-size:16px;white-space:nowrap}.row small,.row p{grid-column:1/3;font-size:15px;line-height:1.35}.row span{text-align:right}#fight .row kbd{margin:0 0 0 4px}#fight button.row{padding:7px 2px}#fight .row kbd+small{margin:0 3px 0 7px}
 }
-/* a small laptop, a tablet */
-@media(min-width:761px) and (max-width:1180px) and (min-height:481px){.moves h2{font-size:24px;white-space:nowrap}#fight .moves nav button{padding:0 8px}}
-@media(min-width:761px) and (min-height:481px) and (max-height:660px){.two .leaves.many{height:35vh}}
 /* seven places on a line, or almost: the name of the chosen one only, which takes all that the others can leave (44 px each) */
-@media(max-width:1180px),(max-height:480px){.places button:not([aria-pressed=true]) b{display:none}.chance:not([aria-pressed=true])::before{right:50%;top:50%;margin:-16px -16px 0 0}#fight .places button{min-width:44px}#fight .places [aria-pressed=true]{flex:3}}
+@media(max-width:1180px),(max-height:480px){.places button:not([aria-pressed=true]) b{display:none}.chance:not([aria-pressed=true])::before{right:50%;margin-right:-18px}#fight .places button{min-width:44px}#fight .places [aria-pressed=true]{flex:3}}
 @media(max-width:760px),(max-height:480px){.places b{left:3px;bottom:3px;max-width:calc(100% - 6px);padding:1px 5px}.places [aria-pressed=true].chance::before{top:3px;right:3px;width:24px;height:24px;margin:0;font-size:14px;line-height:24px}}
 /* ── a phone lying down ── */
 @media(max-height:480px){
@@ -187,7 +184,7 @@ button{font:600 15px system-ui,sans-serif;color:#ffe6ef;background:rgba(28,16,36
 @media(max-width:374px) and (min-height:481px){.keys{grid-template-columns:repeat(4,54px);grid-gap:4px}#fight .keys button{min-height:54px;letter-spacing:-.03em}.stick{width:104px;height:104px}.stick i{left:24px;top:24px}}
 /* the narrowest: too little for seven fingers side by side, the places on two rows; and everything a little smaller */
 @media(max-width:340px) and (min-height:481px){.tray,.two .tray{padding:36px 6px 2px}.places{display:grid;grid-template-columns:repeat(4,1fr);height:auto}#fight .places button{height:44px;margin:0 -1px -1px 0}.two .leaves.many{height:104px}.moves h2{font-size:19px;white-space:nowrap}
-.fs>b{padding:0 5px;letter-spacing:0}.bigw,.fin{width:306px;margin-left:-153px;font-size:32px}.keys{grid-template-columns:repeat(4,50px);grid-gap:3px}#fight .keys button{min-height:50px}.stick{width:88px;height:88px}.stick i{left:19px;top:19px;width:50px;height:50px}}
+.bigw,.fin{width:306px;margin-left:-153px;font-size:32px}.keys{grid-template-columns:repeat(4,50px);grid-gap:3px}#fight .keys button{min-height:50px}.stick{width:88px;height:88px}.stick i{left:19px;top:19px;width:50px;height:50px}}
 @media(prefers-reduced-motion:reduce){#fight *,#fight *::before,#fight *::after{animation:none!important;transition:none!important}}
 
 [hidden]{display:none!important}</style></head>
