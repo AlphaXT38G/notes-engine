@@ -33,7 +33,26 @@ const on = (b, ...n) => Object.fromEntries(n.map(k => [k, { rect: box(P[k]), b }
   hang = (...n) => Object.fromEntries(n.map(k => [k, { rect: box(P[k]), chain: k }]));
 const turn = ([, A, B]) => Math.atan2(B[1] - A[1], B[0] - A[0]),
   held = L => ARMS.at(L, ARMS.long(L) + ARMS.PALM, 0),
-  chain = (n, k, bone, more) => ({ [n]: { on: bone, pts: pts[n], k, ...more } });
+  chain = (n, k, bone, more) => ({ [n]: { on: bone, pts: pts[n], k, ...more } }),
+  // the skirt's cloth: the same line, cut in shorter links (`soft`, body.js): it folds as cloth does, not as a hinge
+  finer = (n, m) => {
+    const L = K.line(
+        pts[n].map(q => [q[0], q[1], 1]),
+        24
+      ),
+      S = [0];
+    for (let i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
+    return Array.from({ length: m + 1 }, (_, i) => {
+      const s = (S[S.length - 1] * i) / m,
+        j = Math.max(
+          1,
+          S.findIndex(v => v >= s - 1e-6)
+        ),
+        u = (s - S[j - 1]) / (S[j] - S[j - 1]);
+      return [0, 1].map(k => L[j - 1][k] + (L[j][k] - L[j - 1][k]) * u);
+    });
+  },
+  soft = (n, k, m, more, bone = 'HIPS') => chain(n, k, bone, { pts: finer(n, m), soft: 1, ...more });
 const RIG = {
   joints: {
     ...J,
@@ -64,13 +83,13 @@ const RIG = {
   chains: {
     ...chain('laceS', ARMS.HANG, 'S2'),
     ...chain('laceN', ARMS.HANG, 'N2'),
-    ...chain('napkin', ARMS.HANG, 'NH'),
-    ...chain('skirtL', 0.7, 'HIPS', { legs: 0.14 }),
-    ...chain('skirtC', 0.6, 'HIPS', { legs: 0.5 }),
-    ...chain('skirtR', 0.7, 'HIPS', { legs: 0.8 }),
-    ...chain('lining', 0.6, 'HIPS', { legs: 0.5 }),
-    ...chain('trainB', 0.36, 'HIPS'),
-    ...chain('trainA', 0.3, 'HIPS')
+    ...soft('napkin', ARMS.HANG, 6, { led: 1 }, 'NH'),
+    ...soft('skirtL', 0.7, 6, { legs: 0.14 }),
+    ...soft('skirtC', 0.6, 6, { legs: 0.5 }),
+    ...soft('skirtR', 0.7, 7, { legs: 0.8 }),
+    ...soft('lining', 0.6, 6, { legs: 0.5 }),
+    ...soft('trainB', 0.36, 8),
+    ...soft('trainA', 0.3, 8)
   },
   swaps: {
     face: { calm: 'face', shout: 'faceShout', hurt: 'faceHurt', closed: 'faceClosed' },

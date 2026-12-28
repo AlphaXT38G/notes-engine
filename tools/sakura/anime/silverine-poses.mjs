@@ -163,6 +163,8 @@ const POSES = {
     w: -20,
     vx: 1500
   },
+  snap: { ...S, y: -110, l: 14, tw: -0.8, Su: -150, Sf: 60, w: 40, Nu: 6, Nf: -4, ca: 4, cs: 1, Lx: 260, o: 'main' },
+  low: { ...S, y: -340, p: 16, l: 40, tw: -0.9, Su: -150, Sf: 60, w: 60, Nu: -30, Nf: 10, ca: -14, cs: 1, Lx: 330, Rx: -260, Rr: -40 },
   bend: { ...S, Su: 10, Sf: 140, Nu: 20, Nf: 140, w: 120, y: -20 }
 };
 for (let i = 0; i < 8; i++) {
