@@ -57,7 +57,8 @@ try {
       const v = Object.keys(to).map(a => (from && ok(from[a]) ? from[a] : to[a]));
       if (new Set(v).size === v.length) Object.keys(to).forEach((a, i) => (to[a] = v[i]));
     };
-  take(mineK, s.k, v => typeof v === "string" && v);
+  // the name of a key and nothing else: it is written in the menus as HTML
+  take(mineK, s.k, v => typeof v === "string" && /^\w{1,24}$/.test(v));
   take(mineP, s.p, v => v >= 0 && v < 17);
 } catch (e) {}
 setKeys();

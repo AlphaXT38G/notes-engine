@@ -177,6 +177,17 @@ const PARTS = {
     is("the first keys again while one was waited for: it is not any more", await text("[data-k=kL]"), "X");
     await press("Escape");
     is("the keys are closed", await title(), PICK);
+    // what the browser remembers is written in the page: the name of a key is taken, nothing else is
+    await b.ev(`localStorage.setItem("duel-keys", JSON.stringify({ k: { L: "KeyG", U: "<img src=x onerror='TRAP=1'>" } }))`);
+    await b.send("Page.navigate", { url: await b.ev("return location.href") });
+    for (let i = 0; i < 150; i++) {
+      await sleep(100);
+      if (await b.ev("return !!(window.DUEL&&DUEL()&&DUEL().phase&&FIGHT.loaded)").catch(() => 0)) break;
+    }
+    await go("keys");
+    is("a key remembered", (await text("[data-k=kL]")) + (await text("[data-k=kU]")), "GE");
+    is("no page made out of a trapped one", await b.ev("return document.querySelectorAll('img[src=x]').length+(window.TRAP||0)"), 0);
+    await b.ev("localStorage.removeItem('duel-keys')");
   },
   async end() {
     await start();
@@ -624,14 +635,14 @@ if (asked[0] === "fit") {
   await b.send("Page.addScriptToEvaluateOnNewDocument", { source });
   let there = false;
   for (part of asked.length ? asked : Object.keys(PARTS)) {
-    // the first ones share a page; load opens its own, and leaves it in the middle of a fight
+    // end and pad share a page; keys opens its own again, load leaves its own in the middle of a fight
     if (part !== "load" && !there) {
       await duel(b);
       await hold();
       // seven fighters, one row of leaves, however many there are today: the keys go down to the buttons
       await b.ev("FIGHT.ids.length=7");
     }
-    there = part !== "load";
+    there = part !== "load" && part !== "keys";
     await PARTS[part]();
     tell();
   }
