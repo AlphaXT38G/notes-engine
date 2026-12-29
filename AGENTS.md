@@ -115,7 +115,7 @@ python -m http.server 8765 --directory dist   # then open http://localhost:8765/
 - **Music not yet pushed to notes-musics**: serve it and build with `NOTES_MUSIC`, which overrides
   the `music` setting: `python tools/serve.py 8766 ../notes-musics`, then
   `NOTES_MUSIC=http://localhost:8766/ python -m notes_engine --root ../notes_ba5 --index-only`
-  (`tools/serve.py` answers byte ranges, as GitHub Pages does, so that a track can be wound;
+  (`tools/serve.py` answers this computer only, and byte ranges, as GitHub Pages does, so that a track can be wound;
   `python -m http.server` cannot, and a wound track would start over).
 - **Optional tools**: `pdftoppm` and `pdftotext` (poppler) make the thumbnails; without them the
   page shows names only. `pdftotext` also extracts the text of every PDF (cached next to it,

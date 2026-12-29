@@ -67,7 +67,8 @@ class RangeHandler(SimpleHTTPRequestHandler):
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8766
     folder = sys.argv[2] if len(sys.argv) > 2 else "."
-    server = ThreadingHTTPServer(("", port), partial(RangeHandler, directory=folder))
+    # this computer only: with "" everybody on the same network could read the folder
+    server = ThreadingHTTPServer(("127.0.0.1", port), partial(RangeHandler, directory=folder))
     print(f"Serving {os.path.abspath(folder)} at http://localhost:{port}/ (byte ranges)")
     server.serve_forever()
 
