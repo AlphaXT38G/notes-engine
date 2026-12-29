@@ -831,6 +831,31 @@
       b = taken(2, hi, 520, "tetsu");
       c = taken(2, "K", 520, "tetsu");
       ok("varvara: a high blow passes over the last one, not a kick", a > 0 && b === 0 && c > 0, [a, b, c].map(Math.round).join(" "));
+      // and the computer knows it: forty seconds of Goriki, whose first blows are high ones
+      window.BOT1 = window.BOT2 = still;
+      FIGHT.start("varvara", "goriki", 1);
+      step(120);
+      for (const k of [0.6, 0.3]) {
+        me().hp = me().max * k;
+        step(130);
+      }
+      window.BOT2 = null;
+      let above = 0,
+        blows = 0;
+      for (let i = 0, was = null; i < 2400; i++) {
+        me().hp = me().max * 0.3;
+        him().hp = him().max;
+        const low = me().y === 0 && him().y === 0;
+        step(1);
+        const m = him().mv;
+        if (m && m !== was && low) {
+          blows++;
+          if (m.hi) above++;
+        }
+        was = m;
+      }
+      free_();
+      ok("varvara: the computer does not strike over the last one", form() === 2 && blows > 15 && !above, above + " of " + blows);
       // the furthest from which a blow finds her
       const found = n => {
         for (let D = FIGHT.CH.ronin.mv.K.reach + T0.hurt + 160; D > 300; D -= 20) if (taken(n, "K", D) > 0) return D;

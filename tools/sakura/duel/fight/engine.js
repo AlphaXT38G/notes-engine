@@ -62,6 +62,17 @@ const thinks = (p, a, d) => {
     kit_(p, "play", a, c, d);
     kit_(other(p), "against", a, c, d);
   }
+  // a high blow would pass over one so small (varvara.js, her last body): he strikes lower. A beginner does not see it
+  if (level && c.cmd && p.y === 0) {
+    const o = other(p),
+      n = c.cmd.id,
+      skill = /^sp\d/.test(n),
+      m = p.c.mv[skill ? n + (c.cmd.s || 0) : (c.down ? "c" : "") + n];
+    if (m && m.hi && o.y === 0 && (o.c.tall || 1420) < band(p, m)[0]) {
+      if (skill) c.cmd.id = "sp1";
+      else c.down = true;
+    }
+  }
   return c;
 };
 const makeFighter = (id, x, f) => {
