@@ -149,6 +149,32 @@ class CacheTest(unittest.TestCase):
         self.assertEqual(results["s/b.tex"], "ok")
 
 
+class CardTest(unittest.TestCase):
+    """What a subject's card shows outside its folded sections (notes_engine/page.py)."""
+
+    def card(self, *pdfs):
+        from notes_engine.page import build_index
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = Path(d.name)
+        (root / "subjects.json").write_text(json.dumps([{"id": "s", "name": "S", "exam": ""}]))
+        (root / "dist" / "s").mkdir(parents=True)
+        for name in pdfs:
+            (root / "dist" / "s" / name).write_bytes(b"")
+        config.load(root)
+        build_index()
+        page = (root / "dist" / "index.html").read_text(encoding="utf-8")
+        return re.search(r'<section style="--c:.*?</section>', page, re.S)[0]
+
+    def test_the_cheat_sheet_is_visible_after_the_course_notes(self):
+        visible, folded = self.card("extra.pdf", "cheatsheet.pdf", "course.pdf").split('<li class="fold">')
+        self.assertEqual(re.findall(r'href="s/(.*?)"', visible), ["course.pdf", "cheatsheet.pdf"])
+        self.assertEqual(re.findall(r'href="s/(.*?)"', folded), ["extra.pdf"])
+
+    def test_no_cheat_sheet_no_row(self):
+        self.assertNotIn("Cheat sheet", self.card("course.pdf", "extra.pdf"))
+
+
 class QuizTest(unittest.TestCase):
     """The quizzes (notes_engine/quiz.py), built by quiz-engine: next to the engine or installed."""
 
