@@ -1,7 +1,7 @@
 /* ── quiz.css: the Quiz button on a card, and the page while a quiz is open (quizview.js) ──
    The quiz's own look is quiz-engine's (dist/quiz/quiz.css, loaded with the quiz). */
 
-/* The button: a line of the card, right after the course notes, an accent pill */
+/* The button: a line of the card, right after the course notes and the cheat sheet, an accent pill */
 .links .quiz a{align-items:center}
 .links .quiz a>span{display:inline-flex;align-items:center;gap:.45rem}
 .links .quiz a>span::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:var(--acc);

@@ -103,9 +103,9 @@ def link(subject, p, root, when, shot=None, text=None, solo=False):
 
     It also carries the first-page thumbnail (or a "PDF" placeholder), only shown in the
     Previews view; the pages, size and date are repeated in the tooltip for that view.
-    Documents open in a new tab, so the index stays open next to them. solo: the document is alone
-    in its list (the course notes, the only document of a section), shown on a whole row in the
-    Previews view instead of a small thumbnail next to an empty row.
+    Documents open in a new tab, so the index stays open next to them. solo: the document has a
+    row of its own (the course notes, the cheat sheet, the only document of a section), shown on a
+    whole row in the Previews view instead of a small thumbnail next to an empty row.
     """
     rel = p.relative_to(root).as_posix()
     badge = '<span class="new">New</span>' if is_new(when) else ""
@@ -193,9 +193,9 @@ def build_index():
             shots = dict(zip(pdfs, pool.map(preview, pdfs)))  # first-page previews (None if unavailable)
             texts = dict(zip(pdfs, pool.map(pages, pdfs)))    # text of each page (None if unavailable)
         search.update((f"{s['id']}/{p.relative_to(root).as_posix()}", t) for p, t in texts.items())
-        # Course notes stay visible on the card, everything else goes in the collapsible sections
-        course = root / "course.pdf"
-        main = [course] if course in pdfs else []
+        # The course notes and the cheat sheet stay visible on the card, everything else goes in the
+        # collapsible sections
+        main = [p for p in (root / "course.pdf", root / "cheatsheet.pdf") if p in pdfs]
         rest = sorted(
             (p for p in pdfs if p not in main),
             key=lambda p: (
@@ -208,7 +208,7 @@ def build_index():
         weeks = [p for p in rest if config.P.weekly(p)]
         others = [p for p in rest if p not in weeks]
         links = "".join(link(s["id"], p, root, when[p], shots[p], texts[p], solo=True) for p in main)
-        links += quiz_link(s, quizzes[s["id"]]) if s["id"] in quizzes else ""  # right after the course notes
+        links += quiz_link(s, quizzes[s["id"]]) if s["id"] in quizzes else ""  # right after them
         links += fold(s["id"], weeks, root, when, shots, texts, "weekly note", grouped=False, extra=progress(weeks, s))
         links += fold(s["id"], others, root, when, shots, texts, "more document")
         exam = f'<p class="exam">Exam: {html.escape(s["exam"])}</p>' if s.get("exam") else ""

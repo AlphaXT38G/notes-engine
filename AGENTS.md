@@ -325,8 +325,11 @@ effects (`dist/audio/`) and `dist/search.json`, the text of the PDFs (`notes_eng
 fetched by `search.js` the first time the search field is used. The music comes from notes-musics
 (see "The music" above).
 
-In the Previews view, a document alone in its list (the course notes, the only document of a
-section: `li.solo`, set by `page.py`) or with extracts found inside it (`li.found`) takes a whole
+On a card, the course notes (`course.pdf`) then the cheat sheet (`cheatsheet.pdf`), when the subject
+has them, are always visible; the other documents are in the folded sections.
+
+In the Previews view, a document with a row of its own (the course notes, the cheat sheet, the only
+document of a section: `li.solo`, set by `page.py`) or with extracts found inside it (`li.found`) takes a whole
 row, its thumbnail beside its name, pages, size and date.
 
 ### The quizzes
@@ -346,7 +349,7 @@ question by question, the score, the sounds) is **quiz-engine**'s, a repository 
   default) and installs it. No tag, nothing to add in the notes repository. If it cannot be
   fetched, the site is published without its quizzes.
 - **The button** (`quiz_link()` in `page.py`): on the card of a subject with a quiz, right after
-  the course notes, a plain link to `#quiz/<subject>` with its number of questions.
+  the course notes and the cheat sheet, a plain link to `#quiz/<subject>` with its number of questions.
 - **The view** (`site/js/quizview.js`, `site/css/quiz.css`): the hash says what is shown.
   `#quiz/<subject>` puts `body.quizzing` (the cards and `#empty` hidden; the header, its search
   and theme stay) and opens the quiz in `#quizview` with `QuizEngine.open()`; no hash, the cards
