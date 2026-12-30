@@ -70,6 +70,7 @@
 % ---------- Section headers ---------------------------------
 % Bypass titlesec for \section (nested colorbox+parbox+#1 trips it).
 \newcounter{cheatsec}
+\newif\ifcs@cols   % inside cheatcols (see "Columns")
 \renewcommand{\section}[1]{%
   \par\addvspace{4pt}%
   \refstepcounter{cheatsec}%
@@ -78,7 +79,8 @@
       \color{white}\small\bfseries\strut\thecheatsec\ \ #1%
     }%
   }%
-  \par\nobreak\addvspace{2pt}%
+  % In cheatcols, the bar may close a column, with its first box in the next one.
+  \par\ifcs@cols\else\nobreak\addvspace{2pt}\fi
 }
 
 \titleformat{\subsection}
@@ -163,6 +165,43 @@
   fonttitle=\bfseries\footnotesize,coltitle=white,
   colbacktitle=orangeColor,titlerule=0pt,
   title=Attack,#1
+}
+
+% ---------- Columns -----------------------------------------
+% \begin{cheatcols}{4} ... \end{cheatcols}: use it instead of multicols* to fill the columns.
+% Each column is a page of its own for TeX, so tcolorbox knows the room left and boxes can continue
+% in the next column (in multicols it misjudges it). Put the whole document inside, without floats;
+% \newpage starts the next column.
+\newcount\cs@col     % columns already in \cs@row
+\newcount\cs@ncols
+\newbox\cs@row       % the finished columns of the page
+\newenvironment{cheatcols}[1]{%
+  \clearpage
+  \cs@ncols=#1\relax \global\cs@col\z@
+  \cs@colstrue \@twocolumntrue
+  \columnwidth\dimexpr(\textwidth-\columnsep*(#1-1))/#1\relax
+  \hsize\columnwidth \linewidth\columnwidth
+  \let\@outputdblcol\cs@outputcol
+  \tcbset{breakable,lines before break=1}%
+}{%
+  \par\newpage
+  \loop\ifnum\cs@col>\z@ \null\newpage\repeat
+}
+% Called by LaTeX for each finished column: keep it, and ship the page after the last one.
+\def\cs@outputcol{%
+  \global\advance\cs@col\@ne
+  \global\setbox\cs@row\hbox{\unhbox\cs@row
+    \ifnum\cs@col>\@ne
+      \hskip.5\dimexpr\columnsep-\columnseprule\relax
+      \vrule\@width\columnseprule
+      \hskip.5\dimexpr\columnsep-\columnseprule\relax
+    \fi
+    \box\@outputbox}%
+  \ifnum\cs@col<\cs@ncols\else
+    \global\cs@col\z@
+    \setbox\@outputbox\vbox to\textheight{\hbox to\textwidth{\unhbox\cs@row\hss}\vss}%
+    \@outputpage
+  \fi
 }
 
 % ---------- Math shortcuts ----------------------------------
