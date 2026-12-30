@@ -117,6 +117,9 @@
 \setlength{\columnseprule}{0.2pt}
 
 % ---------- Custom boxes ------------------------------------
+% Small gap between boxes. They stay whole: in multicols, breakable boxes misjudge the room left
+% in a column and can leave a section bar alone at its bottom.
+\tcbset{before skip=2pt,after skip=2pt}
 \newtcolorbox{prop}[1][]{
   enhanced jigsaw,colback=soft,colframe=blueColor,
   boxrule=0.4pt,arc=1pt,left=2pt,right=2pt,top=1pt,bottom=1pt,
