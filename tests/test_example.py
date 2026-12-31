@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
@@ -173,6 +174,26 @@ class CardTest(unittest.TestCase):
 
     def test_no_cheat_sheet_no_row(self):
         self.assertNotIn("Cheat sheet", self.card("course.pdf", "extra.pdf"))
+
+
+class ExamOrderTest(unittest.TestCase):
+    """The order of the cards (by_exam in notes_engine/page.py)."""
+
+    def order(self, today, **exams):
+        from notes_engine.page import by_exam
+        return "".join(s["id"] for s in by_exam([{"id": i, "exam": e} for i, e in exams.items()], today))
+
+    def test_next_exam_first_then_passed_then_no_date(self):
+        self.assertEqual(self.order(date(2027, 1, 15), a="25 September 2026", b="", c="29 January 2027, 15:15",
+                                    d="13 January 2027", e="Open book", f="18 January 2027 (2 hours)"), "fcdabe")
+
+    def test_an_exam_has_passed_the_day_after(self):
+        exams = {"a": "29 January 2027", "b": "13 January 2027"}
+        self.assertEqual(self.order(date(2027, 1, 13), **exams), "ba")
+        self.assertEqual(self.order(date(2027, 1, 14), **exams), "ab")
+
+    def test_a_day_that_does_not_exist_is_no_date(self):
+        self.assertEqual(self.order(date(2027, 1, 1), a="31 February 2027", b="1 March 2027"), "ba")
 
 
 class QuizTest(unittest.TestCase):

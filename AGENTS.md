@@ -325,6 +325,11 @@ effects (`dist/audio/`) and `dist/search.json`, the text of the PDFs (`notes_eng
 fetched by `search.js` the first time the search field is used. The music comes from notes-musics
 (see "The music" above).
 
+The cards are sorted by exam (`by_exam()` in `page.py`): the next exam first, then the exams
+that have passed, then the subjects without a date, in the order of `subjects.json`. The date is read in
+the subject's `"exam"` text, written in English (`"18 January 2027, 15:15 (2 hours)"`); the daily
+build moves a card down the day after its exam. A card keeps its colour when it moves.
+
 On a card, the course notes (`course.pdf`) then the cheat sheet (`cheatsheet.pdf`), when the subject
 has them, are always visible; the other documents are in the folded sections.
 

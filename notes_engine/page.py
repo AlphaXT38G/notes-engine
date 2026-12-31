@@ -10,7 +10,7 @@ import re
 import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import date, datetime
 
 from . import config
 from .config import SITE
@@ -178,12 +178,39 @@ def natural(p):
     """Sort key that orders numbers by value: week2 before week10, 1.6 before 2.4."""
     return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", p.as_posix())]
 
+MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september",
+          "october", "november", "december")
+
+def exam_day(subject):
+    """Day of a subject's exam, from the first "18 January 2027" of its "exam" text (None without one)."""
+    m = re.search(rf"\b(\d{{1,2}}) ({'|'.join(MONTHS)}) (\d{{4}})\b", subject.get("exam", ""), re.I)
+    if not m:
+        return None
+    try:
+        return date(int(m[3]), MONTHS.index(m[2].lower()) + 1, int(m[1]))
+    except ValueError:  # 31 February
+        err(f"{subject['id']}: no such day as {m[0]} (exam in subjects.json)")
+        return None
+
+def by_exam(subjects, today):
+    """The subjects as the page shows them: the next exam first, then the exams that have passed (the
+    oldest last), then those without an exam date, in the order of subjects.json.
+
+    An exam has passed from the day after it: the daily build moves its card down.
+    """
+    days = [(s, exam_day(s)) for s in subjects]
+    coming = sorted((x for x in days if x[1] and x[1] >= today), key=lambda x: x[1])
+    passed = sorted((x for x in days if x[1] and x[1] < today), key=lambda x: x[1], reverse=True)
+    return [s for s, _ in coming + passed] + [s for s, day in days if day is None]
+
 def build_index():
     """Write dist/index.html from whatever PDFs are in dist/ (subjects without any are hidden)."""
     cards, search = [], {}
     palette = config.P.settings["palette"]
     quizzes = build_quizzes()  # {subject id: questions}: those get a Quiz button
-    for i, s in enumerate(config.P.subjects):
+    # The colour of a card follows its place in subjects.json, so it stays the same when the cards move
+    colors = {s["id"]: s.get("color", palette[i % len(palette)]) for i, s in enumerate(config.P.subjects)}
+    for s in by_exam(config.P.subjects, date.today()):
         root = config.P.dist / s["id"]
         pdfs = list(root.rglob("*.pdf")) if root.is_dir() else []
         if not pdfs:
@@ -212,10 +239,10 @@ def build_index():
         links += fold(s["id"], weeks, root, when, shots, texts, "weekly note", grouped=False, extra=progress(weeks, s))
         links += fold(s["id"], others, root, when, shots, texts, "more document")
         exam = f'<p class="exam">Exam: {html.escape(s["exam"])}</p>' if s.get("exam") else ""
-        # --c = accent colour of the card, from subjects.json or the palette (in file order);
+        # --c = accent colour of the card, from subjects.json or the palette;
         # order = position among the cards, used when the two columns collapse into one (CSS .grid)
         cards.append(
-            f'<section style="--c:{s.get("color", palette[i % len(palette)])};order:{len(cards)}"><span class="code">{s["id"]}</span>'
+            f'<section style="--c:{colors[s["id"]]};order:{len(cards)}"><span class="code">{s["id"]}</span>'
             f'<h2>{html.escape(s["name"])}</h2>{exam}<ul class="links">{links}</ul></section>'
         )
     page = (SITE / "template.html").read_text(encoding="utf-8").rstrip("\n")
